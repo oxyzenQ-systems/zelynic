@@ -416,8 +416,14 @@ jobs:
           ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V \
             | grep -F "Build: local-pro-linux-amd64-v3-musl"
           v3_sig="$(./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic sig || true)"
-          observer_pin="$(awk '/name = "zelynic-observer"/{f=1} f && /blake3 =/{gsub(/"/, "", $3); print $3; exit}' ebpf-prebuilt/manifest.toml)"
-          limiter_pin="$(awk '/name = "zelynic-limiter"/{f=1} f && /blake3 =/{gsub(/"/, "", $3); print $3; exit}' ebpf-prebuilt/manifest.toml)"
+          observer_pin="$(awk '
+            /name = "zelynic-observer"/ { f=1 }
+            f && /blake3 =/ { gsub(/"/, "", $3); print $3; exit }
+          ' ebpf-prebuilt/manifest.toml)"
+          limiter_pin="$(awk '
+            /name = "zelynic-limiter"/ { f=1 }
+            f && /blake3 =/ { gsub(/"/, "", $3); print $3; exit }
+          ' ebpf-prebuilt/manifest.toml)"
           grep -F "zelynic-observer b3:${observer_pin}" <<<"${v3_sig}"
           grep -F "zelynic-limiter b3:${limiter_pin}" <<<"${v3_sig}"
           grep -aFq "release-prebuilt" ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic
