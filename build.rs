@@ -145,9 +145,7 @@ fn build_ebpf_objects() {
     // tracked, manifest-pinned object bytes. This makes the release
     // binary and registry install embed the same objects even when
     // fresh eBPF builds differ across hosts.
-    if std::env::var_os("ZELYNIC_USE_PREBUILT_EBPF").as_deref()
-        == Some(std::ffi::OsStr::new("1"))
-    {
+    if std::env::var_os("ZELYNIC_USE_PREBUILT_EBPF").as_deref() == Some(std::ffi::OsStr::new("1")) {
         prebuilt::stage_prebuilt_objects(&manifest_dir, "release-prebuilt");
         return;
     }
