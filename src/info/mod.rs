@@ -92,9 +92,9 @@ const LICENSE_LINE: &str = "License: AGPL-3.0-only OR Commercial";
 /// - `registry-prebuilt` — a crates.io source extract: cargo's
 ///   package walk cannot carry the detached ebpf/ workspace (nested
 ///   packages are auto-excluded), so build.rs staged the
-///   maintainer-built objects from ebpf-prebuilt/ — the same bytes the
-///   GitHub Release binaries embed, provenance in
-///   ebpf-prebuilt/manifest.toml.
+///   manifest-pinned objects from ebpf-prebuilt/.
+/// - `release-prebuilt` — a release build explicitly staged the same
+///   manifest-pinned objects as the registry channel.
 /// - `dormant (not compiled)` — a `--no-default-features` build: the
 ///   eBPF surfaces answer their honest refusal.
 ///
@@ -118,7 +118,7 @@ pub(crate) fn ebpf_lane() -> &'static str {
 /// The Signature line this binary's version report carries
 /// (NIGHT-dinner-4).
 ///
-/// Full-life builds — source-built AND registry-prebuilt lanes
+/// Full-life builds — source-built and both prebuilt lanes
 /// alike, since the objects ride inside the binary either way —
 /// carry the masterclass signature (the cosmostrix
 /// `COSMIC_DRAGON_SIGNATURE` lineage). A dormant build carries no
@@ -331,7 +331,7 @@ mod tests {
     /// NIGHT-dinner-4 contract: the Signature line appears exactly
     /// once, directly after Build-time, and is the lane-honest one of
     /// the two documented lines — a full-life build (source-built or
-    /// registry-prebuilt: the objects are embedded either way)
+    /// prebuilt lanes: the objects are embedded either way)
     /// carries "Pure eBPF builtin", a dormant build carries "eBPF
     /// dormant" and never the claim it cannot back. The lane detail
     /// itself stays the doctor's answer (build_flavor / ebpf_lane).
@@ -363,6 +363,7 @@ mod tests {
             [
                 "source-built",
                 "registry-prebuilt",
+                "release-prebuilt",
                 "dormant (not compiled)"
             ]
             .contains(&lane),

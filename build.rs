@@ -108,6 +108,7 @@ fn build_ebpf_objects() {
     let manifest_dir =
         std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let ebpf_dir = manifest_dir.join("ebpf");
+    println!("cargo:rerun-if-env-changed=ZELYNIC_USE_PREBUILT_EBPF");
 
     // Rerun triggers: the ebpf crate's sources and its build wiring.
     // ebpf/target is deliberately NOT watched — the nested cargo owns
@@ -131,23 +132,23 @@ fn build_ebpf_objects() {
         return;
     }
 
-    // NIGHT-ask-2: the registry lane. Cargo's package walk
-    // auto-excludes nested packages (any directory carrying its own
-    // Cargo.toml), so a crates.io source extract carries no ebpf/
-    // tree — verified live on this manifest twice, including with
-    // ebpf/* patterns in `include` (NIGHT-ask-1). The lane that makes
-    // a plain `cargo install zelynic` land the FULL-FEATURED binary
-    // without a nightly toolchain stages the maintainer-built objects
-    // from ebpf-prebuilt/ — the same bytes the GitHub Release
-    // binaries embed, so kernel compatibility is identical by
-    // construction. Provenance lives in ebpf-prebuilt/manifest.toml;
-    // scripts/gates/check-prebuilt-parity.sh pins its freshness
-    // against the live ebpf/ tree. The old NIGHT-ask-1 fail-fast
-    // panic survives as the LAST resort inside the staging helper: a
-    // tarball that lost the prebuilt lane is an incomplete crate, not
-    // a supported configuration.
+    // NIGHT-ask-2: registry extracts lack the nested eBPF workspace
+    // because Cargo's package walk excludes nested packages. They use
+    // the manifest-pinned objects; the release workflow opts into the
+    // same lane explicitly below.
     if !ebpf_dir.join("Cargo.toml").is_file() {
-        prebuilt::stage_registry_prebuilt_objects(&manifest_dir);
+        prebuilt::stage_prebuilt_objects(&manifest_dir, "registry-prebuilt");
+        return;
+    }
+
+    // Release and reproducibility workflows explicitly consume the
+    // tracked, manifest-pinned object bytes. This makes the release
+    // binary and registry install embed the same objects even when
+    // fresh eBPF builds differ across hosts.
+    if std::env::var_os("ZELYNIC_USE_PREBUILT_EBPF").as_deref()
+        == Some(std::ffi::OsStr::new("1"))
+    {
+        prebuilt::stage_prebuilt_objects(&manifest_dir, "release-prebuilt");
         return;
     }
 
@@ -233,7 +234,7 @@ fn build_ebpf_objects() {
         // sibling zejtron staged-object convention): the loaders'
         // include_bytes! concat paths name zelynic-observer.o and
         // zelynic-limiter.o, and both lanes — this source-built one
-        // and the registry-prebuilt one in build/prebuilt.rs — must
+        // and the prebuilt lane in build/prebuilt.rs — must
         // stage under exactly those names. The nested cargo artifact
         // itself stays extensionless: that spelling is cargo's
         // ([[bin]] name), read straight from its release directory.

@@ -9,8 +9,8 @@
 # the ARTIFACT: the depth matrix anchors the running binary's own bytes
 # against the digest the release publishes, and `sig` renders the
 # verification. D4 proves the PROCESS: two independent hosts build the
-# same commit with pinned inputs — the stable toolchain pin, the dated
-# eBPF nightly pin, the prebuilt bpf-linker, --locked dependencies, the
+# same commit with pinned inputs — the stable toolchain pin, the
+# manifest-pinned eBPF objects, --locked dependencies, the
 # release matrix's exact RUSTFLAGS, and a commit-derived
 # SOURCE_DATE_EPOCH — and the two binaries must be BYTE-IDENTICAL,
 # verified by cmp right here. The claim the release page can now make:
@@ -19,7 +19,7 @@
 # trace" dies permanently: a rebuild that differs names its drift.
 #
 # When the legs disagree, cmp fails and both digests print — the drift
-# lives in one of the pinned inputs (toolchain, linker, registry state,
+# lives in one of the pinned inputs (toolchain, manifest objects,
 # runner tooling), and no release trusts its own provenance until the
 # drift is named.
 #
@@ -96,17 +96,13 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           targets: x86_64-unknown-linux-musl
 
-      # The nested eBPF cross-build resolves the SAME dated pin from
-      # ebpf/rust-toolchain.toml; installing it here mirrors the
-      # release build host exactly.
-      - name: Install eBPF nightly toolchain (dated pin)
-        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
-        with:
-          toolchain: nightly-2026-09-18
-          components: rust-src
+      - name: Install b3sum (the BLAKE3 digest tool)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q b3sum
 
-      - name: Install bpf-linker 0.11.1 (prebuilt static musl)
-        run: bash scripts/dev/install-bpf-linker.sh
+      - name: Verify prebuilt eBPF lane
+        run: bash scripts/gates/check-prebuilt-parity.sh
 
       # The pin that makes the two legs comparable: the commit's own
       # committer timestamp. Same commit, same number, on both hosts —
@@ -135,6 +131,7 @@ jobs:
       - name: Build release binary (release recipe, verbatim)
         env:
           ZELYNIC_BUILD: pro-linux-amd64-v3-musl
+          ZELYNIC_USE_PREBUILT_EBPF: "1"
           RUSTFLAGS: "-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static"
         run: cargo build --release --locked --target x86_64-unknown-linux-musl --features ebpf
 
@@ -149,6 +146,9 @@ jobs:
             sha256sum "${BIN}" | awk '{print "sha256="$1}'
           } > provenance.txt
           cat provenance.txt
+
+      - name: Verify pinned eBPF lane
+        run: grep -aFq "release-prebuilt" target/x86_64-unknown-linux-musl/release/zelynic
 
       # The artifact layout is EXPLICIT, not the uploader's
       # least-common-ancestor heuristic: run 45207799656's verdict job

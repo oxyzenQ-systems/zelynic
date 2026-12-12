@@ -49,15 +49,16 @@ so a release tarball is three files and an install is one copy. There
 is no daemon waiting to be started, no unit file to misconfigure, and
 no runtime object loading from disk paths that can drift.
 
-The supply chain is treated as architecture, not paperwork: the three
-distribution lanes — source builds, the crates.io registry lane
-(`ebpf-prebuilt/`), and GitHub Release binaries — ship **identical
-object bytes by construction**, and parity gates fail the build when
-they diverge (docs/VERIFY_RELEASE.md). A user who verifies a checksum
-is verifying the same bytes a from-source builder produced. Freshness
-of the prebuilt lane is enforced at commit time, publish time, and
-release time (NIGHT-dinner-1), because stale objects flowing through a
-green pipeline is the quietest failure class this project can imagine.
+The supply chain is treated as architecture, not paperwork: crates.io
+installs and GitHub Release binaries embed the **same tracked object
+bytes by construction**. Both validate the objects against
+`ebpf-prebuilt/manifest.toml`, and release CI checks the manifest's
+source-tree pin before building (docs/VERIFY_RELEASE.md). A normal git
+checkout still compiles eBPF from its checked-out source; its output is
+not claimed to be byte-identical to the prebuilt lane. Freshness of the
+prebuilt lane is enforced at commit time, publish time, and release
+time (NIGHT-dinner-1), because stale objects flowing through a green
+pipeline is the quietest failure class this project can imagine.
 
 ## 3. Observation Before Enforcement
 

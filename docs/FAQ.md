@@ -70,10 +70,12 @@ A: It depends on the lane, and the binary tells you which one you got:
 a source build compiles the objects with the dated nightly pin;
 `cargo install zelynic` ships the maintainer-built objects from
 `ebpf-prebuilt/` and compiles only the userspace on stable
-(NIGHT-ask-2); GitHub Release binaries embed the same bytes. All three
-lanes carry **identical object bytes by construction**, enforced by
-parity gates (docs/VERIFY_RELEASE.md). `zelynic doctor` names the lane
-and the build flavor — no guessing from release notes.
+(NIGHT-ask-2); GitHub Release binaries embed those same tracked bytes.
+The registry and release lanes are byte-identical by construction and
+validated against `ebpf-prebuilt/manifest.toml`. A git checkout builds
+from its local sources; matching bytes across that fresh build and the
+prebuilt lane are not guaranteed. `zelynic doctor` names the lane and
+the build flavor — no guessing from release notes.
 
 ## full-life vs half-life
 

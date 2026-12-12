@@ -269,22 +269,6 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           targets: ${{ matrix.target }}
 
-      # NIGHT-improve-1 phase 3: the BPF objects are built pure-Rust
-      # (embedded in the binary) — the dated nightly pin and
-      # bpf-linker are the only BPF build prerequisites; the
-      # clang/libbpf-dev toolchain is gone from this workflow.
-      - name: Install eBPF nightly toolchain (dated pin)
-        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
-        with:
-          toolchain: nightly-2026-09-18
-          components: rust-src
-
-      # NIGHT-improve-11: the pinned bpf-linker install is shared by
-      # four CI jobs (check, ebpf-host, maintenance, this one) — one
-      # script, one place to bump the pin.
-      - name: Install bpf-linker 0.11.1 (prebuilt static musl)
-        run: bash scripts/dev/install-bpf-linker.sh
-
       # night-dragon-maintenance-0: the release archives carry a BLAKE3
       # sidecar (the estate's fast modern lane, upgraded from BLAKE2b).
       # Ubuntu 26.04 ships the b3sum package; the cargo install is the
@@ -372,14 +356,8 @@ jobs:
           fi
           echo "version contract holds: Cargo.toml == tag == ${VERSION}"
 
-      # NIGHT-dinner-1: the prebuilt lane must be in parity before any
-      # release build starts. The release binaries rebuild the eBPF
-      # objects from source (fresh by construction), but the crates.io
-      # lane ships ebpf-prebuilt/ — a stale lane at tag time means the
-      # GitHub Release and the registry tarball would carry different
-      # objects, silently breaking the manifest's "same bytes"
-      # provenance contract. Pure hashing, zero build cost, runs once
-      # per matrix leg before the compile.
+      # The release and registry channels both embed these pinned
+      # objects. Verify their manifest and source-tree pins before build.
       - name: Prebuilt eBPF parity gate
         run: bash scripts/gates/check-prebuilt-parity.sh
 
@@ -413,6 +391,7 @@ jobs:
           # pro- shapes, so -V names the same shape the tarball name
           # encodes, prefix included).
           ZELYNIC_BUILD: pro-${{ matrix.platform }}
+          ZELYNIC_USE_PREBUILT_EBPF: "1"
           RUSTFLAGS: ${{ matrix.rustflags }}
         run: cargo build --release --locked --target ${{ matrix.target }} --features ebpf
 
@@ -428,6 +407,8 @@ jobs:
           LABEL="pro-${PLATFORM}"
           VERSION="${GITHUB_REF_NAME#v}"
           echo "=== ${PLATFORM} (Build: ${LABEL}) ==="
+          grep -aFq "release-prebuilt" "${BIN}" \
+            || { echo "::error::Release binary did not use the manifest-pinned eBPF objects"; exit 1; }
           # NIGHT-boost-36: one field keys everything — the platform
           # id carries its libc leg (linux-amd64-v4-musl), so the
           # *-v4-* / *-v3-* patterns keep matching, and the
@@ -471,7 +452,7 @@ jobs:
               if grep -aqF "rezky_nightky" "${BIN}"; then
                 echo "::error::Identity plaintext found in the artifact — the masking regressed"; exit 1
               fi
-              grep -aFq "License: AGPL-3.0-only OR LicenseRef-Commercial" "${BIN}" \
+              grep -aFq "License: AGPL-3.0-only OR Commercial" "${BIN}" \
                 || { echo "::error::Expected embedded license literal"; exit 1; }
               # NIGHT-lts-9: the version literal (env!(CARGO_PKG_VERSION)
               # is a plain &str in the rodata) must match the tag — the

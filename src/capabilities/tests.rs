@@ -59,7 +59,10 @@ fn build_flavor_matches_the_compiled_feature_set() {
     assert!(
         matches!(
             crate::info::ebpf_lane(),
-            "source-built" | "registry-prebuilt" | "dormant (not compiled)"
+            "source-built"
+                | "registry-prebuilt"
+                | "release-prebuilt"
+                | "dormant (not compiled)"
         ),
         "unexpected ZELYNIC_EBPF_LANE stamp: {}",
         crate::info::ebpf_lane()

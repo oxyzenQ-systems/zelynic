@@ -159,7 +159,7 @@ the two maintainer-built objects, and build.rs's registry lane stages
 them for the now-default `ebpf` feature.
 
 - The objects are the **same bytes the GitHub Release binaries embed**
-  (sections 1-2 above verify those), generated through the repo's own
+  (release builds explicitly stage these files), generated through the repo's own
   validated build pipeline by `scripts/release/refresh-prebuilt.sh` —
   kernel compatibility is identical by construction, and every object
   re-passes the NIGHT-hunt-29 structural validation at the user's
@@ -167,9 +167,9 @@ them for the now-default `ebpf` feature.
 - `zelynic -V` reports the exact source sha from
   `.cargo_vcs_info.json` under the full-life Signature line ("Pure
   eBPF builtin", NIGHT-dinner-4); which lane produced the objects —
-  `registry-prebuilt` — is `zelynic doctor`'s answer (Build line and
+  `registry-prebuilt` or `release-prebuilt` — is `zelynic doctor`'s answer (Build line and
   JSON `ebpf_lane`); the provenance record (source-tree hash,
-  toolchain, linker, per-object sha256) rides the tarball as
+  toolchain, linker, per-object BLAKE3) rides the tarball as
   `ebpf-prebuilt/manifest.toml`.
 - The dormant lane (stable binary, eBPF surfaces answering their
   honest refusal) survives as the explicit opt-out:
@@ -207,8 +207,8 @@ moments (NIGHT-dinner-1):
   then runs the parity check directly in the publish job before the
   irreversible upload; the release workflow runs the same check in
   each build leg before compiling (a stale lane would otherwise ship
-  registry objects that differ from the release binaries' fresh
-  rebuild, silently breaking the "same bytes" provenance contract).
+  release binaries embedding different objects, silently breaking
+  the "same bytes" provenance contract).
   The same ci.yml run the gate waits for also carries the registry
   tarball's own size gate (the package_size job running
   `scripts/gates/check-package-size.sh`, night-cafe-mclaren-5): an
@@ -385,9 +385,10 @@ independent machine.
 
 The recipe is fully pinned and committed:
 
-- the Rust toolchain pin (`rust-toolchain.toml`, `1.98.1`) plus the
-  dated eBPF nightly pin (`nightly-2026-09-18`) and the prebuilt
-  bpf-linker `0.11.1`
+- the Rust toolchain pin (`rust-toolchain.toml`, `1.98.1`) and the
+  eBPF objects pinned by `ebpf-prebuilt/manifest.toml`; the release
+  workflow verifies both object hashes and the source-tree pin before
+  building
 - the committed `Cargo.lock` (`--locked` — never a fresh resolution)
 - the release matrix's exact `RUSTFLAGS` (the per-platform
   `-C target-cpu` baseline plus `-C target-feature=+crt-static`)

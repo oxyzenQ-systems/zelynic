@@ -2969,6 +2969,7 @@ system facts (`system.kernel`, `system.kernel_floor_met`,
 `system.bpf_fs_mounted`, `system.is_root`), the binary's own
 verdicts (`build_flavor`: `"full-life"` / `"half-life"`;
 `ebpf_lane`: `"source-built"` / `"registry-prebuilt"` /
+`"release-prebuilt"` /
 `"dormant (not compiled)"`), the
 `warnings` array, and — night-improve-64, additive — the BPF pin
 lattice's verdict under `pins`: `{"state":"clean"|"active"|"stale","files":N}`

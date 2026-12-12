@@ -48,7 +48,8 @@ pub struct CapabilityReport {
     pub build_flavor: String,
     /// The lane behind the flavor — the NIGHT-ask-2
     /// `ZELYNIC_EBPF_LANE` stamp: `source-built` (git checkout,
-    /// nested nightly cross-compile), `registry-prebuilt`
+    /// nested nightly cross-compile), `registry-prebuilt` or
+    /// `release-prebuilt` (the tracked objects passed their manifest pins)
     /// (crates.io extract, maintainer objects staged from
     /// ebpf-prebuilt/), or `dormant (not compiled)`
     /// (`--no-default-features`).

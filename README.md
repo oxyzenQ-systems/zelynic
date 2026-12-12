@@ -220,7 +220,8 @@ cargo install zelynic --locked
 The eBPF objects ship prebuilt in the crate (`ebpf-prebuilt/`) — the
 same bytes the release tarballs embed, so kernel compatibility is
 identical. `zelynic -V` and `zelynic doctor` identify the build and
-the `registry-prebuilt` lane; the dormant lane (eBPF surfaces
+the `registry-prebuilt` lane; release artifacts use `release-prebuilt`;
+the dormant lane (eBPF surfaces
 disabled) is the explicit opt-out: `--no-default-features`.
 
 Full channel contract, provenance, and the prebuilt-lane freshness

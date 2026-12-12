@@ -296,7 +296,7 @@ fn test_version() {
     assert!(
         stdout.contains("zelynic: v")
             && stdout.contains("Build: ")
-            && stdout.contains("License: AGPL-3.0-only OR LicenseRef-Commercial")
+            && stdout.contains("License: AGPL-3.0-only OR Commercial")
             && stdout.contains("Source: https://github.com/oxyzenQ-systems/zelynic"),
         "Version report must contain the full zelynic metadata, got:\n{stdout}"
     );
