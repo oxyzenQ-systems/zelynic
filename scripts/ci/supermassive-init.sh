@@ -559,6 +559,25 @@ verifier | all)
 	else
 		note "subprogram shape - callee family pinned (night-frontier-Z14)" FAIL
 	fi
+	# night-frontier-Z18: the atomicity-window shape gate - the
+	# BPF_ATOMIC RMW population (fetch_add / cmpxchg / xchg / the
+	# XADD-era add) the SHIPPED objects carry is pinned in
+	# scripts/supermassive/verifier-atomic-shape.json and asserted
+	# against the repo snapshot's prebuilt bytes: a re-inline that
+	# lowers one CAS site to a plain load/store pair (the
+	# boost-38 regression class, the race the interleaving
+	# theorem's model would no longer match the shipped bytes) or
+	# a silent population growth fails the battery before the drift
+	# can ride a release out. Rootless by nature (a raw ELF walk,
+	# no kernel, no disassembler - the 8-byte instruction record
+	# is enumerated by hand), it rides the verifier battery so the
+	# ISA shape and the walk verdict share one lane.
+	if python3 scripts/supermassive/verifier-atomic-census.py \
+		--assert; then
+		note "atomic shape - RMW population pinned (night-frontier-Z18)" PASS
+	else
+		note "atomic shape - RMW population pinned (night-frontier-Z18)" FAIL
+	fi
 	;;
 esac
 

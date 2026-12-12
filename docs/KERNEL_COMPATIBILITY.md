@@ -72,7 +72,16 @@ spec (`ebpf/bpfel-unknown-none.json`) with `atomic-cas` enabled —
 the rustc builtin still carries the pre-5.12 `atomic-cas: false`
 legacy — plus `-C target-cpu=v3` (alu32, kernel 5.1+; see
 docs/PURE_RUST_EVALUATION.md and build.rs's
-`force_bpf_v3_rustflags`).
+`force_bpf_v3_rustflags`). The exact BPF_ATOMIC RMW population
+of the SHIPPED objects (244 instructions in the limiter — the
+window-ownership CASes, the token deductions, the debt pair,
+the belt gate, the draw stamps, the credits, the booking
+counters — and 6 in the observer) is pinned per section and per
+operation by the atomicity-window census (night-frontier-Z18,
+`scripts/supermassive/verifier-atomic-census.py`, asserted on
+every supermassive leg), so a regression that re-inlines one
+CAS to a plain load/store pair fails the battery before it can
+ride a release out.
 
 ### `bpf_skb_ecn_set_ce(skb)` — kernel 5.1+
 

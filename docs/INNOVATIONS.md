@@ -2059,6 +2059,73 @@ the kernel's own bytes with the residual named — the prebuilt
 lane re-pinned behind every byte change. Competitors cannot copy
 that claim without building the proof culture first.
 
+## night-frontier-Z18 — the atomicity-window census (D18): the RMW population of the shipped bytes, pinned
+
+D17 proved the budget core's laws over the segment machines —
+the dual-compiled primitives — and named its boundary in prose:
+the memory-ordering tier unchecked, the atomicity floor priced.
+What nothing pinned was the OBJECT half of that boundary: the
+exact BPF_ATOMIC read-modify-write population the release bytes
+embed. A regression that re-inlined one CAS into a plain
+load/store pair — the boost-38 race class made literal — would
+have landed with every gate green: the parity gates hash bytes
+but read no semantics, and the theorem would keep holding over a
+source tree that no longer compiled to the instructions its
+model rides. This rung closes that seam, one law over the Z14
+shape gate: the shipped objects are now census-bound on the
+atomic tier.
+
+The instrument
+([scripts/supermassive/verifier-atomic-census.py](../scripts/supermassive/verifier-atomic-census.py))
+is a raw ELF walk — no kernel, no disassembler: the BPF
+instruction is a fixed 8-byte record, the atomic family is one
+opcode byte (STX|DW|ATOMIC composes to exactly 0xdb) plus the
+UAPI imm selector (0x00 add, 0x01 fetch-add, 0xe1 xchg, 0xf1
+cmpxchg), and an imm the walk cannot name fails it outright. The
+pinned shape
+([verifier-atomic-shape.json](../scripts/supermassive/verifier-atomic-shape.json),
+asserted on every supermassive leg beside the Z14 subprogram gate)
+reads: the limiter carries 244 atomic RMW instructions — .text
+13 add / 10 cmpxchg / 2 fetch-add / 1 xchg (the shared callees
+ring_verdict, ecn_rescue, quic_flow_key, hist_record carry both
+enforcers' reach), the ingress and egress program sections 23
+add / 77 cmpxchg / 9 fetch-add each (the verdict path's whole
+RMW population: window ownership, token deduction, the debt
+pair, the belt gate, the draw stamps, the credits, the booking
+counters) — and the observer carries 6 (the four counter maps'
+fetch-adds plus the first-packet bookkeeping, the
+NIGHT-improve-29 ISA convergence pinned in place).
+
+The anti-gimmick record, run before the gate landed: the decode
+was cross-validated two independent ways (bit arithmetic against
+the UAPI ABI, and a differently-shaped whole-object opcode scan
+whose totals the per-section counts sum to exactly — capstone's
+extended mode was measured mislabeling imm=0xf1 sites as xadddw,
+which is precisely why the census decodes raw bytes and leans on
+no disassembler); and three negative tests each failed as
+designed — a pinned-count drift (red, named), a one-byte
+mutation of a real cmpxchg site to a plain store (red, with the
+exact arithmetic `cmpxchg sites 9 != pinned 10`), and a missing
+object (exit 2). The one-byte mutation test is the rung's own
+falsification story in miniature: the gate that rides the
+battery is the same gate that caught the boost-38 regression
+class made literal on the real object.
+
+**Why never-done**: no limiter in this class pins the atomic
+instruction population of its shipped kernel objects — a
+release's concurrency discipline is stated in prose and trusted
+to the compiler, never enforced against the artifact. The
+honest boundary stands as D17 drew it: the census prices what
+the bytes CARRY (the single-instruction atomicity the ISA
+guarantees), not the scheduling semantics between them — that
+tier is the interleaving theorem's, over the same primitives
+these are the compiled forms of; the two-word atomicity floor
+and the unchecked memory-ordering tier remain named, unclaimed.
+The full record — the decoder validation, the pinned counts,
+the negative tests — lives in
+[docs/research/NIGHT_Z18_ATOMICITY_CENSUS.md](research/NIGHT_Z18_ATOMICITY_CENSUS.md).
+
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,
