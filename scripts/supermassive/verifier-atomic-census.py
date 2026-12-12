@@ -181,9 +181,7 @@ def census_object(path: Path) -> dict:
                 imm = struct.unpack_from("<i", data, i * 8 + 4)[0]
                 op_name, known = decode_imm(imm)
                 if not known:
-                    unknown.append(
-                        {"section": name, "insn": i, "imm": imm, "opcode": code}
-                    )
+                    unknown.append({"section": name, "insn": i, "imm": imm, "opcode": code})
                     op_name = f"unknown_0x{imm & 0xFFFFFFFF:02x}"
                 ops[op_name] = ops.get(op_name, 0) + 1
             if ops:

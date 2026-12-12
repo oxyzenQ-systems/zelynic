@@ -2125,7 +2125,6 @@ The full record — the decoder validation, the pinned counts,
 the negative tests — lives in
 [docs/research/NIGHT_Z18_ATOMICITY_CENSUS.md](research/NIGHT_Z18_ATOMICITY_CENSUS.md).
 
-
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,
