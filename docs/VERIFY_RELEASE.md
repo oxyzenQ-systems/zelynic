@@ -164,6 +164,11 @@ them for the now-default `ebpf` feature.
   kernel compatibility is identical by construction, and every object
   re-passes the NIGHT-hunt-29 structural validation at the user's
   build time before it may be embedded.
+- The local production aliases `cargo pro-linux-amd64-v3-musl` and
+  `cargo pro-linux-amd64-v4-musl` stage these same manifest-pinned
+  objects and report `release-prebuilt`. The `pro-native-*` aliases
+  remain the source-built development path. CI checks the v3 alias's
+  D4 object hashes against this manifest.
 - `zelynic -V` reports the exact source sha from
   `.cargo_vcs_info.json` under the full-life Signature line ("Pure
   eBPF builtin", NIGHT-dinner-4); which lane produced the objects —

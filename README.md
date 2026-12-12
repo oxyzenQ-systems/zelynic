@@ -219,7 +219,10 @@ cargo install zelynic --locked
 
 The eBPF objects ship prebuilt in the crate (`ebpf-prebuilt/`) — the
 same bytes the release tarballs embed, so kernel compatibility is
-identical. `zelynic -V` and `zelynic doctor` identify the build and
+identical. The local production aliases `cargo pro-linux-amd64-v3-musl`
+and `cargo pro-linux-amd64-v4-musl` use that same manifest-pinned lane;
+`pro-native-*` remains the source-built development lane. `zelynic -V`
+and `zelynic doctor` identify the build and
 the `registry-prebuilt` lane; release artifacts use `release-prebuilt`;
 the dormant lane (eBPF surfaces
 disabled) is the explicit opt-out: `--no-default-features`.

@@ -23,12 +23,12 @@
 #      alias whose rustflags check-release-parity.sh pins equal to the
 #      release matrix, so what lands on this machine is the shipped
 #      optimization tier, bit-for-bit, eBPF objects embedded (the ebpf
-#      feature is the default). The build is fully static musl and
-#      runs as the current user (a root build corrupts target/
-#      ownership). Prerequisites ship themselves: the musl rust-std
-#      target is added on demand, and a missing pinned bpf-linker is
-#      installed by scripts/dev/install-bpf-linker.sh (the same
-#      one-shot the release lane runs).
+#      feature is the default). The alias embeds the manifest-pinned
+#      objects from ebpf-prebuilt/, matching release and registry
+#      builds. The build is fully static musl and runs as the current
+#      user (a root build corrupts target/ ownership). The musl
+#      rust-std target is added on demand; no nightly or bpf-linker is
+#      needed for this production lane.
 #   4. Install: /usr/bin/zelynic. ONE path, the default, no
 #      --system/--user option to choose — the script escalates sudo
 #      for the install step ONLY. Postconditions are verified (the
@@ -148,15 +148,6 @@ ALIAS="pro-linux-amd64-${LEVEL}-musl"
 if ! rustup target list --installed 2>/dev/null | grep -q '^x86_64-unknown-linux-musl$'; then
 	echo ">> Adding the musl rust-std target (rustup target add)"
 	rustup target add x86_64-unknown-linux-musl
-fi
-
-# The eBPF nested build links through the pinned bpf-linker: missing
-# here means the same one-shot the release lane runs ships it (the
-# pinned version resolves from install-bpf-linker.sh's single source).
-if ! command -v bpf-linker >/dev/null 2>&1 &&
-	[[ ! -x "${HOME}/.cargo/bin/bpf-linker" ]]; then
-	echo ">> Installing the pinned bpf-linker (scripts/dev/install-bpf-linker.sh)"
-	bash "${REPO_ROOT}/scripts/dev/install-bpf-linker.sh"
 fi
 
 # 3. Build: the release-tier alias (parity-gated against the matrix).

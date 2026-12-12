@@ -164,6 +164,9 @@ and newer, every x86_64 server fleet), `pro-linux-amd64-v4-musl`
 targets AVX-512 fleets where the runner or the whole node has the
 baseline, and both are fully static — no glibc version dance, the ldd
 gate proves zero dynamic dependencies. Reserve
+`cargo pro-linux-amd64-v{3,4}-musl` for local production builds; these
+aliases use the same pinned eBPF objects as releases and registry
+installs. Reserve
 `cargo pro-native-musl` (target-cpu=native) for the one machine the
 binary will never leave: maximum per-machine performance, but the ISA
 it bakes in makes it the WRONG artifact to copy around a fleet

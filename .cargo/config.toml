@@ -149,6 +149,12 @@ pro-native-arm64-musl = [
 # (`local-linux-amd64-v3-musl`) lacked the `pro-` brand rung the
 # estate-wide label contract now carries on every shape.
 #
+# These production aliases embed the tracked objects in
+# `ebpf-prebuilt/`, after build.rs verifies them against the manifest.
+# This is the same object lane used by release builds and cargo
+# installs; local source-built development remains available through
+# `pro-native-*`.
+#
 # The aliases set the target-level rustflags directly (the SHADOW
 # rule documented above applies — the file's
 # [target.x86_64-unknown-linux-musl] block would ignore build-level
@@ -169,6 +175,8 @@ pro-linux-amd64-v3-musl = [
   "--config",
   "env.ZELYNIC_BUILD=\"local-pro-linux-amd64-v3-musl\"",
   "--config",
+  "env.ZELYNIC_USE_PREBUILT_EBPF=\"1\"",
+  "--config",
   "target.x86_64-unknown-linux-musl.rustflags=[\"-C\",\"target-cpu=x86-64-v3\",\"-C\",\"target-feature=+crt-static\",\"-D\",\"warnings\"]",
   "--target",
   "x86_64-unknown-linux-musl",
@@ -181,6 +189,8 @@ pro-linux-amd64-v4-musl = [
   "ebpf",
   "--config",
   "env.ZELYNIC_BUILD=\"local-pro-linux-amd64-v4-musl\"",
+  "--config",
+  "env.ZELYNIC_USE_PREBUILT_EBPF=\"1\"",
   "--config",
   "target.x86_64-unknown-linux-musl.rustflags=[\"-C\",\"target-cpu=x86-64-v4\",\"-C\",\"target-feature=+crt-static\",\"-D\",\"warnings\"]",
   "--target",
