@@ -76,6 +76,8 @@ mod interleave_sock;
 #[cfg(kani)]
 #[path = "kani_interleave.rs"]
 mod kani_interleave;
+#[cfg(kani)]
+mod kani_sock;
 
 // night-frontier-Z20 (the tightness theorem): the adversary/
 // lower-bound family — the belt's one-word lower bound (three
