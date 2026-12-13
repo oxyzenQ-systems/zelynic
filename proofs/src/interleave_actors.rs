@@ -109,10 +109,7 @@ pub struct Actor {
     pub verb: Verb,
     pub(crate) pc: u8,
     pub(crate) done: bool,
-    /// The verb's returned verdict (consume: allowed; draw: drew;
-    /// charge: the charge landed).
     pub verdict: bool,
-    // observation locals (shared across verbs by phase role)
     seeded: u64,
     last_obs: u64,
     frac_obs: u64,
