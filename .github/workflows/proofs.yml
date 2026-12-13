@@ -242,6 +242,32 @@ jobs:
           - every_shipped_belt_segment_preserves_the_conservative_laws_for_all_states
           - every_quiet_belt_segment_preserves_the_full_laws_for_all_states
           - every_mutate_and_init_segment_preserves_the_laws_for_all_states
+          # night-frontier-Z20 (the tightness theorem, D20): the
+          # adversary/lower-bound family — the belt's one-word
+          # lower bound (three exhibits: the ungated, the
+          # mismatch-gated, and the stamp-reread forms, each
+          # breaking P4 under the racing-remnant adversary) plus
+          # the two-word control that makes them a theorem (the
+          # shipped gated belt holds under the SAME adversary), and
+          # the six-layer necessity census (window gate, seed
+          # clamp, window ownership, consume, debt pair, ring
+          # booking — one ablation witness per layer). The
+          # calibration record: both negative controls (the
+          # control's claim and exhibit A1's claim, each flipped)
+          # refuted in ~0.2s with concrete counterexamples — the
+          # harnesses bind to reachable states, never vacuous.
+          # The ledger gate (verifier-theorem-gate.py) asserts
+          # these rows stay in lockstep with the committed ledger.
+          - one_word_ungated_belt_breaks_p4_the_racing_remnant
+          - one_word_mismatch_gated_belt_breaks_p4_the_blind_write
+          - one_word_stamp_reread_belt_breaks_p4_the_unseen_stock
+          - the_two_word_control_holds_under_the_same_adversary
+          - layer1_window_gate_necessity_the_standing_contrapositive
+          - layer2_seed_clamp_necessity_the_minted_budget
+          - layer3_window_ownership_necessity_the_double_credit
+          - layer4_consume_necessity_the_resurrected_deduction
+          - layer5_debt_pair_necessity_the_lost_update
+          - layer6_ring_booking_necessity_the_unbooked_allow
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, NIGHT-hunt-20 SHA pin

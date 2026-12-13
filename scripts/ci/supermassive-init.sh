@@ -605,6 +605,29 @@ verifier | all)
 	else
 		note "ordering shape - source discipline pinned (night-frontier-Z19)" FAIL
 	fi
+	# night-frontier-Z20: the tightness theorem's ledger gate - the
+	# committed scripts/supermassive/verifier-theorem-ledger.json
+	# (the eleven-harness lower-bound record: the belt's one-word
+	# lower bound, three exhibits plus the two-word control, and the
+	# six-layer necessity census) is asserted against the tree in
+	# lockstep: every ledger row names a harness that exists in
+	# proofs/src/kani_tightness.rs, every harness in the file
+	# carries a ledger row (a new witness is a review event, never a
+	# silent pass), and every harness rides the proofs workflow (a
+	# theorem not run is a theorem not held). A harness renamed, an
+	# exhibit dropped, a layer row removed, or a workflow listing
+	# deleted fails the battery before the theorem can drift out
+	# from under its own record. Rootless by nature (a JSON/tree
+	# cross-walk, no kernel, no solver), it rides the verifier
+	# battery so the theorem statement and the walk verdict share
+	# one lane - the solver verdicts themselves live in the proofs
+	# lane (the Z20 harness rows the matrix carries).
+	if python3 scripts/supermassive/verifier-theorem-gate.py \
+		--assert; then
+		note "theorem ledger - lockstep with the tree (night-frontier-Z20)" PASS
+	else
+		note "theorem ledger - lockstep with the tree (night-frontier-Z20)" FAIL
+	fi
 	;;
 esac
 

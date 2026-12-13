@@ -1,0 +1,108 @@
+{
+ "schema": 1,
+ "theorem": "night-frontier-Z20 — the tightness theorem (D20)",
+ "family": "the adversary/lower-bound tier over the Z17 segment machines",
+ "statement": "the two-word belt is tight: no one-word belt form preserves P4 (the belt's dead law); the two-word form holds under the same adversary; every layer of the six-layer verdict path is load-bearing",
+ "part_a": {
+  "lower_bound": "no one-word belt form (stamp observation plus stamp write — the expressible class, every form that skips the zeroing read) preserves P4 for all states",
+  "exhibits": [
+   {
+    "harness": "one_word_ungated_belt_breaks_p4_the_racing_remnant",
+    "form": "ungated (the pre-patch bytes, Z17's finding restated as the lower bound's first row)",
+    "adversary": "a stale-stamped leaf with a positive stock; a racing draw's credit lands between the belt's observation and its write",
+    "violation": "the leaf is stamped current holding dead tokens — P4 breaks, the ledger P1 holds throughout (the violation is the certification, never the conservation)"
+   },
+   {
+    "harness": "one_word_mismatch_gated_belt_breaks_p4_the_blind_write",
+    "form": "gated on the stamp mismatch alone (the strongest one-word form short of reading the stock)",
+    "adversary": "the same racing credit, from a zero-stock genesis — the gate fires on the mismatch, the stock is unseen",
+    "violation": "the blind write certifies the racing remnant sight-unseen"
+   },
+   {
+    "harness": "one_word_stamp_reread_belt_breaks_p4_the_unseen_stock",
+    "form": "re-reads the STAMP (not the stock) before writing — the last one-word shape the class expresses",
+    "adversary": "the credit lands between the two observations; both stamp readings agree (the credit does not move the stamp)",
+    "violation": "no number of stamp re-reads can see the credit — every one-word form is blind to the stock, and the blind write is the violation"
+   }
+  ],
+  "control": {
+   "harness": "the_two_word_control_holds_under_the_same_adversary",
+   "form": "the shipped gated belt (the zeroing read plus the verdict-gated write)",
+   "claim": "under the SAME adversary the zeroing CAS loses (the racing credit moved the stock), the gated form writes only on the verdict — no write, the leaf stays stale-stamped, P4 holds outright through the refusal, and the conservative family holds; the separation from the exhibits is exact"
+  },
+  "the_class_is_closed_by": "exhaustion of the expressible one-word family: the ungated write, the mismatch-gated write, and the stamp re-read — every one-word form is blind to the stock word, and the blindness is the violation"
+ },
+ "part_b": {
+  "census": "the six-layer necessity — every layer of the six-layer verdict path is load-bearing",
+  "layers": [
+   {
+    "layer": 1,
+    "name": "the window gate (during.rs window_active)",
+    "necessity": "an INACTIVE window must answer allow — the standing during theorems' own law (Z12's tier); the ablation (always-active) removes the branch the contract promises",
+    "witness": "layer1_window_gate_necessity_the_standing_contrapositive",
+    "tier": "the standing theorem's contrapositive, anchored by the shipped gate's totality control"
+   },
+   {
+    "layer": 2,
+    "name": "the seed clamp (math.rs's security-3 trust boundary)",
+    "necessity": "a stored stock above the burst must be clamped before any spend — the ablation (stock trusted as stored) lets a hostile genesis out-deliver every rate (the minted budget)",
+    "witness": "layer2_seed_clamp_necessity_the_minted_budget",
+    "tier": "model witness (kani): the hostile 2^63 stock collapses to the burst through the clamp segment, the excess burned — P1 holds through"
+   },
+   {
+    "layer": 3,
+    "name": "the window-ownership CAS (refill_window's take)",
+    "necessity": "exactly one CPU credits a refill window — the ablation (a plain write) is boost-38's double-credit class: two CPUs, one stale stamp, both credit",
+    "witness": "layer3_window_ownership_necessity_the_double_credit",
+    "tier": "model witness (kani): the first taker wins the window, the second loses on the same stale observation"
+   },
+   {
+    "layer": 4,
+    "name": "the sufficiency-verified consume (try_consume's CAS)",
+    "necessity": "the deduction arms on a value that provably covers the packet — the ablation (a plain subtract) is boost-38's resurrected-consume class: the loser's deduction is clobbered, the tokens resurrect",
+    "witness": "layer4_consume_necessity_the_resurrected_deduction",
+    "tier": "model witness (kani): the stale-armed second consume loses; the stock reads 900, exactly one deduction landed"
+   },
+   {
+    "layer": 5,
+    "name": "the ECN debt pair (ecn.rs's charge/pay CAS)",
+    "necessity": "the charge arms on the observed outstanding — the ablation (a plain add) is the lost-update class: two CPUs, one debt word, the charge the caller never armed",
+    "witness": "layer5_debt_pair_necessity_the_lost_update",
+    "tier": "model witness (kani): the stale-armed second charge loses; the debt reads 100, P2 holds"
+   },
+   {
+    "layer": 6,
+    "name": "the ring booking (the allow-path time-series)",
+    "necessity": "the booking rides the allow path only (the call-site law) — the ablation (no booking) is v9's invisible-enforcement class's mirror: an unbooked allow is invisible accounting",
+    "witness": "layer6_ring_booking_necessity_the_unbooked_allow",
+    "tier": "the standing ring theorems' contrapositive, anchored by the call-site gate's totality control"
+   }
+  ]
+ },
+ "instruction_cost": {
+  "source": "the Z18/Z19 population pins (verifier-atomic-shape.json, verifier-ordering-shape.json) — not re-measured here",
+  "two_word_marginal": {
+   "volatile_reads": 1,
+   "cas_sites": 1
+  },
+  "note": "the two-word belt's marginal cost over any one-word form is one volatile read (the zeroing's stock observation) plus one CAS site (the zeroing); the one-word forms skip both — and the exhibits show what removing them buys: the racing-remnant class, back"
+ },
+ "calibration": {
+  "negative_control_1": {
+   "claim_flipped": "the two-word control's separation assert (the gated belt stamps the racing remnant — FALSE)",
+   "verdict": "REFUTED in 0.22s with a concrete kani counterexample",
+   "meaning": "the control harness binds to reachable states — not vacuous"
+  },
+  "negative_control_2": {
+   "claim_flipped": "exhibit A1's violation assert (the ungated one-word belt preserves P4 — FALSE)",
+   "verdict": "REFUTED in 0.21s",
+   "meaning": "the exhibit harnesses bind to the violation states they name — the lower bound is a checked falsification, never an existence claim"
+  }
+ },
+ "boundary": "the tightness theorem over the EXPRESSIBLE class — the one-word belt family and the six shipped layers — not over all conceivable protocols; a protocol outside the class (a three-word form, a different ISA, a scheduler change) is outside the claim; the quiet belt (Z17 rung 4) stands as the certificate that the window cannot be closed completely at any instruction cost on this ISA without paying the live lane's measured throughput price (the sustain medians the census carries)",
+ "upper_bound_homes": {
+  "shipped_family": "every_shipped_belt_segment_preserves_the_conservative_laws_for_all_states (kani_interleave.rs, Z17 rung 8)",
+  "quiet_family": "every_quiet_belt_segment_preserves_the_full_laws_for_all_states (kani_interleave.rs, Z17 rung 4 — certified, unshippable)",
+  "totality": "the Z12/Z15 for-all theorems (kani_cores.rs) — enforce, refill, ring, margin, flow-key over their full hostile-state domains"
+ }
+}

@@ -75,6 +75,14 @@ mod interleave_segments;
 #[path = "kani_interleave.rs"]
 mod kani_interleave;
 
+// night-frontier-Z20 (the tightness theorem): the adversary/
+// lower-bound family — the belt's one-word lower bound (three
+// exhibits plus the two-word control) and the six-layer necessity
+// census, over the same segment machines the Z17 theorems ride.
+#[cfg(kani)]
+#[path = "kani_tightness.rs"]
+mod kani_tightness;
+
 #[cfg(test)]
 #[path = "interleave_laws.rs"]
 mod interleave_laws;

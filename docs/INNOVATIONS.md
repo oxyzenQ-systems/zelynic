@@ -2190,6 +2190,96 @@ tier, open as it stood. The full record — the happens-before
 argument, the pinned shape, the seven negatives — lives in
 [docs/research/NIGHT_Z19_ORDERING_CENSUS.md](research/NIGHT_Z19_ORDERING_CENSUS.md).
 
+## night-frontier-Z20 — the tightness theorem (D20): the lower bound, machine-checked
+
+Every record in this ledger proves the protocol CORRECT — Z17
+over every schedule, Z18/Z19 over the objects and the source.
+None had ever pinned the other side: that the protocol is
+TIGHT. "Correct" is an upper bound — what the shipped form does
+hold. "Tight" is a lower bound — what every CHEAPER form cannot
+hold. The enterprise question the IP tier names ("why can't a
+competitor build it cheaper?") is a lower-bound question, and
+until this rung it was answered in prose. Now it is answered as
+a pair of machine-checked theorems over the same segment
+machines the Z17 family rides:
+[proofs/src/kani_tightness.rs](../proofs/src/kani_tightness.rs),
+eleven harnesses on the pinned kani 0.68.0 / CBMC 6.11.0.
+
+**Part A — the belt cannot be one-word.** The candidate space is
+the census class the architecture can express (the gigi
+discipline, one tier up): every ONE-WORD belt form — every belt
+that touches only the generation stamp word. Three exhibits
+exhaust the family, each a deterministic witness under the
+racing-remnant adversary (a stale-stamped leaf, a positive
+stock, one draw credit landing between the belt's observation
+and its write): the ungated form (the pre-patch bytes, Z17's
+finding restated as the lower bound's first row), the
+mismatch-gated form (the strongest one-word form short of
+reading the stock — the gate fires on the mismatch, the stock is
+unseen), and the stamp-reread form (two stamp reads, still no
+stock read — the credit does not move the stamp, so the re-read
+changes nothing). Every one-word form is blind to the stock
+word; the blindness is the violation: P4 breaks in all three,
+the ledger P1 holding throughout. THE CONTROL makes them a
+theorem: under the same adversary the shipped two-word belt's
+zeroing CAS loses (the racing credit moved the stock), the
+verdict-gated write refuses to fire, the leaf stays
+stale-stamped — P4 holds outright through the refusal, and the
+separation from the exhibits is exact (the shipped form's named
+residual is the two-word atomicity floor, quantum-bounded, NOT
+the racing-remnant class).
+
+**Part B — every layer of the six-layer verdict path is
+load-bearing.** One ablation witness per layer, each checked at
+the tier the layer's own history measured it: the seed clamp
+(the minted budget — a hostile 2^63 stock collapses to the
+burst, the ablation would spend it unsighted), the
+window-ownership CAS (boost-38's double-credit class — the
+second taker loses on the same stale observation), the
+sufficiency-verified consume (the resurrected-deduction class —
+the stale-armed second consume loses, the stock reads exactly
+one deduction), the ECN debt pair (the lost-update class — the
+stale-armed second charge loses, P2 holds), and the window gate
+and ring booking (the standing during/ring theorems'
+contrapositives, anchored by totality controls — the ablation
+removes a branch the contract promises, v9's
+invisible-enforcement class's mirror).
+
+**The calibration, run before any verdict was believed** (the
+gigi discipline): both negative controls refuted in ~0.2 s with
+concrete kani counterexamples — the control's claim flipped
+("the gated belt stamps the racing remnant", FALSE) and exhibit
+A1's claim flipped ("the ungated form preserves P4", FALSE).
+The harnesses bind to reachable states; the lower bound is a
+checked falsification, never an existence claim.
+
+**The trade, stated at both ends**: the two-word belt's marginal
+cost over any one-word form is one volatile read plus one CAS
+site (the Z18/Z19 pins' own numbers — not re-measured); the
+exhibits show what removing them buys (the racing-remnant class,
+back); and the quiet belt (Z17 rung 4) stands as the certificate
+that the window cannot be closed COMPLETELY at any instruction
+cost on this ISA without paying the live lane's measured
+throughput price. Smaller is impossible; complete is
+unshippable; the shipped form is the priced optimum between them.
+**Why never-done**: no limiter in this class has ever published
+a matching lower bound — correctness claims are prose, and none
+is enforced against the design space. **The honest boundary**:
+the theorem is over the EXPRESSIBLE class (the one-word family,
+the six shipped layers), not over all conceivable protocols —
+a three-word form, a different ISA, or a scheduler change is
+outside the claim, and the upper bounds' homes stay the standing
+theorems (Z17, Z12/Z15) — the tightness claim is the PAIR, and
+the pairing is the boundary. The full record — the shape, the
+six-layer table, both calibrations — lives in
+[docs/research/NIGHT_Z20_TIGHTNESS_THEOREM.md](research/NIGHT_Z20_TIGHTNESS_THEOREM.md);
+the committed record is
+[verifier-theorem-ledger.json](../scripts/supermassive/verifier-theorem-ledger.json),
+kept in lockstep with the tree by
+[verifier-theorem-gate.py](../scripts/supermassive/verifier-theorem-gate.py)
+(a harness renamed, an exhibit dropped, a layer row removed, or
+a workflow listing deleted fails the supermassive battery).
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,
