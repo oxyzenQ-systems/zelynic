@@ -2057,7 +2057,9 @@ falsification on display, its first close falsified by its own
 gates and re-shaped the same day, and its final shape landed as
 the kernel's own bytes with the residual named — the prebuilt
 lane re-pinned behind every byte change. Competitors cannot copy
-that claim without building the proof culture first.
+that claim without building the proof culture first. (The
+memory-ordering tier's SOURCE half is checked since night-frontier
+Z19 — see below; the composition proof itself remains open.)
 
 ## night-frontier-Z18 — the atomicity-window census (D18): the RMW population of the shipped bytes, pinned
 
@@ -2120,10 +2122,73 @@ the bytes CARRY (the single-instruction atomicity the ISA
 guarantees), not the scheduling semantics between them — that
 tier is the interleaving theorem's, over the same primitives
 these are the compiled forms of; the two-word atomicity floor
-and the unchecked memory-ordering tier remain named, unclaimed.
+remains named, unclaimed, and the memory-ordering tier's source
+half is the next rung's ground (night-frontier-Z19 below).
 The full record — the decoder validation, the pinned counts,
 the negative tests — lives in
 [docs/research/NIGHT_Z18_ATOMICITY_CENSUS.md](research/NIGHT_Z18_ATOMICITY_CENSUS.md).
+
+## night-frontier-Z19 — the ordering-tier census (D19): the source's Ordering discipline, pinned
+
+D17 named the boundary ("the memory-ordering tier is unchecked")
+and D18 pinned the object half one tier down, repeating the same
+sentence at its own edge. What no instrument pinned was the
+ORDERING tier itself: the `Ordering::` arguments every RMW call
+site in `ebpf/src/` carries — the strongest memory-ordering
+discipline each site is allowed to claim. A regression that
+lowered one window-ownership CAS from `AcqRel/Acquire` to
+`Relaxed/Relaxed` (one copy-paste away: the seed clamp already
+spells it) would pass every gate D17/D18 built — the object
+census counts methods, not orderings; the theorem holds over a
+model whose premise the source no longer satisfies — and land
+silent. This rung closes that seam at the tier where it lives:
+the source.
+
+The instrument
+([scripts/supermassive/verifier-ordering-census.py](../scripts/supermassive/verifier-ordering-census.py))
+is a raw source walk — no kernel, no ELF, no dependencies —
+pinning two things against
+[verifier-ordering-shape.json](../scripts/supermassive/verifier-ordering-shape.json):
+every RMW site's (file, line, method, ordering signature) — 34
+sites today, the six `AcqRel/Acquire` CAS pairs (window
+ownership, sufficiency-verified deduction, the exported
+tokens/stamp primitives, the debt charge, the ring stamp) being
+the synchronizing family whose success establishes the
+happens-before edge the protocol's correctness rides (x86-64 TSO:
+the JIT lowers every BPF_ATOMIC to a lock-prefixed instruction —
+a full fence, so the handoff is ordered as written) — and the
+volatile population per file (50 forms: the READ_ONCE/WRITE_ONCE
+discipline, the load/store half's whole footprint, definitions
+with uses). A reconciliation law then marries the two tiers: the
+source's method families must descend to D18's object pin
+(cmpxchg/atomic_add+fetch_add/xchg), so neither tier can drift
+while the other holds — the source and the bytes meet at a
+number.
+
+The anti-gimmick record, run before the gate landed: seven
+negative tests, each red as designed — an ordering lowered on a
+real site (exit 1 with both signatures named), a site removed, a
+new RMW site in an otherwise-empty file, a missing file (exit 2),
+a ghost pin row, a volatile form demoted to a plain deref, and
+the comment-stripper trap the first negative run exposed
+(`A/**` prose inside a `//` comment opening a phantom block
+comment that blanked the rest of the file — the instrument had a
+hole exactly where no test was looking; the stripper now consumes
+line comments first and the counts were re-verified against
+grep ground truth before the pin landed).
+
+**Why never-done**: the ordering tier is stated in prose and
+trusted to the compiler everywhere else — no tool in this class
+pins the memory-ordering discipline of its datapath source
+per-site, and none binds the source tier to the object tier at a
+number. **The honest boundary**: the census pins the premise, not
+the theorem — the JIT-image tier (the disassembly walk proving
+the lock prefixes per release) is a named future rung, not built
+because the shipped envelopes are x86-64-only today; the
+machine-checked happens-before composition remains D17's model
+tier, open as it stood. The full record — the happens-before
+argument, the pinned shape, the seven negatives — lives in
+[docs/research/NIGHT_Z19_ORDERING_CENSUS.md](research/NIGHT_Z19_ORDERING_CENSUS.md).
 
 ## The Quota Saver — the Workload-Conditional Claim
 

@@ -1,0 +1,318 @@
+{
+ "files": {
+  "cake_flow.rs": {
+   "rmw_sites": [],
+   "volatile_sites": 2
+  },
+  "drr_flow.rs": {
+   "rmw_sites": [
+    {
+     "line": 140,
+     "method": "compare_exchange",
+     "orderings": [
+      "Relaxed",
+      "Relaxed"
+     ]
+    }
+   ],
+   "volatile_sites": 3
+  },
+  "ecn.rs": {
+   "rmw_sites": [
+    {
+     "line": 124,
+     "method": "compare_exchange",
+     "orderings": [
+      "AcqRel",
+      "Acquire"
+     ]
+    }
+   ],
+   "volatile_sites": 1
+  },
+  "enforce.rs": {
+   "rmw_sites": [],
+   "volatile_sites": 2
+  },
+  "enforce_helpers.rs": {
+   "rmw_sites": [
+    {
+     "line": 497,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 503,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 523,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 528,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    }
+   ],
+   "volatile_sites": 0
+  },
+  "hist.rs": {
+   "rmw_sites": [],
+   "volatile_sites": 10
+  },
+  "math.rs": {
+   "rmw_sites": [
+    {
+     "line": 355,
+     "method": "compare_exchange",
+     "orderings": [
+      "Relaxed",
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 399,
+     "method": "compare_exchange",
+     "orderings": [
+      "AcqRel",
+      "Acquire"
+     ]
+    },
+    {
+     "line": 414,
+     "method": "fetch_add",
+     "orderings": [
+      "AcqRel"
+     ]
+    },
+    {
+     "line": 418,
+     "method": "compare_exchange",
+     "orderings": [
+      "Relaxed",
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 439,
+     "method": "compare_exchange",
+     "orderings": [
+      "Relaxed",
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 539,
+     "method": "compare_exchange",
+     "orderings": [
+      "AcqRel",
+      "Acquire"
+     ]
+    }
+   ],
+   "volatile_sites": 11
+  },
+  "math_atomics.rs": {
+   "rmw_sites": [
+    {
+     "line": 44,
+     "method": "compare_exchange",
+     "orderings": [
+      "AcqRel",
+      "Acquire"
+     ]
+    },
+    {
+     "line": 56,
+     "method": "fetch_add",
+     "orderings": [
+      "AcqRel"
+     ]
+    },
+    {
+     "line": 68,
+     "method": "compare_exchange",
+     "orderings": [
+      "AcqRel",
+      "Acquire"
+     ]
+    },
+    {
+     "line": 107,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 108,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 110,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 111,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 169,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 170,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 171,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 172,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 173,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 174,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 175,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    }
+   ],
+   "volatile_sites": 3
+  },
+  "pace_flow.rs": {
+   "rmw_sites": [],
+   "volatile_sites": 6
+  },
+  "quic_flow.rs": {
+   "rmw_sites": [
+    {
+     "line": 190,
+     "method": "compare_exchange",
+     "orderings": [
+      "Relaxed",
+      "Relaxed"
+     ]
+    }
+   ],
+   "volatile_sites": 1
+  },
+  "rate_ring.rs": {
+   "rmw_sites": [
+    {
+     "line": 160,
+     "method": "fetch_add",
+     "orderings": [
+      "AcqRel"
+     ]
+    },
+    {
+     "line": 169,
+     "method": "compare_exchange",
+     "orderings": [
+      "AcqRel",
+      "Acquire"
+     ]
+    },
+    {
+     "line": 175,
+     "method": "swap",
+     "orderings": [
+      "AcqRel"
+     ]
+    },
+    {
+     "line": 180,
+     "method": "fetch_add",
+     "orderings": [
+      "AcqRel"
+     ]
+    }
+   ],
+   "volatile_sites": 3
+  },
+  "recwn_flow.rs": {
+   "rmw_sites": [],
+   "volatile_sites": 9
+  },
+  "socket_flow.rs": {
+   "rmw_sites": [],
+   "volatile_sites": 5
+  },
+  "stats.rs": {
+   "rmw_sites": [
+    {
+     "line": 109,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 110,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    },
+    {
+     "line": 118,
+     "method": "fetch_add",
+     "orderings": [
+      "Relaxed"
+     ]
+    }
+   ],
+   "volatile_sites": 0
+  }
+ },
+ "schema": 1
+}

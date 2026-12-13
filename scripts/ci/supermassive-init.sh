@@ -578,6 +578,33 @@ verifier | all)
 	else
 		note "atomic shape - RMW population pinned (night-frontier-Z18)" FAIL
 	fi
+	# night-frontier-Z19: the ordering-tier shape gate - the
+	# Ordering:: discipline every RMW call site in ebpf/src/
+	# carries (the six AcqRel/Acquire CAS pairs that establish the
+	# happens-before edges the protocol's correctness rides, the
+	# Relaxed counters whose correctness is D17's model tier
+	# arithmetic) plus the READ_ONCE/WRITE_ONCE volatile
+	# population per file is pinned in
+	# scripts/supermassive/verifier-ordering-shape.json and
+	# asserted against the repo snapshot's source: a quietly
+	# lowered window-ownership CAS (AcqRel -> Relaxed - the
+	# exact one-copy-paste regression the object census cannot
+	# see, a cmpxchg being a cmpxchg whatever ordering produced
+	# it) or a volatile form demoted to a plain deref fails the
+	# battery before the drift can ride a release out. The
+	# reconciliation law then binds the source's method families
+	# to the Z18 object pin (cmpxchg / atomic_add+fetch_add / xchg)
+	# so the source tier and the object tier meet at a number and
+	# neither can drift while the other holds. Rootless by nature
+	# (a raw source walk, no kernel, no ELF), it rides the verifier
+	# battery so the ordering premise and the walk verdict share
+	# one lane.
+	if python3 scripts/supermassive/verifier-ordering-census.py \
+		--assert; then
+		note "ordering shape - source discipline pinned (night-frontier-Z19)" PASS
+	else
+		note "ordering shape - source discipline pinned (night-frontier-Z19)" FAIL
+	fi
 	;;
 esac
 
