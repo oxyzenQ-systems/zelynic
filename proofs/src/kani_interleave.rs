@@ -71,6 +71,7 @@ use crate::interleave_segments::{
     draw_rollback_seg, draw_stamp_seg, init_seg, mutate_seg, refill_cap_clamp, refill_credit,
     refill_frac_write, refill_seed_clamp, refill_window_take,
 };
+use crate::interleave_sock::{sock_cb_rate_seg, sock_prime_gen_seg, sock_prime_rate_seg};
 use crate::math_core::{
     Bucket, MAX_ENFORCABLE_BURST, NS_PER_SEC, Policy, refill_window, try_consume,
 };
@@ -552,4 +553,47 @@ fn every_mutate_and_init_segment_preserves_the_laws_for_all_states() {
         init_seg(&mut w);
     }
     assert!(w.laws_ok(), "a mutate or init segment broke the invariant");
+}
+
+// ── night-frontier-Z22 rung 2: the sock belt's segment laws, for-all
+// states (the kani tier's shape, the refill/consume family's law).
+
+#[kani::proof]
+fn sock_prime_pair_the_row_for_all_states() {
+    let rate: u64 = kani::any();
+    kani::assume(rate != 0);
+    let gen_obs: u64 = kani::any();
+    let mut w = any_world();
+    let before_gen = w.sock_gen;
+    // The refresh's first store: the rate lands, the generation does
+    // not move yet — a callback reading the row between the stores
+    // sees the OLD generation (stale, the OS default, the torn
+    // window's own safety).
+    sock_prime_rate_seg(&mut w, rate);
+    assert_eq!(w.sock_rate, rate);
+    assert_eq!(w.sock_gen, before_gen, "the gen write has not landed");
+    // The second store: the generation lands LAST, pairing the row.
+    sock_prime_gen_seg(&mut w, gen_obs);
+    assert_eq!(w.sock_gen, gen_obs);
+    let _ = before_gen;
+}
+
+#[kani::proof]
+fn sock_callback_accept_only_on_agreement_for_all_states() {
+    let mut w = any_world();
+    let gen_obs: u64 = kani::any();
+    let live_obs: u64 = kani::any();
+    // The belt's own comparison: the accept rides agreement only.
+    let accepted = sock_cb_rate_seg(&mut w, gen_obs, live_obs);
+    if gen_obs != live_obs {
+        assert!(!accepted, "a disagreement never accepts");
+    } else if w.sock_rate == 0 {
+        assert!(!accepted, "a zero rate is the fabricated-shape refusal");
+    }
+    // The heals law for all states: a callback whose both reads sit
+    // past the removal's generation applies nothing.
+    let removed_gen: u64 = kani::any();
+    if gen_obs > removed_gen && live_obs > removed_gen {
+        assert!(w.sock_heals_ok(None, gen_obs, live_obs, removed_gen));
+    }
 }

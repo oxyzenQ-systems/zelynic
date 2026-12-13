@@ -86,11 +86,23 @@ fn random_verb(rng: &mut Rng, gated: bool) -> Verb {
             },
         },
         6 => Verb::Belt { gated },
-        _ => Verb::Mutate {
-            bump: 1 + rng.below(3),
-        },
+        // The sock belt family (night-frontier-Z22 rung 2): the prime
+        // spawns only while the policy stands (the removal — the
+        // mutate — stops the ingress re-priming; the spawn law lives
+        // here, the theorem tier holds regardless — a straggler
+        // writes the old generation, which reads stale). The row's
+        // rate: the schedule's own policy rate, one value (a policy
+        // change is a mutate).
+        7 => Verb::SockPrime { rate: SOCK_RATE },
+        _ => Verb::SockCallback,
     }
 }
+
+/// The sampled schedule's own policy rate: ONE value (a policy
+/// change is a generation bump, not a rate rewrite — the model's
+/// honest reduction; the pairing law's `rate == self.sock_rate`
+/// rides it).
+pub const SOCK_RATE: u64 = 12_500_000;
 
 /// Run one random two-actor schedule: two verb slots, an
 /// adversarial bit stream advancing one actor one micro-step at a
@@ -123,6 +135,12 @@ fn run_schedule(seed: u64, gated: bool) -> (usize, usize) {
     let mut slots: [Option<Actor>; 2] = [None, None];
     let mut violations = 0;
     let mut steps = 0;
+    // The sock belt's schedule state (night-frontier-Z22 rung 2):
+    // the removal's post-bump generation (None while the policy
+    // stands) and the last completed callback's outcome, the laws
+    // hard-asserted on every completion.
+    let mut removed_gen: Option<u64> = None;
+    let mut removed_seen = false;
     while steps < 48 {
         // Fill an empty slot (or run Init first when unborn).
         let pick = rng.below(2) as usize;
@@ -130,14 +148,54 @@ fn run_schedule(seed: u64, gated: bool) -> (usize, usize) {
             if !w.born && rng.below(4) == 0 {
                 slots[pick] = Some(Actor::new(Verb::Init));
             } else {
-                slots[pick] = Some(Actor::new(random_verb(&mut rng, gated)));
+                let verb = if removed_seen {
+                    // The removal's spawn law: no SockPrime after the
+                    // mutate (the ingress stops re-priming).
+                    loop {
+                        let v = random_verb(&mut rng, gated);
+                        if !matches!(v, Verb::SockPrime { .. }) {
+                            break v;
+                        }
+                    }
+                } else {
+                    random_verb(&mut rng, gated)
+                };
+                slots[pick] = Some(Actor::new(verb));
             }
         }
         let who = rng.below(2) as usize;
         if let Some(actor) = slots[who].as_mut() {
+            let was_sock_callback = matches!(actor.verb, Verb::SockCallback);
             actor.advance(&mut w);
             steps += 1;
             if actor.is_done() {
+                if was_sock_callback {
+                    let (gen_obs, live_obs, applied) = actor.sock_outcome();
+                    assert!(
+                        w.sock_pairing_ok(applied, gen_obs, live_obs),
+                        "sock pairing law broken at step {} (seed {}):                          applied={:?} gen_obs={} live_obs={} row=({},{})",
+                        steps,
+                        seed,
+                        applied,
+                        gen_obs,
+                        live_obs,
+                        w.sock_rate,
+                        w.sock_gen,
+                    );
+                    if let Some(rg) = removed_gen {
+                        assert!(
+                            w.sock_heals_ok(applied, gen_obs, live_obs, rg),
+                            "sock heals law broken at step {} (seed {}):                              a post-removal callback applied {:?}",
+                            steps,
+                            seed,
+                            applied,
+                        );
+                    }
+                }
+                if matches!(actor.verb, Verb::Mutate { .. }) && removed_gen.is_none() {
+                    removed_gen = Some(w.g_live);
+                    removed_seen = true;
+                }
                 slots[who] = None;
             }
         }

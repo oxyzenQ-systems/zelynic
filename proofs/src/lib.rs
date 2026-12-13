@@ -70,6 +70,7 @@ mod interleave_actors;
 mod interleave_model;
 #[path = "interleave_segments.rs"]
 mod interleave_segments;
+mod interleave_sock;
 
 #[cfg(kani)]
 #[path = "kani_interleave.rs"]

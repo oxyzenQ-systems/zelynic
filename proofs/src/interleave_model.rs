@@ -135,6 +135,13 @@ pub fn word_write(word: &mut u64, v: u64) {
 pub struct World {
     pub pool: Bucket,
     pub leaf: Bucket,
+    /// The sock_ops hint row (night-frontier-Z22 rung 2): the RECWN/
+    /// pace lane's (rate, generation) pair riding the kernel's own
+    /// socket storage. Genesis row: gen 0 = the never-primed row (a
+    /// fresh socket's callback reads gen 0 != any live generation —
+    /// the OS default, the honest absence).
+    pub sock_rate: u64,
+    pub sock_gen: u64,
     /// The budget's ECN debt word, in a Bucket view (the tokens
     /// field IS the word; the CAS rides math's own tokens_cas).
     pub debt: Bucket,
@@ -183,6 +190,52 @@ impl World {
 }
 
 impl World {
+    /// The sock belt's pairing law (night-frontier-Z22 rung 2): a
+    /// callback that ACCEPTED the row (its own two generation reads
+    /// agreed) applied a rate that belongs to the generation it
+    /// accepted. The model's honest shape: every prime writes the
+    /// rate for the generation it observed, and the seq-lock write
+    /// order (rate first, gen last) pairs them — so an accepted read
+    /// of (row.gen == live) can only pair with the current
+    /// generation's rate (the rate word is the current generation's
+    /// own, or the pre-removal straggler's — which carries the OLD
+    /// generation, reading stale). `applied` is the rate the
+    /// callback took; `false` means the OS default (never a rate).
+    pub fn sock_pairing_ok(&self, applied: Option<u64>, gen_obs: u64, live_obs: u64) -> bool {
+        match applied {
+            None => true, // the OS default: nothing to pair
+            Some(rate) => {
+                gen_obs == live_obs
+                    && rate != 0
+                    && rate == self.sock_rate
+                    && self.sock_gen == gen_obs
+            }
+        }
+    }
+
+    /// The sock belt's heals law: a callback whose BOTH generation
+    /// observations landed after the removal's bump (gen_obs and
+    /// live_obs both past `removed_gen`) applies the OS default —
+    /// the removed policy's rate is unreachable for it. The
+    /// in-flight class (either observation predates the bump) is the
+    /// honest pre-removal semantics the belt's own doc names, not a
+    /// violation.
+    pub fn sock_heals_ok(
+        &self,
+        applied: Option<u64>,
+        gen_obs: u64,
+        live_obs: u64,
+        removed_gen: u64,
+    ) -> bool {
+        if gen_obs > removed_gen && live_obs > removed_gen {
+            applied.is_none()
+        } else {
+            true
+        }
+    }
+}
+
+impl World {
     /// A genesis world over arbitrary (hostile) kernel-visible
     /// state, with the shadows initialized coherently: the ledger
     /// anchors at the observed stock, the taint splits the leaf by
@@ -223,6 +276,8 @@ impl World {
             pool,
             leaf,
             debt: debt_bucket,
+            sock_rate: 0,
+            sock_gen: 0,
             g_live,
             born,
             dead,
