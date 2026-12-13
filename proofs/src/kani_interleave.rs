@@ -160,6 +160,11 @@ fn any_world() -> World {
         pool,
         leaf,
         debt: debt_bucket,
+        // The sock hint row (night-frontier-Z22 rung 2): symbolic —
+        // the harness tier's hostile genesis (a row primed under any
+        // generation, carrying any rate).
+        sock_rate: kani::any(),
+        sock_gen: kani::any(),
         g_live: kani::any(),
         born: kani::any(),
         dead,
