@@ -176,9 +176,10 @@ fi
 # ── the egress (NIGHT-approved-1's contract, the same shape the ───────
 # supermassive battery carries): qemu's user-mode networking
 # attaches a virtio-net NIC with a deterministic static shape —
-# guest 10.0.2.15/24, gateway 10.0.2.2, DNS 10.0.2.3. The bus layer
-# is built into every kernel this guest boots; the 6.6 floor's
-# virtio_net is a MODULE staged by the rootfs assembly (the
+# guest 10.0.2.15/24, gateway 10.0.2.2, DNS 10.0.2.3. The floor's
+# whole virtio stack can be MODULES (Alpine's 6.6 builds the
+# transport too; Ubuntu kernels build the bus in), so every
+# insmod-able layer is staged by the rootfs assembly (the
 # three-module insmod chain: failover, net_failover, virtio_net —
 # run 37520041688's lesson). The depth suites themselves run on
 # loopback; the egress keeps the informational probes (the update

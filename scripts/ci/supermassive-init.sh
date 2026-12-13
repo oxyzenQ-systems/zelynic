@@ -193,30 +193,30 @@ fi
 # with a deterministic static shape: guest 10.0.2.15/24, gateway
 # 10.0.2.2, DNS 10.0.2.3 — no DHCP, no bridge, the runner's own
 # egress NAT'd behind it. The bus layer (virtio, virtio_pci) is
-# built into every kernel this guest boots; the 6.6 floor's
-# virtio_net is a MODULE, staged by the rootfs assembly from the
-# kernel's own modules deb (vermagic exact by construction) as a
-# THREE-module chain — failover.ko under net/core owns the very
-# symbols net_failover.ko imports (run 37520041688's lesson: the
-# pair without the core leaf fails every insmod with Unknown
-# symbol), so the insmods walk bottom-up: failover, net_failover,
-# virtio_net — and tolerate the built-in heads, where no files
-# exist and eth0 is born attached. The bring-up is outcome-judged:
-# eth0 exists, is up, carries the default route, and the resolver
-# points at SLIRP's DNS — everything past this row (the endpoint
-# chain, the bands, the honest SKIPs) belongs to v1's own
-# reachability probe, which waited for exactly this day.
+# built into every kernel this guest boots — FALSE since the floor
+# moved to Alpine's linux-lts 6.6 (night-before-newyear-1): Alpine
+# builds the whole virtio stack as MODULES (the transport pair too,
+# the kernel-matrix legs' lesson), so the chain must walk the
+# dependency order e2e-init.sh proved on the same kernel: the
+# transport (virtio_ring, virtio, the virtio_pci halves, virtio_pci)
+# before the driver trio (failover.ko under net/core owns the very
+# symbols net_failover.ko imports — run 37520041688's lesson), and
+# tolerate the built-in heads, where no files exist and eth0 is born
+# attached. The bring-up is outcome-judged: eth0 exists, is up,
+# carries the default route, and the resolver points at SLIRP's DNS
+# — everything past this row (the endpoint chain, the bands, the
+# honest SKIPs) belongs to v1's own reachability probe, which
+# waited for exactly this day.
 KVER=$(uname -r)
 KMOD="/lib/modules/$KVER/kernel"
-if [ -f "$KMOD/net/core/failover.ko" ]; then
-	insmod "$KMOD/net/core/failover.ko" 2>/dev/null || true
-fi
-if [ -f "$KMOD/drivers/net/net_failover.ko" ]; then
-	insmod "$KMOD/drivers/net/net_failover.ko" 2>/dev/null || true
-fi
-if [ -f "$KMOD/drivers/net/virtio_net.ko" ]; then
-	insmod "$KMOD/drivers/net/virtio_net.ko" 2>/dev/null || true
-fi
+for mod in drivers/virtio/virtio_ring drivers/virtio/virtio \
+	drivers/virtio/virtio_pci_legacy_dev drivers/virtio/virtio_pci_modern_dev \
+	drivers/virtio/virtio_pci net/core/failover drivers/net/net_failover \
+	drivers/net/virtio_net; do
+	f="$KMOD/$mod.ko"
+	[ -f "$f" ] || continue
+	insmod "$f" 2>/dev/null || true
+done
 if [ -e /sys/class/net/eth0 ] &&
 	ip link set eth0 up &&
 	ip addr add 10.0.2.15/24 dev eth0 &&
