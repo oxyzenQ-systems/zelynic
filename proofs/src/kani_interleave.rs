@@ -71,7 +71,6 @@ use crate::interleave_segments::{
     draw_rollback_seg, draw_stamp_seg, init_seg, mutate_seg, refill_cap_clamp, refill_credit,
     refill_frac_write, refill_seed_clamp, refill_window_take,
 };
-use crate::interleave_sock::{sock_cb_rate_seg, sock_prime_gen_seg, sock_prime_rate_seg};
 use crate::math_core::{
     Bucket, MAX_ENFORCABLE_BURST, NS_PER_SEC, Policy, refill_window, try_consume,
 };
