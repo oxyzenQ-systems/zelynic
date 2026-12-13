@@ -23,10 +23,9 @@
 
 use crate::interleave_model::{Target, World};
 use crate::interleave_segments::{
-    belt_stamp_gated_seg, belt_stamp_ungated_seg, belt_zero_seg, consume_seg, debt_charge_seg,
-    debt_pay_forgive_seg, debt_pay_tokens_seg, draw_leaf_credit_seg, draw_pool_take_seg,
-    draw_rollback_seg, draw_stamp_seg, init_seg, mutate_seg, refill_cap_clamp, refill_credit,
-    refill_frac_write, refill_seed_clamp, refill_window_take,
+    belt_stamp_gated_seg, belt_stamp_ungated_seg, belt_zero_seg, consume_seg, draw_leaf_credit_seg,
+    draw_pool_take_seg, draw_rollback_seg, draw_stamp_seg, init_seg, mutate_seg, refill_cap_clamp,
+    refill_credit, refill_frac_write, refill_seed_clamp, refill_window_take,
 };
 use crate::math_core::{Policy, gen_stamp_read, tokens_read};
 
@@ -118,13 +117,13 @@ pub struct Actor {
     cap_branch: bool,
     new_frac: u64,
     over_obs: u64,
-    observed: u64,
+    pub(crate) observed: u64,
     stale_obs: u64,
     zeroed: bool,
     pub(crate) gen_obs: u64,
     pub(crate) outstanding: u64,
-    pay: u64,
-    fresh_obs: u64,
+    pub(crate) pay: u64,
+    pub(crate) fresh_obs: u64,
     draw_d: u64,
     pub(crate) sock_gen_obs: u64,
     pub(crate) sock_live_obs: u64,
@@ -458,113 +457,6 @@ impl Actor {
             }
             _ => {
                 self.verdict = false;
-                self.done = true;
-            }
-        }
-        self.done
-    }
-
-    // ── debt_charge's program order (two written-out attempts) ───
-    fn advance_charge(&mut self, w: &mut World, pkt_len: u32) -> bool {
-        match self.pc {
-            0 => {
-                self.observed = w.debt.tokens;
-                self.pc = 1;
-            }
-            1 => {
-                if debt_charge_seg(w, pkt_len, self.observed) {
-                    self.verdict = true;
-                    self.done = true;
-                    return true;
-                }
-                self.pc = 2;
-            }
-            2 => {
-                self.observed = w.debt.tokens;
-                self.pc = 3;
-            }
-            3 => {
-                debt_charge_seg(w, pkt_len, self.observed);
-                self.verdict = false;
-                self.done = true;
-            }
-            _ => {
-                self.verdict = false;
-                self.done = true;
-            }
-        }
-        self.done
-    }
-
-    // ── debt_pay's program order (the over-pay window exposed) ───
-    fn advance_pay(&mut self, w: &mut World, target: Target) -> bool {
-        match self.pc {
-            0 => {
-                self.outstanding = w.debt.tokens;
-                self.pc = if self.outstanding == 0 { 9 } else { 1 };
-            }
-            1 => {
-                self.observed = match target {
-                    crate::interleave_model::Target::Pool => tokens_read(&w.pool),
-                    crate::interleave_model::Target::Leaf => {
-                        if w.born {
-                            tokens_read(&w.leaf)
-                        } else {
-                            self.pc = 9;
-                            return self.done;
-                        }
-                    }
-                };
-                self.pc = 2;
-            }
-            2 => match debt_pay_tokens_seg(w, target, self.outstanding, self.observed) {
-                Some(p) => {
-                    self.pay = p;
-                    self.pc = 4;
-                }
-                None => self.pc = 5,
-            },
-            4 => {
-                self.fresh_obs = w.debt.tokens;
-                self.pc = 3;
-            }
-            3 => {
-                debt_pay_forgive_seg(w, self.pay, self.fresh_obs);
-                self.pc = 9;
-            }
-            5 => {
-                self.observed = match target {
-                    crate::interleave_model::Target::Pool => tokens_read(&w.pool),
-                    crate::interleave_model::Target::Leaf => {
-                        if w.born {
-                            tokens_read(&w.leaf)
-                        } else {
-                            self.pc = 9;
-                            return self.done;
-                        }
-                    }
-                };
-                self.pc = 6;
-            }
-            6 => match debt_pay_tokens_seg(w, target, self.outstanding, self.observed) {
-                Some(p) => {
-                    self.pay = p;
-                    self.pc = 7;
-                }
-                None => self.pc = 9,
-            },
-            7 => {
-                self.fresh_obs = w.debt.tokens;
-                self.pc = 8;
-            }
-            8 => {
-                debt_pay_forgive_seg(w, self.pay, self.fresh_obs);
-                self.pc = 9;
-            }
-            9 => {
-                self.done = true;
-            }
-            _ => {
                 self.done = true;
             }
         }

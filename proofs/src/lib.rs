@@ -66,6 +66,7 @@ mod ecn_core;
 // full coroutine-shaped schedules against the invariant.
 #[path = "interleave_actors.rs"]
 mod interleave_actors;
+mod interleave_debt_actors;
 #[path = "interleave_model.rs"]
 mod interleave_model;
 #[path = "interleave_segments.rs"]
