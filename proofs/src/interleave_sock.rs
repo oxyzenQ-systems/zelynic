@@ -65,3 +65,88 @@ pub fn sock_cb_live_seg(w: &mut World) -> u64 {
 pub fn sock_cb_rate_seg(w: &mut World, gen_obs: u64, live_obs: u64) -> bool {
     gen_obs == live_obs && w.sock_rate != 0
 }
+
+// ── the sock belt's ACTOR half (night-frontier-Z22 rung 2) — the
+// micro-step program order split beside the segments (the sibling-
+// split lineage, the 600-line LOC law): the impl rides the same
+// crate, the two observation locals are pub(crate) for exactly this
+// sibling's access.
+
+impl crate::interleave_actors::Actor {
+    /// The sock callback's outcome (night-frontier-Z22 rung 2): the
+    /// two generation observations and the applied rate (None = the
+    /// OS default — the honest absence, never a zero rate).
+    pub fn sock_outcome(&self) -> (u64, u64, Option<u64>) {
+        (
+            self.sock_gen_obs,
+            self.sock_live_obs,
+            if self.verdict && self.outstanding != 0 {
+                Some(self.outstanding)
+            } else {
+                None
+            },
+        )
+    }
+    pub(crate) fn advance_sock_prime(&mut self, w: &mut World, rate: u64) -> bool {
+        match self.pc {
+            0 => {
+                // The prime's own generation observation (the gen_now
+                // read) — its own micro-step, the staleness scheduled.
+                self.gen_obs = w.g_live;
+                self.pc = 1;
+            }
+            1 => {
+                // The refresh's first store: the rate lands.
+                sock_prime_rate_seg(w, rate);
+                self.pc = 2;
+            }
+            2 => {
+                // The refresh's second store: the generation lands
+                // LAST — the seq-lock write order's whole point. The
+                // row now pairs (rate, gen_obs); a callback whose
+                // reads see this gen pairs with this rate.
+                sock_prime_gen_seg(w, self.gen_obs);
+                self.done = true;
+            }
+            _ => self.done = true,
+        }
+        self.done
+    }
+
+    pub(crate) fn advance_sock_callback(&mut self, w: &mut World) -> bool {
+        match self.pc {
+            0 => {
+                // The row's generation read, volatile.
+                self.sock_gen_obs = sock_cb_gen_seg(w);
+                self.pc = 1;
+            }
+            1 => {
+                // The live generation read, volatile.
+                self.sock_live_obs = sock_cb_live_seg(w);
+                self.pc = 2;
+            }
+            2 => {
+                // The belt's own accept: gen == live, else the OS
+                // default (the row answers nothing).
+                if self.sock_gen_obs != self.sock_live_obs {
+                    self.done = true;
+                    return true;
+                }
+                self.pc = 3;
+            }
+            3 => {
+                // The accepted row's rate read, volatile.
+                let rate = w.sock_rate;
+                let accepted = sock_cb_rate_seg(w, self.sock_gen_obs, self.sock_live_obs);
+                self.verdict = accepted;
+                // The pairing law's own record: the applied rate (the
+                // accepted row's word) — the theorem tier asserts the
+                // pairing and heals laws over the schedule's outcome.
+                self.outstanding = rate;
+                self.done = true;
+            }
+            _ => self.done = true,
+        }
+        self.done
+    }
+}

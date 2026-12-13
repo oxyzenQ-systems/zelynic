@@ -28,9 +28,6 @@ use crate::interleave_segments::{
     draw_rollback_seg, draw_stamp_seg, init_seg, mutate_seg, refill_cap_clamp, refill_credit,
     refill_frac_write, refill_seed_clamp, refill_window_take,
 };
-use crate::interleave_sock::{
-    sock_cb_gen_seg, sock_cb_live_seg, sock_cb_rate_seg, sock_prime_gen_seg, sock_prime_rate_seg,
-};
 use crate::math_core::{Policy, gen_stamp_read, tokens_read};
 
 /// The DRR fair-share epoch (drr.rs's window) — the failed draw's
@@ -45,9 +42,15 @@ pub const SHARE_EPOCH_NS: u64 = 100_000_000;
 #[derive(Clone, Copy)]
 pub enum Verb {
     /// The refill (refill_window over the pool).
-    Refill { pol: Policy, now: u64 },
+    Refill {
+        pol: Policy,
+        now: u64,
+    },
     /// The consume (try_consume over one bucket).
-    Consume { target: Target, want: u32 },
+    Consume {
+        target: Target,
+        want: u32,
+    },
     /// The draw's pure protocol core (try_draw without the
     /// map-shaped calls — the shaping words ride their documented
     /// slack class, never the token conservation).
@@ -59,10 +62,14 @@ pub enum Verb {
         now: u64,
     },
     /// The ECN debt charge (debt_charge over the debt word).
-    DebtCharge { pkt_len: u32 },
+    DebtCharge {
+        pkt_len: u32,
+    },
     /// The ECN debt pay (debt_pay over the budget bucket and the
     /// debt word).
-    DebtPay { target: Target },
+    DebtPay {
+        target: Target,
+    },
     /// The generation belt (drr_flow.rs's leaf belt and its
     /// cake_flow.rs flow twin); `gated` selects the stamp form —
     /// the gated form (the zeroed-verdict gate) is the SHIPPED
@@ -71,21 +78,24 @@ pub enum Verb {
     /// the model-side certificate), the ungated form the
     /// pre-patch bytes the finding falsified (the record the
     /// property tier keeps).
-    Belt { gated: bool },
+    Belt {
+        gated: bool,
+    },
     /// The policy mutation (the live generation bump).
-    Mutate { bump: u64 },
+    Mutate {
+        bump: u64,
+    },
     /// The NOEXIST init (the map layer's atomic insert).
     Init,
-    /// The sock hint row's prime (night-frontier-Z22 rung 2, the
-    /// recwn/pace belt's refresh path): the ingress-side rate+gen
-    /// rewrite, rate FIRST and generation LAST. The row's birth is
-    /// the helper's own atomicity (F_CREATE's init pair) — the torn
-    /// window exists only in this rewrite, which is what the
-    /// micro-steps model.
-    SockPrime { rate: u64 },
-    /// The sock_ops callback: read the row's generation, read the
-    /// live generation, accept on agreement, read the rate, apply.
-    /// The verdict is the applied rate (None = the OS default).
+    /// The sock hint belt's two actors (night-frontier-Z22 rung 2,
+    /// the recwn/pace generation belt): the refresh-path prime —
+    /// rate FIRST, generation LAST (the row's birth is the helper's
+    /// own F_CREATE atomicity, no torn window there) — and the
+    /// sock_ops callback (row.gen read, live-gen read, the belt's
+    /// accept, the rate read, the verdict; None = the OS default).
+    SockPrime {
+        rate: u64,
+    },
     SockCallback,
 }
 
@@ -97,8 +107,8 @@ pub enum Verb {
 #[derive(Clone)]
 pub struct Actor {
     pub verb: Verb,
-    pc: u8,
-    done: bool,
+    pub(crate) pc: u8,
+    pub(crate) done: bool,
     /// The verb's returned verdict (consume: allowed; draw: drew;
     /// charge: the charge landed).
     pub verdict: bool,
@@ -114,13 +124,13 @@ pub struct Actor {
     observed: u64,
     stale_obs: u64,
     zeroed: bool,
-    gen_obs: u64,
-    outstanding: u64,
+    pub(crate) gen_obs: u64,
+    pub(crate) outstanding: u64,
     pay: u64,
     fresh_obs: u64,
     draw_d: u64,
-    sock_gen_obs: u64,
-    sock_live_obs: u64,
+    pub(crate) sock_gen_obs: u64,
+    pub(crate) sock_live_obs: u64,
 }
 
 impl Actor {
@@ -155,21 +165,6 @@ impl Actor {
     /// Whether the verb instance has completed.
     pub fn is_done(&self) -> bool {
         self.done
-    }
-
-    /// The sock callback's outcome (night-frontier-Z22 rung 2): the
-    /// two generation observations and the applied rate (None = the
-    /// OS default — the honest absence, never a zero rate).
-    pub fn sock_outcome(&self) -> (u64, u64, Option<u64>) {
-        (
-            self.sock_gen_obs,
-            self.sock_live_obs,
-            if self.verdict && self.outstanding != 0 {
-                Some(self.outstanding)
-            } else {
-                None
-            },
-        )
     }
 
     /// Run to completion with NOTHING interleaved — the sequential
@@ -257,72 +252,6 @@ impl Actor {
             Verb::SockPrime { rate } => self.advance_sock_prime(w, rate),
             Verb::SockCallback => self.advance_sock_callback(w),
         }
-    }
-
-    // ── the sock hint belt's program order (night-frontier-Z22
-    // rung 2): the refresh path's rate-then-gen write pair; the
-    // callback's gen-read, live-read, accept, rate-read, apply ──
-    fn advance_sock_prime(&mut self, w: &mut World, rate: u64) -> bool {
-        match self.pc {
-            0 => {
-                // The prime's own generation observation (the gen_now
-                // read) — its own micro-step, the staleness scheduled.
-                self.gen_obs = w.g_live;
-                self.pc = 1;
-            }
-            1 => {
-                // The refresh's first store: the rate lands.
-                sock_prime_rate_seg(w, rate);
-                self.pc = 2;
-            }
-            2 => {
-                // The refresh's second store: the generation lands
-                // LAST — the seq-lock write order's whole point. The
-                // row now pairs (rate, gen_obs); a callback whose
-                // reads see this gen pairs with this rate.
-                sock_prime_gen_seg(w, self.gen_obs);
-                self.done = true;
-            }
-            _ => self.done = true,
-        }
-        true
-    }
-
-    fn advance_sock_callback(&mut self, w: &mut World) -> bool {
-        match self.pc {
-            0 => {
-                // The row's generation read, volatile.
-                self.sock_gen_obs = sock_cb_gen_seg(w);
-                self.pc = 1;
-            }
-            1 => {
-                // The live generation read, volatile.
-                self.sock_live_obs = sock_cb_live_seg(w);
-                self.pc = 2;
-            }
-            2 => {
-                // The belt's own accept: gen == live, else the OS
-                // default (the row answers nothing).
-                if self.sock_gen_obs != self.sock_live_obs {
-                    self.done = true;
-                    return true;
-                }
-                self.pc = 3;
-            }
-            3 => {
-                // The accepted row's rate read, volatile.
-                let rate = w.sock_rate;
-                let accepted = sock_cb_rate_seg(w, self.sock_gen_obs, self.sock_live_obs);
-                self.verdict = accepted;
-                // The pairing law's own record: the applied rate (the
-                // accepted row's word) — the theorem tier asserts the
-                // pairing and heals laws over the schedule's outcome.
-                self.outstanding = rate;
-                self.done = true;
-            }
-            _ => self.done = true,
-        }
-        true
     }
 
     // ── refill_window's program order ───────────────────────────
