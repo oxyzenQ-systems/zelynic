@@ -233,11 +233,16 @@ def run_probe(binary: str) -> int:
     release layout beside it when the lane ships one, else the checkout
     holds the pack; the probe resolves the same way the binary does."""
     exe_dir = Path(binary).resolve().parent
+    # The checkout root can BE the exe dir (the VM lanes install the
+    # binary at /opt/zelynic with the archive extracted there), so the
+    # walk checks EVERY level starting at exe_dir itself.
     candidates = [exe_dir / "proof-pack"]
     cur = exe_dir
-    while cur.parent != cur:
-        cur = cur.parent
+    while True:
         candidates.append(cur / "scripts" / "supermassive")
+        if cur.parent == cur:
+            break
+        cur = cur.parent
     pack_dir = next((c for c in candidates if c.is_dir() and (c / PACK_MEMBERS[0]).is_file()), None)
     if pack_dir is None:
         print(

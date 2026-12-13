@@ -75,14 +75,20 @@ pub(crate) fn canonical_pack_digest(members: &[(String, Vec<u8>)]) -> String {
 /// stops at the first parent that owns the pack, and `is_dir()`
 /// skips every non-owner level cheaply).
 pub(crate) fn candidate_pack_dirs(exe_dir: &Path) -> Vec<PathBuf> {
+    // The checkout root can BE the exe dir itself (the VM lanes install
+    // the binary at /opt/zelynic with the git archive extracted there),
+    // so the walk checks EVERY level starting at exe_dir, not just the
+    // parents - the first push's VM red taught this (the pack sat at
+    // exe_dir/scripts/supermassive and the resolver looked one level
+    // above it).
     let mut dirs = vec![exe_dir.join("proof-pack")];
     let mut cur = exe_dir.to_path_buf();
-    while let Some(parent) = cur.parent() {
-        dirs.push(parent.join("scripts").join("supermassive"));
-        if parent == parent.parent().unwrap_or(parent) {
-            break; // reached the filesystem root
+    loop {
+        dirs.push(cur.join("scripts").join("supermassive"));
+        match cur.parent() {
+            Some(p) if p != cur => cur = p.to_path_buf(),
+            _ => break,
         }
-        cur = parent.to_path_buf();
     }
     dirs
 }
