@@ -153,7 +153,22 @@
 ///     v34 row is 512 bytes and a v35 reader would map the 304-byte
 ///     extension onto nothing — the forced reload (once, re-apply
 ///     after upgrade) re-pins the full v35 map set.
-pub const SCHEMA_VERSION_EXPECTED: u32 = 35;
+/// v36 (night-frontier-Z22, the mirror): three additive per-CPU maps
+///     — self_cost_dl/ul (one 264-byte SelfCostRow per CPU per
+///     direction: 32 log2 buckets + the exact mass; the ee --depth
+///     machine-scope self_cost block beside bypass_audit and the
+///     status --print-json additive block fold the per-CPU rows,
+///     both null while no packet has sampled) and selfcost_scratch
+///     (the per-CPU tick + clock capture, datapath-internal). The
+///     recording rides the enforcement wrapper (the verdict path's
+///     one convergence point) with the start time in map memory —
+///     zero new registers ride the verdict lattice — and the record
+///     in the b2b callee shape. The existing rows are byte-identical
+///     to v35; the bump is REQUIRED, not polite: a pinned v35 object
+///     lacks the mirror maps entirely, and the version is the one
+///     gate distinguishing "no samples yet" from "no such lane"; the
+///     forced reload re-pins the full v36 map set.
+pub const SCHEMA_VERSION_EXPECTED: u32 = 36;
 
 #[cfg(test)]
 #[path = "../../../test/ebpf/limiter/schema_sync_pin_tests.rs"]

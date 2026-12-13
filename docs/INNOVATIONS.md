@@ -1380,8 +1380,9 @@ The verdict, three parts:
 1. The rung "ship program func_info (BTF-driven B2B dedup)" is NOT A RUNG
    ANYMORE: it is the load path's standing reality. The mirror's reopen
    condition is satisfied-today and retires as a condition (the mirror
-   stays deferred — its remaining conditions, the walk-cost ceiling and
-   the in-process observer surface, are untouched).
+   landed at night-frontier-Z22 once the remaining walk-cost condition
+   measured open — the Z14 callee rung — and the owner called it; the
+   callee-once shape this census mapped is the landing's own spine).
 2. The Z9 verifier budget ledger's armed numbers (enforce_dl 666635 /
    enforce_ul 706129, the night-frontier-Z12 raise, supermassive run
    45001505055) are measured ON THIS load path — they already carry
@@ -1655,10 +1656,10 @@ ceiling" — is satisfied by measurement as of this depth (the
 ledger's own ruler: enforce_dl/ul at 141893/133020 leave the
 walk under a fifth of the armed budgets, where the 32-branch
 ladder's census refusal once measured "Processed 1000001 insn"
-against a 666K base). The mirror itself stays deferred — its
-other conditions (the in-process observer surface) stand
-untouched — but the ceiling it names is no longer the wall it
-was; the deferred entry below carries the pointer.
+against a 666K base). That measurement is what made the landing
+possible: the mirror LANDED at night-frontier-Z22 (the owner's
+call) with every shape lesson the refusals taught, and the tail's
+own walk price is the ledger's next row to name (the growth law).
 
 **Why never-done**: no per-app bandwidth limiter in this class
 ships its verdict path as priced bpf2bpf callees — and none
@@ -2340,6 +2341,81 @@ I carry is the evidence those lanes certified". The full record — the
 canonical law, the resolution order, the tarball amendment — lives in
 [docs/research/NIGHT_Z21_PROOF_CARRYING_RELEASE.md](research/NIGHT_Z21_PROOF_CARRYING_RELEASE.md).
 
+## night-frontier-Z22 — the mirror lands (the owner's call): the datapath publishes its own per-packet tax
+
+The ask is the estate's oldest deferred rung (night-frontier-Z6, the
+first entry below): **the enforcement's own verdict-path wall time,
+sampled by a 1-in-1024 per-CPU tick and published in the JSON
+surfaces that already exist** — the one number no other limiter in
+the class publishes. The live leg had refused three shapes, each its
+own signed lesson (the 32-branch log2 ladder against the 1M walk;
+the clz law still tipping a FULL 666K budget; the func_info premise
+resolved by the Z13/D11 census). Night-frontier-Z14 measured the
+walk room open (141893/133020 against the armed budgets). The owner
+called the reopen. This rung lands it — and every lesson from the
+refusals is a shape law in the landing, not a footnote.
+
+**The shape that dissolves the Z6-era wall.** The tail rides the
+enforcement WRAPPER (bin/limiter.rs enforce_dl/enforce_ul) — the one
+convergence point of the verdict path: every one of try_enforce's
+thirteen verdict exits (allow, drop, ECN mark alike) flows through
+the single call, so the sampled cost measures the WHOLE per-packet
+verdict, not a lane of it. The start time is captured at the entry
+ONLY on the sampled arm (a packet that does not sample pays one
+per-CPU map RMW, the NIGHT-lts-2 cheapest-op rule) and carried in
+MAP MEMORY — a per-CPU scratch slot, never a register. That is the
+load-bearing shape: a register (or stack slot) carried across the
+verdict lattice's thirteen exits multiplies the verifier's compared
+state — the exact wall the Z6-era census named when the clz tail
+tipped the 666K walk — while map memory rides outside the state
+lattice. The sampled record rides the b2b callee family's shape
+(`#[inline(never)]`, one walked copy for both programs, the Z14
+law), and the sampled check lives INSIDE the callee's own frame —
+the LLVM stack verdict during the landing's first local build
+("the BPF stack limit is exceeded" on the branch-in-caller shape)
+named the frame discipline that landed: the caller keeps every
+byte it owns for the verdict path. The clz bucket law (four
+instructions, the C77 fix), the branch-free record law, the row
+shape (264 bytes: 32 log2 buckets + the exact mass; sum(buckets)
+IS the count, the Z1 structural law; no min/max words, the bounds
+ride the buckets) — the preserved law file's laws, byte-identical,
+now production twins: the kernel half (ebpf/src/selfcost.rs) and
+the userspace mirror (src/ebpf/limiter/selfcost.rs), the pins
+compiling both (the preserved test-tree asset wired, its file
+retired).
+
+**The publication surface, exactly as designed (the Z6 audit's
+position).** Machine-scope: the enforcement cost is the MACHINE's
+verdict path, not one cgroup's — the folded per-CPU rows ride the
+depth document's tail beside bypass_audit (`ee --depth
+--print-json`, the `self_cost` key) and the status document's tail
+(`status --print-json`), one JSON shape, one writer, both surfaces,
+null while no packet has sampled (the honest absence, never
+zero-as-fact; the text surfaces carry the one-line machine read
+with the >= / < prefixes the bucket-bounded bounds owe). Schema
+v36 (the three additive per-CPU maps — self_cost_dl/ul published,
+selfcost_scratch datapath-internal, the hist_sample_tick
+contract): a pinned v35 object lacks the maps entirely, the
+forced reload re-pins the full v36 set.
+
+**The falsification gate stays the owner's own.** The tail's walk
+price is measured, never asserted: the Z9 verifier budget battery
+prices enforce_dl/enforce_ul on every push, the floor lane loads
+the objects on the 6.6 LTS kernel (the load-proof IS the floor's
+gate), and a budget raise names the number and the reason in the
+row's history (the growth law — the gems-1 precedents). The
+supermassive battery carries the anti-gimmick row: after the
+server stage's real policed traffic, the depth JSON's self_cost
+block MUST carry sampled data — sum(buckets) == samples, the mean
+the sum's own division, the bucket-bounded bounds bracketing it —
+null there is the JSON-shaped lie the row exists to catch.
+
+**Why never-done**: no per-app bandwidth limiter in this class
+publishes its own per-packet enforcement cost — measured by the
+datapath, sealed beside the certified proof pack (Z21), verified
+by the battery, pinned by the ledger. "Fast" stops being an
+adjective: it is an auditable fact the binary itself carries.
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,
@@ -2598,49 +2674,22 @@ that already exist, a minor bump, never a major.
   graduation is proposed, and the reopen stays the owner's call.)
 
 - **The mirror — zelynic publishing its own per-packet tax
-  (night-frontier-Z6).** The ask: the datapath's own verdict-path
-  wall time, sampled by a 1-in-1024 per-CPU tick and published in
-  the `ee --depth` JSON — the one number no other limiter in the
-  class publishes. The MECHANISM is proven and preserved whole:
-  the law file (row shape, the clz bucket law, the record law, the
-  fold, the bucket-bounded bounds) lives in the test tree with
-  every law rootless-pinned (selfcost_core.rs +
-  selfcost_core_tests.rs), ready to wire the day a live lane
-  exists. The live leg refused three shapes, each its own signed
-  lesson: the 32-branch log2 ladder exploded the verifier's
-  explored states against the six-layer verdict path's state space
-  ("BPF program is too large. Processed 1000001 insn"); the clz
-  law (four instructions) still tipped the walk — the enforcer's
-  budget is FULL, pre-existing, and any tail addition multiplies
-  the widest state set; and the B2B subprogram shape's dedup premise
-  is resolved by measurement (night-frontier-Z13, D11): the loader
-  today is aya, it ships program func_info on every load, and the
-  objects carry a live b2b shape (hist_record, the compiler's
-  memset) — the Z6-era "ships no func_info" premise no longer
-  describes the tree. The observer reframe measured
-  worse still: the observer's maps are session-scoped in-process
-  (the lazy camera pins nothing), so a one-shot depth read can
-  never see them — publishing them would need pins, which would
-  change the observer's session model. Deferred because the
-  estate's honesty law prices a lane that cannot be read live as a
-  gimmick. Reopens when: a walk-cost optimization frees the
-  enforcer's ceiling (now measurable: the Z9 verifier budget ledger
-  prices the estate's programs and gates their growth — and the Z13
-  census proves the b2b subprogram shape and the shipped func_info
-  such a lane would lean on already exist. UPDATE, night-frontier-Z14:
-  this condition's walk-cost half is now SATISFIED BY MEASUREMENT —
-  the callee rung collapsed the enforcer walks to 141893 / 133020
-  verified_insns on the 7.3-generation kernel, a fifth of the armed
-  budgets, where the mirror's census refusal once measured
-  "Processed 1000001 insn" against a 666K base; the walk room the
-  32-branch ladder lacked now exists. The mirror itself stays
-  deferred — the observer's in-process surface condition below is
-  untouched, and reopening is the owner's call), or the
-  monitor gains an in-process surface that reads its own live
-  observer handle. (The Z6-era loader condition — shipping program
-  func_info — measured as already-satisfied: aya 0.16 ships it on
-  every load; retired as a condition, not a blocker.)
-
+  (night-frontier-Z6) — LANDED at night-frontier-Z22.** The deferred
+  rung above closed every condition by measurement and then landed on
+  the owner's call: the walk room Z14 measured open, the b2b shape
+  and shipped func_info the Z13/D11 census proved (the observer's
+  in-process surface condition dissolved with the target — the
+  mirror rides the ENFORCER, whose maps are pinned estate-wide), and
+  the shape lessons from the three refusals landed as laws (the
+  wrapper's one convergence point, the scratch-slot clock capture
+  outside the verdict lattice, the b2b callee's own frame, the clz
+  bucket law, the branch-free record law). The full story, the
+  shape, and the falsification gate live in the night-frontier-Z22
+  section above; the ledger re-prices the walk on landing (the
+  growth law names the numbers), the battery's anti-gimmick row
+  proves the block on real traffic, and the JSON surfaces publish
+  what the datapath itself measured. Retired from the deferred list:
+  the ask that waited two depths for its walk room shipped in one.
 - **Bypass three-way reconciliation (night-frontier-Z8, D6 — the low
   rung).** The ask: cross the three instruments the tree already
   carries — the bypass.rs interface-delta shadow audit (scale 10),

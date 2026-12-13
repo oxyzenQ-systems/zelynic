@@ -297,7 +297,11 @@ fn test_schema_version_constant() {
     // grows IN PLACE — 512 → 816 bytes (the exact aggregates plus
     // the eight tail story slots, no new map) — the forced reload
     // re-pins the full v35 map set.
-    assert_eq!(SCHEMA_VERSION_EXPECTED, 35);
+    // v36 (night-frontier-Z22, the mirror): three ADDITIVE per-CPU
+    // maps (self_cost_dl/ul + selfcost_scratch), the LimiterStats
+    // row byte-identical to v35 — the forced reload re-pins the
+    // full v36 map set.
+    assert_eq!(SCHEMA_VERSION_EXPECTED, 36);
 }
 
 // ── night-spark-4, schema v26: the CE ledger's layout pins ─────────

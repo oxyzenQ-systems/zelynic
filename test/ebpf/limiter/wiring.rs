@@ -102,10 +102,13 @@ mod pace_tests;
 #[cfg(test)]
 #[path = "hist_tests.rs"]
 mod hist_tests;
-// night-frontier-Z6 (the mirror, DEFERRED-BY-VERDICT): the self-cost
-// law file lives in the test tree (selfcost_core.rs — the preserved
-// asset the live lane's kernel half will wire back), pinned
-// rootlessly by selfcost_core_tests.rs.
+// night-frontier-Z6 (the mirror) → night-frontier-Z22 (the wiring):
+// the preserved law file's laws live in production now — the kernel
+// twin (ebpf/src/selfcost.rs, the write-side half) and the userspace
+// mirror (src/ebpf/limiter/selfcost.rs, the read-side half) — and
+// the pins compile BOTH production copies (one inclusion per test
+// binary, the duplicate-mod law). The laws are byte-identical to the
+// test-tree asset they replaced.
 #[cfg(test)]
 #[path = "selfcost_core_tests.rs"]
 mod selfcost_core_tests;

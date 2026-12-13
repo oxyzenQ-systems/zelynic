@@ -1,36 +1,44 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! night-frontier-Z6: rootless pins for the mirror's law file
-//! (selfcost_core.rs — the preserved asset beside this file). The
+//! night-frontier-Z6 → night-frontier-Z22: rootless pins for the
+//! mirror's laws, now compiled from PRODUCTION (the preserved
+//! test-tree law file's wiring moment — the kernel twin
+//! ebpf/src/selfcost.rs and the userspace mirror
+//! src/ebpf/limiter/selfcost.rs, both included here via #[path], one
+//! inclusion per test binary, the duplicate-mod law). The
 //! hist_tests.rs discipline: the ladder's bounds and exact
-//! boundaries, the row's size law, and the record law's four
-//! contracts (the buckets ARE the count, the exact sum, the
-//! 0-sentinel min, the max ratchet).
+//! boundaries, the row's size law (BOTH twins, the schema-sync
+//! discipline), the record law's four contracts, the fold's law, and
+//! the text ladder.
 
-// The production arithmetic itself, compiled into this test module:
-// the law file the live lane's kernel half will build when it wires
-// back (the preserved deferred-by-verdict asset). pub(super) so a
-// sibling pin module reuses THIS copy (one inclusion of
-// selfcost_core.rs per test binary — the duplicate-mod lint
-// clippy -D warnings rightly rejects two).
-#[path = "selfcost_core.rs"]
-pub(super) mod ebpf_selfcost;
+// The kernel twin — the write-side laws the datapath's tail rides
+// (the map value's own shape and the branch-free record).
+#[path = "../../../ebpf/src/selfcost.rs"]
+pub(super) mod kernel_selfcost;
 
-use self::ebpf_selfcost::{
-    SELF_COST_BUCKETS, SelfCostRow, SelfCostRowRaw, bucket_bounded_bounds, cost_bucket,
-    cost_record, fold_self_cost, format_ns, self_cost_samples,
+// The userspace mirror — the read-side laws the publication rides —
+// rides the PRODUCTION module path (crate::ebpf::limiter::selfcost),
+// never a second #[path] inclusion of the same file: the
+// duplicate-mod lint (clippy -D warnings) rejects two module
+// definitions of one file, and the mirror is already a production
+// module of this crate.
+use crate::ebpf::limiter::selfcost::{
+    SelfCostRowRaw, bucket_bounded_bounds, fold_self_cost, format_ns, self_cost_samples,
 };
 
-/// The row's layout law: 32 buckets plus the exact-mass word, all
-/// u64 — 264 bytes, the shape the schema pin and the userspace twin
-/// both hold (the min/max words the first sketch carried are gone —
-/// the C77 live leg measured their replace pairs past the verifier's
-/// walk budget at the wrapper's position; the bounds ride the
-/// buckets).
+use self::kernel_selfcost::{SELF_COST_BUCKETS, SelfCostRow, cost_bucket, cost_record};
+
+/// The row's layout law, BOTH twins: 32 buckets plus the exact-mass
+/// word, all u64 — 264 bytes each, the shape the schema pin and the
+/// map value both hold (the min/max words the first sketch carried
+/// are gone — the C77 live leg measured their replace pairs past the
+/// verifier's walk budget at the wrapper's position; the bounds ride
+/// the buckets).
 #[test]
 fn row_size_is_pinned() {
     assert_eq!(core::mem::size_of::<SelfCostRow>(), 264);
+    assert_eq!(core::mem::size_of::<SelfCostRowRaw>(), 264);
     assert_eq!(SELF_COST_BUCKETS, 32);
 }
 
@@ -51,13 +59,13 @@ fn cost_bucket_boundaries_are_exact() {
     assert_eq!(cost_bucket(u64::MAX), 31, "the clamp is the last bucket");
 }
 
-/// The record law, driven on a real row (the test-tree struct, the
-/// same single-writer reality the per-CPU slot gives the datapath):
-/// N samples of known cost land in the ladder's buckets (the buckets
-/// ARE the count), the exact sum books every nanosecond, the min
-/// rides its 0-sentinel into the true minimum, and the max ratchets.
+/// The record law, driven on a real row (the kernel twin's struct,
+/// the same single-writer reality the per-CPU slot gives the
+/// datapath): N samples of known cost land in the ladder's buckets
+/// (the buckets ARE the count), and the exact sum books every
+/// nanosecond.
 #[test]
-fn cost_record_keeps_the_four_laws() {
+fn cost_record_keeps_the_laws() {
     let mut row = SelfCostRow::default();
     // A fresh row answers zero everywhere: the honest absence.
     assert_eq!(row.buckets.iter().sum::<u64>(), 0);

@@ -5,14 +5,15 @@
 //! (human + JSON), and identity accessors.
 
 use anyhow::{Context, Result, anyhow};
-use aya::maps::{Array as BpfArray, HashMap as BpfHashMap};
+use aya::maps::{Array as BpfArray, HashMap as BpfHashMap, PerCpuArray as BpfPerCpuArray};
 
 use super::hist::HistRowRaw;
+use super::selfcost::{SelfCostRowRaw, fold_self_cost};
 use super::types::{BucketRaw, Direction, LimiterStatsRaw, PolicyRaw};
 use crate::ebpf::display::recwn_lane;
 use crate::ebpf::pin::{
     self, PIN_MAP_BUCKET_DL, PIN_MAP_BUCKET_UL, PIN_MAP_DEPTH_HIST_DL, PIN_MAP_DEPTH_HIST_UL,
-    PIN_MAP_STATS, PIN_MAP_WATCHDOG, PIN_PROG_RECWN,
+    PIN_MAP_SELF_COST_DL, PIN_MAP_SELF_COST_UL, PIN_MAP_STATS, PIN_MAP_WATCHDOG, PIN_PROG_RECWN,
 };
 
 impl super::Limiter {
@@ -106,6 +107,18 @@ impl super::Limiter {
             &stats,
             std::path::PathBuf::from(PIN_PROG_RECWN).exists(),
         );
+        // night-frontier-Z22 (the mirror): the machine-scope
+        // verdict-cost read — schema-gated (a pre-v36 pin has no
+        // mirror maps), the folded rows passed as the additive tail
+        // block. The absent-lens posture rides the section
+        // constructor's own honest-absence law.
+        let self_cost = if crate::ebpf::render::self_cost_schema_gate_open() {
+            let download = self.read_self_cost_row(Direction::Download)?;
+            let upload = self.read_self_cost_row(Direction::Upload)?;
+            crate::ebpf::render::SelfCostSection::from_rows(download, upload)
+        } else {
+            None
+        };
         crate::ebpf::display_json::print_status_json(
             &dl,
             &ul,
@@ -115,6 +128,7 @@ impl super::Limiter {
             &rings,
             &windows,
             &recwn,
+            self_cost,
         )
     }
 
@@ -258,6 +272,46 @@ impl super::Limiter {
             BpfHashMap::try_from(map_ref).context(format!("Failed to access {map_name}"))?;
         match map.get(&id, 0) {
             Ok(row) => Ok(Some(row)),
+            Err(e) if super::lanes::map_error_means_absent(&e) => Ok(None),
+            Err(e) => Err(anyhow!("{map_name} read: {e}")),
+        }
+    }
+
+    /// Read the machine's folded verdict-cost row for one direction
+    /// (night-frontier-Z22, schema v36) — the mirror's one-shot
+    /// publication read. `Ok(None)` is the honest absence (no pin, a
+    /// pre-v36 schema pin, or an unreadable map of the absent class —
+    /// the same posture read_hist_public rides); `Err` means
+    /// unreadable. The CALLER gates on the pinned schema version
+    /// first: a pre-v36 pin has no self_cost maps at all, and the
+    /// version is the one gate distinguishing "no samples yet" from
+    /// "no such lane" — this read must never be asked the un-gated
+    /// question. Per-CPU: one 264-byte row per CPU — the fold law
+    /// adds them (buckets and the exact mass), sum(buckets) IS the
+    /// sample count, and the bucket-bounded bounds ride the folded
+    /// buckets (the mirror's own read). The estate's first per-CPU
+    /// map read: aya 0.16's PerCpuArray hands back one value per CPU
+    /// (PerCpuValues), the fold consumes the slice.
+    pub fn read_self_cost_row(&self, direction: Direction) -> Result<Option<SelfCostRowRaw>> {
+        let (map_name, pin_path) = match direction {
+            Direction::Download => ("self_cost_dl", PIN_MAP_SELF_COST_DL),
+            Direction::Upload => ("self_cost_ul", PIN_MAP_SELF_COST_UL),
+        };
+        let pinned;
+        let map_ref: &aya::maps::Map = match self.bpf.as_ref() {
+            Some(bpf) => bpf.map(map_name).context(format!("{map_name} not found"))?,
+            None => {
+                pinned = pin::open_pinned_percpu_array_map(pin_path)?;
+                &pinned
+            }
+        };
+        let map: BpfPerCpuArray<_, SelfCostRowRaw> =
+            BpfPerCpuArray::try_from(map_ref).context(format!("Failed to access {map_name}"))?;
+        match map.get(&0, 0) {
+            Ok(values) => {
+                let rows: Vec<SelfCostRowRaw> = values.iter().copied().collect();
+                Ok(Some(fold_self_cost(&rows)))
+            }
             Err(e) if super::lanes::map_error_means_absent(&e) => Ok(None),
             Err(e) => Err(anyhow!("{map_name} read: {e}")),
         }

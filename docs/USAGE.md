@@ -2814,7 +2814,7 @@ a strict/block target.
 (multi-target specs only; a full miss exits 1 with the text error):
 
 ```json
-{"targets":[{"target":"cg:1234","cgroup_id":1234,"name":"cat-test","cgroup_path":"/sys/fs/cgroup/cat-test","uid":1000,"user":"cat","enforcement":"limited","download_bytes_per_sec":100000,"upload_bytes_per_sec":100000,"group_id":0,"oldest_started_secs":620,"processes":1,"socket_holders":1,"sockets":2,"traffic":{"window_secs":3,"download_bytes":12400000,"upload_bytes":340000,"endpoints":[{"pid":4242,"comm":"curl","proto":"tcp","remote":"142.250.185.78:443","state":"ESTABLISHED","download_bytes":12400000,"upload_bytes":300000,"socket_inode":120888,"rtt_us":19000,"rttvar_us":9000,"retrans_window":1,"segs_out_window":712},{"pid":4242,"comm":"curl","proto":"tcp6","remote":"[2001:db8::1]:443","state":"ESTABLISHED","download_bytes":null,"upload_bytes":null,"socket_inode":120889,"rtt_us":null,"rttvar_us":null,"retrans_window":null,"segs_out_window":null}]},"histogram":{"sample_shift":10,"download":{"size":{"samples":1000,"buckets":[0,0,0,0,0,0,0,0,0,0,600,0,0,400,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p50":1024,"p95":8192,"p99":8192,"count":1000,"sum":3891200,"min":1024,"max":8192,"mean":3891},"srtt":null,"tail":[{"ts_ns":123456,"size":8192,"srtt_us":19000,"cookie":120999,"endpoint":"142.250.185.78:443 (curl)"}]},"upload":null},"procs":[{"pid":1234,"comm":"cat-test","uid":1000,"user":"cat","ppid":1,"state":"S (sleeping)","threads":4,"rss_kb":1234,"exe":"/home/cat/cat-test","exe_deleted":false,"kind":"binary","script":null,"permission":"755","cwd":"/home/cat","cmdline":"./cat-test --serve","started_ago_secs":620,"started_epoch":1758900000}],"endpoints":[{"pid":4242,"comm":"curl","proto":"tcp","remote":"142.250.185.78:443","state":"ESTABLISHED","download_bytes":12400000,"upload_bytes":300000,"socket_inode":120888,"rtt_us":19000,"rttvar_us":9000,"retrans_window":1,"segs_out_window":712},{"pid":4242,"comm":"curl","proto":"tcp6","remote":"[2001:db8::1]:443","state":"ESTABLISHED","download_bytes":null,"upload_bytes":null,"socket_inode":120889,"rtt_us":null,"rttvar_us":null,"retrans_window":null,"segs_out_window":null}]},"clamp_bracket":null}],"bypass_audit":{"window_secs":3,"nic_tx_bytes":12900000,"nic_rx_bytes":13000000,"bpf_tx_bytes":340000,"bpf_rx_bytes":12450000,"shadow_tx_bytes":12560000,"shadow_rx_bytes":550000,"verdict":"bypassed_tx","shadow_tx_percent":97,"shadow_rx_percent":4}}
+{"targets":[{"target":"cg:1234","cgroup_id":1234,"name":"cat-test","cgroup_path":"/sys/fs/cgroup/cat-test","uid":1000,"user":"cat","enforcement":"limited","download_bytes_per_sec":100000,"upload_bytes_per_sec":100000,"group_id":0,"oldest_started_secs":620,"processes":1,"socket_holders":1,"sockets":2,"traffic":{"window_secs":3,"download_bytes":12400000,"upload_bytes":340000,"endpoints":[{"pid":4242,"comm":"curl","proto":"tcp","remote":"142.250.185.78:443","state":"ESTABLISHED","download_bytes":12400000,"upload_bytes":300000,"socket_inode":120888,"rtt_us":19000,"rttvar_us":9000,"retrans_window":1,"segs_out_window":712},{"pid":4242,"comm":"curl","proto":"tcp6","remote":"[2001:db8::1]:443","state":"ESTABLISHED","download_bytes":null,"upload_bytes":null,"socket_inode":120889,"rtt_us":null,"rttvar_us":null,"retrans_window":null,"segs_out_window":null}]},"histogram":{"sample_shift":10,"download":{"size":{"samples":1000,"buckets":[0,0,0,0,0,0,0,0,0,0,600,0,0,400,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p50":1024,"p95":8192,"p99":8192,"count":1000,"sum":3891200,"min":1024,"max":8192,"mean":3891},"srtt":null,"tail":[{"ts_ns":123456,"size":8192,"srtt_us":19000,"cookie":120999,"endpoint":"142.250.185.78:443 (curl)"}]},"upload":null},"procs":[{"pid":1234,"comm":"cat-test","uid":1000,"user":"cat","ppid":1,"state":"S (sleeping)","threads":4,"rss_kb":1234,"exe":"/home/cat/cat-test","exe_deleted":false,"kind":"binary","script":null,"permission":"755","cwd":"/home/cat","cmdline":"./cat-test --serve","started_ago_secs":620,"started_epoch":1758900000}],"endpoints":[{"pid":4242,"comm":"curl","proto":"tcp","remote":"142.250.185.78:443","state":"ESTABLISHED","download_bytes":12400000,"upload_bytes":300000,"socket_inode":120888,"rtt_us":19000,"rttvar_us":9000,"retrans_window":1,"segs_out_window":712},{"pid":4242,"comm":"curl","proto":"tcp6","remote":"[2001:db8::1]:443","state":"ESTABLISHED","download_bytes":null,"upload_bytes":null,"socket_inode":120889,"rtt_us":null,"rttvar_us":null,"retrans_window":null,"segs_out_window":null}]},"clamp_bracket":null}],"bypass_audit":{"window_secs":3,"nic_tx_bytes":12900000,"nic_rx_bytes":13000000,"bpf_tx_bytes":340000,"bpf_rx_bytes":12450000,"shadow_tx_bytes":12560000,"shadow_rx_bytes":550000,"verdict":"bypassed_tx","shadow_tx_percent":97,"shadow_rx_percent":4},"self_cost":null}}
 ```
 
 `enforcement` is `"unlimited"` | `"blocked"` | `"limited"`; an
@@ -2955,6 +2955,33 @@ the interface moved nothing — a quiet window is clean, not a
 division by zero). The text section and this object come from the
 ONE audit value per invocation — they cannot disagree within a
 single run; cross-invocation deltas are window churn, not drift.
+
+`self_cost` (night-frontier-Z22, schema v36) is the mirror:
+the enforcement's OWN per-packet verdict-path wall time, measured by
+the datapath itself — machine-scope, riding the depth document's
+tail beside `bypass_audit` and the status document's tail, one JSON
+shape for both:
+`{"sample_shift":10,"download":{"samples":N,"buckets":[32
+counters],"sum_ns":S,"mean_ns":M,"min_ns":LO,"max_ns":HI},"upload":{...}}`
+with each half `null` while no packet has sampled (the honest
+absence — the same absence-vs-zero distinction every optional field
+carries). The sampling cadence is one record per 2^`sample_shift`
+enforcement packets per CPU (the 1-in-1024 law the estate's
+samplers carry); `samples` is sum(buckets) — the buckets ARE the
+count, no second count source exists; `sum_ns` is the sampled
+set's exact mass; `mean_ns` is `sum_ns / samples` (floored — the
+sub-nanosecond remainder stays in the pair); and the bounds are
+BUCKET-BOUNDED by the log2 resolution: `min_ns` is the first
+nonempty bucket's lower bound (the true smallest sampled cost is
+AT LEAST it), `max_ns` is the last nonempty bucket's ceiling minus
+one (the true largest is BELOW it) — the text render's `>=` / `<`
+prefixes say the same thing on the human surface. The measured
+path is the WHOLE per-packet verdict (all thirteen verdict exits
+of the enforcement walk flow through the one convergence point the
+tail wraps); the clock capture rides map memory, never a register
+across the verdict lattice. A millisecond-class mean is already
+the clamp's neighbourhood (bucket 31 caps at ~2.1 s — far past any
+single verdict path); verdict paths run microsecond-class.
 `kind` is `"binary"` | `"script"` | `null` (unreadable), and a
 script row's `script` field carries the shebang source path the
 classifier found. `exe_deleted` (NIGHT-blade-7) is true when the

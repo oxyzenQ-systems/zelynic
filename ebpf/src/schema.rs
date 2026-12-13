@@ -150,8 +150,32 @@
 ///     reader would map the 304-byte extension onto nothing — the
 ///     forced reload (once, re-apply after upgrade) re-pins the full
 ///     v35 map set.
+/// v36 (night-frontier-Z22, the mirror — the verdict path publishing
+///     its own per-packet tax): three additive per-CPU maps —
+///     self_cost_dl/ul (PerCpuArray<SelfCostRow>, one 264-byte row
+///     per CPU per direction: 32 log2 bucket counters + the exact
+///     sampled mass, sum(buckets) IS the count — the Z1 structural
+///     law; the min/max words the first sketch carried are gone, the
+///     bounds ride the buckets) and selfcost_scratch
+///     (PerCpuArray<SelfCostScratch>, 16 bytes: the per-CPU sample
+///     tick + the sampled packet's clock capture, datapath-internal —
+///     userspace never opens it, the hist_sample_tick contract). The
+///     recording rides the enforcement WRAPPER — the one convergence
+///     point of the verdict path — with the start time carried in map
+///     memory (zero new registers ride the thirteen-exit verdict
+///     lattice; the Z6-era 1M-walk refusal's wall dissolves by shape)
+///     and the record in the b2b callee family's shape (one walked
+///     copy, the Z14 law). The published reads are one-shot: ee
+///     --depth's machine-scope self_cost block beside bypass_audit
+///     and the status --print-json additive block, both null while no
+///     packet has sampled. The existing rows are byte-identical to
+///     v35 — the bump is REQUIRED, not polite: a pinned v35 object
+///     lacks the mirror maps entirely, and the version is the one
+///     gate distinguishing "no samples yet" from "no such lane"; the
+///     forced reload (once, re-apply after upgrade) re-pins the full
+///     v36 map set.
 #[allow(dead_code)]
-pub(crate) const SCHEMA_VERSION: u32 = 35;
+pub(crate) const SCHEMA_VERSION: u32 = 36;
 
 // ---------------------------------------------------------------------------
 // Maps. The static names ARE the userspace contract (limiter/mod.rs

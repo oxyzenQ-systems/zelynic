@@ -1457,6 +1457,68 @@ def stage_server_headless():
             == "PASS"
             and ok
         )
+        # The mirror's machine-scope block (night-frontier-Z22, schema
+        # v36): the enforcement's own verdict-cost rows folded from the
+        # pinned per-CPU self_cost maps. The server battery has driven
+        # real policed traffic through this point — millions of
+        # enforcement verdicts against the 1/1024 per-CPU sampler — so
+        # the block MUST carry sampled data now: null here is the
+        # gimmick the row exists to catch (a mirror that never
+        # measures is a JSON-shaped lie). The sanity law on the
+        # numbers: sum(buckets) IS the samples, the mean is the
+        # sum's own division, and the bucket-bounded bounds bracket
+        # it (min_ns <= mean_ns <= max_ns; a verdict path is
+        # microsecond-class, a millisecond mean is already the clamp's
+        # neighbourhood — the honest ceiling stays generous, the floor
+        # is zero).
+        if doc is not None:
+            block = doc.get("self_cost")
+            halves = (
+                [block.get(key) for key in ("download", "upload")]
+                if isinstance(block, dict)
+                else []
+            )
+            sampled = [
+                h
+                for h in halves
+                if isinstance(h, dict)
+                and h.get("samples", 0) > 0
+                and sum(h.get("buckets", [])) == h.get("samples")
+                and h.get("sum_ns", 0) > 0
+                and h.get("min_ns", 0) <= h.get("mean_ns", 0) <= h.get("max_ns", 0)
+            ]
+            ok = (
+                record(
+                    "server: ee --depth self_cost block carries sampled enforcement cost",
+                    "PASS" if sampled else "FAIL",
+                    f"sampled halves: {len(sampled)} (samples "
+                    f"{[h.get('samples') for h in sampled]}, "
+                    f"mean_ns {[h.get('mean_ns') for h in sampled]})",
+                )
+                == "PASS"
+                and ok
+            )
+        # The status surface's tail block: its OWN fresh read (the
+        # depth doc above carries the key trivially — the status key
+        # is the additive scripting contract's own row; null = nothing
+        # sampled yet, the honest absence; its absence wholesale would
+        # mean a pre-v36 binary).
+        rc_st, stdout_st, _ = run_zel_headless(["status", "--print-json"])
+        doc_st = None
+        if rc_st == 0:
+            try:
+                doc_st = json.loads(stdout_st)
+            except json.JSONDecodeError:
+                doc_st = None
+        ok = (
+            record(
+                "server: status --print-json self_cost key rides",
+                "PASS" if doc_st is not None and "self_cost" in doc_st else "FAIL",
+                f"exit {rc_st}; the additive key rides the scripting contract",
+            )
+            == "PASS"
+            and ok
+        )
     else:
         record(
             "server: eagle-eyes --depth --print-json answers headless",

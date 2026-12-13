@@ -65,6 +65,7 @@ fn status_json_carries_the_quota_telemetry_columns_live() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -108,6 +109,7 @@ fn the_recwn_saved_word_is_retired_on_a_planted_lane() {
         &RingReads::absent(),
         &[],
         &lane,
+        None,
         0,
         0,
     );
@@ -143,6 +145,7 @@ fn the_saved_total_is_the_ecn_one_for_one_alone() {
         &RingReads::absent(),
         &[],
         &lane,
+        None,
         0,
         0,
     );
@@ -169,6 +172,7 @@ fn a_row_without_stats_books_no_savings_and_keeps_the_fields() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );

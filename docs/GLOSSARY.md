@@ -26,6 +26,15 @@ first-time reader, and this page pays it once, up front.
 
 ## The engine (the limiter's moving parts)
 
+- **The mirror — self-cost publication**: the enforcement's own
+  per-packet verdict-path wall time, measured by the datapath and
+  published in the `ee --depth` / `status --print-json` JSON as the
+  machine-scope `self_cost` block (night-frontier-Z22, schema v36):
+  32 log2 buckets of nanoseconds per direction, sampled 1-in-1024
+  per CPU at the enforcement wrapper, the sampled record a b2b
+  callee, the clock capture in map memory. The one number no other
+  limiter in the class publishes — "fast" as an auditable fact, not
+  an adjective. (INNOVATIONS.md, the night-frontier-Z22 section.)
 - **MMSPA — Multi-Micro Sub-Process Aware**: the subtree-aware
   enforcement mechanism — a policy written for cgroup A polices A
   and every descendant (A/**) through ONE shared budget, resolved

@@ -44,6 +44,7 @@ fn recwn_limits_fields_are_pinned_when_the_lane_is_planted() {
             binding_policies: 1,
             measured_srtt_us: None,
         },
+        None,
         0,
         0,
     );
@@ -76,6 +77,7 @@ fn recwn_limits_carries_the_derived_window_and_rtt_estimate() {
             binding_policies: 1,
             measured_srtt_us: None,
         },
+        None,
         0,
         0,
     );
@@ -105,6 +107,7 @@ fn recwn_limits_enabled_false_omits_the_window() {
             binding_policies: 0,
             measured_srtt_us: None,
         },
+        None,
         0,
         0,
     );
@@ -141,6 +144,7 @@ fn recwn_limits_carries_the_measured_srtt_when_the_row_has_one() {
             binding_policies: 1,
             measured_srtt_us: Some(300_104),
         },
+        None,
         0,
         0,
     );
@@ -165,6 +169,7 @@ fn recwn_limits_is_omitted_when_the_lane_is_not_planted() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );

@@ -52,6 +52,7 @@ fn status_json_carries_the_pacing_rate() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -72,6 +73,7 @@ fn status_json_carries_the_pacing_rate() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -93,6 +95,7 @@ fn status_json_carries_the_pacing_rate() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );

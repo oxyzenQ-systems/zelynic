@@ -68,6 +68,16 @@ mod math;
 #[path = "../hist.rs"]
 mod hist;
 
+// night-frontier-Z22 (schema v36): the mirror's pure write-side core
+// lives in ../selfcost.rs — the clz bucket law, the branch-free
+// record law, and the row shape, zero aya dependencies, the same
+// #[path] AND userspace-test-tree wiring as math.rs and hist.rs (the
+// rootless pins in test/ebpf/limiter/selfcost_core_tests.rs compile
+// this exact file; the preserved Z6 law file's laws are byte-identical
+// here, only the header's provenance moved).
+#[path = "../selfcost.rs"]
+mod selfcost;
+
 // NIGHT-private-research-2 (MMSPA): the resolution core lives in
 // ../mmspa.rs — same discipline as math.rs: pure `core`, zero aya
 // dependencies, wired here with #[path] AND into the userspace test
@@ -360,6 +370,40 @@ static hist_sample_tick: PerCpuArray<u64> = PerCpuArray::pinned(1, 0);
 #[map]
 static hist_zero_row: Array<hist::HistRow> = Array::pinned(1, 0);
 
+/// The mirror's per-CPU verdict-cost rows (night-frontier-Z22, schema
+/// v36): one 264-byte SelfCostRow per CPU per direction — enforce_dl
+/// records the sampled verdicts of THIS program's whole verdict path
+/// into self_cost_dl's CPU-local row, enforce_ul into self_cost_ul's.
+/// The ee --depth / status --print-json one-shot reads fold the
+/// per-CPU rows (the read-side fold law, src/ebpf/limiter/selfcost.rs)
+/// and publish the block — the one number no other limiter in the
+/// class publishes: the enforcement's own per-packet wall-time tax,
+/// measured by the datapath, not a benchmark doc. Pinned by name (the
+/// map law): the publication must survive process exit like every
+/// policy the estate keeps.
+#[allow(non_upper_case_globals)]
+#[map]
+static self_cost_dl: PerCpuArray<selfcost::SelfCostRow> = PerCpuArray::pinned(1, 0);
+
+/// The mirror's upload row — the ul twin of self_cost_dl (the verdict
+/// paths differ: the dl lane carries the receive-window ride-along,
+/// the ul lane the pure police — two rows let the publication say
+/// which direction's verdict path costs what).
+#[allow(non_upper_case_globals)]
+#[map]
+static self_cost_ul: PerCpuArray<selfcost::SelfCostRow> = PerCpuArray::pinned(1, 0);
+
+/// The mirror's sampler scratch (night-frontier-Z22): tick + t0 in
+/// per-CPU map memory — the verdict path's start time rides OUTSIDE
+/// the verifier's compared state (the Z6-era register-carry wall the
+/// 1M-walk refusal named; the 13-exit verdict lattice this tail
+/// wraps is touched by ZERO new live registers). Datapath-internal
+/// (userspace never opens it — the hist_sample_tick contract; the
+/// row maps above are the publication surface).
+#[allow(non_upper_case_globals)]
+#[map]
+static selfcost_scratch: PerCpuArray<selfcost::SelfCostScratch> = PerCpuArray::pinned(1, 0);
+
 // ---------------------------------------------------------------------------
 // Enforcement program flow. The refill math (fill-detect, fractional
 // carry, cap, drop) lives in math.rs (NIGHT-depthbore-1); everything
@@ -379,9 +423,26 @@ static hist_zero_row: Array<hist::HistRow> = Array::pinned(1, 0);
 // fail-open bookkeeping contract the C twin carried.
 
 /// Download enforcement (ingress). Ported from enforce_dl.
+///
+/// The mirror's tail (night-frontier-Z22): the wrapper is the ONE
+/// convergence point of the verdict path — every one of try_enforce's
+/// thirteen verdict exits (allow, drop, ECN mark alike) flows through
+/// the single call below, so the sampled cost measures the WHOLE
+/// per-packet verdict, not a lane of it. The gate increments the
+/// per-CPU tick and captures the clock only on the sampled arm (a
+/// packet that does not sample pays one map RMW, the NIGHT-lts-2
+/// cheapest-op rule); the exit re-derives the sample inside the tail
+/// callee (map memory outside the verifier's compared state — zero
+/// new registers or stack bytes ride the verdict lattice, the
+/// Z6-era wall, and the LLVM stack verdict's own law) and the record
+/// rides the b2b callee family's shape (one walked copy, the Z14
+/// law). The delta is exact wall time, the row's buckets the
+/// distribution, sum(buckets) the count — the laws live in
+/// selfcost.rs and the userspace mirror.
 #[cgroup_skb(ingress)]
 fn enforce_dl(ctx: SkBuffContext) -> i32 {
-    try_enforce(
+    selfcost_gate();
+    let verdict = try_enforce(
         ctx,
         true,
         &cgroup_policy_dl,
@@ -398,13 +459,19 @@ fn enforce_dl(ctx: SkBuffContext) -> i32 {
         &cake_flow::flow_share_dl,
         &cake_flow::flow_ledger_dl,
         &depth_hist_dl,
-    )
+    );
+    selfcost_tail(&self_cost_dl);
+    verdict
 }
 
-/// Upload enforcement (egress). Ported from enforce_ul.
+/// Upload enforcement (egress). Ported from enforce_ul. The mirror's
+/// tail rides the same shape as enforce_dl's (see the dl wrapper's
+/// doc): gate at the entry, the whole verdict path untouched between,
+/// the sampled record at the one exit — into self_cost_ul's row.
 #[cgroup_skb(egress)]
 fn enforce_ul(ctx: SkBuffContext) -> i32 {
-    try_enforce(
+    selfcost_gate();
+    let verdict = try_enforce(
         ctx,
         false,
         &cgroup_policy_ul,
@@ -421,7 +488,9 @@ fn enforce_ul(ctx: SkBuffContext) -> i32 {
         &cake_flow::flow_share_ul,
         &cake_flow::flow_ledger_ul,
         &depth_hist_ul,
-    )
+    );
+    selfcost_tail(&self_cost_ul);
+    verdict
 }
 
 #[cfg(not(test))]
@@ -459,6 +528,7 @@ mod schema;
 mod schema_ledger;
 
 use enforce::try_enforce;
+use enforce_helpers::{selfcost_gate, selfcost_tail};
 // socket_flow's ECN rescue call rides super:: — the fn now lives in
 // enforce_helpers; this re-export keeps the sibling path resolving.
 pub(crate) use enforce_helpers::bpf_skb_ecn_set_ce;

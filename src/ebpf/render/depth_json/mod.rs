@@ -45,11 +45,14 @@ use super::report::{DepthReport, Enforcement};
 mod bracket;
 mod hist;
 mod hist_tail;
+mod selfcost;
 
+use super::selfcost_section::SelfCostSection;
 pub use bracket::ClampBracketJson;
 use bracket::clamp_bracket_json;
 use hist::histogram_json;
 pub use hist::{HistHalfJson, HistJson, HistStatsJson, TailJson};
+pub use selfcost::{SelfCostJson, self_cost_json};
 
 /// One process row of the JSON document.
 #[derive(Debug, Clone)]
@@ -335,6 +338,13 @@ pub struct DepthDocJson {
     /// null = the traffic focus window did not run — see the note
     /// fields). Additive: scripts predating the field ignore it.
     pub bypass_audit: Option<BypassAuditJson>,
+    /// The mirror's machine-scope verdict-cost block
+    /// (night-frontier-Z22, schema v36): the enforcement's own
+    /// per-packet wall-time tax, folded from the pinned self_cost
+    /// rows. null = no packet has sampled yet (or a pre-v36 pin) —
+    /// the honest absence, never zero-as-fact. Additive, riding
+    /// last: scripts predating the field ignore it.
+    pub self_cost: Option<SelfCostJson>,
 }
 
 // The writer impls live in the child module below (the sibling-split
@@ -392,6 +402,7 @@ pub fn depth_doc_json(
     reports: &[DepthReport],
     misses: &[(String, String)],
     audit: Option<&ShadowAudit>,
+    self_cost: Option<&SelfCostSection>,
 ) -> DepthDocJson {
     let mut targets = Vec::new();
     for report in reports {
@@ -514,6 +525,7 @@ pub fn depth_doc_json(
     DepthDocJson {
         targets,
         bypass_audit: bypass_audit_json(audit),
+        self_cost: self_cost_json(self_cost),
     }
 }
 

@@ -110,6 +110,7 @@ mod hist_section;
 mod loading;
 mod rank;
 mod report;
+mod selfcost_section;
 mod sentences;
 // night-improve-58: the eagle-eyes scroll state (the six-key
 // contract the ranked frame's two sections answer to).
@@ -225,8 +226,10 @@ pub(crate) use baseline::BaselineLane;
 // pure over assembled facts. NIGHT-blade-5: the JSON half lives in
 // the depth_json sibling and keeps its stable scripting shape.
 pub use depth_json::depth_doc_json;
+pub use depth_json::{SelfCostJson, self_cost_json};
 pub use hist_section::HistSection;
 pub use report::{DepthReport, Enforcement, depth_report_lines, package_name};
+pub use selfcost_section::{SelfCostSection, self_cost_schema_gate_open, self_cost_section_lines};
 pub use sentences::lanes_sentence;
 
 // NIGHT-upgrade-charger-core-1-a: the bypass audit's report section

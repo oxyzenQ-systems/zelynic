@@ -41,6 +41,7 @@ pub fn print_status_json(
     rings: &RingReads,
     windows: &[(u32, PolicyWindowRaw)],
     recwn: &RecwnLane,
+    self_cost: Option<crate::ebpf::render::SelfCostSection>,
 ) -> Result<()> {
     let status = status_json(
         dl_policies,
@@ -51,6 +52,7 @@ pub fn print_status_json(
         rings,
         windows,
         recwn,
+        self_cost,
         wall_now_ns(),
         monotonic_ns(),
     );
@@ -77,6 +79,7 @@ fn status_json(
     rings: &RingReads,
     windows: &[(u32, PolicyWindowRaw)],
     recwn: &RecwnLane,
+    self_cost: Option<crate::ebpf::render::SelfCostSection>,
     wall_now_ns: u64,
     mono_now_ns: u64,
 ) -> StatusJson {
@@ -221,6 +224,12 @@ fn status_json(
             rtt_estimate_us: RECWN_RTT_ESTIMATE_US,
             measured_srtt_us: recwn.measured_srtt_us,
         }),
+        // night-frontier-Z22 (the mirror): the machine-scope
+        // verdict-cost block riding the tail — the same JSON shape
+        // and wire law the depth doc's self_cost block carries (one
+        // block, two documents, one writer). null while nothing has
+        // sampled — the honest absence, never zero-as-fact.
+        self_cost: crate::ebpf::render::self_cost_json(self_cost.as_ref()),
     }
 }
 
@@ -255,6 +264,13 @@ impl StatusJson {
         if let Some(recwn) = &self.recwn_limits {
             out.push_str(",\"recwn_limits\":");
             recwn.write_json(out);
+        }
+        // night-frontier-Z22: the mirror's block riding last (the
+        // additive law — scripts predating the field ignore it).
+        out.push_str(",\"self_cost\":");
+        match &self.self_cost {
+            Some(cost) => cost.write_json(out),
+            None => out.push_str("null"),
         }
         out.push('}');
     }
@@ -460,6 +476,12 @@ struct StatusJson {
     /// rule). Absent wholesale when the sock_ops program is not
     /// planted (clean state, stale pins).
     recwn_limits: Option<RecwnLimitsJson>,
+    /// The mirror's machine-scope verdict-cost block
+    /// (night-frontier-Z22, schema v36): the enforcement's own
+    /// per-packet wall-time tax, the depth doc's self_cost block's
+    /// twin (one JSON shape, one wire law). null = no packet has
+    /// sampled yet (or a pre-v36 pin) — the honest absence.
+    self_cost: Option<crate::ebpf::render::SelfCostJson>,
 }
 
 // The status-JSON pins (the hunt-22 field/wording/count contracts

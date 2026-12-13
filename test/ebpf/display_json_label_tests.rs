@@ -46,6 +46,7 @@ fn status_json_label_carries_the_uncapped_name() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );

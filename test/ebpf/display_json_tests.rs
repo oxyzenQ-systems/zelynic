@@ -75,6 +75,7 @@ fn status_json_counts_cgroups_not_direction_policies() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -107,6 +108,7 @@ fn status_json_single_direction_limit_renders_null_other_side() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -133,6 +135,7 @@ fn status_json_joins_stats_and_zeroes_missing_entries() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -168,6 +171,7 @@ fn status_json_watchdog_wording_pins_all_three_states() {
             &RingReads::absent(),
             &[],
             &inert_recwn(),
+            None,
             0,
             0
         )
@@ -184,6 +188,7 @@ fn status_json_watchdog_wording_pins_all_three_states() {
             &RingReads::absent(),
             &[],
             &inert_recwn(),
+            None,
             0,
             0
         )
@@ -203,6 +208,7 @@ fn status_json_watchdog_wording_pins_all_three_states() {
             &RingReads::absent(),
             &[],
             &inert_recwn(),
+            None,
             0,
             0
         )
@@ -224,6 +230,7 @@ fn status_json_watchdog_wording_pins_all_three_states() {
             &RingReads::absent(),
             &[],
             &inert_recwn(),
+            None,
             0,
             2
         )
@@ -243,6 +250,7 @@ fn status_json_watchdog_wording_pins_all_three_states() {
             &RingReads::absent(),
             &[],
             &inert_recwn(),
+            None,
             0,
             5
         )
@@ -260,6 +268,7 @@ fn status_json_watchdog_wording_pins_all_three_states() {
             &RingReads::absent(),
             &[],
             &inert_recwn(),
+            None,
             0,
             4
         )
@@ -282,6 +291,7 @@ fn status_json_empty_policies_is_the_zero_state() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -304,6 +314,7 @@ fn status_json_field_names_are_pinned() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -343,6 +354,7 @@ fn status_json_carries_the_ce_ledger() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -380,6 +392,7 @@ fn rate_ring_field_is_omitted_when_the_lens_is_absent() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -432,6 +445,7 @@ fn rate_ring_field_joins_series_by_cgroup() {
         &rings,
         &[],
         &inert_recwn(),
+        None,
         0,
         now_ns,
     );
@@ -497,6 +511,7 @@ fn rate_ring_one_sided_entry_renders_null_direction() {
         &rings,
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -544,6 +559,7 @@ fn per_socket_fields_serialize_only_when_set() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -565,6 +581,7 @@ fn per_socket_fields_serialize_only_when_set() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );
@@ -587,4 +604,74 @@ fn per_socket_fields_serialize_only_when_set() {
             .get("upload_per_socket")
             .is_none()
     );
+}
+
+/// The mirror's block rides the status document's tail
+/// (night-frontier-Z22, schema v36): absent is exactly the null form
+/// — the honest absence, never a fabricated empty object — and the
+/// key's presence answers "this binary publishes the block" even
+/// while nothing has sampled (a pre-v36 binary never carries the
+/// key, the additive law's own distinction).
+#[test]
+fn json_self_cost_block_rides_null_while_absent() {
+    let json = status_json(
+        &[],
+        &[],
+        &[],
+        &IdentityMap::new(),
+        Some(0),
+        &RingReads::absent(),
+        &[],
+        &inert_recwn(),
+        None,
+        0,
+        0,
+    );
+    let text = json.to_json();
+    // The inert lane carries no recwn block (planted false — the
+    // additive-field rule), and the mirror's null still rides LAST.
+    assert!(
+        !text.contains("\"recwn_limits\""),
+        "the inert fixture's lane stays absent (the pin's own sanity)"
+    );
+    assert!(
+        text.ends_with(",\"self_cost\":null}"),
+        "the mirror block rides last in the null form"
+    );
+}
+
+/// The sampled block shares the depth doc's exact wire law (one
+/// block, two documents, one writer): the fold's own numbers ride
+/// through the parse lens.
+#[test]
+fn json_self_cost_block_carries_the_sampled_shape() {
+    let mut row = crate::ebpf::limiter::selfcost::SelfCostRowRaw::default();
+    row.buckets[4] = 7;
+    row.sum_ns = 700;
+    let section = crate::ebpf::render::SelfCostSection {
+        upload: Some(row),
+        download: None,
+    };
+    let json = status_json(
+        &[],
+        &[],
+        &[],
+        &IdentityMap::new(),
+        Some(0),
+        &RingReads::absent(),
+        &[],
+        &inert_recwn(),
+        Some(section),
+        0,
+        0,
+    );
+    let doc = crate::json::Value::parse_str(&json.to_json()).unwrap();
+    let block = &doc["self_cost"];
+    assert_eq!(block["sample_shift"].as_u64(), Some(10));
+    assert!(block["download"].is_null(), "the absent half rides null");
+    assert_eq!(block["upload"]["samples"].as_u64(), Some(7));
+    assert_eq!(block["upload"]["sum_ns"].as_u64(), Some(700));
+    assert_eq!(block["upload"]["mean_ns"].as_u64(), Some(100));
+    assert_eq!(block["upload"]["min_ns"].as_u64(), Some(1 << 4));
+    assert_eq!(block["upload"]["max_ns"].as_u64(), Some((1 << 5) - 1));
 }

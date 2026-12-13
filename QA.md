@@ -540,6 +540,13 @@ against the two alternatives deliberately:
   where EVERY packet, from EVERY app, is already attributed to its
   owner — `bpf_skb_cgroup_id` gives per-app classification as a
   kernel fact, not a heuristic.
+- **The mirror's tail, priced not asserted**: the self-cost
+  publication rides the enforcement wrapper (night-frontier-Z22) —
+  the unsampled packet pays one per-CPU map RMW, the sampled one a
+  b2b callee — and the tail's walk price is the Z9 verifier budget
+  ledger's own row to name (the growth law refuses a raise without
+  its number; the supermassive battery's mirror row proves the
+  block on real traffic).
 - **The trade-offs accepted, documented not hidden**: the 6.6.0+
   kernel floor with cgroup v2 (docs/KERNEL_COMPATIBILITY.md), the
   CAP_BPF/root requirement (with the fail-safe direction: on any

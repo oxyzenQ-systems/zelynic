@@ -38,8 +38,9 @@ use crate::ebpf::limiter::{
     read_pinned_schema_version, terminal_width,
 };
 use crate::ebpf::render::{
-    DepthReport, Enforcement, HistSection, bypass_section, depth_doc_json, depth_report_lines,
-    package_name, traffic_focus,
+    DepthReport, Enforcement, HistSection, SelfCostSection, bypass_section, depth_doc_json,
+    depth_report_lines, package_name, self_cost_schema_gate_open, self_cost_section_lines,
+    traffic_focus,
 };
 use crate::output::{grey, print_json};
 
@@ -67,6 +68,25 @@ fn histogram_section(limiter: &Option<Limiter>, id: u32) -> Result<Option<HistSe
         return Ok(None);
     }
     Ok(Some(HistSection { download, upload }))
+}
+
+/// The mirror's machine-scope section (night-frontier-Z22, schema
+/// v36): one read for the whole document — the enforcement's own
+/// verdict-cost rows folded from the pinned per-CPU maps, gated on
+/// the pinned schema version (a pre-v36 pin has no mirror maps at
+/// all). Ok(None) is the honest absence — no session, a pre-v36 pin,
+/// or no sampled packet yet — never zero-as-fact; read failures
+/// propagate (the stats reader's contract).
+fn self_cost_section(limiter: &Option<Limiter>) -> Result<Option<SelfCostSection>> {
+    let Some(l) = limiter else {
+        return Ok(None);
+    };
+    if !self_cost_schema_gate_open() {
+        return Ok(None);
+    }
+    let download = l.read_self_cost_row(Direction::Download)?;
+    let upload = l.read_self_cost_row(Direction::Upload)?;
+    Ok(SelfCostSection::from_rows(download, upload))
 }
 
 /// Parse the '/'-separated TARGETS spec (the grammar both eagle-eyes
@@ -554,9 +574,20 @@ pub(crate) fn handle_eagle_eyes_depth(
         ));
     }
 
+    // The mirror's machine-scope read (night-frontier-Z22): once per
+    // document — the enforcement cost is the machine's, not one
+    // target's — read here so both surfaces ride the same snapshot.
+    let self_cost = self_cost_section(&limiter)?;
+
     if json {
         print_json(
-            &depth_doc_json(&reports, &misses, focus_measure.as_ref().map(|m| &m.shadow)).to_json(),
+            &depth_doc_json(
+                &reports,
+                &misses,
+                focus_measure.as_ref().map(|m| &m.shadow),
+                self_cost.as_ref(),
+            )
+            .to_json(),
         );
     } else {
         for line in depth_report_lines(&reports, terminal_width()) {
@@ -564,6 +595,13 @@ pub(crate) fn handle_eagle_eyes_depth(
         }
         for (target, reason) in &misses {
             println_safe!("{}", grey(&format!("  {target}: {reason}")));
+        }
+        // The mirror's machine-scope tail (night-frontier-Z22), one
+        // line — the bypass audit keeps its "last" seat below it.
+        if let Some(section) = &self_cost {
+            for line in self_cost_section_lines(section) {
+                println_safe!("{line}");
+            }
         }
         // The machine-scope bypass audit (charger-core-1-a), last.
         if let Some(audit) = focus_measure.as_ref().map(|m| &m.shadow) {

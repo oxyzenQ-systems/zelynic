@@ -73,6 +73,7 @@ fn window_json_pins_span_and_daily_shapes() {
         &RingReads::absent(),
         &windows,
         &inert_recwn(),
+        None,
         wall,
         mono,
     );
@@ -110,6 +111,7 @@ fn window_json_pins_span_and_daily_shapes() {
         &RingReads::absent(),
         &windows,
         &inert_recwn(),
+        None,
         wall,
         mono,
     );
@@ -137,6 +139,7 @@ fn window_json_pins_span_and_daily_shapes() {
         &RingReads::absent(),
         &[],
         &inert_recwn(),
+        None,
         0,
         0,
     );

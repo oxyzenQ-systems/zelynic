@@ -29,6 +29,14 @@ impl DepthDocJson {
             Some(audit) => audit.write_json(out),
             None => out.push_str("null"),
         }
+        // The mirror's machine-scope block (night-frontier-Z22),
+        // riding last — the additive law: scripts predating the
+        // field ignore it, null stays the honest absence.
+        out.push_str(",\"self_cost\":");
+        match &self.self_cost {
+            Some(cost) => cost.write_json(out),
+            None => out.push_str("null"),
+        }
         out.push('}');
     }
 

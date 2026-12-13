@@ -268,7 +268,7 @@ const STAT_ROW_TABLE: &[SchemaEra] = &[
     },
     SchemaEra {
         from: 33,
-        to: 35,
+        to: 36,
         row_size: 72,
         words: WORD_SRTT,
     },
