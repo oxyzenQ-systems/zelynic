@@ -628,6 +628,24 @@ verifier | all)
 	else
 		note "theorem ledger - lockstep with the tree (night-frontier-Z20)" FAIL
 	fi
+	# night-frontier-Z21: the proof-carrying release's live probe -
+	# the REAL binary this lane installed has its `zelynic sig` D4
+	# row re-verify the proof pack (the five census/budget/theorem
+	# JSONs) against the seal its build stamped. Three phases, the
+	# anti-gimmick shape: GREEN (the pristine pack re-verifies AND
+	# the binary's sealed digest equals the probe's independent
+	# recomputation over the pack on disk), TAMPER (one budget row
+	# flipped on disk - the same binary must answer SIGNATURE:
+	# TAMPERED, both digests named), RESTORE (green again, no
+	# residue). A decorative stamp cannot tell an edited pack from
+	# a pristine one; this probe proves the seal is real, live, on
+	# the binary the VM runs - not just on the bench that built it.
+	if python3 scripts/supermassive/verifier-proof-pack-test.py \
+		--binary /opt/zelynic/zelynic; then
+		note "proof pack - the release carries its evidence (night-frontier-Z21)" PASS
+	else
+		note "proof pack - the release carries its evidence (night-frontier-Z21)" FAIL
+	fi
 	;;
 esac
 

@@ -212,7 +212,16 @@ fn object_integrity() -> (bool, String) {
             }
         }
     }
-    (all_ok, parts.join("; "))
+    // night-frontier-Z21 (the proof-carrying release): the D4 row's
+    // second half — the proof pack (the census/budget/theorem JSONs)
+    // re-verified against the build's `ZELYNIC_PROOF_PACK` seal. The
+    // pack is repo evidence, not eBPF evidence, so this half rides no
+    // feature gate; a pack edited after the build answers by name.
+    let (pack_ok, pack_detail) = proof_pack_integrity();
+    (
+        all_ok && pack_ok,
+        format!("{}; {pack_detail}", parts.join("; ")),
+    )
 }
 
 /// The dormant lane's honest D4: no embedded objects exist, so there
@@ -220,10 +229,33 @@ fn object_integrity() -> (bool, String) {
 /// reason stated, never with a fake seal.
 #[cfg(not(feature = "ebpf"))]
 fn object_integrity() -> (bool, String) {
-    (
+    // night-frontier-Z21 (the proof-carrying release): the proof pack
+    // is repo evidence, not eBPF evidence — a dormant build carries
+    // the same proofs a source-built one does, so the pack row runs
+    // for every lane. The two halves are computed separately so the
+    // eBPF half keeps its own cfg and this one rides no feature.
+    let (objects_ok, objects_detail) = (
         true,
         "dormant lane — no embedded eBPF objects to seal".to_string(),
+    );
+    let (pack_ok, pack_detail) = proof_pack_integrity();
+    (
+        objects_ok && pack_ok,
+        format!("{objects_detail}; {pack_detail}"),
     )
+}
+
+/// night-frontier-Z21 (the proof-carrying release): the D4 row's
+/// second half — the proof pack re-verified against the build's
+/// seal. The full law lives in src/info/proof_pack.rs (the canonical
+/// digest, the resolution order, the fail-closed cases); this is
+/// the row's adapter, feature-independent (the pack is repo
+/// evidence, not eBPF evidence).
+fn proof_pack_integrity() -> (bool, String) {
+    match crate::info::proof_pack_verdict() {
+        Ok(detail) => (true, detail),
+        Err(problem) => (false, problem),
+    }
 }
 
 /// Run the six-depth ladder and render the full report block.
@@ -400,166 +432,5 @@ pub(crate) fn run() {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::commands::sig_commit_sig::PINNED_MAINTAINER_KEY_FPR;
-
-    #[test]
-    fn pristine_build_reports_the_stamped_signature_truth() {
-        let (text, verdict) = sig_report();
-        // The ladder's honesty law (night-solid-defense-2): the D5
-        // row reports the BUILD's own verified verdict, so a tree on
-        // an unsigned main reads FAIL "no GPG signature" (5/6) and
-        // a tree whose HEAD is signed by the pinned maintainer key
-        // reads AUTHENTIC 6/6 — both are the pristine truth for
-        // their build, and the report must never claim otherwise.
-        let stamp = crate::info::vcs_commit_sig();
-        let sig_verified = stamp
-            .strip_prefix("verified:")
-            .is_some_and(|fpr| fpr == PINNED_MAINTAINER_KEY_FPR);
-        if sig_verified {
-            assert_eq!(verdict, SigVerdict::Authentic, "{text}");
-            assert!(
-                text.contains("SIGNATURE: AUTHENTIC (6/6 depths verified)"),
-                "{text}"
-            );
-        } else {
-            // night-dragon-fly-4: the verdict splits the unsigned
-            // class — a no-GPG build reads UNSIGNED (the missing
-            // provenance link, its own note line), every other
-            // failure state stays TAMPERED.
-            let state = commit_signature_state(stamp);
-            if state == "unsigned" {
-                assert_eq!(verdict, SigVerdict::Unsigned, "{text}");
-                assert!(
-                    text.contains("SIGNATURE: UNSIGNED (5/6 depths verified)"),
-                    "{text}"
-                );
-            } else {
-                assert_eq!(verdict, SigVerdict::Tampered, "{text}");
-            }
-            let d5 = text
-                .lines()
-                .find(|line| line.starts_with("D5 commit-signature"))
-                .unwrap_or_else(|| panic!("the D5 row must exist:\n{text}"));
-            assert!(
-                d5.contains(" FAIL "),
-                "an unstamped-truth build must fail D5 by name:\n{text}"
-            );
-        }
-        for row in [
-            "D0 runtime-identity",
-            "D1 embedded-marker",
-            "D2 anchor-integrity",
-            "D3 binary-self-hash",
-            "D4 object-integrity",
-            "D5 commit-signature",
-        ] {
-            assert!(text.contains(row), "missing depth row {row}:\n{text}");
-        }
-    }
-
-    /// night-depth-hardening-Z2: the D4 row must carry the digest
-    /// verdicts by object name — a pristine build shows both objects
-    /// sealed with their build-stamped digests.
-    #[cfg(feature = "ebpf")]
-    #[test]
-    fn d4_row_names_both_objects_and_their_digests() {
-        let (text, _) = sig_report();
-        assert!(
-            text.contains("D4 object-integrity"),
-            "D4 row present:\n{text}"
-        );
-        assert!(
-            text.contains("zelynic-observer b3:") && text.contains("zelynic-limiter b3:"),
-            "both objects named with their digests:\n{text}"
-        );
-    }
-
-    /// night-depth-hardening-Z2 tamper test — the CI-visible proof the
-    /// task named: the exact bytes the binary embeds, ONE byte flipped,
-    /// must FAIL against the build-stamped digest, naming the object
-    /// and both hashes. The pristine comparison in the same test holds
-    /// the honest twin: the probe flips in memory, the artifact does
-    /// not. Runs on every push in the rootless test lane; the same
-    /// mechanism fails the D4 row (verdict TAMPERED, exit 1) when a
-    /// real artifact carries a patched object.
-    #[cfg(feature = "ebpf")]
-    #[test]
-    fn one_flipped_object_byte_fails_by_name() {
-        let pristine = crate::ebpf::loader::OBSERVER_ELF;
-        // `env!`, not `option_env!(...).expect(...)` (clippy::option_env_unwrap,
-        // deny-by-default under -D warnings since the e406c47 pass): a test
-        // build compiles only where build.rs stamped the digest, so the
-        // compile-time macro is the honest shape — a build without the stamp
-        // fails HERE, at its own compile, instead of at run time.
-        let pinned = env!("ZELYNIC_EBPF_OBJ_DIGEST_OBSERVER");
-
-        // The artifact's own bytes pass against their stamp.
-        assert!(
-            object_matches_digest("zelynic-observer", pristine, pinned).is_ok(),
-            "pristine bytes must verify"
-        );
-
-        // One flipped byte must fail BY NAME.
-        let mut bytes = pristine.to_vec();
-        let before = bytes[0];
-        bytes[0] ^= 0x01;
-        assert_ne!(bytes[0], before, "the flip must change the byte");
-        let err = object_matches_digest("zelynic-observer", &bytes, pinned).unwrap_err();
-        assert!(err.contains("zelynic-observer"), "names the object: {err}");
-        assert!(err.contains("b3:"), "names both hashes: {err}");
-        assert!(err.contains("stamped"), "names the drift shape: {err}");
-    }
-
-    #[test]
-    fn report_names_the_owner_identity() {
-        let (text, _) = sig_report();
-        assert!(
-            text.contains("identity    rezky_nightky (oxyzenQ)"),
-            "identity field must materialize the masked layers:\n{text}"
-        );
-        assert!(
-            text.contains("anchor      b3:"),
-            "anchor field present:\n{text}"
-        );
-        assert!(
-            text.contains("fingerprint fp=") && text.contains(" (fnv1a64, dual-layer)"),
-            "fingerprint field present:\n{text}"
-        );
-    }
-
-    #[test]
-    fn self_hash_hashes_the_test_image() {
-        // In the test build the "running image" is the test harness
-        // binary; the only honest invariant available here is that the
-        // hash succeeds and is 64 lowercase hex chars (or fails with a
-        // named error on exotic hosts — both are honest outcomes).
-        match binary_self_hash() {
-            Ok(hex) => {
-                assert_eq!(hex.len(), 64);
-                assert!(
-                    hex.chars()
-                        .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
-                );
-            }
-            Err(e) => assert!(!e.is_empty(), "failure must name a reason"),
-        }
-    }
-
-    #[test]
-    fn report_shape_is_stable() {
-        let (text, verdict) = sig_report();
-        // The banner is the brand-bold purple tier; when the test
-        // surface is not color-capable it degrades to plain text — the
-        // shape law only pins the glyphs and the field block.
-        assert!(text.contains("━━━ zelynic signature — depth matrix ━━━"));
-        assert!(text.contains("verdict: SIGNATURE: "));
-        assert!(text.contains("note: the self-hash is a fingerprint"));
-        assert!(text.contains("commit      ") && text.contains("build-time  "));
-        assert!(matches!(
-            verdict,
-            SigVerdict::Authentic | SigVerdict::Unsigned | SigVerdict::Tampered
-        ));
-    }
-}
+#[path = "../../test/info/sig_report_tests.rs"]
+mod sig_report_tests;

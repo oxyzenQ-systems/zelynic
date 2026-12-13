@@ -655,7 +655,15 @@ jobs:
           # the knob the kernel resolvers already own absorbs.
           docker exec floor-rootfs apt-get -o Acquire::Retries=5 update -qq
           docker exec floor-rootfs apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
-            python3 python3-pyelftools iproute2 kmod curl nftables
+            python3 python3-pyelftools iproute2 kmod curl nftables python3-blake3
+          # python3-blake3 (night-frontier-Z21): the proof-carrying
+          # release's battery probe (verifier-proof-pack-test.py) needs
+          # an INDEPENDENT recomputation of the canonical pack digest
+          # (the same law the two Rust trees carry) — the probe checks
+          # the binary's sealed claim against the pack on disk from the
+          # opposite side, and that cross-check needs a blake3 the guest
+          # owns. The distro package (~0.1 MB) keeps the PEP 668 story
+          # out (the pyelftools law: apt installs it whole, no pip).
           # python3-pyelftools (night-frontier-Z14, run 45180990128's
           # lesson): the subprogram shape gate's census
           # (scripts/supermassive/verifier-subprogram-census.py,

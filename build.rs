@@ -68,6 +68,19 @@ fn main() {
     // actually signed by the pinned maintainer key?" (see
     // build/gpg.rs for the stamp grammar).
     gpg::stamp_commit_signature();
+
+    // night-frontier-Z21 (the proof-carrying release): the proof
+    // pack's digest stamp. The release carries its own evidence —
+    // the census pins (Z13 subprogram, Z18 atomicity), the ordering
+    // pins (Z19), the verifier budget ledger (Z9), and the theorem
+    // ledger (Z20) — and this stamp is the build's seal over the
+    // exact bytes: blake3 over the canonical concatenation (see
+    // build/proof_pack.rs for the law). The runtime `sig` ladder's
+    // object-integrity depth re-verifies the pack it finds against
+    // this stamp, so a pack edited after the build answers TAMPERED
+    // by name. rerun-if-changed on the five files keeps the stamp
+    // honest: a census row edit is a rebuild, never a stale stamp.
+    proof_pack::stamp_proof_pack();
 }
 
 ///
@@ -428,6 +441,11 @@ mod identity;
 mod prebuilt;
 #[path = "build/preflight.rs"]
 mod preflight;
+// night-frontier-Z21 (the proof-carrying release): the proof pack's
+// digest stamp — blake3 over the five census/budget/theorem JSONs,
+// the same law the object digests carry (build/blake3.rs, std-only).
+#[path = "build/proof_pack.rs"]
+mod proof_pack;
 #[path = "build/stamp.rs"]
 mod stamp;
 #[path = "build/validate.rs"]

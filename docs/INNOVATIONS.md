@@ -2280,6 +2280,57 @@ kept in lockstep with the tree by
 (a harness renamed, an exhibit dropped, a layer row removed, or
 a workflow listing deleted fails the supermassive battery).
 
+## night-frontier-Z21 — the proof-carrying release (D21): the evidence ships with the binary
+
+The sig ladder (night-signature-advanced-1) already stamps build-time
+digests of the eBPF objects (D4, night-depth-hardening-Z2). But the
+release carried no PROOF: the census pins (Z13 subprogram, Z18
+atomicity), the ordering pins (Z19), the verifier budget ledger (Z9),
+and the theorem ledger (Z20) lived only in the repo — a binary on a
+user's machine carried no evidence, and a pack shipped beside it (if
+it shipped at all) carried no seal. This rung closes the chain end to
+end: CI verifies the theorems -> the certified pack is committed
+(five JSONs under scripts/supermassive/) -> the build seals the pack's
+bytes (`ZELYNIC_PROOF_PACK`, one blake3 over a canonical length-framed
+concatenation — [build/proof_pack.rs](../build/proof_pack.rs)) -> the
+release tarball carries `proof-pack/` (the flat-3 invariant amended
+deliberately, in the same commit as the row that verifies it) -> AT
+RUNTIME `zelynic sig` D4 re-verifies the pack it finds against the
+seal ([src/info/proof_pack.rs](../src/info/proof_pack.rs), the release
+layout `proof-pack/` beside the binary first, the checkout
+`scripts/supermassive` second, every failure naming its path —
+`the evidence beside this binary is not the evidence its build
+certified`, both digests named). No new subcommand: the existing `sig`
+surface is deepened, the D4 row extended — the same law the eBPF
+object digests carry, one tier up the stack. The pack is repo
+evidence, not eBPF evidence, so the row rides no feature gate: a
+dormant build carries the same proofs a source-built one does.
+
+**The calibration, all three cases proven LIVE against the real
+binary** (dormant and prebuilt-ebpf lanes): GREEN (the pristine pack
+re-verifies, the sealed digest equal to the probe's INDEPENDENT
+recomputation — [verifier-proof-pack-test.py](../scripts/supermassive/verifier-proof-pack-test.py),
+one law three homes), TAMPER (one budget row flipped on disk, 142818
+-> 142819 — the SAME binary answers SIGNATURE: TAMPERED, both digests
+named; a decorative stamp cannot tell an edited pack from a pristine
+one), RESTORE (green again, no residue). The unit tier carries the
+same walk in-process (the flipped-byte witness, the adversarial-content
+framing test, the absence test); the battery probe runs the three
+phases in the VM against the binary the lane installed, with
+`python3-blake3` in the guest rootfs (the pyelftools law: apt installs
+it whole, no pip). **Why never-done**: no limiter in this class ships
+its verification evidence as a sealed, tamper-evident artifact the
+BINARY itself re-verifies at runtime — "open source bisa dipelajari,
+license untuk jadi produk" becomes "bukti ikut kirim sama binary", the
+exact claim an enterprise buyer's due diligence can check on the
+installed artifact, offline, with `zelynic sig` alone. **The honest
+boundary**: the seal proves the pack's BYTES are the ones the build
+sealed — it does not re-run the theorems; the solver verdicts stay the
+CI lanes' own, and this is the release-side binding of "the evidence
+I carry is the evidence those lanes certified". The full record — the
+canonical law, the resolution order, the tarball amendment — lives in
+[docs/research/NIGHT_Z21_PROOF_CARRYING_RELEASE.md](research/NIGHT_Z21_PROOF_CARRYING_RELEASE.md).
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,

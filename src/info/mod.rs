@@ -15,11 +15,27 @@
 /// that lane through the re-exports below; the capability doctor
 /// serializes [`BuildInfo`] directly.
 mod build;
+// night-frontier-Z21 (the proof-carrying release): the runtime side
+// of the proof pack's digest seal — resolves the pack (release
+// layout first, the checkout second), recomputes the canonical
+// digest, and hands the sig ladder's object-integrity depth its
+// proof-pack verdict. The build-time twin lives in build/proof_pack.rs.
+mod proof_pack;
 mod signature;
 
 pub use build::BuildInfo;
 pub use build::VERSION;
 pub(crate) use build::{build_hash, build_label, build_time, vcs_commit_sig};
+// night-frontier-Z21: the sig ladder's D4 row consumes the pack
+// verdict through this one re-export (the tree's visibility
+// discipline: one import point per module family).
+pub(crate) use proof_pack::proof_pack_verdict;
+// night-frontier-Z21: the test tier's recompute bridge (the tamper
+// witness in sig_report's tests rides the SAME law, one home). The
+// cfg(test) gate keeps the bin build's -D warnings clean: the law
+// functions' own home stays info/proof_pack.rs either way.
+#[cfg(test)]
+pub(crate) use proof_pack::{canonical_pack_digest, verify_pack_digest};
 pub(crate) use signature::{identity_of, manifest_fingerprint, provenance_view};
 // The materialized identity core feeds only the ebpf-gated engraving
 // footer (status stamp + eagle-eyes engraving) — a dormant build
