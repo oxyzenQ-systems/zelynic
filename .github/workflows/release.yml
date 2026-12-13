@@ -533,12 +533,12 @@ jobs:
              "${STAGE}/proof-pack/"
           tar -czf "dist/${PKG}.tar.gz" -C "${STAGE}" zelynic LICENSE README.md proof-pack
           ACTUAL=$(tar -tzf "dist/${PKG}.tar.gz" | sort | tr '\n' ' ')
-          EXPECTED_LISTING="LICENSE README.md proof-pack/ \
-proof-pack/verifier-atomic-shape.json \
-proof-pack/verifier-budget-ledger.json \
-proof-pack/verifier-ordering-shape.json \
-proof-pack/verifier-subprogram-shape.json \
-proof-pack/verifier-theorem-ledger.json zelynic "
+          EXPECTED_LISTING="LICENSE README.md proof-pack/"
+          EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-atomic-shape.json"
+          EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-budget-ledger.json"
+          EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-ordering-shape.json"
+          EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-subprogram-shape.json"
+          EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-theorem-ledger.json zelynic "
           if [ "${ACTUAL}" != "${EXPECTED_LISTING}" ]; then
             echo "tarball invariant violated for ${PKG}: ${ACTUAL}"
             exit 1
@@ -553,11 +553,11 @@ proof-pack/verifier-theorem-ledger.json zelynic "
           MEMBER_NAMES=$(tar -tzf "dist/${PKG}.tar.gz" \
             | grep '^proof-pack/' | sed 's|^proof-pack/||' \
             | grep -v '^$' | sort | tr '\n' ' ')
-          EXPECTED_MEMBERS="verifier-atomic-shape.json \
-verifier-budget-ledger.json \
-verifier-ordering-shape.json \
-verifier-subprogram-shape.json \
-verifier-theorem-ledger.json "
+          EXPECTED_MEMBERS="verifier-atomic-shape.json"
+          EXPECTED_MEMBERS="${EXPECTED_MEMBERS} verifier-budget-ledger.json"
+          EXPECTED_MEMBERS="${EXPECTED_MEMBERS} verifier-ordering-shape.json"
+          EXPECTED_MEMBERS="${EXPECTED_MEMBERS} verifier-subprogram-shape.json"
+          EXPECTED_MEMBERS="${EXPECTED_MEMBERS} verifier-theorem-ledger.json "
           if [ "${MEMBER_NAMES}" != "${EXPECTED_MEMBERS}" ]; then
             echo "proof pack invariant violated for ${PKG}: ${MEMBER_NAMES}"
             exit 1
