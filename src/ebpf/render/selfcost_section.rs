@@ -11,11 +11,14 @@
 //! doc's bypass_audit (the Z6-audit position) and the status JSON's
 //! tail, never inside a per-target report.
 
+use crate::ebpf::limiter::Limiter;
 use crate::ebpf::limiter::selfcost::{
     SelfCostRowRaw, bucket_bounded_bounds, format_ns, self_cost_samples,
 };
+use crate::ebpf::limiter::types::Direction;
 use crate::ebpf::limiter::types::SCHEMA_VERSION_EXPECTED;
 use crate::ebpf::pin::read_pinned_schema_version;
+use anyhow::Result;
 
 use super::report::kv;
 
@@ -102,4 +105,23 @@ pub fn self_cost_section_lines(section: &SelfCostSection) -> Vec<String> {
 #[must_use]
 pub fn self_cost_schema_gate_open() -> bool {
     read_pinned_schema_version() == Some(SCHEMA_VERSION_EXPECTED)
+}
+
+/// The mirror's machine-scope section (night-frontier-Z22, schema
+/// v36): one read for the whole document — the enforcement's own
+/// verdict-cost rows folded from the pinned per-CPU maps, gated on
+/// the pinned schema version (a pre-v36 pin has no mirror maps at
+/// all). Ok(None) is the honest absence — no session, a pre-v36 pin,
+/// or no sampled packet yet — never zero-as-fact; read failures
+/// propagate (the stats reader's contract).
+pub(crate) fn self_cost_section(limiter: &Option<Limiter>) -> Result<Option<SelfCostSection>> {
+    let Some(l) = limiter else {
+        return Ok(None);
+    };
+    if !self_cost_schema_gate_open() {
+        return Ok(None);
+    }
+    let download = l.read_self_cost_row(Direction::Download)?;
+    let upload = l.read_self_cost_row(Direction::Upload)?;
+    Ok(SelfCostSection::from_rows(download, upload))
 }

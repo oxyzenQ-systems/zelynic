@@ -38,9 +38,8 @@ use crate::ebpf::limiter::{
     read_pinned_schema_version, terminal_width,
 };
 use crate::ebpf::render::{
-    DepthReport, Enforcement, HistSection, SelfCostSection, bypass_section, depth_doc_json,
-    depth_report_lines, package_name, self_cost_schema_gate_open, self_cost_section_lines,
-    traffic_focus,
+    DepthReport, Enforcement, HistSection, bypass_section, depth_doc_json, depth_report_lines,
+    package_name, self_cost_section, self_cost_section_lines, traffic_focus,
 };
 use crate::output::{grey, print_json};
 
@@ -68,25 +67,6 @@ fn histogram_section(limiter: &Option<Limiter>, id: u32) -> Result<Option<HistSe
         return Ok(None);
     }
     Ok(Some(HistSection { download, upload }))
-}
-
-/// The mirror's machine-scope section (night-frontier-Z22, schema
-/// v36): one read for the whole document — the enforcement's own
-/// verdict-cost rows folded from the pinned per-CPU maps, gated on
-/// the pinned schema version (a pre-v36 pin has no mirror maps at
-/// all). Ok(None) is the honest absence — no session, a pre-v36 pin,
-/// or no sampled packet yet — never zero-as-fact; read failures
-/// propagate (the stats reader's contract).
-fn self_cost_section(limiter: &Option<Limiter>) -> Result<Option<SelfCostSection>> {
-    let Some(l) = limiter else {
-        return Ok(None);
-    };
-    if !self_cost_schema_gate_open() {
-        return Ok(None);
-    }
-    let download = l.read_self_cost_row(Direction::Download)?;
-    let upload = l.read_self_cost_row(Direction::Upload)?;
-    Ok(SelfCostSection::from_rows(download, upload))
 }
 
 /// Parse the '/'-separated TARGETS spec (the grammar both eagle-eyes
@@ -575,8 +555,7 @@ pub(crate) fn handle_eagle_eyes_depth(
     }
 
     // The mirror's machine-scope read (night-frontier-Z22): once per
-    // document — the enforcement cost is the machine's, not one
-    // target's — read here so both surfaces ride the same snapshot.
+    // document, so both surfaces ride the same snapshot.
     let self_cost = self_cost_section(&limiter)?;
 
     if json {

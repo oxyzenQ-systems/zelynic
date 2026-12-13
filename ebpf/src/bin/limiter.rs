@@ -78,6 +78,11 @@ mod hist;
 #[path = "../selfcost.rs"]
 mod selfcost;
 
+// night-frontier-Z22: the mirror's sampler half, the sibling
+// split of enforce_helpers.rs (the 600-line LOC law).
+#[path = "../selfcost_helpers.rs"]
+mod selfcost_helpers;
+
 // NIGHT-private-research-2 (MMSPA): the resolution core lives in
 // ../mmspa.rs — same discipline as math.rs: pure `core`, zero aya
 // dependencies, wired here with #[path] AND into the userspace test
@@ -528,7 +533,7 @@ mod schema;
 mod schema_ledger;
 
 use enforce::try_enforce;
-use enforce_helpers::{selfcost_gate, selfcost_tail};
+use selfcost_helpers::{selfcost_gate, selfcost_tail};
 // socket_flow's ECN rescue call rides super:: — the fn now lives in
 // enforce_helpers; this re-export keeps the sibling path resolving.
 pub(crate) use enforce_helpers::bpf_skb_ecn_set_ce;

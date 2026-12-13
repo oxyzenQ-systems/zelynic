@@ -533,6 +533,9 @@ pub fn depth_doc_json(
 // Pattern C), #[path]-wired exactly like the report pins they grew
 // from (NIGHT-blade-5: the JSON contract pins moved with the code).
 #[cfg(test)]
+#[path = "../../../../test/ebpf/render/depth_json_selfcost_tests.rs"]
+mod selfcost_tests;
+#[cfg(test)]
 #[path = "../../../../test/ebpf/render/depth_json_tests.rs"]
 mod tests;
 

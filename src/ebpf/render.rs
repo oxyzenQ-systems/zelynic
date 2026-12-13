@@ -229,6 +229,7 @@ pub use depth_json::depth_doc_json;
 pub use depth_json::{SelfCostJson, self_cost_json};
 pub use hist_section::HistSection;
 pub use report::{DepthReport, Enforcement, depth_report_lines, package_name};
+pub(crate) use selfcost_section::self_cost_section;
 pub use selfcost_section::{SelfCostSection, self_cost_schema_gate_open, self_cost_section_lines};
 pub use sentences::lanes_sentence;
 

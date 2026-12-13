@@ -492,6 +492,18 @@ struct StatusJson {
 #[path = "../../test/ebpf/display_json_tests.rs"]
 mod display_json_tests;
 
+// night-frontier-Z22: the status surface's self_cost pins, the
+// sibling split of display_json_tests.rs (the LOC law).
+#[cfg(test)]
+#[path = "../../test/ebpf/display_json_selfcost_tests.rs"]
+mod selfcost_tests;
+
+// night-frontier-Z22: the watchdog wording's three-state pins, the
+// third sibling of the display_json_tests split (the LOC law).
+#[cfg(test)]
+#[path = "../../test/ebpf/display_json_watchdog_tests.rs"]
+mod watchdog_tests;
+
 // night-during (schema v23): the window field's pins, one family
 // over (the LOC-cap split the ecn_socket_tests precedent set).
 #[cfg(test)]
