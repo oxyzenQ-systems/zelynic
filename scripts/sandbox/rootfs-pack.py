@@ -520,9 +520,7 @@ def fetch_kernel(suite, cache):
         return out
     if suite == "floor":
         say("resolving the Alpine linux-lts 6.6 floor kernel (v3.20 branch)...")
-        idx = http_get_text(
-            f"{ALPINE_BASE_URL}{ALPINE_BRANCH}/main/x86_64/", timeout=120
-        )
+        idx = http_get_text(f"{ALPINE_BASE_URL}{ALPINE_BRANCH}/main/x86_64/", timeout=120)
         cands = sorted(set(FLOOR_KERNEL_RE.findall(idx)), key=floor_sort_key)
         if not cands:
             raise SystemExit("no linux-lts-6.6.*.apk in the Alpine v3.20 index")

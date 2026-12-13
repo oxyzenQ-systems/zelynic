@@ -500,8 +500,10 @@ def _kernel_version(release):
 KERNEL_FLOOR = (6, 6)  # the documented floor (night-before-newyear-1)
 KERNEL_RUNGS = (
     ((5, 7), "bpf_link_create + BPF_OBJ_PIN (raw bpf() syscalls)"),
-    ((6, 6), "the verified matrix floor (the 6.6 LTS line, Alpine's "
-             "linux-lts the CI floor lane boots)"),
+    (
+        (6, 6),
+        "the verified matrix floor (the 6.6 LTS line, Alpine's linux-lts the CI floor lane boots)",
+    ),
     ((6, 8), "LTS line - the current hosted ceiling"),
     # NIGHT-hunt-32: a 6.16 rung — the ladder claimed 6.12 was "the
     # newest LTS generation" while KERNEL_LTS_LINES already carried
