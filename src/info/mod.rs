@@ -35,7 +35,7 @@ pub(crate) use proof_pack::proof_pack_verdict;
 // cfg(test) gate keeps the bin build's -D warnings clean: the law
 // functions' own home stays info/proof_pack.rs either way.
 #[cfg(test)]
-pub(crate) use proof_pack::{canonical_pack_digest, verify_pack_digest};
+pub(crate) use proof_pack::{candidate_pack_dirs, canonical_pack_digest, verify_pack_digest};
 pub(crate) use signature::{identity_of, manifest_fingerprint, provenance_view};
 // The materialized identity core feeds only the ebpf-gated engraving
 // footer (status stamp + eagle-eyes engraving) — a dormant build

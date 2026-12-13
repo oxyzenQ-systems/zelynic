@@ -64,23 +64,55 @@ PACK_MEMBERS = [
 
 # The canonical law's digest, restated for the probe (the two Rust
 # trees' twin — one law, three homes, all recomputing the same bytes).
-BLAKE3 = None
+# The backend: the b3sum CLI (the runner's ubuntu-26.04 binary, staged
+# into the guest rootfs at /usr/bin/b3sum — the bpftool law). jammy
+# ships neither python3-blake3 nor a b3sum package, so the probe never
+# depends on a python module the guest cannot have; a missing b3sum
+# fails closed, never silently switching hash. A local run on a host
+# with python3-blake3 may use it as a fallback (the dev bench's own
+# convenience), but the VM lane's verdict rides the CLI.
+B3SUM = None
+_PY_BLAKE3 = None
 
 
-def blake3_hex(data: bytes) -> str:
-    """blake3 over data, 64 lowercase hex — the hashlib backend (the
-    VM lanes ship python3-blake3 for the census scripts; the probe
-    fails closed if it is absent, never silently switching hash)."""
-    global BLAKE3
-    if BLAKE3 is None:
+def _resolve_backend() -> None:
+    global B3SUM, _PY_BLAKE3
+    import shutil
+
+    B3SUM = shutil.which("b3sum")
+    if B3SUM is None:
         try:
             import blake3  # type: ignore
 
-            BLAKE3 = blake3.blake3
-        except ImportError as exc:
-            print(f"SETUP-FAIL: python3-blake3 unavailable: {exc}")
+            _PY_BLAKE3 = blake3.blake3
+        except ImportError:
+            return
+
+
+def blake3_hex(data: bytes) -> str:
+    """blake3 over data, 64 lowercase hex."""
+    global B3SUM, _PY_BLAKE3
+    if B3SUM is None and _PY_BLAKE3 is None:
+        _resolve_backend()
+    if B3SUM is not None:
+        proc = subprocess.run(
+            [B3SUM, "--no-names"],
+            input=data,
+            capture_output=True,
+            timeout=120,
+        )
+        if proc.returncode != 0:
+            print(f"SETUP-FAIL: b3sum failed: {proc.stderr.decode(errors='replace')}")
             sys.exit(2)
-    return BLAKE3(data).hexdigest()
+        return proc.stdout.decode().strip()
+    if _PY_BLAKE3 is not None:
+        return _PY_BLAKE3(data).hexdigest()
+    print(
+        "SETUP-FAIL: no blake3 backend — neither b3sum on PATH nor the "
+        "python3-blake3 module; the probe fails closed, never silently "
+        "switching hash"
+    )
+    sys.exit(2)
 
 
 def canonical_pack_digest(pack_dir: Path) -> str:
@@ -203,9 +235,7 @@ def run_probe(binary: str) -> int:
     exe_dir = Path(binary).resolve().parent
     candidates = [exe_dir / "proof-pack"]
     cur = exe_dir
-    for _ in range(4):
-        if cur.parent == cur:
-            break
+    while cur.parent != cur:
         cur = cur.parent
         candidates.append(cur / "scripts" / "supermassive")
     pack_dir = next((c for c in candidates if c.is_dir() and (c / PACK_MEMBERS[0]).is_file()), None)

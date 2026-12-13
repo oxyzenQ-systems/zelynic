@@ -655,15 +655,19 @@ jobs:
           # the knob the kernel resolvers already own absorbs.
           docker exec floor-rootfs apt-get -o Acquire::Retries=5 update -qq
           docker exec floor-rootfs apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
-            python3 python3-pyelftools iproute2 kmod curl nftables python3-blake3
-          # python3-blake3 (night-frontier-Z21): the proof-carrying
-          # release's battery probe (verifier-proof-pack-test.py) needs
-          # an INDEPENDENT recomputation of the canonical pack digest
-          # (the same law the two Rust trees carry) — the probe checks
-          # the binary's sealed claim against the pack on disk from the
+            python3 python3-pyelftools iproute2 kmod curl nftables
+          # b3sum (night-frontier-Z21): the proof-carrying release's
+          # battery probe (verifier-proof-pack-test.py) needs an
+          # INDEPENDENT recomputation of the canonical pack digest (the
+          # same law the two Rust trees carry) — the probe checks the
+          # binary's sealed claim against the pack on disk from the
           # opposite side, and that cross-check needs a blake3 the guest
-          # owns. The distro package (~0.1 MB) keeps the PEP 668 story
-          # out (the pyelftools law: apt installs it whole, no pip).
+          # owns. jammy ships no python3-blake3 package and no b3sum;
+          # the RUNNER already installs b3sum (ubuntu-26.04's package,
+          # the legacy-asset verify lane below), so the runner's binary
+          # is staged at /usr/bin/b3sum in the rootfs — the bpftool law
+          # (NIGHT-improve-48): one flavor's binary rides the cpio,
+          # the stable BLAKE3 CLI covers both legs.
           # python3-pyelftools (night-frontier-Z14, run 45180990128's
           # lesson): the subprogram shape gate's census
           # (scripts/supermassive/verifier-subprogram-census.py,
@@ -787,6 +791,16 @@ jobs:
             printf '%s\n' 'musl' > "$DIR/rootfs/opt/zelynic/PAYLOAD-FLAVOR"
             cp "$GITHUB_WORKSPACE/scripts/ci/supermassive-init.sh" "$DIR/rootfs/init"
             chmod +x "$DIR/rootfs/init"
+            # night-frontier-Z21: the runner's b3sum (ubuntu-26.04's
+            # package, installed for the legacy-asset verify above)
+            # is staged at /usr/bin/b3sum — the bpftool law
+            # (NIGHT-improve-48): jammy ships no b3sum and no
+            # python3-blake3, the stable BLAKE3 CLI covers both legs,
+            # and the proof-pack battery probe (the Z21 row) uses it
+            # for its INDEPENDENT recomputation of the canonical pack
+            # digest — the binary's sealed claim checked from the
+            # opposite side, never circular through the binary itself.
+            install -m 0755 "$(command -v b3sum)" "$DIR/rootfs/usr/bin/b3sum"
             # NIGHT-approved-1: the virtio module pair a resolver step
             # staged (the floor leg whose driver is =m — 160 KB) rides the cpio
             # under the kernel's own module path; the =y heads staged

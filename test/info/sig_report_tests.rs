@@ -244,20 +244,16 @@ fn one_flipped_pack_byte_fails_by_name() {
         }
     };
     let dir = {
-        // The first candidate that exists, the runtime's own order.
-        let mut found = None;
-        let mut cur = Some(exe_dir.to_path_buf());
-        for _ in 0..4 {
-            let Some(d) = cur else { break };
-            let cand = d.join("scripts").join("supermassive");
-            if cand.is_dir() {
-                found = Some(cand);
-                break;
-            }
-            let Some(p) = d.parent() else { break };
-            cur = Some(p.to_path_buf());
-        }
-        found.expect("the checkout layout must hold the pack for a test build")
+        // The runtime's own resolver, called as-is (one function, one
+        // home — a duplicate walk here drifted from the runtime's on
+        // the cross lanes, where the triple adds a directory level:
+        // the CI red the first push carried). The resolver walks to
+        // the filesystem root; the first candidate that exists wins.
+        let candidates = crate::info::candidate_pack_dirs(exe_dir);
+        candidates
+            .into_iter()
+            .find(|c| c.is_dir())
+            .expect("the checkout layout must hold the pack for a test build")
     };
     let mut members = Vec::with_capacity(PACK_MEMBERS_FOR_TESTS.len());
     for name in PACK_MEMBERS_FOR_TESTS {

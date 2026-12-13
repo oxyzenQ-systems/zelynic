@@ -67,20 +67,22 @@ pub(crate) fn canonical_pack_digest(members: &[(String, Vec<u8>)]) -> String {
 
 /// Candidate locations, in resolution order: the release layout
 /// (`<exe-dir>/proof-pack/`), then the checkout layout (walking up
-/// at most four levels for the directory that owns
-/// `scripts/supermassive` — a test tree's binary sits three target
-/// directories deep, a release install sits at its own root).
-fn candidate_pack_dirs(exe_dir: &Path) -> Vec<PathBuf> {
+/// to the filesystem root for the directory that owns
+/// `scripts/supermassive` — a test binary's depth is not a constant
+/// the resolver may assume: the host lane's deps sit three target
+/// directories deep, the cross lanes sit four (the triple adds a
+/// component), a release install sits at its own root; the walk
+/// stops at the first parent that owns the pack, and `is_dir()`
+/// skips every non-owner level cheaply).
+pub(crate) fn candidate_pack_dirs(exe_dir: &Path) -> Vec<PathBuf> {
     let mut dirs = vec![exe_dir.join("proof-pack")];
-    let mut cur = Some(exe_dir.to_path_buf());
-    for _ in 0..4 {
-        let Some(dir) = cur else { break };
-        if let Some(parent) = dir.parent() {
-            dirs.push(parent.join("scripts").join("supermassive"));
-            cur = Some(parent.to_path_buf());
-        } else {
-            break;
+    let mut cur = exe_dir.to_path_buf();
+    while let Some(parent) = cur.parent() {
+        dirs.push(parent.join("scripts").join("supermassive"));
+        if parent == parent.parent().unwrap_or(parent) {
+            break; // reached the filesystem root
         }
+        cur = parent.to_path_buf();
     }
     dirs
 }

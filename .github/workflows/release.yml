@@ -533,20 +533,32 @@ jobs:
              "${STAGE}/proof-pack/"
           tar -czf "dist/${PKG}.tar.gz" -C "${STAGE}" zelynic LICENSE README.md proof-pack
           ACTUAL=$(tar -tzf "dist/${PKG}.tar.gz" | sort | tr '\n' ' ')
-          if [ "${ACTUAL}" != "LICENSE README.md proof-pack/ proof-pack/verifier-atomic-shape.json proof-pack/verifier-budget-ledger.json proof-pack/verifier-ordering-shape.json proof-pack/verifier-subprogram-shape.json proof-pack/verifier-theorem-ledger.json zelynic " ]; then
+          EXPECTED_LISTING="LICENSE README.md proof-pack/ \
+proof-pack/verifier-atomic-shape.json \
+proof-pack/verifier-budget-ledger.json \
+proof-pack/verifier-ordering-shape.json \
+proof-pack/verifier-subprogram-shape.json \
+proof-pack/verifier-theorem-ledger.json zelynic "
+          if [ "${ACTUAL}" != "${EXPECTED_LISTING}" ]; then
             echo "tarball invariant violated for ${PKG}: ${ACTUAL}"
             exit 1
           fi
           # The pack's own tripwire: exactly the five members, by
           # name, no more no less — a member added to the repo
           # without this lane (and the two sig trees) fails here.
-          PACK_MEMBERS=$(tar -tzf "dist/${PKG}.tar.gz" | grep '^proof-pack/' | sort | tr '\n' ' ')
-          EXPECTED="proof-pack/ verifier-atomic-shape.json verifier-budget-ledger.json verifier-ordering-shape.json verifier-subprogram-shape.json verifier-theorem-ledger.json "
-          # tar lists bare dirs as proof-pack/ and members with the
-          # prefix stripped of the directory component; normalize by
-          # comparing the sorted member names only.
-          MEMBER_NAMES=$(tar -tzf "dist/${PKG}.tar.gz" | grep '^proof-pack/' | sed 's|^proof-pack/||' | grep -v '^$' | sort | tr '\n' ' ')
-          if [ "${MEMBER_NAMES}" != "verifier-atomic-shape.json verifier-budget-ledger.json verifier-ordering-shape.json verifier-subprogram-shape.json verifier-theorem-ledger.json " ]; then
+          # tar lists the bare dir as proof-pack/ and the members
+          # with the prefix; normalize by stripping the dir
+          # component and dropping the bare-dir row, then compare
+          # the sorted member names only.
+          MEMBER_NAMES=$(tar -tzf "dist/${PKG}.tar.gz" \
+            | grep '^proof-pack/' | sed 's|^proof-pack/||' \
+            | grep -v '^$' | sort | tr '\n' ' ')
+          EXPECTED_MEMBERS="verifier-atomic-shape.json \
+verifier-budget-ledger.json \
+verifier-ordering-shape.json \
+verifier-subprogram-shape.json \
+verifier-theorem-ledger.json "
+          if [ "${MEMBER_NAMES}" != "${EXPECTED_MEMBERS}" ]; then
             echo "proof pack invariant violated for ${PKG}: ${MEMBER_NAMES}"
             exit 1
           fi

@@ -87,10 +87,10 @@ dormant build carries the same proofs a source-built one does.
 
 ## The release lane (the tarball amendment)
 
-The flat-3 tarball invariant (the 2026-09-22 owner directive: zelynic
-+ LICENSE + README.md) is amended, deliberately, in the same commit as
-the D4 row that verifies this directory: the fourth entry is
-`proof-pack/`, the five members. The tripwire now records the full
+The flat-3 tarball invariant (the 2026-09-22 owner directive: the
+zelynic binary, LICENSE, and README.md) is amended, deliberately, in
+the same commit as the D4 row that verifies this directory: the
+fourth entry is `proof-pack/`, the five members. The tripwire now records the full
 sorted listing (verified against real `tar -tzf` output, the directory
 entry included) plus a second member-list tripwire (exactly the five
 members, no more no less — a member added to the repo without this
