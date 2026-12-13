@@ -1,15 +1,19 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The kernel release floor (night-netrunner-1) — the oldest kernel
+//! The kernel release floor (night-netrunner-1 raised 5.13 -> 5.15;
+//! night-before-newyear-1 raises 5.15 -> 6.6 LTS) — the oldest kernel
 //! zelynic supports, enforced identically in every build shape.
 //!
-//! 5.15.0 is the documented minimum — BTF, ringbuf, and the modern
-//! eBPF helper set the three quota-saver lanes ride (bpf_link 5.7+,
-//! BPF_ATOMIC 5.12+, bpf_skb_ecn_set_ce 5.1+) are all fully mature
-//! there, and 5.15 LTS is the oldest line the verified matrix still
-//! covers. Kernels below the floor are refused at attach and flagged
-//! by the doctor; nothing is conditionally degraded.
+//! 6.6 LTS is the documented minimum — every rung the helper ladder
+//! itemizes (bpf_link 5.7+, BPF_ATOMIC 5.12+, bpf_skb_ecn_set_ce
+//! 5.1+, the sock_ops family the three quota-saver lanes ride) sits
+//! far beneath it, the verifier's own verified_insns pricing field
+//! exists on it (the 5.15 line predates the v5.16 merge window, so
+//! the old floor could never carry an honest verifier budget pin),
+//! and 6.6 LTS is the oldest line the verified matrix still covers.
+//! Kernels below the floor are refused at attach and flagged by the
+//! doctor; nothing is conditionally degraded.
 //!
 //! This module is deliberately NOT gated behind the `ebpf` feature:
 //! the doctor (a half-life build's main surface) rides the same pure
@@ -18,7 +22,7 @@
 //! ebpf-gated and cannot serve the half-life doctor).
 
 /// The kernel release floor: the oldest kernel zelynic supports.
-pub const KERNEL_FLOOR: (u32, u32) = (5, 15);
+pub const KERNEL_FLOOR: (u32, u32) = (6, 6);
 
 /// Kernel release string ("6.8.0-45-generic") for the verbose trace
 /// surface and the floor law (NIGHT-boost-6): the release decides
@@ -36,8 +40,8 @@ pub fn kernel_release() -> String {
 }
 
 /// Parse a kernel release string into a comparable (major, minor)
-/// tuple. Handles the shapes real distros ship: "5.15.0-52-generic",
-/// "6.8.0-45", "6.12.27-2-cachyos". Returns None on an unparsable
+/// tuple. Handles the shapes real distros ship: "6.6.42-0-lts",
+/// "6.6.142.1-2-cachyos", "6.8.0-45". Returns None on an unparsable
 /// release (the verdict then reports honestly that it cannot judge —
 /// never guesses). Pure so the floor law is unit-pinned.
 pub fn parse_kernel_release(release: &str) -> Option<(u32, u32)> {
@@ -60,13 +64,13 @@ pub fn kernel_floor_error(release: &str) -> Result<(), String> {
         Some((major, minor)) => Err(format!(
             "kernel {major}.{minor} is below zelynic's minimum {}.{} — the eBPF \
              surfaces zelynic rides (BTF, ringbuf, the modern helper set) need \
-             5.15.0 or newer. Upgrade the kernel (any current LTS qualifies) and \
+             6.6.0 or newer. Upgrade the kernel (any current LTS qualifies) and \
              re-run this command",
             KERNEL_FLOOR.0, KERNEL_FLOOR.1
         )),
         None => Err(format!(
             "kernel release {release:?} cannot be parsed (wanted major.minor) — \
-             zelynic cannot verify the {}.{} floor here; upgrade to 5.15.0 or \
+             zelynic cannot verify the {}.{} floor here; upgrade to 6.6.0 or \
              newer and re-run this command",
             KERNEL_FLOOR.0, KERNEL_FLOOR.1
         )),
@@ -91,22 +95,28 @@ mod tests {
     }
 
     #[test]
-    fn floor_law_passes_at_and_above_5_15() {
-        assert!(kernel_floor_error("5.15.0-52-generic").is_ok());
-        assert!(kernel_floor_error("5.15.0").is_ok());
-        assert!(kernel_floor_error("5.16.7-arch1").is_ok());
-        assert!(kernel_floor_error("6.1.0-13-amd64").is_ok());
+    fn floor_law_passes_at_and_above_6_6() {
+        assert!(kernel_floor_error("6.6.0-0-generic").is_ok());
+        assert!(kernel_floor_error("6.6.42-0-lts").is_ok());
+        assert!(kernel_floor_error("6.6.142.1-2-cachyos").is_ok());
         assert!(kernel_floor_error("6.8.0-45-generic").is_ok());
+        assert!(kernel_floor_error("6.12.27-2-cachyos").is_ok());
         assert!(kernel_floor_error("7.0.0-0620-generic").is_ok());
     }
 
     #[test]
-    fn floor_law_refuses_below_5_15_with_the_actionable_fix() {
-        for release in ["5.13.0-52-generic", "5.10.0-21-amd64", "5.4.0-42-generic"] {
+    fn floor_law_refuses_below_6_6_with_the_actionable_fix() {
+        for release in [
+            "6.5.0-13-amd64",
+            "6.1.0-13-amd64",
+            "5.15.0-52-generic",
+            "5.13.0-52-generic",
+            "5.4.0-42-generic",
+        ] {
             let err =
                 kernel_floor_error(release).expect_err("below-floor releases must be refused");
             assert!(
-                err.contains("below zelynic's minimum 5.15"),
+                err.contains("below zelynic's minimum 6.6"),
                 "the refusal must name the floor: {err}"
             );
             assert!(
@@ -120,11 +130,11 @@ mod tests {
     fn unparsable_release_is_refused_not_guessed() {
         let err = kernel_floor_error("unknown").expect_err("an unparsable release must be refused");
         assert!(err.contains("cannot be parsed"), "{err}");
-        assert!(err.contains("5.15.0"), "{err}");
+        assert!(err.contains("6.6.0"), "{err}");
     }
 
     #[test]
     fn floor_constant_is_the_documented_minimum() {
-        assert_eq!(KERNEL_FLOOR, (5, 15));
+        assert_eq!(KERNEL_FLOOR, (6, 6));
     }
 }

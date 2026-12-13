@@ -150,7 +150,7 @@ fn unpin_all_targets_the_pinned_bpffs_directory() {
 /// that is the exact partial-failure state (link create/pin failed
 /// after the programs were pinned) that the old check "reused" while
 /// nothing enforced. One truth table since night-netrunner-1: the
-/// 5.15.0 floor makes bpf_link unconditional, so every row demands
+/// kernel floor makes bpf_link unconditional, so every row demands
 /// the full program + link set.
 #[test]
 fn pins_operational_requires_link_pins_on_bpf_link_kernels() {
@@ -198,7 +198,7 @@ fn pins_operational_requires_link_pins_on_bpf_link_kernels() {
         false, false, false, false, false, false, false, false
     ));
     // The retired pre-5.7 legacy shape (program pins without link
-    // pins) reads NOT operational now: the 5.15.0 floor has no
+    // pins) reads NOT operational now: the kernel floor has no
     // legacy attach, so that set can only be a stale half-attach.
     assert!(!pins_operational(
         true, true, true, true, false, false, false, false

@@ -24,9 +24,10 @@
 //! attaches at the cgroup root beside the two enforcement hooks and
 //! the RECWN twin — the recwn twin's own shape, one call site in
 //! mod.rs. One attach strategy since the night-netrunner-1 floor
-//! (5.15.0): bpf_link's create-and-pin, the link pin's removal
-//! detaching in-kernel — the legacy ProgAttach shape is gone with
-//! the pre-5.7 kernels it served.
+//! (5.15.0 then, 6.6 LTS since night-before-newyear-1): bpf_link's
+//! create-and-pin, the link pin's removal detaching in-kernel — the
+//! legacy ProgAttach shape is gone with the pre-5.7 kernels it
+//! served.
 
 use anyhow::{Context, Result};
 use aya::Ebpf;
@@ -45,7 +46,8 @@ use crate::ebpf::pin::{PIN_LINK_PACE, PIN_PROG_PACE};
 /// The attach strategy is bpf_link's create-and-pin (the link pin's
 /// removal detaches in-kernel — the unstrict contract); the legacy
 /// ProgAttach + take_link + forget shape is gone with the pre-5.7
-/// kernels it served (night-netrunner-1's 5.15.0 floor). A FREE
+/// kernels it served (night-netrunner-1's floor, 6.6 LTS since
+/// night-before-newyear-1). A FREE
 /// function, not a Limiter method: the attach
 /// lane runs before any Limiter instance exists (the fire-and-forget
 /// architecture — attach() drops the object before any write lane

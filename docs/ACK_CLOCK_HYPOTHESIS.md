@@ -14,7 +14,7 @@
 > modulation — is hypothesized here, censused here, and closed here:
 > the project's own helper-ladder discipline (the 10/10 rungs shape,
 > one rung per eBPF fact the hypothesis consumes) ran against the
-> 5.15 floor and returns a signed NO for the inflation direction,
+> 5.15-era floor and returns a signed NO for the inflation direction,
 > with one verified rung recorded in the INVERTED direction —
 > present, reachable, and useless for the saver. Zero code ships with
 > this note. The record exists so a future floor's verdict is a
@@ -70,9 +70,13 @@ line, and records what the prediction missed.
 
 Every fact below was verified against the v5.15 source tree
 (torvalds/linux, tag v5.15), with the file and line named. The floor
-the project admits is 5.15.0; a rung is MET on the floor iff its
-introduction release is at or below 5.15 AND its direction serves the
-hypothesis.
+the project admits is 6.6.0 (5.15.0 at the census's own date;
+raised by night-before-newyear-1); a rung is MET on the floor iff
+its introduction release is at or below the floor AND its direction
+serves the hypothesis. The 5.15 census verdicts below carry over:
+every rung absent or inverted at 5.15 is absent or inverted at 6.6
+(the sock_ops helper set and the setsockopt allow list are
+unchanged between the two trees).
 
 | Rung | The fact | Since | Verdict on the 5.15 floor |
 |---|---|---|---|
@@ -195,7 +199,8 @@ recent first:
   SOCK_OPS_CB_FLAGS` — no QUICKACK-class member — (d) CLOSED. The two
   6.15 rung facts above (the read side, the uapi sockopts) are the
   watch's first MOVES recorded into the table. Verdict: the
-  hypothesis stays closed, and the floor contract (5.15 → 7.3, CI's
+  hypothesis stays closed, and the floor contract (6.6 LTS → 7.3,
+  CI's
   best-specs envelope measuring 7.3.0-11-generic) stays alive on
   both ends — the LTS span claim remains a priced asset, not a hope.
 

@@ -145,9 +145,11 @@ before relying on a limit.
 
 ### Requirements
 
-- Linux kernel 5.15.0+ (the documented floor — BTF, ringbuf, and the
-  modern eBPF helper set are fully mature there; below it `zelynic
-  attach` refuses with the upgrade hint), cgroup v2, root — the full
+- Linux kernel 6.6.0+ (the documented floor since
+  night-before-newyear-1 — 6.6 LTS, where BTF, ringbuf, the modern
+  eBPF helper set, and the verifier's own verified_insns pricing
+  field are all mature; below it `zelynic attach` refuses with the
+  upgrade hint), cgroup v2, root — the full
   matrix and why each piece is needed:
   [docs/KERNEL_COMPATIBILITY.md](docs/KERNEL_COMPATIBILITY.md)
 - Python 3 for the test/benchmark scripts (stdlib only)
@@ -242,9 +244,9 @@ matrix — and ends with a next-steps menu:
 ./scripts/setup.sh --skip-heavy  # bootstrap + build + self-test only
 ```
 
-CI runs the same flow on every push, against the 5.15 kernel floor
-and the latest kernel the Ubuntu archive ships, inside a KVM
-micro-VM. Full CI architecture and per-run results:
+CI runs the same flow on every push, against the 6.6 LTS kernel floor
+(Alpine's linux-lts line) and the latest kernel the Ubuntu archive
+ships, inside a KVM micro-VM. Full CI architecture and per-run results:
 [docs/CROSS_DISTRO_RESULTS.md](docs/CROSS_DISTRO_RESULTS.md).
 
 Building needs the pinned Rust toolchain (rustup installs the exact
@@ -527,7 +529,7 @@ and the missing 1% fails closed and says so.**
   the number cannot drift
 - **Overflow detection**: absurd rates show a friendly warning, not wrapped values
 - **File lock**: prevents concurrent operations from corrupting BPF state
-- **Kernel version detection**: attach is refused below the 5.15.0 floor with the reason spelled out — the legacy bpf_prog_attach fallback is gone (one create-and-pin `bpf_link` strategy, night-netrunner-1)
+- **Kernel version detection**: attach is refused below the 6.6.0 floor with the reason spelled out — the legacy bpf_prog_attach fallback is gone (one create-and-pin `bpf_link` strategy, night-netrunner-1)
 
 (Fire-and-forget, crash recovery, and schema migration are already in
 the feature table above; the full audit trail is
@@ -741,7 +743,8 @@ retired, the recorded results stand as history):
 | CachyOS VM | 7.1 | MUSL | chromium 360kb → 3.0 Mbps |
 | Ubuntu 26.04 | 7.0 | GNU | firefox 100kb → 650 Kbps |
 | Fedora 44 | 6.19 | GNU | firefox 100kb → 690 Kbps |
-| Ubuntu 22.04 | 5.15 | MUSL | the floor kernel — the CI low-specs lane proves it per push |
+| Ubuntu 22.04 | 5.15 | MUSL | RETIRED floor — recorded before night-before-newyear-1 raised the floor to 6.6 LTS; the CI floor lane now boots Alpine's linux-lts 6.6 kernel per push |
+| Alpine linux-lts | 6.6 | MUSL | the floor kernel — the CI floor lane proves it per push |
 | Ubuntu 21.10 | 5.13 | MUSL | GeckoMain 100kb → 770 Kbps (RETIRED floor — recorded before night-netrunner-1 raised it) |
 | Debian 13 | 6.12 | MUSL | firefox-esr 900kb → 7.0 Mbps |
 

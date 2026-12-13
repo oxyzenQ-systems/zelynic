@@ -54,7 +54,7 @@ userspace tool coordination, no format mismatches, no leaked state.
    consumer of the observer's data. No black boxes, no "trust me bro"
    enforcement.
 
-6. **Linux-First, Linux-Only.** No portable abstractions. cgroup v2, BPF, kernel ≥ 5.15.
+6. **Linux-First, Linux-Only.** No portable abstractions. cgroup v2, BPF, kernel ≥ 6.6 LTS.
    Embrace the platform. BSD/macOS source compiles but `ebpf` feature is
    no-op. Windows is not supported and never will be.
 
@@ -108,7 +108,8 @@ Contract:
   (docs/PURE_RUST_EVALUATION.md delta 5, the resolved hunt finding).
   The observer's helper set is now map ops + `bpf_skb_cgroup_id` +
   `bpf_get_socket_cookie`, all cgroup_skb-legal across the whole
-  verified span (the 5.15.0+ floor since night-netrunner-1).
+  verified span (the 6.6.0+ floor since night-before-newyear-1;
+  the 5.15.0+ floor before it, since night-netrunner-1).
 
 ### Layer 1 — Map Interface
 
@@ -198,7 +199,7 @@ line.
 ### Next (Phase W5 — Production Hardening)
 
 - [x] Cross-distro testing — 6 distros verified (see CROSS_DISTRO_RESULTS.md)
-- [x] Kernel version testing (the family span closed at night-kernel-matrix-1: 5.15 floor, 6.1 LTS, 6.6 LTS, 6.8 GA, and the dynamically resolved latest all boot live on every push — run 44163461435 was the first full-green; the 6.6 leg now rides Alpine's CDN-backed linux-lts, night-solid-defense-1)
+- [x] Kernel version testing (the family span closed at night-kernel-matrix-1: the 5.15 floor of that era, 6.1 LTS, 6.6 LTS, 6.8 GA, and the dynamically resolved latest all boot live on every push — run 44163461435 was the first full-green; the 6.6 leg now rides Alpine's CDN-backed linux-lts, night-solid-defense-1, and the 6.6 LTS line IS the floor since night-before-newyear-1)
 - [x] Stress test: `scripts/supermassive/supermassive-test.sh` (NIGHT-master-2, renamed from brutal-stress-test in NIGHT-improve-11; retired the legacy `scripts/stress-test.sh`)
 - [x] Benchmark: `scripts/bench/benchmarking.sh` (CPU/memory overhead — see PERFORMANCE.md)
 - [x] Layer 4: `--print-json` output for tooling integration

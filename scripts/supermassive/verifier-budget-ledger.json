@@ -7,7 +7,7 @@
   "ratchet_law": "A budget may be lowered any time; the history records the lower value; a measured value below the budget never fails - it prints the headroom, and the ratchet (lowering the pin to the measured number) is the encouraged follow-up.",
   "completeness_law": "Every program the estate loads carries a row in BOTH envelopes. A loaded program missing from the ledger fails the battery on every run, census mode included - the inventory gate arms at landing and is never deferred; only the budget comparison defers.",
   "census_law": "A null budget is census debt, named honestly: the battery measures the program, prints the number into the run log (MASS-CENSUS rows), and the budget comparison stays deferred while armed is false. The arming commit pins the measured numbers from a watched CI run and flips armed to true in the same change - no half-armed state exists (armed true with any null budget is an invalid ledger).",
-  "availability_law": "The verified_insns field landed in the v5.16 merge window - the 5.15 floor kernel does not expose it, and no honest pin can exist there. The floor envelope is therefore an inventory envelope: its rows stay null forever (a pinned budget there would be fabrication), its gate is the load-proof itself (every estate program seen = the objects still load on the floor kernel). The head envelope prices by verified_insns."
+  "availability_law": "The verified_insns field is kernel UAPI since the v5.16 merge window (aba64c7da983, 2021-10-21). The 5.15-era floor the ledger was born on predated the field, so that floor envelope priced by inventory honestly (its rows stayed null forever - a pinned budget there would have been fabrication). Since night-before-newyear-1 the floor is the 6.6 LTS line, which exposes the field: the floor envelope's inventory pricing is now census debt in the census law's own bootstrapping state - the first watched 6.6 CI census prints the measured numbers (MASS-CENSUS rows), and the arming commit pins them and flips the envelope's pricing to verified_insns in the same change. The load-proof beside the budget stays the floor's own gate either way: every estate program seen = the objects still load on the floor kernel."
  },
  "armed": true,
  "programs": [
@@ -20,7 +20,7 @@
  ],
  "envelopes": {
   "floor": {
-   "kernel_class": "uname -r 5.15.* - the jammy 5.15.0-ABI line, the documented 5.15.0 floor contract (verified_insns does not exist on it: the UAPI field landed in the v5.16 merge window)",
+   "kernel_class": "uname -r 6.6.* - the Alpine linux-lts 6.6 LTS line, the documented floor since night-before-newyear-1 (the 5.15.0-ABI jammy line before it). The verified_insns field EXISTS on this line (the v5.16 UAPI addition predates it): the envelope's inventory pricing is the census law's bootstrapping state, not an availability boundary - the first watched 6.6 census's MASS-CENSUS rows are the numbers the arming commit pins, and the pricing flips to verified_insns with them.",
    "rows": {
     "enforce_dl": {
      "budget": null,

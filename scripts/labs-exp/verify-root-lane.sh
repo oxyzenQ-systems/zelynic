@@ -7,7 +7,7 @@
 # fixes — the seven post-privilege shapes the sibling guide,
 # VERIFY_LOCAL_HARDENING_1.md (Step 2), documents, pinned against the
 # BINARY ITSELF on a machine that meets the floor: root, kernel
-# >= 5.15, cgroup v2 at /sys/fs/cgroup.
+# >= 6.6, cgroup v2 at /sys/fs/cgroup.
 #
 # Isolation law: the default battery writes NOTHING to the machine's
 # enforcement state. Every row ends in a refusal, a hard error, or a
@@ -126,7 +126,7 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 if [ "$(stat -f -c %T /sys/fs/cgroup 2>/dev/null)" != "cgroup2fs" ]; then
-	echo "FAIL  /sys/fs/cgroup is not cgroup v2 — the root-lane floor (kernel >= 5.15, unified hierarchy)"
+	echo "FAIL  /sys/fs/cgroup is not cgroup v2 — the root-lane floor (kernel >= 6.6, unified hierarchy)"
 	exit 1
 fi
 

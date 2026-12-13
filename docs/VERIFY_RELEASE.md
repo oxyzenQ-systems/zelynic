@@ -343,7 +343,7 @@ No root, no eBPF, no network — any host, offline. A tagged release
 whose battery disagrees with the appendix cannot exist: the same
 commit carries both, and the CI gate refuses the drift. What the
 vectors do NOT cover (live kernel behavior) is attested by the
-5.15-floor cross-distro matrix and the Supermassive battery — the
+floor-kernel cross-distro matrix and the Supermassive battery — the
 three proofs (artifact, behavior, kernel) compose into one
 attestation.
 

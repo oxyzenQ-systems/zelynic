@@ -211,10 +211,11 @@ jobs:
   # verification retired with the gnu aliases). The musl job carries
   # clippy + tests + the debug gate + the pro build verification on
   # every push. The
-  # matrix once pinned the hosted kernel span (5.15 through 6.8+);
+  # matrix once pinned the hosted kernel span (5.15 through 6.8+;
+  # the documented floor is 6.6 LTS since night-before-newyear-1);
   # NIGHT-blade-3 retires the old-OS leg — the runner rides the
   # latest LTS only (ubuntu-26.04 since night-runner-2), because the
-  # REAL kernel span (the 5.15.0 floor through the archive's latest
+  # REAL kernel span (the 6.6 LTS floor through the archive's latest
   # head) is proven
   # per push inside the supermassive VM pair, a stronger contract
   # than a hosted 22.04 image ever was. clippy runs with
@@ -278,7 +279,7 @@ jobs:
       matrix:
         # NIGHT-blade-3: the old-OS leg is retired — every base
         # runner uses the latest LTS. The kernel-span role moved to
-        # the supermassive VM pair (the 5.15.0 floor through the
+        # the supermassive VM pair (the 6.6 LTS floor through the
         # latest head, per push); the matrix shape stays so a future
         # span leg is one line away.
         # NIGHT-runner-2: the cutover half lands — runner-1's 26.04

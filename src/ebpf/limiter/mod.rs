@@ -342,7 +342,7 @@ impl Limiter {
             .context("Failed to pin enforce_dl")?;
 
         // night-netrunner-1: ONE attach strategy — create-and-pin
-        // bpf_links, the fire-and-forget contract. The 5.15.0 kernel
+        // bpf_links, the fire-and-forget contract. The 6.6 LTS kernel
         // floor makes bpf_link (5.7+) unconditional, so the legacy
         // bpf_prog_attach path (pre-5.7, the leaked-links shape) is
         // GONE: no conditional attach, no second code path to verify.
@@ -452,7 +452,7 @@ impl Limiter {
 
     /// Check whether the limiter's pinned state is fully operational.
     ///
-    /// On the bpf_link estate (the 5.15.0 floor is 5.7+ by eight
+    /// On the bpf_link estate (the 6.6.0 floor is 5.7+ by many
     /// minors): all four program pins AND all four link pins — the
     /// links are what attach the programs to the cgroup, so a state
     /// without them

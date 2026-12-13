@@ -20,8 +20,9 @@
 #   ./scripts/supermassive/verifier-budget-test.sh --self-test
 #        # the ledger audit, no kernel (the schema and the history chain)
 #
-# The envelope is derived from the running kernel (uname -r 5.15.* = the
-# floor, anything else = the dynamically resolved head); --envelope
+# The envelope is derived from the running kernel (uname -r 6.6.* = the
+# floor since night-before-newyear-1, anything else = the dynamically
+# resolved head); --envelope
 # overrides it. The ledger carries the per-envelope budget rows; the
 # census posture (armed:false) measures and prints MASS-CENSUS rows while
 # the arming commit pins the numbers — no half-armed state exists.

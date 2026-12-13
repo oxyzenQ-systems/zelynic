@@ -101,7 +101,7 @@ first-time reader, and this page pays it once, up front.
   scripts/bench/edt-probe.py)
 - **SO_MAX_PACING_RATE**: the socket option the EDT lane pins — the
   kernel-native pacing knob behind the lane (the internal pacer on
-  the 5.15 floor), no qdisc and no userspace clock involved.
+  the kernel floor), no qdisc and no userspace clock involved.
 - **The steal-tick budget**: the EDT probe's drop-row tolerance — a
   steal-tick tail priced as a share of the leg's policed volume,
   1.0% (the RECWN retrans bound's convention; 0.5% was the clean-VM

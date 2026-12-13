@@ -148,7 +148,8 @@ pub const PIN_MAP_RECWN_SOCKET_HINT: &str = "/sys/fs/bpf/zelynic/recwn_socket_hi
 /// failure in between (bpffs full, memlimit hit, SIGKILL mid-attach)
 /// leaves programs pinned with nothing attached to the cgroup — every
 /// policy would be written to maps no hook ever executes. One truth
-/// table since night-netrunner-1: the 5.15.0 floor makes bpf_link
+/// table since night-netrunner-1: the kernel floor (5.15.0 then,
+/// 6.6 LTS since night-before-newyear-1) makes bpf_link
 /// unconditional (the pre-5.7 legacy attach — programs hooked without
 /// link pins — is gone), so the predicate is one conjunctive law.
 #[allow(clippy::too_many_arguments)]
@@ -168,7 +169,7 @@ pub(crate) fn pins_operational(
 /// Verbose trace line for the attach strategy (NIGHT-hunt-9): pure
 /// so the wording is unit-pinned (the drift pins live in the pin
 /// test family beside the predicate they judge). One strategy since
-/// night-netrunner-1 — the 5.15.0 floor makes bpf_link unconditional.
+/// night-netrunner-1 — the kernel floor makes bpf_link unconditional.
 pub(crate) fn link_mode_line() -> String {
     "[limiter] bpf_link supported — programs + links pinned (survive exit)".to_string()
 }

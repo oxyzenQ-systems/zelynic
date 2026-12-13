@@ -63,7 +63,7 @@ use crate::ebpf::loader::SocketBytes;
 const DEFAULT_REFRESH_TTL_SECS: u64 = 3;
 
 /// The TCP_INFO sockopt number (net/tcp.h, `TCP_INFO = 11`): stable
-/// since the 2.4 series, far below the 5.15.0 product floor. libc
+/// since the 2.4 series, far below the 6.6.0 product floor. libc
 /// carries the `tcp_info` struct but not the constant — the local
 /// definition is the uapi value, one comment away from its source.
 const TCP_INFO: i32 = 11;
@@ -475,7 +475,7 @@ fn read_socket_tables() -> HashMap<u64, SocketInfo> {
 /// detail and traffic sections (both stable sorts) could swap frames
 /// on the same host. The inode is kernel-global and unique per
 /// socket — the same snapshot now ranks and renders identically on
-/// every supported distro (5.15+), run to run. pub(crate) so the
+/// every supported distro (6.6+), run to run. pub(crate) so the
 /// determinism pins exercise the ONE law the walk applies (a seam
 /// copy would drift).
 pub(crate) fn sort_sockets_for_display(sockets: &mut [SocketInfo]) {

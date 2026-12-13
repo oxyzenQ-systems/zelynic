@@ -10,8 +10,9 @@ SAME shape on a developer box or agent sandbox with NOTHING but
 curl, python3, and git — no docker, no host root:
 
   * kernel: resolved dynamically from the archives (floor = the
-    jammy 5.15.0-* kernel on the live main archive, the documented
-    minimum since night-netrunner-1; lts = the newest Ubuntu LTS suite's kernel
+    Alpine linux-lts 6.6.* kernel on the live v3.20 branch, the
+    documented minimum since night-before-newyear-1; lts = the newest
+    Ubuntu LTS suite's kernel
     across its main/updates/security pockets; latest = the archive's
     newest generic kernel across the two newest suites), extracted
     from the .deb with a pure-python ar reader — no binutils needed.
@@ -58,19 +59,24 @@ JAMMY_PACKAGES = "http://archive.ubuntu.com/ubuntu/dists/jammy/main/binary-amd64
 ARCHIVE_POOL = "http://archive.ubuntu.com/ubuntu/"
 ARCHIVE_LINUX_POOL = "http://archive.ubuntu.com/ubuntu/pool/main/l/linux/"
 ARCHIVE_DIST = "http://archive.ubuntu.com/ubuntu/dists/"
-# The documented floor kernel (night-netrunner-1): jammy's 5.15.0-ABI
-# LTS line, from the LIVE main archive pool (no frozen mirror).
-FLOOR_KERNEL_RE = re.compile(r"linux-image-unsigned-5\.15\.0-[0-9]+-generic_[^\"']*?_amd64\.deb")
+# The documented floor kernel (night-before-newyear-1): Alpine's
+# linux-lts 6.6 LTS line, from the LIVE v3.20 branch (the Fastly
+# anycast dl-cdn, no frozen mirror) — the family the CI e2e
+# workflow's Alpine leg already boots.
+ALPINE_BRANCH = "v3.20"
+ALPINE_BASE_URL = "https://dl-cdn.alpinelinux.org/alpine/"
+FLOOR_KERNEL_RE = re.compile(r"linux-lts-6\.6\.[0-9]+-r[0-9]+\.apk")
 
 
-def floor_sort_key(deb_name):
-    """Version sort key for the floor pool's candidates: the ABI number
-    decides, numeric — the plain lexicographic max would pick
-    5.15.0-52 over 5.15.0-131 ("1" < "5" as a character), the exact
-    wrong kernel. A non-matching name sorts before everything (and
-    keeps its name for the stable tiebreak), so the newest ABI wins."""
-    m = re.search(r"5\.15\.0-([0-9]+)-generic", deb_name)
-    return (int(m.group(1)) if m else -1, deb_name)
+def floor_sort_key(apk_name):
+    """Version sort key for the floor pool's candidates: the y number in
+    6.6.y decides, numeric — the plain lexicographic max would pick
+    6.6.142 over 6.6.9 ("4" > "9" is false but "142" < "9" is true as
+    strings), the exact wrong kernel. A non-matching name sorts
+    before everything (and keeps its name for the stable tiebreak),
+    so the newest 6.6.y wins."""
+    m = re.search(r"linux-lts-6\.6\.([0-9]+)-r", apk_name)
+    return (int(m.group(1)) if m else -1, apk_name)
 
 
 LATEST_KERNEL_PKG_RE = re.compile(
@@ -504,22 +510,25 @@ def resolve_kernel(suite_dir):
 
 def fetch_kernel(suite, cache):
     """Resolve + download + extract the vmlinuz for the suite; returns
-    the cached path. floor = jammy 5.15.0-* (the documented minimum
-    since night-netrunner-1, the live archive pool); lts = the newest
-    Ubuntu LTS suite's kernel
-    across its main/updates/security pockets; latest = the archive's
-    newest generic kernel across the two newest suites."""
+    the cached path. floor = the Alpine linux-lts 6.6.* kernel (the
+    documented minimum since night-before-newyear-1, the live v3.20
+    branch); lts = the newest Ubuntu LTS suite's kernel across its
+    main/updates/security pockets; latest = the archive's newest
+    generic kernel across the two newest suites."""
     out = os.path.join(cache, f"vmlinuz-{suite}")
     if os.path.exists(out):
         return out
     if suite == "floor":
-        say("resolving the jammy 5.15.0 floor kernel (archive pool)...")
-        hrefs = http_get_text(ARCHIVE_LINUX_POOL, timeout=300)
-        cands = sorted(set(FLOOR_KERNEL_RE.findall(hrefs)), key=floor_sort_key)
+        say("resolving the Alpine linux-lts 6.6 floor kernel (v3.20 branch)...")
+        idx = http_get_text(
+            f"{ALPINE_BASE_URL}{ALPINE_BRANCH}/main/x86_64/", timeout=120
+        )
+        cands = sorted(set(FLOOR_KERNEL_RE.findall(idx)), key=floor_sort_key)
         if not cands:
-            raise SystemExit("no linux-image-unsigned-5.15.0-*-generic amd64 deb in the pool")
-        deb_name = cands[-1]
-        deb_url = ARCHIVE_LINUX_POOL + deb_name
+            raise SystemExit("no linux-lts-6.6.*.apk in the Alpine v3.20 index")
+        apk_name = cands[-1]
+        apk_url = f"{ALPINE_BASE_URL}{ALPINE_BRANCH}/main/x86_64/{apk_name}"
+        return _kernel_from_apk(apk_url, cache, out)
     elif suite in ("lts", "latest"):
         dirs = dists_suite_dirs()
         if suite == "lts":
@@ -594,6 +603,51 @@ def _kernel_from_deb(deb_url, cache, out):
         )
         if member is None:
             raise SystemExit("no vmlinuz inside the kernel deb")
+        with open(out, "wb") as fh:
+            fh.write(tar.extractfile(member).read())
+    os.chmod(out, 0o644)
+    say(f"kernel: {out} ({os.path.getsize(out) // 1024} KiB)")
+    return out
+
+
+def _kernel_from_apk(apk_url, cache, out):
+    """The floor lane's APKv2 walk (the CI e2e workflow's proven
+    discipline, same law): the Alpine package is a plain
+    concatenation of gzip members — signature, control, data — so
+    the walk decompresses them in order and the LAST member is the
+    filesystem tar; the vmlinuz rides boot/. A member that will not
+    terminate cleanly fails loudly with the member count, never a
+    half-extracted kernel."""
+    import zlib
+
+    say(f"downloading {os.path.basename(apk_url)}...")
+    apk_path = os.path.join(cache, os.path.basename(apk_url))
+    download_atomic(apk_url, apk_path, timeout=900)
+    with open(apk_path, "rb") as fh:
+        data = fh.read()
+    rest, members, last = data, 0, None
+    while rest:
+        d = zlib.decompressobj(wbits=31)
+        payload = d.decompress(rest)
+        try:
+            payload += d.flush()
+        except zlib.error:
+            pass
+        if not d.eof:
+            raise SystemExit(f"apk member {members + 1} did not terminate cleanly")
+        members += 1
+        last = payload
+        rest = d.unused_data
+    if last is None or members < 2:
+        raise SystemExit(f"the apk walk found {members} members - no data member")
+    say(f"apk walk: {members} members, the data member carries {len(last)} bytes")
+    with tarfile.open(fileobj=io.BytesIO(last), mode="r:") as tar:
+        member = next(
+            (m for m in tar.getmembers() if m.name.startswith("boot/vmlinuz-")),
+            None,
+        )
+        if member is None:
+            raise SystemExit("no boot/vmlinuz-* inside the floor apk")
         with open(out, "wb") as fh:
             fh.write(tar.extractfile(member).read())
     os.chmod(out, 0o644)

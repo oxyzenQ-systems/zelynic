@@ -9,7 +9,7 @@
 # hunt-33 made every bash harness speak the engines' binary contract;
 # this closes the other half of that integration: the rigs the owner
 # runs with sudo on nightpc now prove the same things inside the
-# guest, on the floor kernel (5.15.0) and the archive's latest, per
+# guest, on the floor kernel (Alpine LTS 6.6) and the archive's latest, per
 # leg, per libc. The one VM detail that shape needs: everything in this guest
 # is a child of PID 1, which sits in the cgroupfs ROOT — and the
 # resolver rightly refuses a root-catch-all target — so each rig
@@ -39,7 +39,7 @@
 # ends of the machines zelynic promises to run on, scaling
 # with the runner era instead of pinning one). The kernel is the
 # pair's other variable: the low leg boots the documented floor
-# (jammy 5.15.0, the floor since night-netrunner-1 retired the
+# (Alpine linux-lts 6.6, the floor since night-before-newyear-1 retired
 # impish 5.13 lane — docs/KERNEL_COMPATIBILITY.md), the best leg
 # boots the archive's latest (resolved dynamically at run time),
 # and the same userland (the ubuntu:22.04 container) serves both.
@@ -155,19 +155,19 @@ exec >/dev/console 2>&1
 echo "MASS: init on $(uname -r)"
 
 # The floor itself — the whole reason this VM exists. Numeric since
-# NIGHT-improve-33: the low leg boots the documented floor (jammy
-# 5.15.0, the floor since night-netrunner-1 retired the impish 5.13
-# lane) and the best leg boots the archive's latest (whatever the
-# dynamic resolver found), so one check serves both ends of the
-# span: uname -r's major.minor must sit at or above 5.15, the
-# verified matrix's floor (docs/KERNEL_COMPATIBILITY.md).
+# NIGHT-improve-33: the low leg boots the documented floor (Alpine's
+# linux-lts 6.6 LTS line since night-before-newyear-1, which retired
+# the jammy 5.15 line), and the best leg boots the archive's latest
+# (whatever the dynamic resolver found), so one check serves both
+# ends of the span: uname -r's major.minor must sit at or above 6.6,
+# the verified matrix's floor (docs/KERNEL_COMPATIBILITY.md).
 kver=$(uname -r)
 major=${kver%%.*}
 minor=$(echo "$kver" | cut -d. -f2 | grep -oE '^[0-9]+' || echo 0)
-if [ "${major:-0}" -gt 5 ] || { [ "${major:-0}" -eq 5 ] && [ "${minor:-0}" -ge 15 ]; }; then
-	note "kernel $kver (the 5.15+ verified floor)" PASS
+if [ "${major:-0}" -gt 6 ] || { [ "${major:-0}" -eq 6 ] && [ "${minor:-0}" -ge 6 ]; }; then
+	note "kernel $kver (the 6.6+ verified floor)" PASS
 else
-	note "kernel (uname -r = $kver, wanted >= 5.15)" FAIL
+	note "kernel (uname -r = $kver, wanted >= 6.6)" FAIL
 fi
 
 # Everything the batteries need (PID 1 owns them all): tmpfs scratch
@@ -193,7 +193,7 @@ fi
 # with a deterministic static shape: guest 10.0.2.15/24, gateway
 # 10.0.2.2, DNS 10.0.2.3 — no DHCP, no bridge, the runner's own
 # egress NAT'd behind it. The bus layer (virtio, virtio_pci) is
-# built into every kernel this guest boots; the 5.15.0 floor's
+# built into every kernel this guest boots; the 6.6 floor's
 # virtio_net is a MODULE, staged by the rootfs assembly from the
 # kernel's own modules deb (vermagic exact by construction) as a
 # THREE-module chain — failover.ko under net/core owns the very

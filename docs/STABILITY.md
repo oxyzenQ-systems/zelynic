@@ -24,7 +24,7 @@
 
 | Layer | What it needs | Stability source |
 |---|---|---|
-| **Runtime (every install)** | kernel 5.15.0+, cgroup v2 unified hierarchy, BPF filesystem, root. One self-contained binary. | The kernel's eBPF UAPI — stable ABI, verified matrix in [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md) |
+| **Runtime (every install)** | kernel 6.6.0+, cgroup v2 unified hierarchy, BPF filesystem, root. One self-contained binary. | The kernel's eBPF UAPI — stable ABI, verified matrix in [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md) |
 | **Release artifacts** | Nothing else. Each tarball is `zelynic` + `LICENSE` + `README.md`; the manifest-pinned eBPF objects ride inside the binary (`include_bytes!`, aligned + structurally validated at build time). | CI embeds the tracked `ebpf-prebuilt/` objects and verifies their manifest/source-tree pins; consumer machines need no eBPF toolchain |
 | **Build from source** | rustup with the stable `1.98.1` pin (userspace), the dated `nightly-2026-09-18` pin (eBPF objects only, nested build in `build.rs`), bpf-linker `0.11.1` prebuilt. | All three installed by one command: `scripts/dev/bootstrap-ebpf.sh` |
 
@@ -76,10 +76,10 @@ only reviewed, embedded, kernel-verified artifacts ship.**
 ## The output determinism contract (night-depth-hardening-1)
 
 The same host state must render byte-identical output on every
-supported distro (5.15+), run to run — text report and JSON document
+supported distro (6.6+), run to run — text report and JSON document
 alike. This is an LTS property: scripts diff frames, operators diff
 sessions, and a row that swaps position between two polls (or between
-a jammy 5.15 floor box and a current kernel) reads as a change that
+a floor-kernel box and a current kernel) reads as a change that
 never happened. The kernel makes no promises the display can borrow —
 the /proc/net table's row order is hash-bucket enumeration, the
 per-pid fd list is readdir order, and both reshuffle across boots,

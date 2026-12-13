@@ -88,7 +88,7 @@ fn test_capability_report_serializes() {
     assert!(json.contains("cgroup_v2"));
     assert!(json.contains("ebpf_supported"));
     // night-netrunner-1: the floor verdict is first-class JSON —
-    // machine consumers get the same 5.15.0 law the human report
+    // machine consumers get the same 6.6.0 law the human report
     // renders, without re-deriving it from the release string.
     assert!(json.contains("kernel_floor_met"));
     // NIGHT-dinner-3: the flavor verdict is first-class JSON —

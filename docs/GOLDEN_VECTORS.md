@@ -291,7 +291,7 @@ holds everywhere: the corpus attests the PURE parsing layer — the
 deterministic, environment-free transforms above. It does not
 attest live kernel behavior; the /proc table a real kernel prints,
 the eBPF attach paths, and the enforcement lanes are attested by
-the 5.15-floor cross-distro matrix and the Supermassive CI battery
+the floor-kernel cross-distro matrix and the Supermassive CI battery
 on real kernels, and the doctor's capability ladder
 (`src/ebpf/helper_ladder.rs`) itemizes the kernel facts those lanes
 stand on. The three proofs compose: the vectors for the parse law,

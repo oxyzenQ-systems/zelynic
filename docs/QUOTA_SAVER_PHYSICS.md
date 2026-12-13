@@ -296,7 +296,7 @@ measured, bounded, and honest about its ceiling.
 The ninth lane — the lever class this section leaves unowned — is
 recorded where it belongs: the ACK-clock hypothesis (shaping the
 sender's ACK clock at cgroup scope, the losses 3 and 4 lever) was
-censused against the 5.15 floor and signed NO for the inflation
+censused against the 5.15-era floor and signed NO for the inflation
 direction, with the one verified inverted rung (TCP_BPF_DELACK_MAX,
 ceiling-lowering only) and the reopen conditions riding
 [ACK_CLOCK_HYPOTHESIS.md](ACK_CLOCK_HYPOTHESIS.md) (night-frontier-Z7,

@@ -24,15 +24,17 @@
 # The contract: every surface, every guard, every error path,
 # exercised against the REAL alias-built release binary, on two
 # KVM micro-VM legs (the workflow owns them): the low-spec leg
-# boots the documented floor kernel (jammy 5.15.0, the oldest
-# kernel zelynic supports since night-netrunner-1 raised the floor
+# boots the documented floor kernel (Alpine's linux-lts 6.6,
+# the oldest kernel zelynic supports since night-before-newyear-1
+# raised the floor
 # off the retired impish 5.13 lane) and the best-spec leg boots the
 # archive's dynamically resolved latest. Both legs run the
 # IDENTICAL suite and the IDENTICAL check depth here — the budget
 # buys headroom, never depth — and both run it in the modes the
 # owner named: the unprivileged USER leg first (the honest refusal
 # contract), then the ROOT legs (zelynic is a root tool —
-# README's "Linux kernel 5.15.0+, cgroup v2, root"; the enforcement
+# README's kernel floor requirement (6.6 LTS+, cgroup v2, root); the
+# enforcement
 # depth belongs to root by design, never to sudo-of-convenience).
 #
 # The suite is canonical invocations only (the e2e house rule, the
@@ -126,22 +128,22 @@ exec >/dev/console 2>&1
 echo "E2E: init on $(uname -r)"
 # The floor itself — the whole reason these legs exist. Numeric
 # (supermassive-init's shape): the low leg boots the documented
-# floor (jammy 5.15.0) and the best leg boots the archive's latest,
-# so one check serves both ends of the span: uname -r's major.minor
-# must sit at or above 5.15, the verified matrix's floor since
-# night-netrunner-1 (docs/KERNEL_COMPATIBILITY.md).
+# floor (Alpine LTS 6.6) and the best leg boots the archive's
+# latest, so one check serves both ends of the span: uname -r's
+# major.minor must sit at or above 6.6, the verified matrix's floor
+# since night-before-newyear-1 (docs/KERNEL_COMPATIBILITY.md).
 kver=$(uname -r)
 major=${kver%%.*}
 minor=$(echo "$kver" | cut -d. -f2 | grep -oE '^[0-9]+' || echo 0)
-if [ "${major:-0}" -gt 5 ] || { [ "${major:-0}" -eq 5 ] && [ "${minor:-0}" -ge 15 ]; }; then
-	note "kernel $kver (the 5.15+ verified floor)" PASS
+if [ "${major:-0}" -gt 6 ] || { [ "${major:-0}" -eq 6 ] && [ "${minor:-0}" -ge 6 ]; }; then
+	note "kernel $kver (the 6.6+ verified floor)" PASS
 else
-	note "kernel (uname -r = $kver, wanted >= 5.15)" FAIL
+	note "kernel (uname -r = $kver, wanted >= 6.6)" FAIL
 fi
 # The family witness (night-kernel-matrix-1, the kernel-matrix legs):
 # the cmdline names the family the leg claims to boot
-# (zelynic-kernel-glob=6.8.* on the noble leg, 6.1.* on bookworm,
-# 6.6.* on the Alpine LTS leg, 5.15.* on the floor) — uname -r must
+# (zelynic-kernel-glob=6.8.* on the noble leg, 6.6.* on the Alpine
+# LTS floor leg) — uname -r must
 # match it, so a resolver drift fails LOUDLY here instead of quietly
 # testing the wrong kernel and filing a runtime record for a family
 # that never ran. The dynamic best leg names no glob and rides the
@@ -175,7 +177,7 @@ fi
 # supermassive battery carries): qemu's user-mode networking
 # attaches a virtio-net NIC with a deterministic static shape —
 # guest 10.0.2.15/24, gateway 10.0.2.2, DNS 10.0.2.3. The bus layer
-# is built into every kernel this guest boots; the 5.15.0 floor's
+# is built into every kernel this guest boots; the 6.6 floor's
 # virtio_net is a MODULE staged by the rootfs assembly (the
 # three-module insmod chain: failover, net_failover, virtio_net —
 # run 37520041688's lesson). The depth suites themselves run on

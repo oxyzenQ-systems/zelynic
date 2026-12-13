@@ -119,15 +119,15 @@ echo "E2E: native host run on $(uname -r) ($(uname -m))"
 
 # ── the floor itself, verbatim law ─────────────────────────────────────
 # Numeric (the guest init's shape): uname -r's major.minor must sit
-# at or above 5.15, the verified matrix's floor since
-# night-netrunner-1 (docs/KERNEL_COMPATIBILITY.md).
+# at or above 6.6, the verified matrix's floor since
+# night-before-newyear-1 (docs/KERNEL_COMPATIBILITY.md).
 kver=$(uname -r)
 major=${kver%%.*}
 minor=$(echo "$kver" | cut -d. -f2 | grep -oE '^[0-9]+' || echo 0)
-if [ "${major:-0}" -gt 5 ] || { [ "${major:-0}" -eq 5 ] && [ "${minor:-0}" -ge 15 ]; }; then
-	note "kernel $kver (the 5.15+ verified floor)" PASS
+if [ "${major:-0}" -gt 6 ] || { [ "${major:-0}" -eq 6 ] && [ "${minor:-0}" -ge 6 ]; }; then
+	note "kernel $kver (the 6.6+ verified floor)" PASS
 else
-	note "kernel (uname -r = $kver, wanted >= 5.15)" FAIL
+	note "kernel (uname -r = $kver, wanted >= 6.6)" FAIL
 fi
 
 # ── the kernel surfaces, verified (never mounted — the host owns them) ─

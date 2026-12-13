@@ -22,7 +22,7 @@
 //!   stops at the first miss with the actionable message — the same
 //!   wordings the pre-orchestra paths carried, now one home.
 //! - **Layer 1 — the shape facts.** Constants on (or derived beside)
-//!   the 5.15.0 floor, recorded so a future floor drop re-opens the
+//!   the 6.6 LTS floor, recorded so a future floor drop re-opens the
 //!   probe question honestly instead of silently: bpf_link (5.7+),
 //!   64-bit BPF_ATOMIC (5.12+), the ECN set-CE helper (5.1+,
 //!   cgroup_skb, CONFIG_INET), BTF presence (probed; the runtime
@@ -84,7 +84,7 @@ fn shape_facts(version: Option<(u32, u32)>) -> (bool, bool, bool) {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HostCaps {
     // ── Layer 0 — the non-negotiables (attach refuses when false) ──
-    /// The 5.15.0 floor law's verdict on the running kernel
+    /// The 6.6.0 floor law's verdict on the running kernel
     /// (kernel_floor.rs). False below the floor or on an unparsable
     /// release — the honest "cannot verify" answer, never a guess.
     pub kernel_floor_met: bool,
@@ -259,7 +259,7 @@ impl HostCaps {
         let yn = |v: bool| if v { "yes" } else { "no" };
         (
             format!(
-                "[host-caps] kernel {} (floor 5.15 {}) · cgroup v2 {} · bpffs {} · root {}",
+                "[host-caps] kernel {} (floor 6.6 {}) · cgroup v2 {} · bpffs {} · root {}",
                 self.kernel_release,
                 yn(self.kernel_floor_met),
                 yn(self.cgroup_v2),
@@ -307,7 +307,7 @@ mod tests {
     fn shape_facts_ride_the_parsed_release() {
         let cases: &[(&str, bool, bool, bool)] = &[
             // (release, bpf_link, atomic64, ecn_set_ce)
-            ("5.15.0-52-generic", true, true, true),
+            ("6.6.42-0-lts", true, true, true),
             ("6.8.0-45", true, true, true),
             ("5.12.0", true, true, true),
             ("5.7.0", true, false, true),
@@ -358,9 +358,9 @@ mod tests {
         // Below the floor: the floor law's wording leads.
         let mut old_kernel = base.clone();
         old_kernel.kernel_floor_met = false;
-        old_kernel.kernel_release = "5.10.0-21-amd64".to_string();
+        old_kernel.kernel_release = "6.5.0-13-amd64".to_string();
         let msg = old_kernel.observer_refusal().expect("floor miss refuses");
-        assert!(msg.contains("below zelynic's minimum 5.15"), "{msg}");
+        assert!(msg.contains("below zelynic's minimum 6.6"), "{msg}");
         // The limiter ladder stops at the same first miss.
         assert_eq!(
             old_kernel.observer_refusal(),
@@ -391,7 +391,7 @@ mod tests {
         let lines = caps.trace_lines();
         assert_eq!(lines.len(), 2);
         assert!(lines[0].starts_with("[host-caps] kernel"), "{}", lines[0]);
-        assert!(lines[0].contains("floor 5.15"), "{}", lines[0]);
+        assert!(lines[0].contains("floor 6.6"), "{}", lines[0]);
         assert!(lines[0].contains("cgroup v2"), "{}", lines[0]);
         assert!(lines[1].contains("bpf_link"), "{}", lines[1]);
         assert!(lines[1].contains("ecn_set_ce"), "{}", lines[1]);

@@ -33,8 +33,9 @@
 #                                main/updates/security pockets —
 #                                the default (NIGHT-blade-10: the
 #                                lane LTS users actually run);
-#                                floor = jammy 5.15.0 (the documented
-#                                minimum, the CI low-specs lane);
+#                                floor = Alpine linux-lts 6.6 (the
+#                                documented minimum, the CI floor
+#                                lane since night-before-newyear-1);
 #                                latest = the archive's newest
 #                                kernel; PATH = a local vmlinuz
 #   --binary PATH                the zelynic payload binary (default:

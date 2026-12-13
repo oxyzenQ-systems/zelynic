@@ -46,10 +46,12 @@ Identity map (v2):
 
 The objects are byte-identical by construction (the parity gates), so for
 one kernel the number is deterministic: the budget pins the verifier walk,
-not a sample of it. The availability boundary is physics, not a gap: the
-field landed in the v5.16 merge window — the 5.15 floor kernel does not
-expose it, so the floor envelope prices by inventory (the load-proof IS
-the floor's gate) and the head envelope prices by verified_insns.
+not a sample of it. The availability boundary is history: the field landed
+in the v5.16 merge window, so the pre-6.1 floors never exposed it and
+their envelopes priced by inventory (the load-proof IS the floor's gate).
+Since night-before-newyear-1 the floor is the 6.6 LTS line — the field
+exists there, and BOTH envelopes price by verified_insns (the old floor
+envelope's null rows retired with the 5.15 line they were pinned to).
 
 The laws (each enforced here, validated rootlessly by --self-test):
   * the completeness law — every program the estate loads carries a row in
@@ -69,12 +71,12 @@ The laws (each enforced here, validated rootlessly by --self-test):
     pins the numbers from a watched CI run and flips armed:true in the
     same change; armed true with any null budget is an invalid ledger.
   * the availability law — the verified_insns field is kernel UAPI since
-    the v5.16 merge window; the 5.15 floor kernel does not expose it. The
-    floor envelope is therefore an inventory envelope: its rows stay null
-    forever (pinning one would be fabrication), its gate is the load-proof
-    (every estate program seen = the objects still load on the floor), and
-    the census names the absence instead of pretending. The head envelope
-    prices by verified_insns.
+    the v5.16 merge window; the 5.15 floor kernel the ledger was born on
+    did not expose it, so that era's floor envelope was an inventory
+    envelope with null rows (pinning one would have been fabrication).
+    The 6.6 LTS floor (night-before-newyear-1) exposes the field, so both
+    envelopes price by verified_insns now; the load-proof beside the
+    budget stays the floor's own gate either way.
 
 Usage:
   sudo ./scripts/supermassive/verifier-budget-test.sh --binary /opt/zelynic/zelynic
@@ -144,7 +146,7 @@ BPFTOOL_PATH = "/usr/bin/bpftool"
 # frozen UAPI) — bpf_cmd from the enum's own order, bpf_prog_info's early
 # fields (id at 4, name at 56) fixed since the struct's birth, bpf_link_info
 # (type at 0, prog_id at 8, cgroup.attach_type at 24) from the 6.x header
-# whose layout the 5.15 floor shares for these early words. bpf_attach_type:
+# whose layout the 6.6 floor shares for these early words. bpf_attach_type:
 # BPF_CGROUP_INET_INGRESS = 0, BPF_CGROUP_INET_EGRESS = 1.
 BPF_SYSCALL_NR = {"x86_64": 321, "aarch64": 280}
 ATTR_SIZE = 128
@@ -161,10 +163,10 @@ CMD_PAIR_CANDIDATES = [(fd, info) for fd in (14, 13, 12, 11) for info in (15, 16
 # append-only contract): type @0, id @4, xlated_prog_len @20,
 # verified_insns @216 - appended in the v5.16 merge window after
 # recursion_misses, before the attach_btf words, so the offset is the
-# same on every kernel that has the field at all. The 5.15 floor's
+# same on every kernel that has the field at all. A pre-5.16 kernel's
 # struct ends before it: the kernel fills fewer bytes and the
 # filled-length gate names the absence (the availability law's
-# machine check).
+# machine check, kept armed for the below-floor class).
 PROG_TYPE_OFFSET = 0
 PROG_ID_OFFSET = 4
 PROG_XLATED_LEN_OFFSET = 20
@@ -318,9 +320,10 @@ def validate_ledger(ledger: dict) -> list:
 
 def derive_envelope(release: str) -> str:
     """The envelope the battery is running on, derived from the kernel
-    release itself — the floor contract is the 5.15.0-ABI line, everything
+    release itself — the floor contract is the 6.6 LTS line
+    (night-before-newyear-1; the 5.15.0-ABI line before it), everything
     else is the dynamically resolved head."""
-    if release.startswith("5.15."):
+    if release.startswith("6.6."):
         return "floor"
     return "head"
 
@@ -638,7 +641,7 @@ def main() -> int:
         "--envelope",
         choices=ENVELOPES,
         default=None,
-        help="override the kernel-release derivation (default: 5.15.* = floor, else head)",
+        help="override the kernel-release derivation (default: 6.6.* = floor, else head)",
     )
     parser.add_argument("--self-test", action="store_true", help="rootless ledger audit, no kernel")
     args = parser.parse_args()

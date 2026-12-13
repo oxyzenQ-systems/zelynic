@@ -20,10 +20,11 @@ pub use pins::PinState;
 #[derive(Debug, Clone)]
 pub struct SystemInfo {
     pub kernel: String,
-    /// night-netrunner-1: does the running kernel meet the 5.15.0
-    /// floor? False below the floor or when the release cannot be
-    /// parsed — the honest "cannot verify the floor" answer, never a
-    /// guess. The same pure law the attach paths refuse on.
+    /// night-netrunner-1 (re-cut by night-before-newyear-1): does the
+    /// running kernel meet the 6.6.0 floor? False below the floor or
+    /// when the release cannot be parsed — the honest "cannot verify
+    /// the floor" answer, never a guess. The same pure law the attach
+    /// paths refuse on.
     pub kernel_floor_met: bool,
     pub cgroup_v2: bool,
     pub cgroup2_mount_path: Option<String>,
@@ -327,13 +328,13 @@ fn print_report(report: &CapabilityReport) {
     }
     println_safe!();
     // night-netrunner-1: the kernel line carries the floor verdict —
-    // at or above 5.15.0 reads OK, below reads the refusal the attach
+    // at or above 6.6.0 reads OK, below reads the refusal the attach
     // paths carry, so the doctor answers the floor question in place.
     let kernel_line = if report.system.kernel_floor_met {
         report.system.kernel.clone()
     } else {
         format!(
-            "{} (below the 5.15.0 minimum — attach is refused)",
+            "{} (below the 6.6.0 minimum — attach is refused)",
             report.system.kernel
         )
     };
@@ -389,7 +390,7 @@ fn print_report(report: &CapabilityReport) {
     let ladder_line = if ladder.missed.is_empty() {
         if report.system.kernel_floor_met {
             format!(
-                "{} rungs met (the 5.15.0 floor guarantees every rung)",
+                "{} rungs met (the 6.6.0 floor guarantees every rung)",
                 ladder.rungs
             )
         } else {

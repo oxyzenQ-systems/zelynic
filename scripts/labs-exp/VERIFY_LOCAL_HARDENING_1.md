@@ -111,7 +111,7 @@ itself:
 ## Step 2 — the root-lane shapes (needs root + cgroup v2 + the eBPF floor)
 
 These fixes live post-privilege by design; verify them on a machine that
-meets the floor (kernel >= 5.15, cgroup v2, bpffs mounted, root). The
+meets the floor (kernel >= 6.6, cgroup v2, bpffs mounted, root). The
 battery automates all seven shapes with its own probe-cgroup isolation —
 nothing outside its own `/sys/fs/cgroup/zelynic-root-lane-battery` is
 touched, and the EXIT trap tears the probe down even on Ctrl-C:

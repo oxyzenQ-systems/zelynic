@@ -239,12 +239,15 @@ Architect's eXecution Protocol 1 — and its own exit-1 law).
 
 Every apt fallback lane in the CI estate walks the resolver: no apt
 seat points at a hardcoded archive address anymore. The first port
-landed all six seats over three workflows: `netrunner-night-c77.yml`
+landed all six seats over three workflows (the seat inventory of
+the AXP1 era — the floor seat is the Alpine linux-lts 6.6 leg since
+night-before-newyear-1): `netrunner-night-c77.yml`
 (the latest-kernel envelope's suite walk, its per-suite Release reads
 and its apt source lines), `supermassive.yml` (the jammy 5.15.0 floor
-leg and the best-specs latest-kernel seat, including its diagnostic
-discovery curl) and `supermassive-e2e.yml` (the jammy floor leg, the
-best-specs latest-kernel seat and the noble 6.8 family leg). Each
+leg of that era and the best-specs latest-kernel seat, including its
+diagnostic discovery curl) and `supermassive-e2e.yml` (the jammy
+floor leg, the best-specs latest-kernel seat and the noble 6.8
+family leg). Each
 seat swaps its hardcoded address for one resolver call — no new
 machinery needed, that is the point of the pool — and fails loud when
 nothing alive answers, never a dead default. Since

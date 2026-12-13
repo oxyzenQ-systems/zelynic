@@ -92,11 +92,12 @@
 > version" ask, made the WHOLE story by night-dragon-maintenance-6:
 > the gnu legs retired with the gnu packaging, musl is the only shape
 > built and shipped ({low, best} x musl). The low leg now boots the
-> documented floor — jammy's 5.15.0 LTS line, the floor since
-> night-netrunner-1 raised it off the retired impish 5.13 lane —
-> resolved dynamically from the live archive to the newest
-> 5.15.0-ABI jammy-updates point release (HWE 6.x deliberately
-> excluded); the best leg boots the archive's LATEST kernel, resolved
+> documented floor — Alpine's linux-lts 6.6 LTS line, the floor
+> since night-before-newyear-1 raised it off the jammy 5.15 lane
+> (itself raised off the impish 5.13 lane by night-netrunner-1) —
+> resolved dynamically from the live v3.20 branch to the newest
+> linux-lts-6.6.y point release; the best leg boots the archive's
+> LATEST kernel, resolved
 > dynamically at run time — nothing pinned.
 >
 > Addendum 2 — the lanes behind the README's old "no machine handy"
@@ -105,7 +106,7 @@
 > no other lane carries — the full command surface as an unprivileged
 > user (the honest refusal contract) plus the limiter depth
 > stresstest, the endurance clocks, and the whole-CLI smoke battery
-> as root — on both ends of the kernel span (the 5.15.0 floor and the
+> as root — on both ends of the kernel span (the 6.6 floor and the
 > dynamically resolved latest kernel), each leg against the
 > release-tier alias build. The container E2E lanes
 > (.github/workflows/supermassive-container.yml) run docker://

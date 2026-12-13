@@ -2371,7 +2371,7 @@ asks you to own).
 `--help`, `-V` are unprivileged. This is kernel map access, not a
 policy choice.
 
-**7. Kernel 5.15.0+ with cgroup v2.**
+**7. Kernel 6.6.0+ with cgroup v2.**
 Old distributions booting cgroup v1 cannot host zelynic. Run `zelynic
 doctor` on a new machine; the full feature-dependency and distro
 matrix lives once in
@@ -2983,7 +2983,7 @@ shape the embedded objects are built against, one rung each,
 `src/ebpf/helper_ladder.rs`), `met` is how many the running kernel
 meets, and `missed` names the unmet rungs in ladder order (an empty
 array on a full ladder, always present so the shape is stable for
-scripts). On any kernel the 5.15.0 floor admits, `met` equals
+scripts). On any kernel the 6.6.0 floor admits, `met` equals
 `rungs` by construction — the floor guarantees every rung; on a
 kernel below the floor the numbers read honestly per rung (a 5.11
 host reads `met:9`, `missed:["bpf_atomic_64"]`), and an unparsable

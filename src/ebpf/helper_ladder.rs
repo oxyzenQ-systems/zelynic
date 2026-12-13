@@ -6,7 +6,7 @@
 //! kernel release that introduced it.
 //!
 //! The floor law (kernel_floor.rs) is a single gate: at or above
-//! 5.15.0 the attach proceeds, below it everything is refused. The
+//! 6.6.0 the attach proceeds, below it everything is refused. The
 //! ladder is the accounting BENEATH that gate: every helper the
 //! objects call, and every ISA/syscall shape they are built against,
 //! sits on a rung at (or below) the floor — so the floor's guarantee
@@ -23,7 +23,7 @@
 //! bpf_link via kernelnewbies' 5.7 notes, BPF_ATOMIC via the
 //! "Atomics for eBPF" 5.12 series). The rows are ordered
 //! since-ascending — the ladder climbs from 4.1 to 5.12, and the
-//! 5.15 floor stands one rung above the top.
+//! 6.6 LTS floor stands far above the top.
 //!
 //! This module is deliberately NOT gated behind the `ebpf` feature,
 //! exactly like kernel_floor.rs: the half-life doctor rides the same
@@ -62,7 +62,7 @@ pub struct HelperRung {
     /// Which lanes consume the rung (the review prose, one line).
     pub riders: &'static str,
     /// The graceful degradation plan for a rung above the floor.
-    /// Every current row sits at or below the 5.15.0 floor (the
+    /// Every current row sits at or below the 6.6.0 floor (the
     /// floor GUARANTEES it), so every current row is None; the gate
     /// test below holds the law: a row above the floor cannot land
     /// without naming its degradation here.
@@ -72,7 +72,7 @@ pub struct HelperRung {
 /// The ladder itself (night-frontier-Z5): every eBPF capability the
 /// two embedded objects consume, since-ascending. Ten rungs — eight
 /// helper calls and two shape facts — and the top rung (the
-/// BPF_ATOMIC ISA, 5.12) sits below the 5.15.0 floor, which is the
+/// BPF_ATOMIC ISA, 5.12) sits far below the 6.6.0 floor, which is the
 /// whole guarantee: the floor law refuses every kernel that could
 /// miss any rung here.
 pub const LADDER: &[HelperRung] = &[
@@ -236,7 +236,7 @@ mod tests {
     /// cannot land without a named graceful-degradation plan. Today
     /// every row sits at or below the floor, so this passes
     /// vacuously — the day a future helper's row carries a since
-    /// above 5.15, this test demands the plan in the same commit.
+    /// above 6.6, this test demands the plan in the same commit.
     #[test]
     fn a_rung_above_the_floor_carries_a_named_degradation() {
         for rung in LADDER {
@@ -254,8 +254,8 @@ mod tests {
     }
 
     /// The Z5 coverage pin: every rung the table carries today is at
-    /// or below the 5.15.0 floor — the floor law's guarantee, made
-    /// itemized. When a future helper exits the 5.15 set, this test
+    /// or below the 6.6.0 floor — the floor law's guarantee, made
+    /// itemized. When a future helper exits the 6.6 set, this test
     /// changes WITH the row (and the gate above demands its plan) —
     /// the forcing function is the review, not a hope.
     #[test]
@@ -326,7 +326,7 @@ mod tests {
                 .all(|(_, v)| *v == RungVerdict::Met)
         };
         // At the floor and above: every rung met, by construction.
-        for release in ["5.15.0-52-generic", "6.8.0-45", "6.12.27-2-cachyos"] {
+        for release in ["6.6.42-0-lts", "6.8.0-45", "6.12.27-2-cachyos"] {
             assert!(met_all(release), "{release} must meet every rung");
         }
         // 5.11: only the BPF_ATOMIC ISA predates it.

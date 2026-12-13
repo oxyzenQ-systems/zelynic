@@ -16,7 +16,7 @@
 
 | Component | Minimum | Recommended | Why |
 |-----------|---------|-------------|-----|
-| **Kernel** | **5.15.0** | 6.6 LTS+ | The floor since night-netrunner-1 (the impish 5.13 lane retired): `bpf_skb_cgroup_id()` (4.18+), `bpf_skb_ancestor_cgroup_id()` (present since 5.13, exposed to cgroup_skb via `cg_skb_func_proto` — the MMSPA walk's helper, verified against v5.13 and master source, NIGHT-private-research-2), `bpf_get_socket_cookie()` (cgroup_skb-legal across the whole verified matrix — the observer's per-endpoint join since NIGHT-boost-26; the LIMITER joined it at charger-core-3b for the `--per-socket` lane and again at schema v20 for the CAKE-shaped flow-isolation lane inside the DRR leaf, so both objects ride the same proven helper), `bpf_link` (5.7+), `BPF_ATOMIC` RMW (5.12+), and the sock_ops family the RECWN lane rides (night-spark-2, schema v25 — all far under the floor: `BPF_PROG_TYPE_SOCK_OPS` + the `BPF_SOCK_OPS_RWND_INIT` callback and `bpf_setsockopt()` itself are 4.16-era uapi, `bpf_get_socket_cookie()`'s sock_ops variant and `bpf_sock_ops_cb_flags_set()` are 4.19-era, every one verified present in v5.15's `sock_ops_func_proto`) — 5.15 LTS is the oldest line the verified matrix still covers, and BTF, ringbuf, and the modern eBPF helper set are fully mature there. The observer's events ringbuf (previously the 5.8+ floor item) is gone since NIGHT-boost-34 — see the 6.8 helper wall below |
+| **Kernel** | **6.6.0** | 6.12 LTS+ | The floor since night-before-newyear-1 (the jammy 5.15 lane retired with it; night-netrunner-1 raised 5.13 → 5.15 before that): `bpf_skb_cgroup_id()` (4.18+), `bpf_skb_ancestor_cgroup_id()` (present since 5.13, exposed to cgroup_skb via `cg_skb_func_proto` — the MMSPA walk's helper, verified against v5.13 and master source, NIGHT-private-research-2), `bpf_get_socket_cookie()` (cgroup_skb-legal across the whole verified matrix — the observer's per-endpoint join since NIGHT-boost-26; the LIMITER joined it at charger-core-3b for the `--per-socket` lane and again at schema v20 for the CAKE-shaped flow-isolation lane inside the DRR leaf, so both objects ride the same proven helper), `bpf_link` (5.7+), `BPF_ATOMIC` RMW (5.12+), and the sock_ops family the RECWN lane rides (night-spark-2, schema v25 — all far under the floor: `BPF_PROG_TYPE_SOCK_OPS` + the `BPF_SOCK_OPS_RWND_INIT` callback and `bpf_setsockopt()` itself are 4.16-era uapi, `bpf_get_socket_cookie()`'s sock_ops variant and `bpf_sock_ops_cb_flags_set()` are 4.19-era, every one verified present in v5.15's `sock_ops_func_proto` and unchanged since) — 6.6 LTS is the oldest line the verified matrix still covers, and BTF, ringbuf, the modern eBPF helper set, and the verifier's own verified_insns pricing field are all mature there. The observer's events ringbuf (previously the 5.8+ floor item) is gone since NIGHT-boost-34 — see the 6.8 helper wall below |
 | **cgroup** | v2 only | v2 only | zelynic uses `cgroup_skb/egress` + `ingress` hooks, plus the `sock_ops` attach the RECWN receive-window lane rides (schema v25) |
 | **BPF fs** | Mounted at `/sys/fs/bpf` | Mounted | Required for map + link pinning (fire-and-forget mode) |
 | **Root** | Required | Required | BPF program load + attach requires `CAP_BPF` or root |
@@ -66,7 +66,7 @@ fetch_add, and first-packet inserts are `BPF_NOEXIST` so a
 concurrent initializer is never clobbered (ebpf/src/stats.rs, pinned
 by test/ebpf/stats_smp_tests.rs under real thread contention). The instructions are 64-bit `BPF_ATOMIC`
 fetch-add and compare-exchange — kernel 5.12+; the verified floor
-(5.15.0 since night-netrunner-1) sits above it, so the minimum moves nothing. The BPF build
+(6.6.0 since night-before-newyear-1) sits far above it, so the minimum moves nothing. The BPF build
 itself rides a repo-local clone of the `bpfel-unknown-none` target
 spec (`ebpf/bpfel-unknown-none.json`) with `atomic-cas` enabled —
 the rustc builtin still carries the pre-5.12 `atomic-cas: false`
@@ -102,7 +102,7 @@ kernel in v5.1 (verified against v5.1's net/core/filter.c —
 and the call rides the helper-ID call-immediate convention the
 aya-ebpf-bindings crates generate (ID 97, pinned against
 include/uapi/linux/bpf.h's `FN(skb_ecn_set_ce, 97)` and aya-obj
-0.3's parser table). The verified floor (5.15.0) sits far
+0.3's parser table). The verified floor (6.6.0) sits far
 above the helper's introduction, so the minimum moves nothing. A
 non-ECT packet (the RFC 3168 majority) is refused by the helper and
 drops exactly as the legacy policer dropped it — hosts without
@@ -130,9 +130,9 @@ enforcement.
 
 THE 5.13 VERIFIER LAW this lane documents (night-audit-1, the
 load failure the then-5.13 floor caught at CI runs 187+; the
-floor itself has since moved to 5.15.0 — night-netrunner-1 —
-but the law stands for every kernel under the 5.14 precision
-rework): a
+floor itself has moved twice since (5.15.0 at night-netrunner-1,
+6.6 LTS at night-before-newyear-1) but the law stands for every
+kernel under the 5.14 precision rework): a
 variable-offset STACK read — a load whose address carries a
 runtime term, which re-sliced subslices and loop indices produce —
 is bounded by the verifier's scalar range tracking, and kernels
@@ -141,7 +141,7 @@ and compound offsets, refusing the whole program with EACCES. The
 two-read split plus the unrolled byte collectors keep the object
 at ZERO variable-offset stack reads, so the oldest verifier in
 the matrix proves every load on sight — the property the
-supermassive 5.15 floor micro-VM keeps pinned on every push.
+supermassive 6.6 floor micro-VM keeps pinned on every push.
 
 ### `BPF_MAP_TYPE_ARRAY` + `BPF_MAP_TYPE_HASH` — kernel 4.18+
 
@@ -155,7 +155,7 @@ Standard BPF map types. Used for:
 - `cgroup_limiter_stats` (HASH, 1024 entries)
 - `rate_ring_dl/ul` (HASH, 1024 entries)
 
-### `BPF_MAP_TYPE_LRU_HASH` + `BPF_MAP_TYPE_SK_STORAGE` — kernel 4.10+ / 5.2+ (both under the 5.15 floor)
+### `BPF_MAP_TYPE_LRU_HASH` + `BPF_MAP_TYPE_SK_STORAGE` — kernel 4.10+ / 5.2+ (both under the 6.6 floor)
 
 The aged and socket-bound families the observer, MMSPA, flow, DRR,
 RECWN, and pace estates ride. Used for:
@@ -176,28 +176,29 @@ Check: `stat -fc %T /sys/fs/cgroup` should return `cgroup2fs`.
 | **Arch Linux** | 6.18+ | Verified | Dev machine (CachyOS 6.18) — all tests pass |
 | **Ubuntu 26.04 LTS** | 7.0 | Build-verified | The CI build matrix host since night-runner-2 — compiles + unit tests pass per push (the nightly live-BPF lane proves runtime on the same kernel) |
 | **Ubuntu 24.04 LTS** | 6.8 | Runtime-verified in CI | The build-matrix host until night-runner-2's fleet cutover; the noble leg now boots the 6.8.0-ABI GA kernel in the KVM micro-VM on every push (run 44163461435: fast + surface green) |
-| **Ubuntu 22.04 LTS** | 5.15 | Verified | THE FLOOR — the CI low-specs lane boots the newest 5.15.0-ABI jammy kernel in a KVM micro-VM on every qualifying push (plus the hosted build matrix) |
+| **Ubuntu 22.04 LTS** | 5.15 | Verified (retired floor) | The 5.15-era floor, retired at night-before-newyear-1 — the floor moved to the 6.6 LTS line; the historical verification stands |
 | **Fedora 44** | 6.19 | Verified | Real enforcement tested (firefox 100kb → 690 Kbps) |
 | **Debian 13** | 6.12 | Verified | Real enforcement tested (firefox-esr 900kb → 7.0 Mbps) |
 | **Ubuntu 21.10** | 5.13 | Verified | RETIRED floor — the historical minimum (MUSL binary, all tests pass); the floor moved to 5.15.0 at night-netrunner-1 |
 | **CachyOS VM** | 7.1 | Verified | MUSL binary, chromium 360kb → 3.0 Mbps (98%) |
 | **openSUSE Tumbleweed** | 6.x | Should work | Not yet tested |
-| **CentOS Stream 9** | 5.14 | Should work | Edge case — BELOW the 5.15.0 floor since night-netrunner-1; upgrade to an EL 9 kernel 5.15+ erratum stream |
-| **Alpine** | 6.x | Should work | musl libc — may need testing |
+| **CentOS Stream 9** | 5.14 | Should work | Edge case — BELOW the 6.6.0 floor; upgrade the kernel (any current LTS qualifies) |
+| **Alpine (linux-lts)** | 6.6 | THE FLOOR | The CI floor lane boots the newest linux-lts-6.6.y kernel (the v3.20 branch) in a KVM micro-VM on every qualifying push — musl-native userland beside the musl static binary |
 
 ## Testing Matrix
 
 ### Kernels — verified PASS where recorded
 
 - [x] 5.13 (RETIRED floor — Ubuntu 21.10, MUSL binary; the floor moved to 5.15.0 at night-netrunner-1)
-- [x] 5.15 (the floor — Ubuntu 22.04 jammy LTS; the CI low-specs lane's kernel)
+- [x] 5.15 (RETIRED floor — Ubuntu 22.04 jammy LTS, the floor until night-before-newyear-1 raised it to 6.6 LTS)
+- [x] 6.6 (the floor — Alpine's linux-lts 6.6 line, the v3.20 branch; the CI floor lane's kernel)
 - [x] 6.12 (Debian 13)
 - [x] 6.18 (Arch Linux — dev machine)
 - [x] 6.19 (Fedora 44)
 - [x] 7.0 (Ubuntu 26.04)
 - [x] 7.1 (CachyOS VM)
 - [x] 7.3 (the supermassive battery's best-specs envelope boots the archive's dynamically-resolved latest kernel — 7.3.0-11-generic since the ledger's arming census, run 44595619920 — and every watched run since measured it green end to end: engine test, survival, rigs, and the verifier budget census that prices the walk ledger)
-- [x] 6.1 LTS (the bookworm leg boots the newest 6.1.0-ABI Debian kernel in the KVM micro-VM on every push; first record: run 44163461435 — fast + surface green)
+- [x] 6.1 LTS (the bookworm leg booted the newest 6.1.0-ABI Debian kernel in the KVM micro-VM until night-before-newyear-1 — the floor moved to 6.6 LTS and the 6.1 leg retired as below-floor; first record: run 44163461435 — fast + surface green, and the historical verification stands)
 - [x] 6.6 LTS (the alpinelts leg boots the newest 6.6.y Alpine LTS kernel in the KVM micro-VM on every push; the leg booted Arch's 6.6 first — run 44163461435 — and the source swapped to Alpine v3.20's CDN-backed linux-lts after the 2026-11-21 archive outage, the family unchanged)
 - [x] 6.8 (the noble leg boots the newest 6.8.0-ABI Ubuntu 24.04 GA kernel in the KVM micro-VM on every push — the family's only live surface since night-runner-2 retired it from the hosted fleet; first record: run 44163461435 — fast + surface green)
 
@@ -205,6 +206,10 @@ The rows are no longer paper debts: night-kernel-matrix-1 grew the
 e2e lane from two kernel envelopes to five (jammy floor, noble 6.8 GA,
 Debian bookworm 6.1 LTS, Alpine LTS 6.6, and Ubuntu's dynamically
 resolved latest), every leg running the same fast/surface shard pair
+— and night-before-newyear-1 pruned it back to three live envelopes
+(Alpine LTS 6.6 floor, noble 6.8 GA, dynamic latest): the jammy 5.15
+and bookworm 6.1 legs are below the new 6.6 floor and retired with
+their verifications standing as history,
 the floor rode. The host fleet is night-runner-2's ubuntu-26.04 — the
 guest kernel is the leg's own variable, resolved inside its family
 anchor and booted in the KVM micro-VM. Each family leg's boot carries
@@ -220,18 +225,19 @@ dependency order, loud when a module refuses.
 
 ### The kernel-floor watch (the LTS pulse)
 
-The LTS span claim — runs on 5.15 through 7.x — is an ASSET the
+The LTS span claim — runs on 6.6 through 7.x (5.15 through 7.x
+before night-before-newyear-1 retired the 5.15 end) — is an ASSET the
 maintenance-mode contract keeps alive by watching, not by hoping
 (the "kernel compatibility" road is one of the three the README's
 fence names). The watch record, most recent first:
 
 - **2026-11-24 (night-frontier-Z15)** — mainline 7.4-rc3, stable
   7.3.5 (kernel.org, 2026-11-17), and the LTS floor lines all
-  alive: 5.15.225 (2026-11-06) still in kernel.org's longterm list
-  — the documented floor remains a supported line, not an
-  archaeology one — with 6.1.192, 6.6.162, 6.12.119, and 6.18.65
-  beside it (6.12 and 6.18 LTS to end-2028). The span's both ends
-  are CI-proven on every push: the jammy 5.15.0 floor lane and the
+  alive: 5.15.225 (2026-11-06) still in kernel.org's longterm list,
+  and 6.6 — the documented floor since night-before-newyear-1 —
+  carries 6.6.162 beside 6.1.192, 6.12.119, and 6.18.65 (6.12 and
+  6.18 LTS to end-2028). The span's both ends are CI-proven on
+  every push: the Alpine linux-lts 6.6 floor lane and the
   best-specs 7.3.0-11-generic envelope (the row above). The BPF
   token reopen condition (floor past 6.9 plus a measured-safe
   rootless story) is unchanged: the kernel's delegation model
@@ -241,7 +247,7 @@ fence names). The watch record, most recent first:
   delack read side, the uapi sockopts) with all four reopen
   conditions re-verified closed against master — the record rides
   ACK_CLOCK_HYPOTHESIS.md section 7b. No ladder rung moved: the ten
-  rungs the objects consume all sit at or under the 5.15 floor, and
+  rungs the objects consume all sit at or under the 6.6 floor, and
   net-next through next-20261118 grew nothing the estate's lanes
   consume above it.
 
@@ -275,18 +281,20 @@ commands to reproduce them are in the README's Test Results section.
 ## Known Limitations
 
 1. **cgroup v1 systems**: Not supported. zelynic will error on attach.
-2. **Kernel < 5.15.0**: refused (night-netrunner-1). `zelynic attach`
-   (every strict/block/eagle-eyes surface) and the doctor flag the
-   floor: BTF, ringbuf, and the modern eBPF helper set are fully
-   mature at 5.15, so nothing below it is supported — no fallback
-   code path exists, and the legacy pre-5.7 `bpf_prog_attach` shape
-   is gone with it. The depth harness reports the span for you
-   (NIGHT-boost-27): `limiter-depth-test.sh` emits a kernel-span
-   verdict family — the 5.15+ floor gate (FAIL below it), the
-   capability rung the running kernel rides at (5.7 links, the
-   5.15 verified floor, the 6.x LTS lines), and the LTS placement —
-   so a verdict from any machine, 5.15 hardware to the latest
-   release, names the kernel generation it rode on. (The observer's
+2. **Kernel < 6.6.0**: refused (night-netrunner-1 raised the floor
+   to 5.15; night-before-newyear-1 raised it to 6.6 LTS). `zelynic
+   attach` (every strict/block/eagle-eyes surface) and the doctor
+   flag the floor: BTF, ringbuf, the modern eBPF helper set, and
+   the verifier's own verified_insns field are mature at 6.6, so
+   nothing below it is supported — no fallback code path exists,
+   and the legacy pre-5.7 `bpf_prog_attach` shape is long gone.
+   The depth harness reports the span for you (NIGHT-boost-27):
+   `limiter-depth-test.sh` emits a kernel-span verdict family —
+   the 6.6+ floor gate (FAIL below it), the capability rung the
+   running kernel rides at (5.7 links, the 6.6 verified floor, the
+   LTS lines), and the LTS placement — so a verdict from any
+   machine, 6.6 hardware to the latest release, names the kernel
+   generation it rode on. (The observer's
    events ringbuf — the old 5.8 rung — was dropped at
    NIGHT-boost-34; the 6.8 note below is the reason.)
 3. **No BPF fs mounted**: Fire-and-forget mode (pin maps) will fail.
@@ -342,7 +350,7 @@ sudo mount -t bpf bpf /sys/fs/bpf
 
 ### BPF verifier rejects program
 
-Check kernel version first — zelynic requires 5.15.0+ (the doctor
+Check kernel version first — zelynic requires 6.6.0+ (the doctor
 refuses below the floor, and `uname -r` answers in one line).
 Some older kernels have stricter verifiers. Check dmesg for the
 verifier log.
@@ -362,7 +370,10 @@ event branch and the ringbuf entirely (the phase-2 hunt decision,
 forced by the kernel): the observer's helper set is now
 `bpf_map_lookup_elem`, `bpf_map_update_elem`,
 `bpf_skb_cgroup_id`, `bpf_get_socket_cookie` — each allowed for
-cgroup_skb on every kernel from the 5.15.0 floor through 6.17+.
+cgroup_skb on every kernel from the 6.6.0 floor through 6.17+
+    (and every kernel the 5.15-era floor covered before it — the
+    6.8 wall never touched stock 5.13/5.15, as the incident record
+    above shows).
 
 <!-- ZELYNIC-DISCLAIMER -->
 <!--

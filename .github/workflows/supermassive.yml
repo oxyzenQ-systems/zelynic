@@ -61,10 +61,12 @@
 # since night-runner-2's fleet cutover — pinned, never a floating
 # label, the estate's anti-lottery contract), and ci.yml's
 # ubuntu-22.04 matrix entries are gone (the hosted kernel-span
-# role moved here long ago: the VM pair proves the REAL floor,
-# jammy 5.15.0, and the latest head, per push). The deliberate
+# role moved here long ago: the VM pair proves the REAL floor —
+# the Alpine LTS 6.6 kernel since night-before-newyear-1, the
+# jammy 5.15.0 kernel before it — and the latest head, per push).
+# The deliberate
 # old-OS surfaces INSIDE this workflow are the point of the test
-# and stay: the low-specs leg's jammy 5.15.0 floor kernel (the
+# and stay: the low-specs leg's Alpine LTS 6.6 floor kernel (the
 # documented minimum since night-netrunner-1 raised it off impish
 # 5.13) and the ubuntu:22.04 rootfs container are testing
 # internals, not runner choices. Historical quotes that name the
@@ -77,9 +79,10 @@
 # =============================================================================
 #
 # NIGHT-improve-31 (the CI half, the owner's ask translated: "all CI
-# with E2E and kernel floor 5.15, now changed to only 2 new CI
+# with E2E and kernel floor" — 5.15 in that era, 6.6 LTS since
+# night-before-newyear-1,
 # functions, the same as the E2E from setup start to stresstest
-# finish, but using KVM like the CI kernel floor 5.15, titled
+# finish, but using KVM like the CI kernel floor, titled
 # 'supermassive test - low specs' and 'supermassive test - best
 # specs'"): the E2E estate consolidates from two workflows into one
 # job definition with two profiles. The retired pair — e2e.yml (the
@@ -97,18 +100,21 @@
 # dynamic; and for best specs using latest kernel") — three moves:
 #
 # 1. THE KERNEL SPAN, not a single floor. The low leg boots
-#    the documented floor: jammy's 5.15.0-ABI LTS line — the
-#    floor since night-netrunner-1 raised it off the retired
-#    impish 5.13 lane (docs/KERNEL_COMPATIBILITY.md — "5.15.0 is
-#    the oldest kernel zelynic supports"; 5.15 is the oldest
-#    line the verified matrix still covers, and the impish
-#    5.13 lane is gone with it). Jammy is a LIVE LTS: the
-#    kernels come from the main archive (not the frozen
-#    old-releases mirror the impish floor needed), dynamically
-#    resolved to the newest 5.15.0-ABI jammy-updates point
-#    release — no URL rot, no pinned ABI; the 5\.15\.0- anchor
-#    deliberately excludes jammy's HWE 6.x images (those are
-#    the best leg's jurisdiction). The best leg boots the
+#    the documented floor (night-before-newyear-1): Alpine's
+#    linux-lts 6.6 LTS line — the v3.20 branch's kernel, the
+#    family the e2e workflow's Alpine leg already proved. The
+#    floor's history: night-netrunner-1 raised it off the retired
+#    impish 5.13 lane to jammy's 5.15.0-ABI line;
+#    night-before-newyear-1 raises it to 6.6 LTS
+#    (docs/KERNEL_COMPATIBILITY.md — "6.6 LTS is the oldest kernel
+#    zelynic supports"; 6.6 is the oldest line the verified
+#    matrix still covers, and the jammy 5.15 lane is gone with
+#    it). Alpine is a LIVE LTS source: the kernels come from the
+#    Fastly-anycast dl-cdn plus three probed official mirrors
+#    (first answer wins, so no single host can redden the leg —
+#    the 2026-11-21 archlinux outage lesson), dynamically
+#    resolved to the newest linux-lts-6.6.y point release — no
+#    URL rot, no pinned version. The best leg boots the
 #    archive's LATEST kernel, resolved dynamically at run time: the
 #    dists index names every live suite, each Release's Date+Codename
 #    picks the two newest distinct codenames (the devel series and
@@ -142,7 +148,7 @@
 #    1800 s; the best envelope runs it wide at 1200 s).
 # 3. THE USERLAND held constant on purpose: both legs assemble the
 #    rootfs from the SAME ubuntu:22.04 container (glibc 2.35 runs
-#    on any kernel >= 3.2, so the 5.15.0 floor is safe), so the
+#    on any kernel >= 3.2, so the 6.6 floor is safe), so the
 #    pair's only variables are the kernel and the envelope — a
 #    kernel-span proof, not a distro matrix.
 #
@@ -204,7 +210,7 @@
 #
 #   stage (one job, once per run) builds the musl flagship via
 #   scripts/setup.sh --skip-heavy, fetches BOTH kernel envelopes
-#   (the jammy 5.15.0 floor + the archive's dynamically resolved
+#   (the Alpine LTS 6.6 floor + the archive's dynamically resolved
 #   latest), assembles each into its own initramfs (the ubuntu:22.04
 #   userland, bpftool, the QUIC client, the legacy v11.0.0
 #   counterfactual — all staged once), and uploads the two boot
@@ -352,114 +358,186 @@ jobs:
             cargo pro-linux-amd64-v3-musl --locked
           ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
-      # The floor kernel (night-netrunner-1: the documented floor is
-      # 5.15.0 — the impish 5.13 lane is retired with it): jammy's
-      # 5.15.0-ABI LTS line, fetched from the LIVE main archive (no
-      # frozen mirror). The resolver shape is the e2e workflow's jammy
-      # leg, retargeted: isolated sources, names-only search, highest
-      # ABI, apt resolves the newest 5.15.0-ABI jammy-updates point
-      # release so no URL rot and no pinned ABI. The 5\.15\.0- anchor
-      # deliberately excludes jammy's HWE 6.x images — those are the
-      # best leg's jurisdiction.
-      - name: Fetch the jammy 5.15.0 floor kernel (low specs)
+      # The floor kernel (night-before-newyear-1: the documented
+      # floor is 6.6 LTS — the jammy 5.15 lane is retired with it):
+      # Alpine's linux-lts 6.6 LTS line, fetched from the LIVE v3.20
+      # branch (the Fastly-anycast dl-cdn plus three probed official
+      # mirrors, first answer wins — the e2e workflow's proven
+      # Alpine leg, mirrored here step for step). The newest
+      # linux-lts-6.6.y point release wins via sort -V — no URL rot,
+      # no pinned version.
+      - name: Fetch the Alpine LTS 6.6 floor kernel (low specs)
         run: |
           set -euo pipefail
-          # AXP1-ZnQ (Architect's eXecution Protocol 1;
-          # night-learning-into-darkness-1): the jammy pockets come
-          # from the repos-for-ci catalog's failover walk
-          # (scripts/dev/axp1znq_resolve.py) - line 1 down, the lane
-          # moves on; no live address exits 1 and the step fails
-          # loud, never a dead default. The probe path is the jammy
-          # InRelease index: the exact pocket this floor leg
-          # consumes, so a mirror that cannot serve jammy is DOWN
-          # before apt ever rides it.
-          MIRROR="$(python3 scripts/dev/axp1znq_resolve.py \
-            --file repos-for-ci/apt-mirrors.txt \
-            --probe-path dists/jammy/InRelease \
-            --first)"
-          echo "AXP1-ZnQ archive base: ${MIRROR}"
           mkdir -p /tmp/stage/low && cd /tmp/stage/low
-          {
-            echo "deb ${MIRROR}/ jammy main"
-            echo "deb ${MIRROR}/ jammy-updates main"
-          } | sudo tee /etc/apt/sources.list.d/jammy-floor.list >/dev/null
-          sudo apt-get -o Acquire::Retries=5 update \
-            -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/jammy-floor.list \
-            -o Dir::Etc::sourceparts=/dev/null \
-            -o APT::Get::List-Cleanup=0
-          IMG=$(apt-cache search --names-only \
-            'linux-image-unsigned-5\.15\.0-.*-generic' 2>/dev/null \
-            | grep -oE 'linux-image-unsigned-5\.15\.0-[0-9]+-generic' \
-            | sort -V | tail -1 || true)
-          if test -z "$IMG"; then
-            echo "FAIL: no linux-image-unsigned-5.15.0-*-generic in the jammy pockets — resolver evidence:"
-            apt-cache search --names-only 'linux-image-unsigned-5\.15' || true
+          # The mirror roster the e2e Alpine leg rides (the
+          # 2026-11-21 single-host outage lesson: four probed
+          # sources, the index verdict a plain case match never a
+          # piped grep -q, first healthy mirror wins).
+          MIRRORS=(
+            "https://dl-cdn.alpinelinux.org/alpine"
+            "https://mirrors.edge.kernel.org/alpine"
+            "https://mirror.clarkson.edu/alpine"
+            "https://mirror.leaseweb.com/alpine"
+          )
+          IDX=""
+          POOL=""
+          for m in "${MIRRORS[@]}"; do
+            # The index verdict is a plain case match, never a piped
+            # grep -q: under pipefail, grep's early exit closes the
+            # pipe and echo dies of SIGPIPE (exit 141) on the
+            # megabyte listing — the healthy mirror would read as
+            # failed. The command substitution carries || IDX=''
+            # so a curl that dies does not trip set -e either.
+            IDX=$(curl -fsSL --retry 1 --retry-all-errors --retry-delay 5 \
+                --max-time 60 --connect-timeout 10 "$m/v3.20/main/x86_64/") || IDX=""
+            case "$IDX" in
+              *linux-lts-6.6*)
+                echo "index OK via $m"
+                POOL="$m"
+                break
+                ;;
+              *)
+                IDX=""
+                echo "mirror failed: $m - trying the next"
+                ;;
+            esac
+          done
+          if test -z "$IDX"; then
+            echo "FAIL: the Alpine v3.20 index resolved nothing on every mirror - restructure?"
             exit 1
           fi
-          echo "resolved: $IMG"
-          # NIGHT-dinner-12: the archive download retry (apt's own
-          # knob; the floor lane is the one lane a mirror hiccup
-          # would redden, so it retries on its own first).
-          apt-get -o Acquire::Retries=5 download "$IMG"
-          dpkg -x "${IMG}"*_amd64.deb pkg
-          VMLINUZ=$(find pkg/boot -name 'vmlinuz-5.15.*' | head -1)
+          PKG=$(echo "$IDX" | grep -oE 'linux-lts-6\.6\.[0-9]+-r[0-9]+\.apk' \
+            | sort -uV | tail -1 || true)
+          if test -z "$PKG"; then
+            echo "FAIL: no linux-lts-6.6.*.apk in the Alpine v3.20 index - index evidence:"
+            echo "$IDX" | grep -oE 'linux-lts-6[^"]*\.apk' | sort -uV | tail -10 || true
+            exit 1
+          fi
+          echo "resolved: $PKG (pool base: $POOL)"
+          DOWNLOADED=""
+          for m in "${MIRRORS[@]}"; do
+            echo "fetch: $m/v3.20/main/x86_64/$PKG"
+            if curl -fsSL --retry 1 --retry-all-errors --retry-delay 5 \
+                --max-time 240 --connect-timeout 10 \
+                -o "$PKG" "$m/v3.20/main/x86_64/$PKG"; then
+              DOWNLOADED="$m"
+              break
+            fi
+            echo "mirror failed: $m - trying the next"
+          done
+          if test -z "$DOWNLOADED"; then
+            echo "FAIL: the package download died on every mirror"
+            exit 1
+          fi
+          # The APKv2 data member: the LAST gzip member of the
+          # container, a plain tar of the filesystem. The walk is
+          # sequential multi-member gzip - deterministic, no length
+          # framing, no apk-tools - and a member that will not
+          # terminate cleanly fails LOUDLY with the member count.
+          python3 - "$PKG" <<'PYEOF'
+          import io, sys, tarfile, zlib
+          data = open(sys.argv[1], "rb").read()
+          rest, members, last = data, 0, None
+          while rest:
+              d = zlib.decompressobj(wbits=31)
+              out = d.decompress(rest)
+              try:
+                  out += d.flush()
+              except zlib.error:
+                  pass
+              if not d.eof:
+                  print(f"FAIL: gzip member {members + 1} did not terminate cleanly")
+                  sys.exit(1)
+              members += 1
+              last = out
+              rest = d.unused_data
+          if last is None or members < 2:
+              print(f"FAIL: the walk found {members} members - no data member to extract")
+              sys.exit(1)
+          print(f"apk walk: {members} members, the data member carries {len(last)} bytes")
+          with tarfile.open(fileobj=io.BytesIO(last), mode="r:") as tar:
+              tar.extractall(path="pkg", filter="data")
+          print("extracted: pkg/")
+          PYEOF
+          VMLINUZ=$(find pkg/boot -maxdepth 1 -name 'vmlinuz-*' | head -1)
           if test -z "$VMLINUZ"; then
-            echo "FAIL: no vmlinuz inside the deb — pkg/boot contents:"
-            ls -la pkg/boot || true
+            echo "FAIL: no vmlinuz in pkg/boot - the extracted tree:"
+            find pkg -maxdepth 2 | head -20 || true
             exit 1
           fi
           cp "$VMLINUZ" /tmp/stage/low/vmlinuz-floor
           echo "kernel: $(du -h /tmp/stage/low/vmlinuz-floor | cut -f1) at /tmp/stage/low/vmlinuz-floor"
-          # NIGHT-approved-1 (the egress half): stage the kernel's
-          # OWN virtio_net module pair when the driver is a module —
-          # the same config-driven staging walk the e2e jammy leg
-          # runs (the walk stages whatever the deb's own config
-          # names, =y or =m: the vermagic matches the vmlinuz this
-          # step just extracted, by construction — the bpftool
-          # lane's per-kernel-ABI discipline, applied to modules).
-          # The bus layer (virtio, virtio_pci) is =y on every kernel
-          # this VM boots. A resolve or extract failure FAILS the
-          # leg here on the runner, the legacy-fetch doctrine the
-          # bpftool lane set — the owner-approved egress contract is
-          # not soft.
-          KVER="${IMG#linux-image-unsigned-}"
-          MODPKG="linux-modules-$KVER"
-          apt-get -o Acquire::Retries=5 download "$MODPKG"
-          rm -rf mods /tmp/stage/low/virtio-mods
-          dpkg-deb -x "${MODPKG}"*_amd64.deb mods
-          CFG="mods/boot/config-$KVER"
-          test -f "$CFG" || {
-            echo "FAIL: no config-$KVER inside $MODPKG — deb contents:"
-            ls mods/boot || true
+          KVER=$(find pkg/lib/modules -mindepth 1 -maxdepth 1 -type d \
+            -not -name build -not -name extramodules -printf '%f\n' | head -1)
+          if test -z "$KVER"; then
+            echo "FAIL: no pkg/lib/modules/<ver> inside the package - extracted contents:"
+            ls pkg/lib/modules 2>/dev/null || ls -la pkg || true
             exit 1
-          }
-          VNET=$(sed -n 's/^CONFIG_VIRTIO_NET=\(.*\)$/\1/p' "$CFG")
+          fi
+          echo "resolved KVER: $KVER"
+          # The module chain the e2e Alpine leg stages (the
+          # CONFIG_VIRTIO_NET=m evidence from linux-lts-6.6.142-r0):
+          # the config-or-evidence walk decides, then the package's
+          # own modules ride the rootfs under the kernel's module
+          # path — vermagic exact by construction.
+          CFG=""
+          for c in "pkg/boot/config-$KVER" "pkg/lib/modules/$KVER/config"; do
+            test -f "$c" && CFG="$c" && break
+          done
+          VIRTIO_KO=$(find "pkg/lib/modules/$KVER" -name 'virtio_net.ko*' 2>/dev/null | head -1)
+          if test -n "$CFG"; then
+            VNET=$(sed -n 's/^CONFIG_VIRTIO_NET=\(.*\)$/\1/p' "$CFG")
+          elif test -n "$VIRTIO_KO"; then
+            echo "config file absent from the package - module-file evidence decides"
+            VNET=m
+          else
+            echo "config file absent, no virtio_net.ko* in pkg/lib/modules/$KVER:"
+            echo "  the driver is built-in (=y), evidence above"
+            VNET=y
+          fi
           case "$VNET" in
-            y)  echo "virtio_net built-in (=y) — no modules to stage" ;;
-            m)  # The dependency chain modinfo walks, second hop and
-                # all: virtio_net depends on net_failover, and
-                # net_failover's OWN symbols (failover_register and
-                # kin) live in failover.ko under net/core — a
-                # DIFFERENT directory than drivers/net. Run
-                # 37520041688's lesson: staging the pair without the
-                # core leaf fails every insmod with Unknown symbol.
-                STG="/tmp/stage/low/virtio-mods/lib/modules/$KVER/kernel"
-                mkdir -p "$STG/net/core" "$STG/drivers/net"
+            y)  echo "virtio_net built-in (=y) - no modules to stage" ;;
+            m)  STG="/tmp/stage/low/virtio-mods/lib/modules/$KVER/kernel"
+                mkdir -p "$STG/net/core" "$STG/drivers/net" "$STG/drivers/virtio"
                 stage_mod() {
-                  mod=$1; dir=$2; flag=$3
-                  WANT=$(sed -n "s/^CONFIG_$flag=\(.*\)$/\1/p" "$CFG")
-                  if [ "$WANT" = "m" ]; then
-                    SRC="mods/lib/modules/$KVER/kernel/$dir/$mod.ko"
-                    test -f "$SRC" || { echo "FAIL: $mod.ko absent from $MODPKG (config says =m)"; exit 1; }
-                    cp "$SRC" "$STG/$dir/"
-                  fi
+                  mod=$1; dir=$2
+                  SRC=$(find "pkg/lib/modules/$KVER/kernel/$dir" -maxdepth 1 -name "$mod.ko*" 2>/dev/null | head -1)
+                  test -n "$SRC" || {
+                    echo "FAIL: $mod.ko* absent from the package tree (config or evidence says =m)"
+                    exit 1
+                  }
+                  case "$SRC" in
+                    *.gz)  gunzip -dc "$SRC" > "$STG/$dir/$mod.ko" ;;
+                    *)     cp "$SRC" "$STG/$dir/$mod.ko" ;;
+                  esac
                 }
-                stage_mod failover net/core FAILOVER
-                stage_mod net_failover drivers/net NET_FAILOVER
-                stage_mod virtio_net drivers/net VIRTIO_NET
+                stage_mod failover net/core
+                stage_mod net_failover drivers/net
+                stage_mod virtio_net drivers/net
+                # The transport pair: Alpine builds virtio and
+                # virtio_ring as modules (the 6.6.142 evidence) -
+                # virtio_net.ko needs them loaded first or its insmod
+                # dies Unknown symbol; the init's chain walks the same
+                # order and skips whatever the package does not ship.
+                stage_opt() {
+                  mod=$1; dir=$2
+                  SRC=$(find "pkg/lib/modules/$KVER/kernel/$dir" -maxdepth 1 -name "$mod.ko*" 2>/dev/null | head -1)
+                  test -n "$SRC" || return 0
+                  mkdir -p "$STG/$dir"
+                  case "$SRC" in
+                    *.gz)  gunzip -dc "$SRC" > "$STG/$dir/$mod.ko" ;;
+                    *)     cp "$SRC" "$STG/$dir/$mod.ko" ;;
+                  esac
+                }
+                stage_opt virtio_ring drivers/virtio
+                stage_opt virtio drivers/virtio
+                stage_opt virtio_pci_legacy_dev drivers/virtio
+                stage_opt virtio_pci_modern_dev drivers/virtio
+                stage_opt virtio_pci drivers/virtio
                 echo "staged virtio modules: $(du -sh /tmp/stage/low/virtio-mods | cut -f1)"
                 echo "  at /tmp/stage/low/virtio-mods" ;;
-            *)  echo "FAIL: CONFIG_VIRTIO_NET=$VNET — no usable virtio-net driver on this kernel"; exit 1 ;;
+            *)  echo "FAIL: CONFIG_VIRTIO_NET=$VNET - no usable virtio-net driver on this kernel"; exit 1 ;;
           esac
 
       # The latest kernel (NIGHT-improve-33, the best-specs lane):
@@ -681,12 +759,13 @@ jobs:
           # plain).
           # bpftool (NIGHT-improve-48): Ubuntu ships no standalone
           # package — the binary lives inside the per-ABI linux-tools
-          # debs, and the VM's kernel (the 5.15.0 floor or the
-          # dynamically resolved latest) never matches the rootfs's
-          # tools ABI, so the dispatcher cannot resolve it inside the
-          # guest. The binary itself talks to the kernel through the
-          # stable bpf(2) ABI — prog/link/cgroup show predate the
-          # 5.15.0 floor — so one flavor's binary is staged at
+          # debs, and the VM's kernel (the Alpine LTS 6.6 floor or
+          # the dynamically resolved latest) never matches the
+          # rootfs's tools ABI, so the dispatcher cannot resolve it
+          # inside the guest. The binary itself talks to the kernel
+          # through the stable bpf(2) ABI — prog/link/cgroup show
+          # predate the 6.6.0 floor — so one flavor's binary is
+          # staged at
           # /usr/bin/bpftool, the same PATH-probe shape the claims
           # battery uses and the same standalone-package shape a
           # Debian user gets. The suite shapes differ (run 231's
@@ -872,19 +951,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - title: supermassive engine test - low specs (the jammy 5.15.0 floor kernel, musl)
+          - title: supermassive engine test - low specs (the Alpine LTS 6.6 floor kernel, musl)
             battery: engine
             profile: low
             vm_timeout: "600"
-          - title: supermassive legacy delta test - low specs (the jammy 5.15.0 floor kernel, musl)
+          - title: supermassive legacy delta test - low specs (the Alpine LTS 6.6 floor kernel, musl)
             battery: legacy
             profile: low
             vm_timeout: "600"
-          - title: supermassive survival test - low specs (the jammy 5.15.0 floor kernel, musl)
+          - title: supermassive survival test - low specs (the Alpine LTS 6.6 floor kernel, musl)
             battery: survival
             profile: low
             vm_timeout: "720"
-          - title: supermassive rigs test - low specs (the jammy 5.15.0 floor kernel, musl)
+          - title: supermassive rigs test - low specs (the Alpine LTS 6.6 floor kernel, musl)
             battery: rigs
             profile: low
             vm_timeout: "720"
@@ -904,7 +983,7 @@ jobs:
             battery: rigs
             profile: best
             vm_timeout: "720"
-          - title: supermassive verifier budget - low specs (the jammy 5.15.0 floor kernel, musl)
+          - title: supermassive verifier budget - low specs (the Alpine LTS 6.6 floor kernel, musl)
             battery: verifier
             profile: low
             vm_timeout: "600"
@@ -1129,7 +1208,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - title: supermassive desktop matrix - low specs (the jammy 5.15.0 floor kernel, musl)
+          - title: supermassive desktop matrix - low specs (the Alpine LTS 6.6 floor kernel, musl)
             profile: low
             vm_timeout: "720"
           - title: supermassive desktop matrix - best specs (musl)

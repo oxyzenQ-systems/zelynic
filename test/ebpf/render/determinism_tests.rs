@@ -3,7 +3,7 @@
 
 //! The compositional determinism pins (night-depth-hardening-1): the
 //! same snapshot must render BYTE-IDENTICAL text and JSON on every
-//! supported distro (5.15+), run to run. The hazard class: output
+//! supported distro (6.6+), run to run. The hazard class: output
 //! rows whose tie order rode a non-contractual walk order (the
 //! kernel's /proc hash enumeration, the fd readdir order) could swap
 //! across boots, rehashes, and distros even with identical state.

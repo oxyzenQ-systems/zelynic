@@ -212,8 +212,9 @@ multiplier where 0 is the OS default (returning the sketched
 "1 for default" would have clamped every unpoliced socket on the
 machine to one segment — the program answers 0 and
 `bpf_setsockopt(SO_RCVBUF)` carries the clamp byte-exactly), and
-sock_ops on the 5.15 floor cannot resolve its own cgroup
-(`bpf_get_current_cgroup_id` is absent from `sock_ops_func_proto`)
+sock_ops on every kernel the floor covers cannot resolve its own
+cgroup (`bpf_get_current_cgroup_id` is absent from
+`sock_ops_func_proto` on the 5.15 and 6.6 sources alike)
 — so the ingress enforcement hook, which resolves every packet's
 socket cgroup exactly, primes the socket-local hint on the policed
 path (one sk_storage lookup, steady state no write), and the
@@ -303,13 +304,14 @@ schema v32, the recwn twin's migration verbatim). The kernel's own TCP pacer the
 spaces the outgoing stream at the policy's byte rate BEFORE the
 link bills the bytes — no tc, no fq, no nftables anywhere: the
 stack's internal pacer (net/ipv4/tcp_output.c's
-tcp_internal_pacing on the 5.15 floor) hrtimer-limits the write
+tcp_internal_pacing on every kernel the floor covers) hrtimer-limits the write
 path while no pacing qdisc claims the socket, so upload quota is
 saved without a loss event (no over-budget burst, no drop, no CE
 mark). The attribution rides the same architecture Layer 1
 proved: the egress hook primes the cookie hint on the policed
-path (sock_ops still cannot resolve its own cgroup on the 5.15
-floor), active connecters pace from establishment (the SYN's
+path (sock_ops still cannot resolve its own cgroup on any kernel
+the floor covers — the 5.15-era and 6.6 sock_ops helper sets
+alike), active connecters pace from establishment (the SYN's
 egress primes the cookie before ACTIVE_ESTABLISHED_CB dispatches
 — the un-paced exposure is the handshake itself), rate changes
 re-apply within one RTT on sockets whose establishment armed the
@@ -602,7 +604,7 @@ the source), and no render path iterates a hash map. The
 compositional pins render a permuted census through the traffic
 focus, the text report, and the JSON document and require
 byte-identical output — the determinism the
-5.15-floor cross-distro matrix verifies on hardware, pinned in unit
+floor-kernel cross-distro matrix verifies on hardware, pinned in unit
 form so it cannot regress between releases. The full contract lives
 in STABILITY.md. The night-depth-hardening-2 sweep (2026-11-17)
 re-walked the law's whole surface hunting a residual gap and
@@ -650,7 +652,8 @@ diffed byte-identical before the commit rode.
 
 **The per-helper capability ladder** (night-frontier-Z5,
 `src/ebpf/helper_ladder.rs` + `src/ebpf/host_caps.rs`). The floor
-law is one gate — at or above 5.15.0 the attach proceeds, below it
+law is one gate — at or above the documented floor (6.6.0 since
+night-before-newyear-1; 5.15.0 before it) the attach proceeds, below it
 everything is refused — and its guarantee was folklore: "the modern
 helper set" named nowhere itemized. The ladder makes the folklore a
 table: one rung per eBPF fact the two embedded objects consume,
@@ -952,7 +955,7 @@ is `verified_insns` (UAPI aba64c7da983, the v5.16 merge window —
 BPF_OBJ_GET_INFO_BY_FD at its fixed UAPI offset (216 — appended after
 recursion_misses, before the attach_btf words, identical on every
 kernel that carries the field), behind three gates the info struct
-itself carries: the filled length names the 5.15 floor's shorter
+itself carries: the filled length names a pre-5.16 kernel's shorter
 struct, the type word must be an estate program type, and the id word
 must equal the bpftool-confirmed program id.
 
@@ -981,10 +984,14 @@ and twelve negative probes):
   and the arming commit pinned the watched run's numbers and flipped
   `armed:true` in the same change; no half-armed state exists.
 - **The availability law** — the verified_insns field landed in the
-  v5.16 merge window: the 5.15 floor kernel does not expose it (the
-  kernel fills 80 of the info bytes and the census names the absence),
-  so the floor envelope prices by inventory — the load-proof IS the
-  floor's gate — and the head envelope prices fully.
+  v5.16 merge window: the 5.15-era floor kernel did not expose it
+  (the kernel fills 80 of the info bytes and the census names the
+  absence), so that era's floor envelope priced by inventory — the
+  load-proof IS the floor's gate. The 6.6 LTS floor
+  (night-before-newyear-1) exposes the field: the floor envelope's
+  inventory pricing is now the census law's bootstrapping state,
+  and the first watched 6.6 census's MASS-CENSUS rows are the
+  numbers its arming commit pins.
 
 **The live lessons the first runs recorded** (each one a seat the
 next maintainer walks around): the FIELD is kernel UAPI, the DISPLAY
@@ -1801,7 +1808,9 @@ estate's own instruments. The first sweep (2026-11-24):
   watch note: the delegation model is stable (Incus/LXD ship it),
   neither reopen condition moved. The capability ladder itself did
   not move — all ten rungs the objects consume sit at or under the
-  5.15 floor, and net-next through next-20261118 grew nothing the
+  then-5.15 floor (the 6.6 LTS floor since night-before-newyear-1
+  sits a rung above the same table), and net-next through
+  next-20261118 grew nothing the
   lanes consume above it. The watch's own honest shape: most
   sweeps find nothing, and the finding is the value — an LTS claim
   that is re-verified against the moving kernel is an ASSET; one
@@ -2509,8 +2518,9 @@ that already exist, a minor bump, never a major.
   a second, access-control product.
 
 - **BPF token — unprivileged enforcement (kernel 6.9+).** The ask:
-  load the enforcement programs without root. The state: the 5.15
-  floor and root-by-design are pinned contracts (the surface refuses
+  load the enforcement programs without root. The state: the kernel
+  floor (6.6 LTS since night-before-newyear-1) and root-by-design
+  are pinned contracts (the surface refuses
   loudly without both — the reliable-lts-1 ledger's Q1/Q5), and the
   kernel's BPF-token delegation is its own future lane for
   unprivileged loading. Deferred until the supported floor rises past
