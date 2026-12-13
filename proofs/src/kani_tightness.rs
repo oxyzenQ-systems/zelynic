@@ -81,13 +81,9 @@
 use crate::interleave_model::{Target, World};
 use crate::interleave_segments::{
     belt_stamp_gated_seg, belt_stamp_ungated_seg, belt_zero_seg, consume_seg, debt_charge_seg,
-    draw_leaf_credit_seg, draw_pool_take_seg, draw_stamp_seg, init_seg, mutate_seg,
-    refill_cap_clamp, refill_credit, refill_frac_write, refill_seed_clamp, refill_window_take,
+    draw_leaf_credit_seg, draw_pool_take_seg, refill_seed_clamp, refill_window_take,
 };
-use crate::math_core::{
-    Bucket, MAX_ENFORCABLE_BURST, NS_PER_SEC, Policy, gen_stamp_read, refill_window, tokens_cas,
-    tokens_read, try_consume,
-};
+use crate::math_core::{Bucket, gen_stamp_read, tokens_read};
 
 // ── The exhibit genesis (the Z17 record's own racing shape) ────────
 
