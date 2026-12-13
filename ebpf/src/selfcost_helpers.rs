@@ -34,24 +34,21 @@ use crate::selfcost_scratch;
 /// verdict lattice.
 #[inline(always)]
 pub(crate) fn selfcost_gate() {
-    match selfcost_scratch.get_ptr_mut(0) {
-        Some(scratch) => {
-            // SAFETY: the per-CPU array's own slot — per-CPU
-            // isolation makes this CPU the slot's only writer, no
-            // atomics owed. Plain RMW derefs, never aliased with a
-            // &mut, never copied out of the map (the cost_record
-            // discipline's letter).
-            unsafe {
-                (*scratch).tick = (*scratch).tick.wrapping_add(1);
-                if (*scratch).tick & selfcost::SELF_COST_SAMPLE_MASK == 0 {
-                    // SAFETY: the plain ktime helper — a clock read,
-                    // no memory touch.
-                    (*scratch).t0_ns = bpf_ktime_get_ns();
-                }
+    if let Some(scratch) = selfcost_scratch.get_ptr_mut(0) {
+        // SAFETY: the per-CPU array's own slot — per-CPU
+        // isolation makes this CPU the slot's only writer, no
+        // atomics owed. Plain RMW derefs, never aliased with a
+        // &mut, never copied out of the map (the cost_record
+        // discipline's letter).
+        unsafe {
+            (*scratch).tick = (*scratch).tick.wrapping_add(1);
+            if (*scratch).tick & selfcost::SELF_COST_SAMPLE_MASK == 0 {
+                // SAFETY: the plain ktime helper — a clock read,
+                // no memory touch.
+                (*scratch).t0_ns = bpf_ktime_get_ns();
             }
         }
-        None => {} // the honest miss: an unreadable slot drops the sample
-    }
+    } // else: the honest miss — an unreadable slot drops the sample
 }
 
 /// The mirror's sampled record — the b2b callee (the Z14 family law:
@@ -74,29 +71,28 @@ pub(crate) fn selfcost_tail(row_map: &aya_ebpf::maps::PerCpuArray<selfcost::Self
     // so the law is `(tick & MASK) == 0` AND tick != 0 — a slot the
     // gate never touched (map creation zero-fill) publishes nothing,
     // never a zero-delta sample dressed as a measurement.
-    let delta_ns = match selfcost_scratch.get_ptr_mut(0) {
-        Some(scratch) => {
-            // SAFETY: the per-CPU slot's own read — the gate (this
-            // same invocation) wrote the word.
-            let tick = unsafe { (*scratch).tick };
-            if tick == 0 || tick & selfcost::SELF_COST_SAMPLE_MASK != 0 {
-                return;
-            }
-            let t0 = unsafe { (*scratch).t0_ns };
-            // The monotonic clock; wrapping_sub keeps a wrap (a
-            // boot-clock absurdity the u64 ns scale never reaches in
-            // practice) a dropped-shape sample, never a panic.
-            unsafe { bpf_ktime_get_ns() }.wrapping_sub(t0)
+    let delta_ns = if let Some(scratch) = selfcost_scratch.get_ptr_mut(0) {
+        // SAFETY: the per-CPU slot's own read — the gate (this
+        // same invocation) wrote the word.
+        let tick = unsafe { (*scratch).tick };
+        if tick == 0 || tick & selfcost::SELF_COST_SAMPLE_MASK != 0 {
+            return;
         }
-        None => return, // the honest miss, same class as the gate's
+        // SAFETY: the per-CPU slot's own read — the gate (this same
+        // invocation) wrote the word this invocation sampled under.
+        let t0 = unsafe { (*scratch).t0_ns };
+        // SAFETY: the plain ktime helper — a clock read, no memory
+        // touch. The monotonic clock; wrapping_sub keeps a wrap (a
+        // boot-clock absurdity the u64 ns scale never reaches in
+        // practice) a dropped-shape sample, never a panic.
+        unsafe { bpf_ktime_get_ns() }.wrapping_sub(t0)
+    } else {
+        return; // the honest miss, same class as the gate's
     };
-    match row_map.get_ptr_mut(0) {
-        Some(row) => {
-            // SAFETY: the per-CPU row's own slot — this CPU the only
-            // writer between invocations; cost_record's plain RMW
-            // derefs never alias a &mut and never copy out of the map.
-            selfcost::cost_record(row, delta_ns);
-        }
-        None => {} // the honest miss: an unreadable row drops the sample
-    }
+    if let Some(row) = row_map.get_ptr_mut(0) {
+        // SAFETY: the per-CPU row's own slot — this CPU the only
+        // writer between invocations; cost_record's plain RMW
+        // derefs never alias a &mut and never copy out of the map.
+        selfcost::cost_record(row, delta_ns);
+    } // else: the honest miss — an unreadable row drops the sample
 }
