@@ -40,6 +40,19 @@ first-time reader, and this page pays it once, up front.
   re-derivation admit the same packet stream for every tick
   state — the "1-in-1024" claim as six kani theorems, never
   prose. (INNOVATIONS.md, the night-frontier-Z23 section.)
+- **Self-weight — the mirror's mirror**: the instrument's OWN
+  cost inside the window it publishes — the nested probe rides the
+  sampled arm's own clock read and closes on the SAME t1 that
+  closes the verdict window (one extra clock read per sampled
+  packet, never two; the unsampled arm never reaches it), its
+  distribution in the `selfcost_sw_dl/ul` per-CPU rows (schema
+  v37), and the corrected pair in the self_cost block: the raw
+  mass minus the measured weight, guarded by the pairing law
+  (equal counts) and the containment law (sw <= raw, the kani
+  tier's own theorems). Corrected errs HIGH by the named static
+  residual — the callee head's instruction count — the tool does
+  not flatter itself. (INNOVATIONS.md, the night-frontier-Z24
+  section.)
 - **MMSPA — Multi-Micro Sub-Process Aware**: the subtree-aware
   enforcement mechanism — a policy written for cgroup A polices A
   and every descendant (A/**) through ONE shared budget, resolved

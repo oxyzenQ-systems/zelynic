@@ -2982,6 +2982,24 @@ tail wraps); the clock capture rides map memory, never a register
 across the verdict lattice. A millisecond-class mean is already
 the clamp's neighbourhood (bucket 31 caps at ~2.1 s — far past any
 single verdict path); verdict paths run microsecond-class.
+
+Since night-frontier-Z24 (schema v37) each half also carries the
+instrument's OWN weight and the corrected pair:
+`{"samples":N,"buckets":[...],"sum_ns":S,"mean_ns":M,"min_ns":LO,"max_ns":HI,"self_weight":{"samples":N,"buckets":[32 counters],"sum_ns":WS,"mean_ns":WM,"min_ns":WLO,"max_ns":WHI,"self_weight":null},"corrected_sum_ns":S-WS,"corrected_mean_ns":(S-WS)/N}`
+— `self_weight` is the nested probe's distribution over the SAME
+sampled set (the tail's in-window machinery: the t0 scratch read and
+the exit clock's own cost, priced between the sampled arm's clock
+read and the SAME t1 that closes the outer window — one extra clock
+read per sampled packet, the unsampled arm never reaches it), and
+the corrected pair is the raw mass with that measured weight removed.
+The pair rides null while the half's sw row is absent or its count
+does not pair with the raw count (the pairing law — a mismatched
+population is never corrected, it is named). The honest reading:
+`mean_ns` errs HIGH by the full instrument bias; `corrected_mean_ns`
+errs HIGH by the named static residual only (the callee head's
+instruction count, pinned in the verifier budget ledger — never
+converted to nanoseconds). Neither figure errs LOW: the tool does
+not flatter itself.
 `kind` is `"binary"` | `"script"` | `null` (unreadable), and a
 script row's `script` field carries the shebang source path the
 classifier found. `exe_deleted` (NIGHT-blade-7) is true when the
