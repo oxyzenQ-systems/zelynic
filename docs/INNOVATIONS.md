@@ -2522,6 +2522,98 @@ here it is six theorems deep with three refuted negative
 controls behind them and a ledger gate holding the record in
 lockstep with the tree on every push.
 
+## night-frontier-Z24 — the mirror's mirror (D24): the instrument prices its own weight
+
+Z22's mirror published the verdict path's per-packet cost — but
+every instrument biases its own reading: the mirror's clock
+reads, its scratch RMW, and its record writes all sit INSIDE the
+window the publication calls "the verdict's own cost". The tool
+was quoting itself as work. Z24 closes the observer's observer:
+the datapath now prices the instrument's OWN weight per
+direction, and the publication carries the corrected pair — the
+raw mass with the measured instrument weight removed, its
+arithmetic machine-checked for all states, its live shape
+gated by the battery's own anti-gimmick row.
+
+**The instrument (schema v37).** Two additive per-CPU maps —
+`selfcost_sw_dl/ul` — carry the nested probe's distribution in
+the SAME 264-byte `SelfCostRow` shape the outer rows ride (one
+distribution shape, one record law, one fold; a second row type
+would be a second law to keep in lockstep for nothing). The
+probe opens on the sampled arm's own clock read and closes on
+the SAME t1 that closes the outer window: one extra clock read
+per sampled packet, never two, and the unsampled arm never
+reaches it (the NIGHT-lts-2 law holds — a packet that does not
+sample pays one map RMW, nothing else). The head before the
+probe (the callee's entry, the scratch pointer's resolution,
+the tick read, the mask check) stays the NAMED STATIC RESIDUAL —
+the verifier budget ledger's own instruction count, never
+converted to nanoseconds. The outer window's v36 meaning holds
+byte for byte.
+
+**The corrected pair.** `corrected_sum_ns == sum_ns - sw_sum`
+and `corrected_mean_ns == corrected_sum_ns / samples`, born only
+from a paired population (the sw count must equal the raw
+count — a mismatched population is never corrected, it is
+named). The raw mean errs HIGH by the full instrument bias;
+the corrected mean errs HIGH by the named static residual only.
+Neither figure errs LOW: the tool does not flatter itself.
+
+**The measured numbers** (the battery's own Z24 row, the
+supermassive engine leg's live traffic — run 49317226182, job
+151754923810, the night-frontier-Z24 stage 7 object f1efdbf): the
+download half sampled 733 verdicts — raw mean_ns 861, the
+instrument's own weight sw mean_ns 78 (9.06 percent of the
+published figure), corrected_mean_ns 783 (861 minus 78, the mass
+law's arithmetic on the same 733 samples), the upload half
+riding the honest null (the loopback legs' upload never sampled —
+the row gates on a valid pair, never on both halves' presence).
+The
+verifier's own walk price rides the Z9 ledger's growth law —
+enforce_dl +120 states (143228 vs 143108, +0.08 percent),
+enforce_ul +320 (134599 vs 134279, +0.24 percent), both rows
+raised in the same commit with the number and the reason named
+in the history, job 151754923772.
+
+**The for-all tier** ([kani_selfweight.rs](../proofs/src/kani_selfweight.rs),
+three kani seats in the proofs lane over the SAME law bytes the
+kernel objects build): the containment law (the nested window
+never escapes the outer one for every ordered clock triple — the
+monotone clock's promise plus the callee's program order as the
+premise, the arithmetic as the assertion), the mass law (the
+paired sw mass never exceeds the raw mass, the subtraction
+exact under the containment), and the guard totality law (the
+corrected pair answers None on the absence and anomaly classes,
+Some only as the exact removal, for every state — the quotient
+pinned by its defining multiply-and-compare property, the
+divider circuit dissolved, the Z12 lemma-decomposition lesson
+applied one more tier down). The calibration: the three claims
+flipped and REFUTED with concrete kani counterexamples
+(2026-12-14, kani 0.68.0 / CBMC 6.11.0). The sampler ledger's
+census moved 6 to 9 — the Z24 sibling split rides the 600-line
+law's pure move, one family, two files, one ledger
+([verifier-sampler-gate.py](../scripts/supermassive/verifier-sampler-gate.py)
+counts both).
+
+**The battery's anti-gimmick row.** On the histogram legs' real
+bulk traffic (the volume law's deterministic point — thousands
+of selfcost samples per direction), at least one sampled half
+MUST carry a valid self-weight pair: the sw count pairing with
+the raw count, `sum(sw buckets) == samples`, the sw mean inside
+the sw bounds, the corrected pair born exactly, and
+`corrected_mean <= mean_ns` — the corrected figure errs HIGH,
+never low. A pre-v37 binary or a pairing break is the row's own
+catch; the honest absence rides null and never passes as a
+measurement.
+
+**Why never-done**: no limiter in this class corrects its own
+observer effect — the cost a tool publishes is usually the tool's
+own weight dressed as the work's; here the tool prices its own
+bias, the correction's arithmetic is proven for all states, and
+the battery refuses the flattered figure on every push. The
+full record lives in
+[docs/research/NIGHT_Z24_SELF_WEIGHT_CORRECTION_LAWS.md](research/NIGHT_Z24_SELF_WEIGHT_CORRECTION_LAWS.md).
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,
