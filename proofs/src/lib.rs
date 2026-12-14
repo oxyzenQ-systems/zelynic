@@ -87,6 +87,26 @@ mod kani_sock;
 #[path = "kani_tightness.rs"]
 mod kani_tightness;
 
+// night-frontier-Z23 (the sampler soundness theorem): the
+// arithmetic-law tier for the two production samplers the
+// datapath ships — the histogram's (hist.rs) and the mirror's
+// (selfcost.rs) — over the same #[path]-included law files the
+// kernel objects build. The gate/tail equivalence (the sampled
+// set the publication folds IS the set the gate sampled), the
+// family's one-cadence law, the exact admission period, and the
+// count law's write half (one record: exactly one sample, the
+// delta's full mass) — for all ticks, all rows, all deltas.
+#[cfg(kani)]
+mod kani_sampler;
+
+// The mirror's kernel half, the sampler family's second member:
+// selfcost.rs is #[path]-wired the hist.rs way (the same bytes
+// the kernel object builds; cost_bucket/cost_record/the constants
+// are core-only, no aya — the no_std discipline the file's own
+// header pins).
+#[path = "../../ebpf/src/selfcost.rs"]
+mod selfcost_core;
+
 #[cfg(test)]
 #[path = "interleave_laws.rs"]
 mod interleave_laws;
@@ -158,3 +178,5 @@ mod terminal_laws;
 #[cfg(kani)]
 #[path = "kani_terminal.rs"]
 mod kani_terminal;
+
+

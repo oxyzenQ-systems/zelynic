@@ -56,6 +56,78 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z23: the sampler soundness theorem (D23) — the
+  mirror's arithmetic law, for all states, over both production
+  samplers.** The owner's named candidate ("Mirror Sampling
+  Soundness Theorem", the Z22 deepening) lands at its arithmetic
+  tier whole: six kani harnesses in proofs/src/kani_sampler.rs,
+  one matrix seat each in the proofs lane, compiled over the
+  #[path]-included law files the kernel objects build (hist.rs +
+  selfcost.rs — a theorem this lane verifies is a theorem the
+  datapath runs). THE GATE/TAIL EQUIVALENCE: for every tick state
+  (full u64 domain, the wrapping discipline), the gate's
+  admission (the incremented tick's low mask bits reading zero,
+  hist_sample_due's own comparison bytes) equals the tail's
+  re-derivation (tick != 0 AND mask-clean, selfcost_tail's own
+  bytes — the fresh-slot carve-out), so the sampled set a
+  published row folds is the set the gate actually sampled, and
+  the load-bearing half is the carve-out's exactness: a tick
+  the gate incremented reads zero only on the u64::MAX wrap,
+  u64::MAX & 1023 != 0, so the carve-out refuses exactly the
+  never-touched-slot class it exists to refuse (the one wrap
+  state is named in the harness, never assumed away). THE
+  FAMILY: the same gate law over the histogram's member (the
+  emit-on-change lane's foundation, inherited proven), the
+  one-cadence law (the two samplers' shifts and masks checked
+  EQUAL as constants — the docs' "the same 1-in-1024 law" never
+  prose again), the exact admission period (every admitted
+  tick's next admission exactly t + 2^SHIFT and NO interior
+  admission — the "1 in 1024" density as a theorem over the
+  mask's structure). THE COUNT LAW'S WRITE HALF: one
+  cost_record, for every row state and every delta — exactly
+  one bucket increment and the delta's full mass (the Z1
+  structural law "sum(buckets) IS the count" now has its write
+  side machine-checked: the count cannot drift because the
+  record law's shape cannot produce a drift), beside the
+  bucket ladder's totality over the full u64 domain (the clz
+  law's for-all). THE CALIBRATION (the gigi discipline, three
+  negative controls, each claim flipped in a never-committed
+  harness): the equivalence inverted REFUTED in 0.021s with a
+  concrete counterexample (the real harness binds to states
+  where agreement is a claim, never a vacuous pass), the count
+  law inverted REFUTED on the record's own single increment,
+  the family law inverted REFUTED by the constants' equality;
+  all six theorem harnesses green individually under the
+  pinned kani 0.68.0 / CBMC 6.11.0, each in well under a
+  second — the one circuit wall the tier hit is its own shape
+  lesson: the count law's first draft folded all 32 bucket
+  words inside the assert (a 32-wide wrapping-adder chain) and
+  the solver ground past every ceiling on the adder circuit —
+  the Z12 lemma-decomposition lesson applied one more tier down
+  (one +1, one +delta, 32 word EQUALITIES: same obligation, no
+  adder chain, seconds), the fold itself staying the unit
+  tier's real-row pin (selfcost_core_tests.rs). THE LEDGER GATE,
+  the Z20 shape applied to the
+  sampler family: scripts/supermassive/verifier-sampler-gate.py
+  (three modes — assert, self-test, census) asserting the
+  committed verifier-sampler-ledger.json against the tree in
+  lockstep (every ledger row names a live harness, every
+  harness carries a row, every harness rides the proofs
+  workflow — a dropped row is a dropped theorem, loudly), wired
+  into the supermassive verifier lane beside the Z20 gate. THE
+  HONEST BOUNDARY, and the open lane NAMED: the statistical
+  tier (a lower bound on samples at confidence) is open by
+  named verdict, never silently — a concentration bound needs
+  a distribution assumption the tree refuses to assume without
+  field evidence (FIELD_EVIDENCE.md), and the ledger JSON
+  carries the open_lane row stating exactly that; the
+  equivalence tier is the foundation the statistical tier
+  would build on. Docs: INNOVATIONS.md's night-frontier-Z23
+  section, docs/research/NIGHT_Z23_SAMPLER_SOUNDNESS_THEOREM.md
+  (the full record), docs/README.md's research row.
+  Details in docs/INNOVATIONS.md's night-frontier-Z23 section and
+  docs/research/NIGHT_Z23_SAMPLER_SOUNDNESS_THEOREM.md.
+
 - **night-cyber-blade-6: the review path becomes the ship path — the
   Task Ship lane opens, proves, lands, and cleans up after every
   night-* slot branch, and the weekly maintenance commit stops

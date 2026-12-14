@@ -628,6 +628,28 @@ verifier | all)
 	else
 		note "theorem ledger - lockstep with the tree (night-frontier-Z20)" FAIL
 	fi
+	# night-frontier-Z23: the sampler soundness theorem's ledger
+	# gate - the committed scripts/supermassive/verifier-sampler-
+	# ledger.json (the six-harness arithmetic/equivalence record:
+	# the gate/tail equivalence over both sampler family members,
+	# the one-cadence family law, the exact admission period, the
+	# count law's write half, the bucket ladder's totality) is
+	# asserted against the tree in lockstep: every ledger row names
+	# a harness that exists in proofs/src/kani_sampler.rs, every
+	# harness in the file carries a ledger row (a new witness is a
+	# review event, never a silent pass), and every harness rides
+	# the proofs workflow (a theorem not run is a theorem not
+	# held). Rootless by nature (a JSON/tree cross-walk, no kernel,
+	# no solver), it rides the verifier battery beside the Z20
+	# gate so the two theorem statements and the walk verdict share
+	# one lane - the solver verdicts themselves live in the proofs
+	# lane (the Z23 harness rows the matrix carries).
+	if python3 scripts/supermassive/verifier-sampler-gate.py \
+		--assert; then
+		note "sampler ledger - lockstep with the tree (night-frontier-Z23)" PASS
+	else
+		note "sampler ledger - lockstep with the tree (night-frontier-Z23)" FAIL
+	fi
 	# night-frontier-Z21: the proof-carrying release's live probe -
 	# the REAL binary this lane installed has its `zelynic sig` D4
 	# row re-verify the proof pack (the five census/budget/theorem

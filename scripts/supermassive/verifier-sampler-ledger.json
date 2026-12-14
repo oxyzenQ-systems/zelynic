@@ -1,0 +1,63 @@
+{
+ "schema": 1,
+ "theorem": "night-frontier-Z23 \u2014 the sampler soundness theorem (D23)",
+ "family": "the arithmetic/equivalence tier over the production sampler family (hist.rs + selfcost.rs, the #[path]-included law bytes)",
+ "statement": "the gate law and the tail's re-derivation admit exactly the same packet stream for every tick state (the sampled set a published row folds is the set the gate actually sampled); the two production samplers ride ONE cadence law; the admission period is exactly 2^SHIFT with no interior admission; one record books exactly one sample and the delta's full mass; the bucket ladder is total and exact over the full u64 domain",
+ "theorem_file": "proofs/src/kani_sampler.rs",
+ "harnesses": [
+  {
+   "harness": "the_gate_and_the_due_admit_the_same_packets_for_all_ticks",
+   "law": "the mirror's member: gate_admits(t) == due_admits(t+1) for every t, the fresh-slot carve-out named (tick == 0 refuses only slots the gate never touched; the one wrap state u64::MAX is named and its refusal is the carve-out's own conservative class)",
+   "role": "equivalence theorem (the mirror's member)"
+  },
+  {
+   "harness": "the_histogram_sampler_carries_the_same_gate_law",
+   "law": "the histogram's member: the same gate law over the family's own constants, the equivalence shape checked beside it for the family claim's other half",
+   "role": "equivalence theorem (the histogram's member)"
+  },
+  {
+   "harness": "the_samplers_share_one_cadence_law",
+   "law": "HIST_SAMPLE_SHIFT == SELF_COST_SAMPLE_SHIFT and the masks pair \u2014 the docs' 'the same 1-in-1024 law the estate's samplers carry', machine-checked as a constant equality",
+   "role": "family law (one cadence, two members)"
+  },
+  {
+   "harness": "the_admission_period_is_exact_for_all_admitted_ticks",
+   "law": "for every admitted tick t (nonzero, mask-clean, below the wrap margin), the next admission is exactly t + 2^SHIFT and no interior tick admits \u2014 the '1 in 1024' density as a theorem, not a slogan",
+   "role": "arithmetic law (the exact period and density)"
+  },
+  {
+   "harness": "one_record_books_exactly_one_sample_and_its_full_mass",
+   "law": "for every row state and every delta, cost_record increments the ladder's chosen word by exactly one (wrapping), leaves every other bucket word byte-equal, and books the delta's full mass on sum_ns (wrapping) \u2014 the composed count law 'sum(buckets) moves +1' follows (chosen word +1, others byte-equal); the equality form is the Z12 lemma decomposition applied to this tier's own wall (the first draft's 32-wide wrapping-adder chain ground past the lane ceiling on the adder circuit; one +1, one +delta, 32 word equalities decide in seconds) and the fold itself stays the unit tier's real-row pin (selfcost_core_tests.rs)",
+   "role": "count law (the write half of the Z1 structural law)"
+  },
+  {
+   "harness": "the_bucket_ladder_is_total_and_exact_for_all_ns",
+   "law": "cost_bucket is total (the clamp holds for all u64), exact below 2^31 (2^b <= ns|1 < 2^(b+1)), and clamps to 31 above \u2014 the clz law's domain law, for all u64",
+   "role": "ladder law (totality and exactness)"
+  }
+ ],
+ "calibration": {
+  "negative_control_1": {
+   "claim_flipped": "the gate and the due DISAGREE for every non-wrap tick (the equivalence inverted)",
+   "verdict": "REFUTED with a concrete kani counterexample in 0.021s",
+   "meaning": "the equivalence harness binds to states where the two laws agree \u2014 the real theorem's claim is falsifiable, never vacuous"
+  },
+  "negative_control_2": {
+   "claim_flipped": "one record books TWO samples (the count law inverted, +2 instead of +1)",
+   "verdict": "REFUTED (the flipped assert failed on the record's own single increment)",
+   "meaning": "the count harness binds to the record law's real effect \u2014 one bucket increment, the mass booked exactly"
+  },
+  "negative_control_3": {
+   "claim_flipped": "the two samplers ride DIFFERENT shifts (the family law inverted)",
+   "verdict": "REFUTED (the constants' equality)",
+   "meaning": "the family harness carries the constants as its domain \u2014 a real check, never a tautology-shaped pass"
+  },
+  "note": "the calibration controls are run-by-run instruments, never committed harnesses: the flipped claims are refuted on the calibration run (local, kani 0.68.0 / CBMC 6.11.0, 2026-12-14) and recorded here; the committed tree carries only the six green theorem harnesses"
+ },
+ "boundary": "an arithmetic/equivalence theorem over the tick word and the record law \u2014 the STATISTICAL tier (what N samples over M packets imply about the verdict-path distribution at confidence c) is open by named verdict, never silently: a concentration bound needs a distribution assumption the tree refuses to assume without field evidence (the FIELD_EVIDENCE.md discipline); the equivalence tier is the foundation the statistical tier would build on \u2014 sampling soundness is the claim the sampled set is the gate's set, the concentration bounds are the claim about what the set implies",
+ "open_lane": "the mirror sampling statistical lower bound (the owner's named candidate): a samples-vs-verdicts confidence theorem over the 1/1024 cadence \u2014 the arithmetic foundation lands here, the statistical half waits on the field-evidence corpus (FIELD_EVIDENCE.md) the estate's own discipline requires",
+ "upper_bound_homes": {
+  "live_publication": "the supermassive battery's Z22 anti-gimmick rows (sum(buckets) == samples, the mean the sum's own division, the bucket-bounded bounds bracketing it, on real policed traffic)",
+  "write_side_pins": "selfcost_core_tests.rs / hist_tests.rs (the rootless unit pins \u2014 sampled inputs, the same law files the theorems compile)"
+ }
+}

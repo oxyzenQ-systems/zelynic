@@ -268,6 +268,35 @@ jobs:
           - layer4_consume_necessity_the_resurrected_deduction
           - layer5_debt_pair_necessity_the_lost_update
           - layer6_ring_booking_necessity_the_unbooked_allow
+          # night-frontier-Z23 (the sampler soundness theorem, D23):
+          # the arithmetic/equivalence tier over the production
+          # sampler family — the histogram's (hist.rs, since
+          # night-frontier-2B) and the mirror's (selfcost.rs, Z22).
+          # Six theorems, one tier: the gate/tail equivalence (the
+          # sampled set a published row folds is the set the gate
+          # actually sampled — the fresh-slot carve-out named, the
+          # one wrap state named), the same gate law over the
+          # family's other member, the one-cadence family law
+          # (the constants' equality, never prose), the exact
+          # admission period (no interior admission — the "1 in
+          # 1024" density as a theorem), the count law's write
+          # half (one record: exactly one sample, the delta's full
+          # mass — the Z1 structural law's foundation), and the
+          # bucket ladder's totality over the full u64 domain.
+          # The calibration record: three negative controls (the
+          # equivalence inverted, the count law inverted, the
+          # family law inverted) refuted with concrete
+          # counterexamples on the local kani 0.68.0 / CBMC
+          # 6.11.0 run — the harnesses bind to reachable states,
+          # never vacuous. The ledger gate (verifier-sampler-gate.py)
+          # asserts these rows stay in lockstep with the committed
+          # verifier-sampler-ledger.json.
+          - the_gate_and_the_due_admit_the_same_packets_for_all_ticks
+          - the_histogram_sampler_carries_the_same_gate_law
+          - the_samplers_share_one_cadence_law
+          - the_admission_period_is_exact_for_all_admitted_ticks
+          - one_record_books_exactly_one_sample_and_its_full_mass
+          - the_bucket_ladder_is_total_and_exact_for_all_ns
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, NIGHT-hunt-20 SHA pin

@@ -2423,6 +2423,104 @@ datapath, sealed beside the certified proof pack (Z21), verified
 by the battery, pinned by the ledger. "Fast" stops being an
 adjective: it is an auditable fact the binary itself carries.
 
+## night-frontier-Z23 — the sampler soundness theorem (D23): the mirror's arithmetic law, for all states
+
+The owner's named candidate for the next depth rung ("Mirror
+Sampling Soundness Theorem", the Z22 deepening): the sampler
+1/1024 per-CPU has its ARITHMETIC law (sum(buckets) is the
+count) pinned by unit tests and by the battery's live rows —
+but the law that makes the publication honest at the for-all
+tier, that the GATE's admission and the TAIL's re-derivation
+admit exactly the same packet stream for every tick state, was
+prose in the shape lessons, never a theorem. This rung lands
+that tier whole over BOTH production samplers — the histogram's
+(hist.rs, since night-frontier-2B) and the mirror's
+(selfcost.rs, Z22) — as six kani harnesses over the
+#[path]-included law files the kernel objects build
+([proofs/src/kani_sampler.rs](../proofs/src/kani_sampler.rs),
+one matrix seat each in the proofs lane).
+
+**The theorem's six laws.** The gate/tail equivalence (the
+load-bearing half is the fresh-slot carve-out's exactness: a
+tick the gate incremented reads zero only on the u64::MAX wrap,
+and u64::MAX & 1023 != 0, so the carve-out refuses exactly the
+never-touched-slot class it exists to refuse — the one wrap
+state is NAMED in the harness, never assumed away); the same
+gate law over the histogram's member (so a future tail-side
+reader inherits a proven equivalence, the emit-on-change lane's
+own foundation); the one-cadence family law (the two samplers'
+shifts and masks checked EQUAL as constants — the docs' "the
+same 1-in-1024 law the estate's samplers carry", never prose
+again); the exact admission period (every admitted tick's next
+admission is exactly t + 2^SHIFT and NO interior tick admits —
+the "1 in 1024" density as a theorem over the mask's
+structure, not a slogan); the count law's write half (one
+cost_record: exactly one bucket increment and the delta's full
+mass, for every row state and every delta — the Z1 structural
+law "sum(buckets) IS the count" now has its write side
+machine-checked, the count CANNOT drift because the record
+law's shape cannot produce a drift); and the bucket ladder's
+totality over the full u64 domain (the clz law's for-all
+domain, the boundaries' sampled pins now standing beside a
+totality theorem).
+
+**The calibration, run before any verdict was believed** (the
+gigi discipline, the Z20 precedent): three negative controls,
+each claim flipped in a never-committed harness — the
+equivalence inverted REFUTED in 0.021s with a concrete
+counterexample (the flipped assert failed exactly where the
+two laws agree, so the real harness binds to states where
+agreement is a claim, never a vacuous pass), the count law
+inverted (one record books TWO samples) REFUTED on the
+record's own single increment, and the family law inverted
+(the samplers ride DIFFERENT shifts) REFUTED by the constants'
+equality. All six theorem harnesses green individually under
+the pinned kani 0.68.0 / CBMC 6.11.0, each in well under a
+second — and the one circuit wall the tier hit is recorded as
+its own shape lesson: the count law's first draft folded all
+32 bucket words inside the assert (a 32-wide wrapping-adder
+chain), and the solver ground past every ceiling on the adder
+circuit — the Z12 lemma-decomposition lesson applied one more
+tier down (one +1, one +delta, 32 word EQUALITIES: same
+obligation, no adder chain, seconds). The fold itself stays
+the unit tier's real-row pin (selfcost_core_tests.rs).
+
+**The ledger gate, the Z20 shape applied to the sampler
+family** ([verifier-sampler-gate.py](../scripts/supermassive/verifier-sampler-gate.py)
+asserting
+[verifier-sampler-ledger.json](../scripts/supermassive/verifier-sampler-ledger.json)):
+every ledger row names a harness that exists in the theorem
+file, every harness in the file carries a ledger row (a new
+witness is a review event, never a silent pass), and every
+harness rides the proofs workflow (a theorem not run is a
+theorem not held) — a harness renamed, a law row dropped, or a
+workflow listing deleted fails the verifier battery before the
+theorem can drift out from under its own record. Rootless by
+nature, it rides the supermassive verifier lane beside the Z20
+gate.
+
+**The honest boundary, and the open lane NAMED.** This is an
+arithmetic/equivalence theorem over the tick word and the
+record law. The STATISTICAL tier — the owner's deeper half
+(the lower-bound-on-samples-at-confidence half) — is
+open by named verdict, never silently: a concentration bound
+needs a distribution assumption the tree refuses to assume
+without field evidence (the FIELD_EVIDENCE.md discipline), and
+the ledger JSON carries the `open_lane` row stating exactly
+that. The equivalence tier IS the foundation the statistical
+tier would build on: sampling soundness is the claim the
+sampled set is the gate's set; the concentration bounds are the
+claim about what the set implies. The full record — the six
+laws, the three refutations, the boundary — lives in
+[docs/research/NIGHT_Z23_SAMPLER_SOUNDNESS_THEOREM.md](research/NIGHT_Z23_SAMPLER_SOUNDNESS_THEOREM.md).
+
+**Why never-done**: no limiter in this class carries a
+machine-checked proof that its own publication sampler is
+SOUND — the "1-in-1024 sampled" claim is prose everywhere else;
+here it is six theorems deep with three refuted negative
+controls behind them and a ledger gate holding the record in
+lockstep with the tree on every push.
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,

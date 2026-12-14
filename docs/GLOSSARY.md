@@ -35,6 +35,11 @@ first-time reader, and this page pays it once, up front.
   callee, the clock capture in map memory. The one number no other
   limiter in the class publishes — "fast" as an auditable fact, not
   an adjective. (INNOVATIONS.md, the night-frontier-Z22 section.)
+  The sampler's SOUNDNESS is itself machine-checked
+  (night-frontier-Z23): the gate's admission and the tail's
+  re-derivation admit the same packet stream for every tick
+  state — the "1-in-1024" claim as six kani theorems, never
+  prose. (INNOVATIONS.md, the night-frontier-Z23 section.)
 - **MMSPA — Multi-Micro Sub-Process Aware**: the subtree-aware
   enforcement mechanism — a policy written for cgroup A polices A
   and every descendant (A/**) through ONE shared budget, resolved
