@@ -16,6 +16,10 @@
 #
 # Auto-detects and removes from:
 #   binary:       /usr/bin/, ~/.local/bin/
+#   proof pack:   /usr/bin/proof-pack/ (night-sig-pack-1: the install
+#   lane stages the release layout beside the binary — the D4
+#   evidence `zelynic sig` re-verifies; uninstall removes it with
+#   the binary it belongs to).
 #   legacy BPF object dirs (pre-phase-3 installs shipped loose
 #   .o files): /usr/lib/zelynic/, ~/.local/lib/zelynic/ — still
 #   removed so upgrades from old installs leave nothing behind.
@@ -51,7 +55,8 @@ Usage: $0 [--system|--user|--all]
              scan /usr/bin, ~/.local/bin and remove every
              ${PROJECT_NAME} artifact found. Sudo for system paths
              and enforcement clearing.
-  --system   Remove only from /usr/bin and /usr/lib/${PROJECT_NAME} (uses sudo).
+  --system   Remove only from /usr/bin, /usr/bin/proof-pack/ and
+             /usr/lib/${PROJECT_NAME} (uses sudo).
   --user     Remove only from ~/.local/bin and ~/.local/lib/${PROJECT_NAME} (no sudo;
              active kernel limits are reported, not cleared — re-run
              with --system or see the printed manual steps).
@@ -115,6 +120,7 @@ esc() {
 }
 
 SYSTEM_BIN="/usr/bin"
+SYSTEM_PACK="/usr/bin/proof-pack"
 SYSTEM_BPF="/usr/lib/${PROJECT_NAME}"
 USER_BIN="${HOME}/.local/bin"
 USER_BPF="${HOME}/.local/lib/${PROJECT_NAME}"
@@ -243,6 +249,7 @@ running_instances
 case "${MODE}" in
 --system)
 	remove_at "${SYSTEM_BIN}/${PROJECT_NAME}" yes
+	remove_at "${SYSTEM_PACK}" yes
 	remove_at "${SYSTEM_BPF}" yes
 	;;
 --user)
@@ -251,6 +258,7 @@ case "${MODE}" in
 	;;
 --all)
 	remove_at "${SYSTEM_BIN}/${PROJECT_NAME}" yes
+	remove_at "${SYSTEM_PACK}" yes
 	remove_at "${SYSTEM_BPF}" yes
 	remove_at "${USER_BIN}/${PROJECT_NAME}" no
 	remove_at "${USER_BPF}" no

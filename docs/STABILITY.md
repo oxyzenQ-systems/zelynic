@@ -529,9 +529,14 @@ x86-64-v3/v4 level, builds the release-tier musl binary the release
 matrix parity-gates against, and installs it to `/usr/bin` — the one
 install path, by law, no options (night-dragon-maintenance-7, the
 zejtron mature-infra shape). A stale `~/.local/bin/zelynic` is
-removed first so nothing shadows `/usr/bin`, the `-V` verdict is
-verified at the destination, and the script is the install twin of
-`scripts/package/uninstall.sh` (the table's uninstall row).
+removed first so nothing shadows `/usr/bin`, the proof pack is
+staged beside the binary (`/usr/bin/proof-pack/`, the five-member
+D4 evidence the release tarball also ships — night-sig-pack-1,
+without which `zelynic sig` answers TAMPERED by the fail-closed
+absence law), and both the `-V` verdict and the full `sig` ladder
+(Authentic, 6/6 depths) are verified at the destination. The
+script is the install twin of `scripts/package/uninstall.sh` (the
+table's uninstall row — it removes the pack with the binary).
 
 <!-- ZELYNIC-DISCLAIMER -->
 <!--

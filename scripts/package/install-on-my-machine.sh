@@ -35,7 +35,17 @@
 #      uninstall law, install side): the destination must exist, be
 #      executable, and answer -V with "zelynic: v*" before this
 #      script claims success — a wrong-arch or truncated binary
-#      cannot pass silently.
+#      cannot pass silently. Since night-sig-pack-1 the proof pack
+#      rides the binary (the release layout the D4 row verifies:
+#      /usr/bin/proof-pack/ beside the executable, the same five
+#      members the release tarball ships, staged from this
+#      checkout's scripts/supermassive/ — the exact tree the build
+#      sealed its digest from, build/proof_pack.rs), because a
+#      binary shipped beside no pack answers `zelynic sig` TAMPERED
+#      by law (src/info/proof_pack.rs: fail-closed, never a pass on
+#      absence). The verify step then holds the install to the full
+#      signature ladder: `sig` must answer Authentic (6/6 depths) or
+#      the install FAILS with the failing row named in the report.
 #   5. Kernel state is never touched: an upgrade while limits are live
 #      is safe (enforcement continues from the pinned maps; the new
 #      binary manages them, `zelynic u --all` clears on demand); the
@@ -57,7 +67,9 @@ usage() {
 Usage: $0
 
   Fast setup for this machine: detect the CPU's x86-64 level (v3/v4),
-  build the release-tier binary, install to /usr/bin/${PROJECT_NAME}.
+  build the release-tier binary, install to /usr/bin/${PROJECT_NAME}
+  with its proof pack (/usr/bin/proof-pack/ — the D4 evidence), and
+  verify the installed binary answers \`sig\` Authentic.
 
   Takes no options - the install path is /usr/bin by law, not a flag.
   Run as your normal user; sudo is escalated internally for the
@@ -211,17 +223,61 @@ if [[ -e "${USER_BIN}/${PROJECT_NAME}" ]]; then
 fi
 
 # 4. Install: /usr/bin - the one path, by default, no flag.
-echo ">> [3/4] Installing to /usr/bin/${PROJECT_NAME} (sudo for this step only)"
+echo ">> [3/4] Installing to /usr/bin/${PROJECT_NAME} + the proof pack (sudo for this step only)"
 sudo install -Dm755 "${BINARY}" "/usr/bin/${PROJECT_NAME}"
 echo "   installed: /usr/bin/${PROJECT_NAME}"
 
+# The proof pack rides the binary (night-sig-pack-1): the release
+# layout the D4 row verifies — proof-pack/ beside the executable,
+# the same five members the release tarball ships. The explicit
+# list mirrors the two sig trees' PACK_FILES/PACK_MEMBERS (build/
+# proof_pack.rs, src/info/proof_pack.rs — the deliberate mirror
+# set; the sig gate below is this side's own guard: a drifted list
+# answers TAMPERED, never a silent pass). Staged from this
+# checkout's scripts/supermassive/, the exact tree the build
+# sealed its digest from, so D4 re-verifies by construction — and
+# without it the binary answers `zelynic sig` TAMPERED (the
+# fail-closed absence law: the release lane ships the pack, the
+# local install lane must too).
+PACK_MEMBERS=(
+	verifier-atomic-shape.json
+	verifier-budget-ledger.json
+	verifier-ordering-shape.json
+	verifier-subprogram-shape.json
+	verifier-theorem-ledger.json
+)
+for member in "${PACK_MEMBERS[@]}"; do
+	src="${REPO_ROOT}/scripts/supermassive/${member}"
+	if [[ ! -f "${src}" ]]; then
+		echo "error: proof pack member ${member} is missing from scripts/supermassive/ — the build sealed a pack this checkout no longer carries." >&2
+		exit 1
+	fi
+	sudo install -Dm644 "${src}" "/usr/bin/proof-pack/${member}"
+done
+echo "   proof pack: /usr/bin/proof-pack/ (${#PACK_MEMBERS[@]} members — the D4 evidence, the release layout)"
+
 # 5. Verify: the -V verdict from the installed path (the uninstall
-# law, install side — a binary that will not answer is a hard stop).
+# law, install side — a binary that will not answer is a hard stop),
+# then the full signature ladder (night-sig-pack-1): the install
+# claims success only when the installed binary's own `sig` verdict
+# is Authentic — D4 re-verifies the pack staged beside it against
+# the build's seal, and every other depth must hold too. `sig` exits
+# 1 on any non-Authentic verdict (the report's own law, scripts can
+# gate on the exit code), so the exit code is the gate; on failure
+# the report names the row that failed (a pack missing or drifted
+# fails D4 — this script's own deliverable — while a build from an
+# unsigned commit fails D5, the provenance link, named the same way).
 echo ">> [4/4] Verify"
 if ! binary_verdict "/usr/bin/${PROJECT_NAME}"; then
 	echo "error: /usr/bin/${PROJECT_NAME} is installed but does not answer -V with a zelynic verdict." >&2
 	exit 1
 fi
+if ! sig_report="$(/usr/bin/${PROJECT_NAME} sig 2>&1)"; then
+	echo "error: the installed binary's signature ladder is not Authentic — the failing depth is named in the report below." >&2
+	printf '%s\n' "${sig_report}" >&2
+	exit 1
+fi
+printf '%s\n' "${sig_report}"
 if ! command -v "${PROJECT_NAME}" >/dev/null 2>&1; then
 	echo "note: /usr/bin is not on this shell's PATH yet - open a new shell." >&2
 fi

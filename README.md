@@ -196,12 +196,15 @@ Not sure which baseline your CPU takes? `grep -o 'avx512f'
 else takes v3.
 
 Uninstall is `rm` on the binary — the release payload is that one
-file, so there is nothing else to clean (no /usr/lib payload, no
-service, no man page). Building from source?
+file (the one thing a local install stages beside it,
+`/usr/bin/proof-pack/` — the D4 evidence `zelynic sig` re-verifies —
+goes with it: `scripts/package/uninstall.sh` removes both; no
+/usr/lib payload, no service, no man page). Building from source?
 `scripts/package/install-on-my-machine.sh` detects the CPU's v3/v4
-level, builds the release-tier musl binary, and installs it to
-`/usr/bin`; a v1/v2 core gets the honest pointer to the native dev
-tier: bootstrap with `scripts/dev/bootstrap-ebpf.sh`.
+level, builds the release-tier musl binary, stages its proof pack
+beside it, verifies the `sig` ladder answers Authentic, and installs
+it to `/usr/bin`; a v1/v2 core gets the honest pointer to the native
+dev tier: bootstrap with `scripts/dev/bootstrap-ebpf.sh`.
 
 Each release tarball carries three checksums (SHA-512 + BLAKE3 +
 SHAKE256) and a detached GPG signature from the maintainer's

@@ -1017,6 +1017,30 @@ v80.0.0
 
 ### Fixed
 
+- **night-sig-pack-1: the local install lane ships the binary's
+  evidence — the proof pack rides the install, `zelynic sig`
+  answers Authentic.** The owner's own machine caught it: bump the
+  version, run `install-on-my-machine.sh`, and the freshly
+  installed binary's sig answered TAMPERED with D4 naming "no proof
+  pack found" — the build had SEALED the pack's digest (build/
+  proof_pack.rs stamps every lane from scripts/supermassive/) but
+  the install lane staged only the binary, so the runtime resolver
+  (exe-dir first: /usr/bin/proof-pack/, then the checkout walk
+  that finds nothing under /usr/bin) had no evidence to verify.
+  The fix follows the resolver's own law — the release layout: the
+  installer now stages the five members (`/usr/bin/proof-pack/`,
+  the same explicit list the release tarball ships; a standalone
+  builder script is NOT born: the list mirrors the two sig trees'
+  PACK_FILES/PACK_MEMBERS, and the install's own sig gate is the
+  mirror's guard — a drifted list answers TAMPERED) — and the
+  verify step holds the install to the full ladder: `sig` must
+  answer Authentic (6/6 depths; the report's exit-1-on-any-non-
+  Authentic law is the gate) with the failing row named on a miss.
+  uninstall.sh, the twin, removes the pack with the binary
+  (`--system`/`--all`); README's uninstall paragraph and
+  STABILITY's install-script record carry the same law (the
+  "payload is that one file" sentence learned the pack beside it).
+
 - **night-independent-5c: the serde-family freeze actually holds —
   the pin-back reads the committed lockfile, not the row the sweep
   just rewrote.** The night-independent-5 freeze was a no-op:
