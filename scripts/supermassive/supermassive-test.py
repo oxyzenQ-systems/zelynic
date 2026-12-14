@@ -3199,6 +3199,12 @@ def stage_server_selfcost():
             f"session apply (strict 1tb) failed: exit {rc}, {(se or so).strip()[:200]}",
         )
         return False
+    # The depth read's liveness gate (eagle.rs): a target cgroup with
+    # no live member answers "No live cgroup matches" exit 1 — the
+    # histogram stage solved the same gate by reading MID-TRAFFIC.
+    # This stage seats a transient resident (one sleep) in cgroup A
+    # for the reads' duration, then reaps it before the teardown.
+    resident = spawn_bg_in_cgroup_path(CG.paths["a"], ["sleep", "30"])
     rc_ee, stdout_ee, _ = run_zel_headless(
         ["eagle-eyes", f"cg:{a_id}", "--depth", "--print-json"], timeout=60
     )
@@ -3252,7 +3258,15 @@ def stage_server_selfcost():
         and ok
     )
     # The stage's own teardown, best-effort, before the verdict — the
-    # slate ends as the phase found it.
+    # slate ends as the phase found it (the transient resident first:
+    # reaped before the unstrict so the cgroup empties in the order
+    # it filled).
+    if resident is not None:
+        resident.kill()
+        try:
+            resident.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
     run_zel(["u", str(a_id)], timeout=30)
     return ok
 
