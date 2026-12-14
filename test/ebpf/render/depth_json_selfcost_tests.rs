@@ -50,6 +50,8 @@ fn json_self_cost_block_carries_the_sampled_shape() {
     let section = crate::ebpf::render::SelfCostSection {
         download: Some(row),
         upload: None,
+        sw_download: None,
+        sw_upload: None,
     };
     let doc = depth_doc_json(
         &[report_fixture(Enforcement::Unlimited)],
@@ -77,4 +79,96 @@ fn json_self_cost_block_carries_the_sampled_shape() {
         other => panic!("buckets must ride as an array, got {other:?}"),
     };
     assert_eq!(buckets, 32);
+    // The Z24 additive tail on the UNPAIRED half: the self_weight
+    // half and the corrected pair ride NULL — the honest absence the
+    // section's pairing law answered, never zero-as-fact.
+    assert!(
+        text.contains("\"self_weight\":null"),
+        "the unpaired half's self_weight rides null"
+    );
+    assert!(
+        text.contains("\"corrected_sum_ns\":null"),
+        "the unpaired half's corrected_sum_ns rides null"
+    );
+    assert!(
+        text.contains("\"corrected_mean_ns\":null"),
+        "the unpaired half's corrected_mean_ns rides null"
+    );
+}
+
+/// night-frontier-Z24: the paired half's wire shape — the
+/// self_weight half rides the SAME shape as the outer half (its own
+/// nested tail null), the corrected pair is the exact removal the
+/// corrected_mean law computes, and the section's pairing law
+/// refuses a count mismatch outright (the anomaly rides null, never
+/// a corrected figure born from mismatched populations).
+#[test]
+fn json_self_weight_pair_rides_the_z24_shape() {
+    let mut raw = SelfCostRowRaw::default();
+    raw.buckets[12] = 2;
+    raw.buckets[20] = 1;
+    raw.sum_ns = 4096 + 4096 + 2_000_000; // 3 samples, 2_008_192 ns
+    let mut sw = SelfCostRowRaw::default();
+    sw.buckets[6] = 3; // 3 samples, the instrument's own ~100ns class
+    sw.sum_ns = 300;
+    // Paired: the corrected pair is born (2008192-300 = 2007892;
+    // /3 = 669297 floored). The section is built through from_rows —
+    // the pairing law's own home, never a literal that bypasses it.
+    let section = crate::ebpf::render::SelfCostSection::from_rows(
+        Some(raw),
+        None,
+        Some(sw),
+        None,
+    )
+    .expect("a live raw half builds a section");
+    let doc = depth_doc_json(
+        &[report_fixture(Enforcement::Unlimited)],
+        &[],
+        None,
+        Some(&section),
+    );
+    let text = doc.to_json();
+    let parsed = crate::json::Value::parse_str(&text).expect("the document parses");
+    let half = &parsed["self_cost"]["download"];
+    assert_eq!(half["self_weight"]["samples"].as_u64(), Some(3));
+    assert_eq!(half["self_weight"]["sum_ns"].as_u64(), Some(300));
+    assert_eq!(half["self_weight"]["mean_ns"].as_u64(), Some(100));
+    assert!(half["self_weight"]["self_weight"].is_null(),
+        "the nested probe's nested probe is a regress the shape refuses");
+    assert_eq!(half["corrected_sum_ns"].as_u64(), Some(2_007_892));
+    assert_eq!(half["corrected_mean_ns"].as_u64(), Some(669_297));
+
+    // Unpaired: a sw row whose count disagrees with its raw
+    // counterpart is the anomaly the pairing law refuses — the
+    // corrected pair rides null, never a mixed-population figure.
+    // from_rows is the law's home: the refusal happens here.
+    let mut sw_bad = SelfCostRowRaw::default();
+    sw_bad.buckets[6] = 2;
+    sw_bad.sum_ns = 200;
+    let section = crate::ebpf::render::SelfCostSection::from_rows(
+        Some(raw),
+        None,
+        Some(sw_bad),
+        None,
+    )
+    .expect("the raw half lives on — the sw refusal is per-direction");
+    let doc = depth_doc_json(
+        &[report_fixture(Enforcement::Unlimited)],
+        &[],
+        None,
+        Some(&section),
+    );
+    let text = doc.to_json();
+    let parsed = crate::json::Value::parse_str(&text).expect("the document parses");
+    let half = &parsed["self_cost"]["download"];
+    assert!(
+        half["self_weight"].is_null(),
+        "the mismatched sw half rides null (the pairing law)"
+    );
+    assert!(half["corrected_sum_ns"].is_null());
+    assert!(half["corrected_mean_ns"].is_null());
+    // The raw half is untouched by its sw partner's refusal — the
+    // raw figures stay exactly the v36 wire's own numbers.
+    assert_eq!(half["samples"].as_u64(), Some(3));
+    assert_eq!(half["mean_ns"].as_u64(), Some(669_397));
 }

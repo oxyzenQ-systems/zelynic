@@ -43,6 +43,22 @@ const _: () = assert!(core::mem::size_of::<SelfCostRowRaw>() == 264);
 // ride.
 unsafe impl aya::Pod for SelfCostRowRaw {}
 
+// The kernel law file, wired read-side (night-frontier-Z24): the
+// correction fns are ONE law — the kernel twin's own bytes — consumed
+// here by re-export, never a restatement. The duplicate-mod law keeps
+// ONE inclusion of this file per test binary: the rootless pins
+// (selfcost_core_tests.rs) import the kernel items THROUGH this
+// module, so this is the userspace tree's only #[path] include of the
+// kernel law. The allow is the inclusion's own posture: the kernel
+// object's write-side items (the row, the record law) stay unused in
+// the userspace runtime — the publication consumes the correction
+// fns alone, and the file's header says so.
+#[path = "../../../ebpf/src/selfcost.rs"]
+#[allow(dead_code)]
+pub(crate) mod kernel_selfcost;
+
+pub use self::kernel_selfcost::{corrected_mass, corrected_mean};
+
 /// The cross-CPU fold law: buckets and sums ADD across CPUs — no
 /// other word exists to fold (the bounds ride the folded buckets
 /// themselves, [`bucket_bounded_bounds`]'s read — the same

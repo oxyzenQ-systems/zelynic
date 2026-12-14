@@ -53,6 +53,8 @@ fn json_self_cost_block_carries_the_sampled_shape() {
     let section = crate::ebpf::render::SelfCostSection {
         upload: Some(row),
         download: None,
+        sw_upload: None,
+        sw_download: None,
     };
     let json = status_json(
         &[],
@@ -76,4 +78,49 @@ fn json_self_cost_block_carries_the_sampled_shape() {
     assert_eq!(block["upload"]["mean_ns"].as_u64(), Some(100));
     assert_eq!(block["upload"]["min_ns"].as_u64(), Some(1 << 4));
     assert_eq!(block["upload"]["max_ns"].as_u64(), Some((1 << 5) - 1));
+    // The unpaired half's Z24 additive tail: null, the honest absence.
+    assert!(block["upload"]["self_weight"].is_null());
+    assert!(block["upload"]["corrected_sum_ns"].is_null());
+    assert!(block["upload"]["corrected_mean_ns"].is_null());
+}
+
+/// night-frontier-Z24: the status surface carries the paired half's
+/// self_weight and corrected pair — the SAME writer the depth doc
+/// rides (one block, two documents, one wire law), the corrected
+/// figures the corrected_mean law's own subtraction and division.
+#[test]
+fn json_self_weight_pair_rides_the_status_surface() {
+    let mut raw = crate::ebpf::limiter::selfcost::SelfCostRowRaw::default();
+    raw.buckets[4] = 7;
+    raw.sum_ns = 700;
+    let mut sw = crate::ebpf::limiter::selfcost::SelfCostRowRaw::default();
+    sw.buckets[3] = 7;
+    sw.sum_ns = 91;
+    let section = crate::ebpf::render::SelfCostSection {
+        upload: Some(raw),
+        download: None,
+        sw_upload: Some(sw),
+        sw_download: None,
+    };
+    let json = status_json(
+        &[],
+        &[],
+        &[],
+        &IdentityMap::new(),
+        Some(0),
+        &RingReads::absent(),
+        &[],
+        &inert_recwn(),
+        Some(section),
+        0,
+        0,
+    );
+    let doc = crate::json::Value::parse_str(&json.to_json()).unwrap();
+    let half = &doc["self_cost"]["upload"];
+    assert_eq!(half["self_weight"]["samples"].as_u64(), Some(7));
+    assert_eq!(half["self_weight"]["sum_ns"].as_u64(), Some(91));
+    assert_eq!(half["self_weight"]["mean_ns"].as_u64(), Some(13));
+    assert_eq!(half["corrected_sum_ns"].as_u64(), Some(609));
+    // 609 / 7 = 87 exactly.
+    assert_eq!(half["corrected_mean_ns"].as_u64(), Some(87));
 }

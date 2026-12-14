@@ -99,6 +99,14 @@ pub const PIN_MAP_DEPTH_HIST_UL: &str = "/sys/fs/bpf/zelynic/depth_hist_ul";
 pub const PIN_MAP_SELF_COST_DL: &str = "/sys/fs/bpf/zelynic/self_cost_dl";
 pub const PIN_MAP_SELF_COST_UL: &str = "/sys/fs/bpf/zelynic/self_cost_ul";
 
+/// The mirror's own weight rows (night-frontier-Z24, schema v37) — the
+/// nested probe's per-CPU distribution, the same SelfCostRow shape the
+/// raw pair above rides. The corrected pair the self_cost block
+/// carries is computed read-side from these against the raw rows (a
+/// pre-v37 pin has no such maps — the version gate names the lane).
+pub const PIN_MAP_SELF_COST_SW_DL: &str = "/sys/fs/bpf/zelynic/selfcost_sw_dl";
+pub const PIN_MAP_SELF_COST_SW_UL: &str = "/sys/fs/bpf/zelynic/selfcost_sw_ul";
+
 /// The MMSPA leaf caches (NIGHT-private-research-2; direction-scoped
 /// since NIGHT-hunt-Z1, schema v18): leaf cgroup id -> the packed u64
 /// memo word (`(generation << 32) | root`, 0 root = resolved

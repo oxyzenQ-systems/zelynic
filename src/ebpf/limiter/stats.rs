@@ -13,7 +13,8 @@ use super::types::{BucketRaw, Direction, LimiterStatsRaw, PolicyRaw};
 use crate::ebpf::display::recwn_lane;
 use crate::ebpf::pin::{
     self, PIN_MAP_BUCKET_DL, PIN_MAP_BUCKET_UL, PIN_MAP_DEPTH_HIST_DL, PIN_MAP_DEPTH_HIST_UL,
-    PIN_MAP_SELF_COST_DL, PIN_MAP_SELF_COST_UL, PIN_MAP_STATS, PIN_MAP_WATCHDOG, PIN_PROG_RECWN,
+    PIN_MAP_SELF_COST_DL, PIN_MAP_SELF_COST_SW_DL, PIN_MAP_SELF_COST_SW_UL, PIN_MAP_SELF_COST_UL,
+    PIN_MAP_STATS, PIN_MAP_WATCHDOG, PIN_PROG_RECWN,
 };
 
 impl super::Limiter {
@@ -109,13 +110,19 @@ impl super::Limiter {
         );
         // night-frontier-Z22 (the mirror): the machine-scope
         // verdict-cost read — schema-gated (a pre-v36 pin has no
-        // mirror maps), the folded rows passed as the additive tail
-        // block. The absent-lens posture rides the section
-        // constructor's own honest-absence law.
+        // mirror maps; the Z24 sw pair rides v37), the folded rows
+        // passed as the additive tail block. The absent-lens posture
+        // rides the section constructor's own honest-absence law
+        // (and the Z24 pairing law lives there — the sw rows are
+        // kept only while their counts pair with the raw rows).
         let self_cost = if crate::ebpf::render::self_cost_schema_gate_open() {
             let download = self.read_self_cost_row(Direction::Download)?;
             let upload = self.read_self_cost_row(Direction::Upload)?;
-            crate::ebpf::render::SelfCostSection::from_rows(download, upload)
+            let sw_download = self.read_self_weight_row(Direction::Download)?;
+            let sw_upload = self.read_self_weight_row(Direction::Upload)?;
+            crate::ebpf::render::SelfCostSection::from_rows(
+                download, upload, sw_download, sw_upload,
+            )
         } else {
             None
         };
@@ -297,6 +304,35 @@ impl super::Limiter {
             Direction::Download => ("self_cost_dl", PIN_MAP_SELF_COST_DL),
             Direction::Upload => ("self_cost_ul", PIN_MAP_SELF_COST_UL),
         };
+        self.read_selfcost_row_named(map_name, pin_path)
+    }
+
+    /// Read the mirror's own weight row for one direction
+    /// (night-frontier-Z24, schema v37) — the nested probe's per-CPU
+    /// distribution, the read twin of [`read_self_cost_row`] over the
+    /// sw maps (the same 264-byte SelfCostRow shape, the same fold
+    /// law, the same honest-absence posture). The CALLER gates on the
+    /// pinned schema version first: a pre-v37 pin has no sw maps at
+    /// all, and the version is the one gate distinguishing "no
+    /// samples yet" from "no such lane" — this read must never be
+    /// asked the un-gated question.
+    pub fn read_self_weight_row(&self, direction: Direction) -> Result<Option<SelfCostRowRaw>> {
+        let (map_name, pin_path) = match direction {
+            Direction::Download => ("selfcost_sw_dl", PIN_MAP_SELF_COST_SW_DL),
+            Direction::Upload => ("selfcost_sw_ul", PIN_MAP_SELF_COST_SW_UL),
+        };
+        self.read_selfcost_row_named(map_name, pin_path)
+    }
+
+    /// The two mirror reads' shared body — one open, one fold, one
+    /// error law (the twin publics above differ in the map contract
+    /// alone; a second copy of the body would be a second fold law to
+    /// keep in lockstep for nothing).
+    fn read_selfcost_row_named(
+        &self,
+        map_name: &str,
+        pin_path: &str,
+    ) -> Result<Option<SelfCostRowRaw>> {
         let pinned;
         let map_ref: &aya::maps::Map = match self.bpf.as_ref() {
             Some(bpf) => bpf.map(map_name).context(format!("{map_name} not found"))?,

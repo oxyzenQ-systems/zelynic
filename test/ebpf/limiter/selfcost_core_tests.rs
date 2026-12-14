@@ -13,9 +13,16 @@
 //! the text ladder.
 
 // The kernel twin — the write-side laws the datapath's tail rides
-// (the map value's own shape and the branch-free record).
-#[path = "../../../ebpf/src/selfcost.rs"]
-pub(super) mod kernel_selfcost;
+// (the map value's own shape and the branch-free record). Since
+// night-frontier-Z24 the mirror module carries the ONLY #[path]
+// include of this file (the duplicate-mod law: the runtime
+// publication consumes the kernel correction fns through the
+// mirror's re-export), so the kernel items are imported through that
+// module here — one inclusion per test binary, the law's own letter.
+use crate::ebpf::limiter::selfcost::kernel_selfcost::{
+    SELF_COST_BUCKETS, SelfCostRow, corrected_mass, corrected_mean, cost_bucket, cost_record,
+    self_weight_delta,
+};
 
 // The userspace mirror — the read-side laws the publication rides —
 // rides the PRODUCTION module path (crate::ebpf::limiter::selfcost),
@@ -26,8 +33,6 @@ pub(super) mod kernel_selfcost;
 use crate::ebpf::limiter::selfcost::{
     SelfCostRowRaw, bucket_bounded_bounds, fold_self_cost, format_ns, self_cost_samples,
 };
-
-use self::kernel_selfcost::{SELF_COST_BUCKETS, SelfCostRow, cost_bucket, cost_record};
 
 /// The row's layout law, BOTH twins: 32 buckets plus the exact-mass
 /// word, all u64 — 264 bytes each, the shape the schema pin and the
@@ -143,4 +148,60 @@ fn recorded_bucket_matches_the_ladder() {
     // The zero shape: a zero-delta sample is still a sample (bucket 0).
     cost_record(&mut row, 0);
     assert!(row.buckets[0] >= 1, "the zero sample vanished");
+}
+
+// ── night-frontier-Z24: the mirror's mirror — the correction laws' ──
+// rootless pins (the for-all tier rides the proofs crate; these pins
+// hold the sampled shapes the publication actually consumes).
+
+/// The nested delta law: ONE subtraction prices both windows, and the
+/// containment holds on every ordered triple the monotone clock can
+/// produce (t0 <= sw0 <= t1) — the nested window never exceeds the
+/// outer one, so the correction can never underflow its subject.
+#[test]
+fn self_weight_delta_stays_contained_for_all_ordered_clocks() {
+    // The identity shape: the same clock read prices both windows.
+    assert_eq!(self_weight_delta(4096, 4096), 0);
+    assert_eq!(self_weight_delta(2_000_000, 1_999_900), 100);
+    // The containment shape, at the boundaries: the nested start at
+    // t0 gives the full outer delta; the nested start at t1 gives
+    // zero; every point between stays inside.
+    for k in [0u64, 1, 1_000, u64::MAX / 2] {
+        let t0 = k;
+        let t1 = k + 5_000;
+        for step in [0u64, 1, 2_500, 5_000] {
+            let sw0 = t0 + step;
+            assert!(
+                self_weight_delta(t1, sw0) <= self_weight_delta(t1, t0),
+                "the nested window escapes the outer one at step {step}"
+            );
+        }
+        assert_eq!(self_weight_delta(t1, t0), 5_000);
+        assert_eq!(self_weight_delta(t1, t1), 0);
+    }
+    // The wrapping shape: the boot-clock absurdity stays a dropped
+    // shape, never a panic (the same contract the outer delta rides).
+    let _ = self_weight_delta(0, u64::MAX);
+}
+
+/// The correction laws' guards: the corrected pair is born ONLY from a
+/// paired population (equal counts, nonzero) with the containment
+/// holding (sw <= raw) — the anomaly classes answer None, never a
+/// wrapped fiction; every Some is the exact removal.
+#[test]
+fn corrected_pair_is_born_only_from_a_paired_population() {
+    // The exact removal: corrected mass = raw - sw, corrected mean =
+    // the corrected mass's own division.
+    assert_eq!(corrected_mass(700, 91), 609);
+    assert_eq!(corrected_mean(700, 91, 7), Some(87));
+    // The floored division: the sub-ns remainder stays in the mass.
+    assert_eq!(corrected_mean(2_008_192, 300, 3), Some(669_297));
+    // Guard: nothing sampled — the honest absence.
+    assert_eq!(corrected_mean(700, 91, 0), None);
+    // Guard: the containment violated — the instrument outweighed its
+    // subject; the honest answer is None, never a wrapped figure.
+    assert_eq!(corrected_mean(91, 700, 7), None);
+    // Total by wrapping (the law fn itself): the guard is the
+    // publication's, the fn's arithmetic stays total.
+    assert_eq!(corrected_mass(0, 1), u64::MAX);
 }
