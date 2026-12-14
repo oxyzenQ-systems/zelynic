@@ -1018,6 +1018,33 @@ v80.0.0
 
 ### Fixed
 
+- **night-sig-pack-2: the registry ship set learned the pack — the
+  first tag to carry the Z21 stamp publishes again.** The release
+  tag v80.6.0-nightly.1 caught it: the crates.io lane went red one
+  minute in, at the `cargo publish` verification build — build/
+  proof_pack.rs's stamp panicked with its own law's words
+  ("fail-closed, a release cannot carry a pack it cannot seal"),
+  because the packaged tree is a tree with no checkout above it and
+  the include list (NIGHT-ask-2's ship set) predated the stamp:
+  both tags that ever published green (v80.5.0,
+  v80.5.1-nightly.1) predate Z21, so v80.6.0-nightly.1 was the
+  first build.rs that demanded the pack inside a tarball that does
+  not carry it. The fix rides the NIGHT-sig-parity-1B-2 sync-duty
+  law, restated for the fs-read class: the five members join the
+  Cargo.toml include list — the explicit PACK_FILES mirror set,
+  the same list the release tarball ships and the install lane
+  stages (the sampler ledger stays repo-side; the digest covers
+  exactly the five) — and the .crate now carries the same evidence
+  the GitHub release does: the registry artifact seals and ships
+  the pack, one law across both surfaces. The same release also
+  measured the supermassive stage's own 10-minute cap under the
+  double-batch race (the release commit and its tag fired the
+  fleet twice on one SHA): 4m04s solo, 10m14s contended, the
+  archive resolve's failover walk eating the contention — the
+  stage timeout moves to 15, the lane's own micro-run law and the
+  desktop matrix's existing cap, the contended shape now covered
+  with margin.
+
 - **night-sig-pack-1: the local install lane ships the binary's
   evidence — the proof pack rides the install, `zelynic sig`
   answers Authentic.** The owner's own machine caught it: bump the

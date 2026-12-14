@@ -122,6 +122,28 @@ include = [
     "deny.toml",
     "test/**",
     "ebpf-prebuilt/**",
+    # night-sig-pack-2: the proof pack rides the registry tarball —
+    # build/proof_pack.rs reads the five members from
+    # scripts/supermassive/ under CARGO_MANIFEST_DIR at EVERY build
+    # (the night-frontier-Z21 stamp law: fail-closed, a release
+    # cannot carry a pack it cannot seal), and the `cargo publish`
+    # verification build runs build.rs inside the PACKAGED tree — a
+    # tree with no checkout above it. v80.6.0-nightly.1, the first
+    # tag to carry the stamp, died exactly there: the tarball verify
+    # panicked on the first member's absence, the lane red before
+    # the registry ever saw a byte. The five members, the explicit
+    # list the release tarball ships and the install lane stages
+    # (the PACK_FILES/PACK_MEMBERS mirror set — the digest covers
+    # exactly these five; verifier-sampler-ledger.json stays
+    # repo-side like the docs). The NIGHT-sig-parity-1B-2 sync duty,
+    # restated for the fs-read class: every new build.rs input
+    # outside src/ needs its file on this list, the way the MSRV pin
+    # syncs.
+    "scripts/supermassive/verifier-atomic-shape.json",
+    "scripts/supermassive/verifier-budget-ledger.json",
+    "scripts/supermassive/verifier-ordering-shape.json",
+    "scripts/supermassive/verifier-subprogram-shape.json",
+    "scripts/supermassive/verifier-theorem-ledger.json",
     "scripts/dev/bootstrap-ebpf.sh",
     "scripts/dev/install-bpf-linker.sh",
     "docs/*.md",

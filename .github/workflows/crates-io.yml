@@ -27,6 +27,15 @@
 # ebpf/ change until scripts/release/refresh-prebuilt.sh regenerates
 # the lane.
 #
+# night-sig-pack-2 — the tarball also carries the five proof-pack
+# members (the PACK_FILES mirror set; the sampler ledger stays
+# repo-side): build/proof_pack.rs's Z21 stamp reads them from
+# scripts/supermassive/ at every build, and this lane's own
+# verification build runs inside the packaged tree, where no
+# checkout exists. The first tag to carry the stamp
+# (v80.6.0-nightly.1) died in that verify without them — the pack
+# rides or nothing publishes, the fail-closed law both ways.
+#
 # NIGHT-dinner-1 — the publish is now TRIPLE-gated against a stale
 # prebuilt lane (the commit+tag race found in the audit: a commit
 # that changes ebpf/ without refreshing ebpf-prebuilt/ pushes green

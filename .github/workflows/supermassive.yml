@@ -307,7 +307,17 @@ jobs:
   stage:
     name: supermassive - stage (payload + both kernel envelopes)
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    # night-sig-pack-2: 10 -> 15, the lane's own 15-minute law
+    # (night-depth-cleanup-2 measured the stage at 4.0 solo, but the
+    # v80.6.0-nightly.1 double-batch race — the release commit and
+    # its tag fired the whole fleet twice on one SHA — measured the
+    # stage at 10m14s: the archive resolve's AXP1-ZnQ failover walk
+    # bears the contention, and this job carried the lane's only
+    # sub-15 cap. 15 aligns the stage with the desktop matrix's own
+    # cap below and covers the contended shape with margin; the
+    # cancelled run was the redundant twin, the branch batch stayed
+    # green on the same SHA.
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
