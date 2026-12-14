@@ -56,6 +56,66 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z24: the mirror's mirror (D24) — the instrument
+  prices its own weight, the correction laws at the for-all
+  tier.** Z22's mirror published the verdict path's per-packet
+  cost, but the instrument's own reads and writes sit INSIDE the
+  window it publishes — the tool was quoting itself as work.
+  Schema v37 lands the correction whole: two additive per-CPU
+  maps (selfcost_sw_dl/ul, the SAME 264-byte SelfCostRow shape
+  reused whole — one distribution shape, one record law, one
+  fold), the nested probe opening on the sampled arm's own clock
+  read and closing on the SAME t1 that closes the outer window
+  (one extra clock read per sampled packet, never two; the
+  unsampled arm never reaches it, the NIGHT-lts-2 law holds),
+  the head before the probe staying the NAMED STATIC RESIDUAL
+  (the verifier budget ledger's own instruction count, never
+  converted to nanoseconds), and the publication carrying the
+  corrected pair: corrected_sum_ns == sum_ns - sw_sum,
+  corrected_mean_ns == corrected_sum / samples, born only from
+  a paired population (a mismatched count is never corrected, it
+  is named), the raw mean erring HIGH by the full instrument
+  bias, the corrected mean by the static residual only, neither
+  figure erring LOW. THE FOR-ALL TIER: three kani harnesses in
+  proofs/src/kani_selfweight.rs over the same path-included law
+  bytes the kernel objects build — the containment law (the
+  nested window never escapes the outer one for every ordered
+  clock triple, the premise the physics and the assertion the
+  arithmetic), the mass law (the paired sw mass never exceeds
+  the raw mass, the subtraction exact under the containment),
+  and the guard totality law (the corrected pair answers None on
+  the absence and anomaly classes, Some only as the exact
+  removal, for every state — the quotient pinned by its defining
+  multiply-and-compare property, the divider circuit dissolved,
+  the Z12 lemma-decomposition lesson one more tier down). THE
+  CALIBRATION: the three claims flipped and REFUTED with
+  concrete kani counterexamples (2026-12-14, kani 0.68.0 /
+  CBMC 6.11.0, sed flip/revert passes over the committed bytes —
+  never committed harnesses). THE BATTERY'S ANTI-GIMMICK ROW:
+  on the histogram legs' real bulk traffic, at least one sampled
+  half must carry a valid self-weight pair (the sw count pairing
+  with the raw count, sum(sw buckets) == samples, the corrected
+  pair born exactly, corrected_mean <= mean_ns — errs HIGH,
+  never low); a pre-v37 binary or a pairing break is the row's
+  own catch, the honest absence rides null. THE MEASURED
+  NUMBERS (the engine best-specs leg, run 49317226182, job
+  151754923810): the download half sampled 733 verdicts — raw
+  mean_ns 861, sw mean_ns 78 (9.06 percent of the published
+  figure, one part tool for every ten parts work),
+  corrected_mean_ns 783, exact on the same population; the
+  upload half rode the honest null (the loopback legs' physics).
+  THE HONEST PRICE, named in the Z9 ledger's growth law:
+  enforce_dl +120 states (143228 vs 143108, +0.08 percent),
+  enforce_ul +320 (134599 vs 134279, +0.24 percent), both rows
+  raised with the number and the reason in the history. The
+  sampler ledger's census moved 6 to 9 (the Z24 sibling split,
+  one family, two files, one ledger — the 600-line law's pure
+  move). THE HONEST BOUNDARY: the statistical tier stays the
+  named open lane, never silently. Docs: INNOVATIONS.md's
+  night-frontier-Z24 section,
+  docs/research/NIGHT_Z24_SELF_WEIGHT_CORRECTION_LAWS.md (the
+  full record), docs/README.md's research row.
+
 - **night-frontier-Z23: the sampler soundness theorem (D23) — the
   mirror's arithmetic law, for all states, over both production
   samplers.** The owner's named candidate ("Mirror Sampling
