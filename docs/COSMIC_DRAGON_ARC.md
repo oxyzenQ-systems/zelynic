@@ -493,13 +493,13 @@ and read live by the probes.
   untouched.
 
 - `bytes_saved_by_ecn` — the QUIC 1:1 retransmission prevention
-  (kernel-booked, one-for-one with `ce_marked_bytes`). Every
-  delivered CE-marked byte is a byte that never becomes a
-  loss-and-retransmission pair — and a dropped byte costs metered
-  quota TWICE (the lost delivery plus the retransmission that
-  finally delivers it), so the one-for-one floor is the conservative
-  pole: the column books exactly the marked volume, never a modeled
-  multiple.
+  (kernel-booked, one-for-one with `ce_marked_bytes`): the column
+  books exactly the marked volume, never a modeled multiple — the
+  one-for-one floor is the conservative pole. The full law (the
+  twice-priced drop, the probe rows that pin it live) is the
+  ledger's: the Quota Saver section of
+  [INNOVATIONS.md](INNOVATIONS.md), the one home for the formula
+  laws.
 
 - `bytes_saved_by_edt` — RETIRED (night-quota-audit, schema v29;
   the derivation record lives in this document's Layer 4 section
@@ -517,21 +517,18 @@ and read live by the probes.
   the number `status --print-json` carries and the human table
   renders as `Quota Saved: X (EDT: Y, ECN: Z, RECWN: W)`.
 
-**The probe record.** The live proofs carry a saved row each, and
-the recorded runs read like this:
-
-- A 3 MB download with RECWN active booked 18.1 MB by the
-  window-law estimate — the booking night-recvn-audit retired
-  (schema v30): the estimate was the counterfactual, not a wire
-  measurement, and the clamp's real effect is the clamped window
-  the recwn-probe rows pin plus the A/B harness's wire verdict.
-- A 3 MB QUIC stream saved 65 KB of retransmission storm via ECN.
+**The probe record.** The live proofs carry a saved row each; the
+recorded runs (the 18.1 MB window-law overbooking the v30
+retirement retired, the 65 KB QUIC retransmission storm ECN
+saved) are the ledger's own, in the Quota Saver section of
+[INNOVATIONS.md](INNOVATIONS.md).
 
 **The limitation, stated plainly.** QUIC first-packet still crosses
-the WiFi. We save the retransmission storms, not the initial packet.
-The lanes shape what a sender is ALLOWED to push and rescue what an
-honest congestion signal can rescue; they do not un-send a datagram
-the wire already carried.
+the WiFi: we save the retransmission storms, not the initial
+packet. The full statement — the lanes shape what a sender is
+ALLOWED to push and rescue what an honest congestion signal can
+rescue, never un-sending a datagram the wire already carried — is
+the ledger's ([INNOVATIONS.md](INNOVATIONS.md)), the one home.
 
 The headline is workload-conditional, not a single number: the
 ledger's counterfactual priced ~85% at the 100 kb rung under the

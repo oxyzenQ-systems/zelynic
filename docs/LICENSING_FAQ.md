@@ -27,12 +27,16 @@ Tiers follow your total annual revenue:
 
 | Your annual revenue                | Tier                                 |
 | ---------------------------------- | ------------------------------------ |
-| No commercial use (hobby/personal) | Personal (free, AGPL-3.0)             |
-| Solo dev / freelancer, < $100K     | Professional ($1,899/year)           |
-| $100K – $10M                       | Business ($9,999/year)               |
-| 5–19 nodes, internal use           | Enterprise Node ($2,499/node/year)   |
-| > $10M, internal use only          | Enterprise Internal ($49,999/year)   |
-| Embedding in a shipped product     | OEM / Redistribution ($149,999/year annual, or $249,999 one-time + 20%/year maintenance) |
+| No commercial use (hobby/personal) | Personal (free, AGPL-3.0)            |
+| Solo dev / freelancer, < $100K     | Professional                         |
+| $100K – $10M                       | Business                             |
+| 5–19 nodes, internal use           | Enterprise Node                      |
+| > $10M, internal use only          | Enterprise Internal                  |
+| Embedding in a shipped product     | OEM / Redistribution                 |
+
+The tier prices are not echoed here: the license's own matrix
+([COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md)) is their one
+home, so it can never drift between copies.
 
 Redistribution under your own terms is the OEM / Redistribution tier
 regardless of revenue — it is the only tier that carries

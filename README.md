@@ -1000,13 +1000,13 @@ and read live by the probes.
   reduction) is untouched.
 
 - `bytes_saved_by_ecn` — the QUIC 1:1 retransmission prevention
-  (kernel-booked, one-for-one with `ce_marked_bytes`). Every
-  delivered CE-marked byte is a byte that never becomes a
-  loss-and-retransmission pair — and a dropped byte costs metered
-  quota TWICE (the lost delivery plus the retransmission that
-  finally delivers it), so the one-for-one floor is the conservative
-  pole: the column books exactly the marked volume, never a modeled
-  multiple.
+  (kernel-booked, one-for-one with `ce_marked_bytes`): the column
+  books exactly the marked volume, never a modeled multiple — the
+  one-for-one floor is the conservative pole. The full law (the
+  twice-priced drop, the probe rows that pin it live) is the
+  ledger's: the Quota Saver section of
+  [docs/INNOVATIONS.md](docs/INNOVATIONS.md), the one home for the
+  formula laws.
 
 - `bytes_saved_by_edt` — RETIRED (night-quota-audit, schema v29).
   The v28 law booked the egress pacing headroom — over the gap
@@ -1033,21 +1033,20 @@ and read live by the probes.
   scripts/bench/quota-saver-ab.sh)` line with the
   `(est.; EDT: Y, ECN: Z, RECWN: W)` split line beneath it.
 
-**The probe record.** The live proofs carry a saved row each, and
-the recorded runs read like this:
-
-- A 3 MB download with RECWN active booked 18.1 MB by the
-  window-law estimate — the booking night-recvn-audit retired
-  (schema v30): the estimate was the counterfactual, not a wire
-  measurement; the clamp's real effect is the clamped window the
-  recwn-probe rows pin plus the A/B harness's wire verdict.
-- A 3 MB QUIC stream saved 65 KB of retransmission storm via ECN.
+**The probe record.** The live proofs carry a saved row each (the
+ECN saved twin, the two retirement rows that pin their words at
+zero live), and the recorded runs — the RECWN window-law
+overbooking the v30 retirement retired, the 65 KB QUIC
+retransmission storm ECN saved — are the ledger's own, in the
+Quota Saver section of [docs/INNOVATIONS.md](docs/INNOVATIONS.md).
 
 **The limitation, stated plainly.** QUIC first-packet still crosses
-the WiFi. We save the retransmission storms, not the initial packet.
-The lanes shape what a sender is ALLOWED to push and rescue what an
-honest congestion signal can rescue; they do not un-send a datagram
-the wire already carried.
+the WiFi: we save the retransmission storms, not the initial
+packet. The full statement — the lanes shape what a sender is
+ALLOWED to push and rescue what an honest congestion signal can
+rescue, never un-sending a datagram the wire already carried — is
+the ledger's ([docs/INNOVATIONS.md](docs/INNOVATIONS.md)), the one
+home.
 
 The headline is workload-conditional, not a single number: the
 ledger's counterfactual priced ~85% at the 100 kb rung under the
@@ -1159,16 +1158,15 @@ zelynic is dual-licensed: **AGPL-3.0-only** for open-source use, and a
 **Commercial License** for proprietary and commercial use (SaaS offerings,
 internal tools that cannot meet copyleft, redistribution under your own
 terms). Full details, payment instructions, and the verification process
-live in [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md); the short version:
-
-| Tier                 | Price          | Target                                                        |
-| -------------------- | -------------- | ------------------------------------------------------------- |
-| Personal             | Free (AGPL-3.0) | Hobby, personal, non-commercial, contributions                |
-| Professional         | $1,899/year    | Solo devs, freelancers, revenue < $100K/year                  |
-| Business             | $9,999/year    | SMB, revenue $100K – $10M/year                                |
-| Enterprise Node      | $2,499/node/year (min 5, max 19 nodes) | Enterprise deployments of 5–19 nodes, unlimited internal use   |
-| Enterprise Internal  | $49,999/year   | Enterprise (>$10M/year), unlimited nodes, internal use only, NO redistribution |
-| OEM / Redistribution | $149,999/year (annual) OR $249,999 one-time + 20%/year maintenance (perpetual) | Embedding or reselling in a shipped product; redistribution rights |
+live in [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md); the short
+version: Personal is free (AGPL-3.0) for hobby and contributions;
+Professional and Business cover solo devs through SMB by revenue;
+Enterprise Node prices per node (5-19) for internal deployments and
+Enterprise Internal covers unlimited internal use; OEM /
+Redistribution carries the embedding and reselling rights a shipped
+product needs. The authoritative tier matrix — every price and term
+in one table — lives in the license document and nowhere else: one
+home, never a drifted copy.
 
 Full terms, payment instructions, the two OEM paths (annual vs
 perpetual), and the grandfathering clause live in

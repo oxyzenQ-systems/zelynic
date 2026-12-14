@@ -984,6 +984,37 @@ v80.0.0
   halves, virtio_pci) the init's insmod chain now loads in dependency
   order, loud when a module refuses.
 
+### Changed
+
+- **night-depth-cleanup-Z-1: the tell-once sweep — every
+  load-bearing statement lives in one home.** The audit walked the
+  living docs whole (archive excluded, CHANGELOG append-only):
+  190 .md files, zero dead relative links, zero TODO/FIXME
+  markers, no commented-out code, the dependency counts (6 direct
+  / 51 lockfile externals), the 49-map eBPF estate, and the
+  self_cost JSON contract all verified against the source — the
+  residual the sweeps caught was one class, the verbatim twin: the
+  same bytes maintained in more than one living doc. Three homes
+  carried the Quota Saver's ECN formula law, the limitation
+  statement, and the probe-record runs (README, the arc, the
+  ledger), and the twin had ALREADY drifted — the arc's headline
+  paragraph still prices the pre-v30 counterfactual while the
+  ledger's names the post-retirement state, proof the multi-home
+  maintenance was failing. The fix is the tell-once shape: the
+  ledger (docs/INNOVATIONS.md) is the one home for the formula
+  laws, the limitation, and the recorded runs; README and the arc
+  carry their own retellings with the pointer. The same law lands
+  on the pricing matrix: COMMERCIAL_LICENSE.md's tier table is the
+  one home — README's copy became a tier-name summary (prices live
+  in the license, never a drifted front door) and the licensing
+  FAQ's recommendation table names tiers without echoing prices
+  (the FAQ's argumentative sections keep their quoted numbers —
+  commentary, never the matrix). Frozen audit records keep their
+  own bytes (history is not deduped), the SPDX headers stay
+  (license law), and the post-sweep duplication scan over every
+  living doc leaves one pair: two frozen October audits quoting
+  each other — history's own shape.
+
 ### Fixed
 
 - **night-independent-5c: the serde-family freeze actually holds —
