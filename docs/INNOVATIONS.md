@@ -2436,7 +2436,8 @@ prose in the shape lessons, never a theorem. This rung lands
 that tier whole over BOTH production samplers — the histogram's
 (hist.rs, since night-frontier-2B) and the mirror's
 (selfcost.rs, Z22) — as six kani harnesses over the
-#[path]-included law files the kernel objects build
+path-included law files (the `#[path]` attribute's own include
+law) the kernel objects build
 ([proofs/src/kani_sampler.rs](../proofs/src/kani_sampler.rs),
 one matrix seat each in the proofs lane).
 

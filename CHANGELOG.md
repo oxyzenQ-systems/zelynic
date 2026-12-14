@@ -62,7 +62,8 @@ v80.0.0
   Soundness Theorem", the Z22 deepening) lands at its arithmetic
   tier whole: six kani harnesses in proofs/src/kani_sampler.rs,
   one matrix seat each in the proofs lane, compiled over the
-  #[path]-included law files the kernel objects build (hist.rs +
+  path-included law files (the `#[path]` attribute's own include
+  law) the kernel objects build (hist.rs +
   selfcost.rs — a theorem this lane verifies is a theorem the
   datapath runs). THE GATE/TAIL EQUIVALENCE: for every tick state
   (full u64 domain, the wrapping discipline), the gate's

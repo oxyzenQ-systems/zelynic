@@ -117,9 +117,10 @@ shape — a grind can never starve a sibling's verdict):
 
 ## The shape, stated honestly
 
-The harnesses compile the #[path]-included law files the
-kernel objects build (hist.rs and selfcost.rs, the fuzz
-harnesses' include law) — a theorem this lane verifies is a
+The harnesses compile the path-included law files (the
+`#[path]` attribute's own include law) that the kernel objects
+build — hist.rs and selfcost.rs, the fuzz harnesses' own
+family — so a theorem this lane verifies is a
 theorem the datapath runs. The gate/due fns in the theorem file
 are the production comparisons restated as pure functions (the
 kernel's own forms carry the map pointers; the comparison
@@ -208,8 +209,8 @@ lockstep with the tree on every push.
 
   This document may contain stale data, hardcoded counts, or outdated
   file paths and symbol names. Maintainers update source code but may
-  forget to sync every .md file — perfect sync across every .md file is
-  a known maintenance burden with diminishing returns.
+  forget to sync every doc — perfect sync across every .md file is a
+  known maintenance burden with diminishing returns.
 
   Source code (`src/**/*.rs`, `ebpf/src/**/*.rs`) is the single source of
   truth. Always cross-check against the actual source files before

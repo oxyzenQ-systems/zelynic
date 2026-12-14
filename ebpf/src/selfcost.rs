@@ -68,7 +68,15 @@ pub struct SelfCostRow {
     pub sum_ns: u64,
 }
 
-const _: () = assert!(core::mem::size_of::<SelfCostRow>() == 264);
+// The block wrap keeps the assert! invocation in statement position
+// (the semicolon-in-expression future-incompat lint under the kani
+// toolchain, rust-lang/rust#79813 — the same wrap hist.rs carries;
+// surfaced the night the proofs crate's Z23 wiring #[path]-included
+// this file and the proofs lane's -D warnings promoted the lint to
+// a hard error). Identical contract, no generated code change.
+const _: () = {
+    assert!(core::mem::size_of::<SelfCostRow>() == 264);
+};
 
 /// The sampler's per-CPU scratch (night-frontier-Z22): the tick the
 /// gate increments every packet, and the clock capture the sampled
@@ -89,7 +97,12 @@ pub struct SelfCostScratch {
     pub t0_ns: u64,
 }
 
-const _: () = assert!(core::mem::size_of::<SelfCostScratch>() == 16);
+// The block wrap keeps the assert! invocation in statement position
+// (the semicolon-in-expression future-incompat lint under the kani
+// toolchain, rust-lang/rust#79813 — the row's own wrap, same lesson).
+const _: () = {
+    assert!(core::mem::size_of::<SelfCostScratch>() == 16);
+};
 
 /// The log2 bucket of a cost sample in NANOSECONDS -- the clz law
 /// (night-frontier-Z6, the verifier-budget fix the C77 lane found):
