@@ -3170,6 +3170,12 @@ def stage_server_selfcost():
       - the status document must carry the additive self_cost key at
         all (null = nothing sampled yet is the honest absence, but
         its absence wholesale would mean a pre-v36 binary).
+      - night-frontier-Z24 adds the instrument's own weight to the
+        same stage: at least one sampled half must carry a VALID
+        self-weight pair (the sw count pairing with the raw count,
+        the corrected pair born exactly and erring HIGH, never low —
+        the tool does not flatter itself; a pre-v37 binary or a
+        pairing break is the row's own catch).
     The sanity law on the numbers: sum(buckets) IS the samples, the
     mean is the sum's own division, and the bucket-bounded bounds
     bracket it (min_ns <= mean_ns <= max_ns; a verdict path is
@@ -3243,6 +3249,64 @@ def stage_server_selfcost():
             ),
         )
         == "PASS"
+    )
+    # night-frontier-Z24 (the mirror's mirror): the instrument's own
+    # weight, the same stage's live rows — the nested probe's
+    # distribution and the corrected pair, on the REAL bulk legs'
+    # sampled set. The anti-gimmick laws per sampled half:
+    #   - the self_weight half rides the SAME shape (samples > 0,
+    #     sum(sw buckets) IS the sw count, sw mean inside the sw
+    #     bounds) and its count PAIRS with the raw half's (the
+    #     structural pairing the tail's one-arm-two-records shape
+    #     holds — a mismatch here is the JSON-shaped lie the row
+    #     exists to catch);
+    #   - the corrected pair is born exactly (corrected_sum ==
+    #     sum_ns - sw_sum; corrected_mean == corrected_sum / samples)
+    #     and errs HIGH, never low (corrected_mean <= mean_ns — the
+    #     tool does not flatter itself);
+    #   - the unpaired or absent sw half rides null (the honest
+    #     absence) — null on a half whose raw data sampled is the
+    #     anomaly the note names, never a FAIL on its own (the
+    #     battery gates on at least one VALID pair, the same shape
+    #     law the Z22 row rides: the bulk legs' asymmetry is physics'
+    #     to own).
+    paired = []
+    for h in sampled:
+        sw = h.get("self_weight")
+        if not isinstance(sw, dict):
+            continue
+        sw_samples = sw.get("samples", 0)
+        sw_sum = sw.get("sum_ns", 0)
+        corrected_sum = h.get("corrected_sum_ns")
+        corrected_mean = h.get("corrected_mean_ns")
+        if (
+            sw_samples == h.get("samples")
+            and sw_samples > 0
+            and sum(sw.get("buckets", [])) == sw_samples
+            and sw_sum > 0
+            and sw.get("min_ns", 0) <= sw.get("mean_ns", 0) <= sw.get("max_ns", 0)
+            and corrected_sum == h.get("sum_ns", 0) - sw_sum
+            and corrected_mean == corrected_sum // sw_samples
+            and corrected_mean <= h.get("mean_ns", 0)
+        ):
+            paired.append(h)
+    ok = (
+        record(
+            "server: ee --depth self_cost block carries the self-weight pair (Z24)",
+            "PASS" if paired else "FAIL",
+            f"paired halves: {len(paired)} of {len(sampled)} sampled "
+            f"(sw mean_ns {[h.get('self_weight', {}).get('mean_ns') if isinstance(h.get('self_weight'), dict) else None for h in sampled]}, "
+            f"corrected_mean_ns {[h.get('corrected_mean_ns') if isinstance(h, dict) else None for h in sampled]})"
+            + (
+                ""
+                if paired
+                else "; no sampled half carried a valid self-weight pair "
+                "(a pre-v37 binary or a pairing break — both are the "
+                "row's own catch)"
+            ),
+        )
+        == "PASS"
+        and ok
     )
     # The status surface's tail block: its OWN fresh read (the depth
     # doc above carries the key trivially — the status key is the
