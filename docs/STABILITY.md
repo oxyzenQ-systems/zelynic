@@ -533,10 +533,14 @@ removed first so nothing shadows `/usr/bin`, the proof pack is
 staged beside the binary (`/usr/bin/proof-pack/`, the five-member
 D4 evidence the release tarball also ships — night-sig-pack-1,
 without which `zelynic sig` answers TAMPERED by the fail-closed
-absence law), and both the `-V` verdict and the full `sig` ladder
-(Authentic, 6/6 depths) are verified at the destination. The
-script is the install twin of `scripts/package/uninstall.sh` (the
-table's uninstall row — it removes the pack with the binary).
+absence law), and the `-V` verdict plus the pack's own D4 row are
+verified at the destination (the battery's phase_green law; the
+full `sig` report is printed, its other depths reported, not
+owned — D5, the build commit's GPG signature, is the commit flow's
+law, so the CI lanes' unsigned builds pass this lane with D5 the
+named miss). The script is the install twin of
+`scripts/package/uninstall.sh` (the table's uninstall row — it
+removes the pack with the binary).
 
 <!-- ZELYNIC-DISCLAIMER -->
 <!--

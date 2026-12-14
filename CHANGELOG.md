@@ -1033,13 +1033,18 @@ v80.0.0
   builder script is NOT born: the list mirrors the two sig trees'
   PACK_FILES/PACK_MEMBERS, and the install's own sig gate is the
   mirror's guard — a drifted list answers TAMPERED) — and the
-  verify step holds the install to the full ladder: `sig` must
-  answer Authentic (6/6 depths; the report's exit-1-on-any-non-
-  Authentic law is the gate) with the failing row named on a miss.
-  uninstall.sh, the twin, removes the pack with the binary
-  (`--system`/`--all`); README's uninstall paragraph and
-  STABILITY's install-script record carry the same law (the
-  "payload is that one file" sentence learned the pack beside it).
+  verify step gates this lane's own row: D4 must show the pack
+  re-verifying (the battery's phase_green law), the full report
+  printed, the other depths reported not owned. The first push's
+  full-Authentic gate was the CI's own catch — Supermassive Verify
+  runs this script as its Phase 0, and a CI build's commit is not
+  GPG-signed, so D5's exit-1-on-any-non-Authentic law failed the
+  lane; the gate now owns exactly what the lane ships (the pack),
+  the same boundary the battery draws. uninstall.sh, the twin,
+  removes the pack with the binary (`--system`/`--all`); README's
+  uninstall paragraph and STABILITY's install-script record carry
+  the same law (the "payload is that one file" sentence learned the
+  pack beside it).
 
 - **night-independent-5c: the serde-family freeze actually holds —
   the pin-back reads the committed lockfile, not the row the sweep
