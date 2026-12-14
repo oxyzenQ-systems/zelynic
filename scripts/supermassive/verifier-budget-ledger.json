@@ -52,8 +52,8 @@
   "head": {
    "kernel_class": "uname -r not 5.15.* - the archive's latest kernel, resolved dynamically at run time (any kernel at or past v5.16 exposes the field)",
    "rows": {
-    "enforce_dl": {
-     "budget": 143108,
+     "enforce_dl": {
+     "budget": 143228,
      "history": [
       {
        "kind": "pin",
@@ -96,11 +96,17 @@
       "value": 143108,
       "source": "the supermassive verifier budget run 49149437979, job 151194352650 (the night-frontier-Z22 object e0f1964, head envelope, kernel 7.3.0-15-generic)",
       "reason": "the Z22 mirror's sampled tail - the verdict path now publishes its own per-packet cost through the selfcost_tail b2b callee (the wrapper gate's per-CPU tick RMW, the sampled arm's clock capture, the callee's own frame carrying the record), so the verifier's explored walk widened by +290 states (enforce_dl 143108 vs 142818) - the honest price of a verdict path that can name its own enforcement cost. The ul lane carries the same tail at +168 (enforce_ul 134279 vs 134111), the asymmetry the two programs' inlining already carries; both rows raise together, the tail is one object."
+     },
+     {
+      "kind": "raise",
+      "value": 143228,
+      "source": "the supermassive verifier budget run 49317226182, job 151754923772 (the night-frontier-Z24 stage 7 object f1efdbf, head envelope, kernel 7.3.0-15-generic)",
+      "reason": "the Z24 datapath instrument - the selfcost_tail b2b callee now writes a second row per sampled packet (the nested probe's per-CPU self-weight map selfcost_sw_dl: the sw0 prologue, the probe's own clock read, the sw record's own map RMW), so the verifier's explored walk widened by +120 states (+0.08 percent) - the honest price of a tool that prices its own bias. The ul lane carries the same instrument at +320 (enforce_ul 134599 vs 134279), the asymmetry the two programs' inlining already carries; both rows raise together, the instrument is one object."
      }
     ]
    },
    "enforce_ul": {
-    "budget": 134279,
+    "budget": 134599,
      "history": [
       {
        "kind": "pin",
@@ -143,6 +149,12 @@
       "value": 134279,
       "source": "the supermassive verifier budget run 49149437979, job 151194352693 (the night-frontier-Z22 object e0f1964, floor envelope's head twin, kernel 7.3.0-15-generic on the run's own head lane)",
       "reason": "the Z22 mirror's sampled tail riding the upload program: the selfcost_tail b2b callee widened the verifier's explored ul walk by +168 states (enforce_ul 134279 vs 134111) - the upload program's own inlining shape pricing the same tail the dl row raised +290 for (enforce_dl 143108 vs 142818 in job 151194352650); both rows raise together, the tail is one object."
+     },
+     {
+      "kind": "raise",
+      "value": 134599,
+      "source": "the supermassive verifier budget run 49317226182, job 151754923772 (the night-frontier-Z24 stage 7 object f1efdbf, head envelope, kernel 7.3.0-15-generic)",
+      "reason": "the Z24 datapath instrument riding the upload program: the same nested probe and sw row map the dl row carries (selfcost_sw_ul, the second per-CPU record the sampled arm now writes), priced +320 states (+0.24 percent) by the ul program's own inlining shape - the honest price of a tool that prices its own bias. The dl lane carries the same instrument at +120 (enforce_dl 143228 vs 143108 in job 151754923772); both rows raise together, the instrument is one object."
      }
     ]
    },
