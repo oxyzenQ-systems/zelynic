@@ -115,12 +115,8 @@ pub fn self_cost_json(section: Option<&SelfCostSection>) -> Option<SelfCostJson>
         let corrected = match (sw_row, self_weight.as_ref()) {
             (Some(sw), Some(_)) => {
                 let sw_samples = self_cost_samples(sw);
-                corrected_mean(row.sum_ns, sw.sum_ns, sw_samples).map(|mean| {
-                    (
-                        corrected_mass(row.sum_ns, sw.sum_ns),
-                        mean,
-                    )
-                })
+                corrected_mean(row.sum_ns, sw.sum_ns, sw_samples)
+                    .map(|mean| (corrected_mass(row.sum_ns, sw.sum_ns), mean))
             }
             _ => None,
         };

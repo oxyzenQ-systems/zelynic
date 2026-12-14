@@ -7,11 +7,17 @@
 //! discipline — repr(align(8)), all-u64, aya Pod, the size law), and
 //! the read-side laws the publication rides: the cross-CPU fold, the
 //! sample count that derives from the buckets (no second count
-//! source), the bucket-bounded bounds, and the nanosecond figure's
-//! human form. The write-side laws live in the kernel twin (the
-//! clz bucket law, the branch-free record law) — the pins
-//! (selfcost_core_tests.rs) #[path] BOTH halves, one inclusion per
-//! test binary, the duplicate-mod law.
+//! source), the bucket-bounded bounds, the nanosecond figure's
+//! human form, and — night-frontier-Z24 — the correction laws' read-
+//! side twins (the schema-const twin shape: the kernel law file
+//! carries the for-all tier's bytes, this file carries the runtime
+//! consumers', and the sync pin in selfcost_core_tests.rs holds the
+//! one law across the two homes; the test-tree discipline forbids
+//! production #[path] bridges in src/). The write-side laws live in
+//! the kernel twin (the clz bucket law, the branch-free record law)
+//! — the pins (selfcost_core_tests.rs) include the kernel half by
+//! #[path] and this half by its production path, one inclusion of
+//! each per test binary, the duplicate-mod law.
 
 /// The bucket count the kernel twin pins; the mirror asserts the row
 /// size against it.
@@ -43,21 +49,65 @@ const _: () = assert!(core::mem::size_of::<SelfCostRowRaw>() == 264);
 // ride.
 unsafe impl aya::Pod for SelfCostRowRaw {}
 
-// The kernel law file, wired read-side (night-frontier-Z24): the
-// correction fns are ONE law — the kernel twin's own bytes — consumed
-// here by re-export, never a restatement. The duplicate-mod law keeps
-// ONE inclusion of this file per test binary: the rootless pins
-// (selfcost_core_tests.rs) import the kernel items THROUGH this
-// module, so this is the userspace tree's only #[path] include of the
-// kernel law. The allow is the inclusion's own posture: the kernel
-// object's write-side items (the row, the record law) stay unused in
-// the userspace runtime — the publication consumes the correction
-// fns alone, and the file's header says so.
-#[path = "../../../ebpf/src/selfcost.rs"]
-#[allow(dead_code)]
-pub(crate) mod kernel_selfcost;
+// ── night-frontier-Z24: the correction laws, read-side home ──────
+// The kernel law file (ebpf/src/selfcost.rs) carries the same fns —
+// the proofs crate pins THOSE bytes at the for-all tier — and this
+// mirror carries the runtime consumers' copy as the schema-const
+// twins do (SCHEMA_VERSION / SCHEMA_VERSION_EXPECTED): one law, twin
+// homes, the sync pin holds them (selfcost_core_tests.rs asserts the
+// twins agree on sampled inputs). The test-tree discipline forbids
+// production #[path] wirings in src/ (the gate-keepers rule 13), so
+// no include bridges the trees here — the twin + pin IS the estate's
+// own shape for a law both trees need.
 
-pub use self::kernel_selfcost::{corrected_mass, corrected_mean};
+/// The nested window's delta law (night-frontier-Z24), the mirror's
+/// twin of the kernel fn — carried for the sync pin and the pins'
+/// symmetry; the runtime publication consumes the corrected pair
+/// alone (the allow is the twin's own posture, the schema-const
+/// shape's letter).
+#[allow(dead_code)]
+#[must_use]
+pub fn self_weight_delta(t1_ns: u64, start_ns: u64) -> u64 {
+    t1_ns.wrapping_sub(start_ns)
+}
+
+/// The correction mass (night-frontier-Z24), the mirror's twin: the
+/// sampled mass with the instrument's own measured weight removed.
+/// Total by wrapping — the pairing guard lives in
+/// [`corrected_mean`], the one place the corrected figure is born.
+#[must_use]
+pub fn corrected_mass(raw_sum_ns: u64, self_weight_sum_ns: u64) -> u64 {
+    raw_sum_ns.wrapping_sub(self_weight_sum_ns)
+}
+
+/// The corrected mean (night-frontier-Z24), the mirror's twin: the
+/// verdict-path mean with the nested probe's measured weight removed
+/// — the corrected mass's own division by the paired sample count.
+/// The guards are the publication's honesty in one place:
+///
+/// - `paired_samples == 0`: nothing sampled — the honest absence,
+///   never a zero dressed as a measurement;
+/// - `self_weight_sum_ns > raw_sum_ns`: the containment law violated
+///   — the instrument outweighed the thing it measures; the for-all
+///   tier (the proofs crate's Z24 family, over the kernel twin's
+///   bytes) says this is unreachable while the rows pair, and a live
+///   read that ever answers it is the anomaly the publication names
+///   as None — never a wrapped fiction.
+///
+/// Every Some is the exact identity: the mass the verdict path
+/// carried minus the weight the nested window measured, over the
+/// count both rows share.
+#[must_use]
+pub fn corrected_mean(
+    raw_sum_ns: u64,
+    self_weight_sum_ns: u64,
+    paired_samples: u64,
+) -> Option<u64> {
+    if paired_samples == 0 || self_weight_sum_ns > raw_sum_ns {
+        return None;
+    }
+    Some(corrected_mass(raw_sum_ns, self_weight_sum_ns) / paired_samples)
+}
 
 /// The cross-CPU fold law: buckets and sums ADD across CPUs — no
 /// other word exists to fold (the bounds ride the folded buckets

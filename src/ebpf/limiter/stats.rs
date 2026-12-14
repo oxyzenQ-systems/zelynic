@@ -121,7 +121,10 @@ impl super::Limiter {
             let sw_download = self.read_self_weight_row(Direction::Download)?;
             let sw_upload = self.read_self_weight_row(Direction::Upload)?;
             crate::ebpf::render::SelfCostSection::from_rows(
-                download, upload, sw_download, sw_upload,
+                download,
+                upload,
+                sw_download,
+                sw_upload,
             )
         } else {
             None

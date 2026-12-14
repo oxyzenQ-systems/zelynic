@@ -78,9 +78,7 @@ impl SelfCostSection {
         let pairs = |raw: Option<&SelfCostRowRaw>, sw: Option<SelfCostRowRaw>| {
             let sw = sw.filter(|row| live(row));
             match (raw, sw) {
-                (Some(raw), Some(sw))
-                    if self_cost_samples(raw) == self_cost_samples(&sw) =>
-                {
+                (Some(raw), Some(sw)) if self_cost_samples(raw) == self_cost_samples(&sw) => {
                     Some(sw)
                 }
                 _ => None,
@@ -114,7 +112,11 @@ impl SelfCostSection {
 /// number), the tool does not flatter itself. A raw half whose sw row
 /// did not pair says so plainly (the unpaired absence is an anomaly
 /// the text names, never a silent skip).
-fn self_cost_half_sentence(label: &str, row: &SelfCostRowRaw, sw_row: Option<&SelfCostRowRaw>) -> String {
+fn self_cost_half_sentence(
+    label: &str,
+    row: &SelfCostRowRaw,
+    sw_row: Option<&SelfCostRowRaw>,
+) -> String {
     let samples = self_cost_samples(row);
     let mean = row.sum_ns / samples.max(1);
     let mut sentence = match bucket_bounded_bounds(row) {
@@ -218,6 +220,9 @@ pub(crate) fn self_cost_section(limiter: &Option<Limiter>) -> Result<Option<Self
     let sw_download = l.read_self_weight_row(Direction::Download)?;
     let sw_upload = l.read_self_weight_row(Direction::Upload)?;
     Ok(SelfCostSection::from_rows(
-        download, upload, sw_download, sw_upload,
+        download,
+        upload,
+        sw_download,
+        sw_upload,
     ))
 }

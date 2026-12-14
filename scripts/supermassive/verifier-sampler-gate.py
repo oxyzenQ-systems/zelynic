@@ -53,7 +53,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LEDGER = REPO_ROOT / "scripts" / "supermassive" / "verifier-sampler-ledger.json"
-SAMPLER = REPO_ROOT / "proofs" / "src" / "kani_sampler.rs"
+# The family's files: the Z23 sampler file and its Z24 sibling (the
+# 600-line law's pure move — one family, two files, one ledger; the
+# census sums the harnesses across both).
+SAMPLER_FILES = (
+    REPO_ROOT / "proofs" / "src" / "kani_sampler.rs",
+    REPO_ROOT / "proofs" / "src" / "kani_selfweight.rs",
+)
 PROOF_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "proofs.yml"
 
 HARNESS_RE = re.compile(r"^#\[kani::proof\]\s*$", re.M)
@@ -160,11 +166,15 @@ def main() -> int:
 
     # The tree tier: every ledger row names a live harness; every
     # live harness carries a ledger row; every harness rides the
-    # proofs workflow.
-    if not SAMPLER.is_file():
-        fail(f"the sampler theorem file is absent at {SAMPLER}")
+    # proofs workflow. The census spans the family's BOTH files (the
+    # Z24 sibling split — one family, two files, one ledger).
+    missing_files = [str(p) for p in SAMPLER_FILES if not p.is_file()]
+    if missing_files:
+        fail(f"the theorem files are absent: {missing_files}")
         return 1
-    file_harnesses = set(harnesses_in_file(SAMPLER))
+    file_harnesses = set()
+    for sampler_file in SAMPLER_FILES:
+        file_harnesses |= set(harnesses_in_file(sampler_file))
     ledger_harnesses = {row.get("harness") for row in ledger["harnesses"]}
     ledger_harnesses.discard(None)
     wf_harnesses = workflow_rows(PROOF_WORKFLOW) if PROOF_WORKFLOW.is_file() else set()

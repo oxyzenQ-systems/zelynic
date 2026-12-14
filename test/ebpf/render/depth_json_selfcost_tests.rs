@@ -114,13 +114,8 @@ fn json_self_weight_pair_rides_the_z24_shape() {
     // Paired: the corrected pair is born (2008192-300 = 2007892;
     // /3 = 669297 floored). The section is built through from_rows —
     // the pairing law's own home, never a literal that bypasses it.
-    let section = crate::ebpf::render::SelfCostSection::from_rows(
-        Some(raw),
-        None,
-        Some(sw),
-        None,
-    )
-    .expect("a live raw half builds a section");
+    let section = crate::ebpf::render::SelfCostSection::from_rows(Some(raw), None, Some(sw), None)
+        .expect("a live raw half builds a section");
     let doc = depth_doc_json(
         &[report_fixture(Enforcement::Unlimited)],
         &[],
@@ -133,8 +128,10 @@ fn json_self_weight_pair_rides_the_z24_shape() {
     assert_eq!(half["self_weight"]["samples"].as_u64(), Some(3));
     assert_eq!(half["self_weight"]["sum_ns"].as_u64(), Some(300));
     assert_eq!(half["self_weight"]["mean_ns"].as_u64(), Some(100));
-    assert!(half["self_weight"]["self_weight"].is_null(),
-        "the nested probe's nested probe is a regress the shape refuses");
+    assert!(
+        half["self_weight"]["self_weight"].is_null(),
+        "the nested probe's nested probe is a regress the shape refuses"
+    );
     assert_eq!(half["corrected_sum_ns"].as_u64(), Some(2_007_892));
     assert_eq!(half["corrected_mean_ns"].as_u64(), Some(669_297));
 
@@ -145,13 +142,9 @@ fn json_self_weight_pair_rides_the_z24_shape() {
     let mut sw_bad = SelfCostRowRaw::default();
     sw_bad.buckets[6] = 2;
     sw_bad.sum_ns = 200;
-    let section = crate::ebpf::render::SelfCostSection::from_rows(
-        Some(raw),
-        None,
-        Some(sw_bad),
-        None,
-    )
-    .expect("the raw half lives on — the sw refusal is per-direction");
+    let section =
+        crate::ebpf::render::SelfCostSection::from_rows(Some(raw), None, Some(sw_bad), None)
+            .expect("the raw half lives on — the sw refusal is per-direction");
     let doc = depth_doc_json(
         &[report_fixture(Enforcement::Unlimited)],
         &[],

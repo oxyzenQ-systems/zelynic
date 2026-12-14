@@ -79,6 +79,14 @@ mod kani_interleave;
 #[cfg(kani)]
 mod kani_sock;
 
+// night-frontier-Z24 (the mirror's mirror): the correction laws'
+// family — the sampler theorem's SIBLING file (the 600-line law's
+// pure move; one family, two files, one ledger — the sampler gate
+// counts both).
+#[cfg(kani)]
+#[path = "kani_selfweight.rs"]
+mod kani_selfweight;
+
 // night-frontier-Z20 (the tightness theorem): the adversary/
 // lower-bound family — the belt's one-word lower bound (three
 // exhibits plus the two-word control) and the six-layer necessity

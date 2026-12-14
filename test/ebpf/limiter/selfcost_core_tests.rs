@@ -1,38 +1,74 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! night-frontier-Z6 → night-frontier-Z22: rootless pins for the
-//! mirror's laws, now compiled from PRODUCTION (the preserved
-//! test-tree law file's wiring moment — the kernel twin
-//! ebpf/src/selfcost.rs and the userspace mirror
-//! src/ebpf/limiter/selfcost.rs, both included here via #[path], one
-//! inclusion per test binary, the duplicate-mod law). The
-//! hist_tests.rs discipline: the ladder's bounds and exact
-//! boundaries, the row's size law (BOTH twins, the schema-sync
-//! discipline), the record law's four contracts, the fold's law, and
-//! the text ladder.
+//! night-frontier-Z6 → night-frontier-Z22 → night-frontier-Z24:
+//! rootless pins for the mirror's laws, compiled from PRODUCTION (the
+//! kernel twin ebpf/src/selfcost.rs rides the test tree's own #[path]
+//! include; the userspace mirror src/ebpf/limiter/selfcost.rs rides
+//! the production module path — the duplicate-mod law's letter, one
+//! inclusion of each file per test binary). The hist_tests.rs
+//! discipline: the ladder's bounds and exact boundaries, the row's
+//! size law (BOTH twins, the schema-sync discipline), the record
+//! law's four contracts, the fold's law, the text ladder, and the
+//! Z24 correction laws' twins (the sync pin holds one law across the
+//! two homes — the test-tree discipline's own shape).
 
 // The kernel twin — the write-side laws the datapath's tail rides
-// (the map value's own shape and the branch-free record). Since
-// night-frontier-Z24 the mirror module carries the ONLY #[path]
-// include of this file (the duplicate-mod law: the runtime
-// publication consumes the kernel correction fns through the
-// mirror's re-export), so the kernel items are imported through that
-// module here — one inclusion per test binary, the law's own letter.
-use crate::ebpf::limiter::selfcost::kernel_selfcost::{
-    SELF_COST_BUCKETS, SelfCostRow, corrected_mass, corrected_mean, cost_bucket, cost_record,
-    self_weight_delta,
-};
+// (the map value's own shape and the branch-free record) — included
+// the test tree's own way (the #[path] include law; the gate's
+// test-tree discipline binds src/ only, so this is the ONE bridge the
+// law allows, and the duplicate-mod rule holds: the mirror carries no
+// production include of this file — the correction fns ride the
+// schema-const twin shape, and the pin below holds the twins).
+#[path = "../../../ebpf/src/selfcost.rs"]
+pub(super) mod kernel_selfcost;
 
 // The userspace mirror — the read-side laws the publication rides —
-// rides the PRODUCTION module path (crate::ebpf::limiter::selfcost),
-// never a second #[path] inclusion of the same file: the
-// duplicate-mod lint (clippy -D warnings) rejects two module
-// definitions of one file, and the mirror is already a production
-// module of this crate.
+// rides the PRODUCTION module path (crate::ebpf::limiter::selfcost).
 use crate::ebpf::limiter::selfcost::{
-    SelfCostRowRaw, bucket_bounded_bounds, fold_self_cost, format_ns, self_cost_samples,
+    SelfCostRowRaw, bucket_bounded_bounds, corrected_mass, corrected_mean, fold_self_cost,
+    format_ns, self_cost_samples, self_weight_delta,
 };
+
+use self::kernel_selfcost::{SELF_COST_BUCKETS, SelfCostRow, cost_bucket, cost_record};
+
+/// night-frontier-Z24's twin-sync pin (the schema-const twin shape):
+/// the mirror's correction fns and the kernel law's bytes AGREE on
+/// sampled inputs — one law, twin homes, this pin holds them (the
+/// test-tree discipline forbids a production #[path] bridge in src/,
+/// so the twin + pin IS the estate's own shape here).
+#[test]
+fn correction_twins_hold_the_one_law() {
+    // Sampled shapes the publication consumes: the exact removal.
+    for (raw, sw, n) in [(700u64, 91u64, 7u64), (2_008_192, 300, 3), (1, 1, 1)] {
+        assert_eq!(
+            corrected_mass(raw, sw),
+            kernel_selfcost::corrected_mass(raw, sw),
+            "the mass twins diverged"
+        );
+        assert_eq!(
+            corrected_mean(raw, sw, n),
+            kernel_selfcost::corrected_mean(raw, sw, n),
+            "the mean twins diverged"
+        );
+        assert_eq!(
+            self_weight_delta(raw, sw),
+            kernel_selfcost::self_weight_delta(raw, sw),
+            "the delta twins diverged"
+        );
+    }
+    // The guard classes agree too: the absence and the anomaly.
+    assert_eq!(corrected_mean(700, 91, 0), None);
+    assert_eq!(corrected_mean(91, 700, 7), None);
+    assert_eq!(
+        corrected_mean(700, 91, 0),
+        kernel_selfcost::corrected_mean(700, 91, 0)
+    );
+    assert_eq!(
+        corrected_mean(91, 700, 7),
+        kernel_selfcost::corrected_mean(91, 700, 7)
+    );
+}
 
 /// The row's layout law, BOTH twins: 32 buckets plus the exact-mass
 /// word, all u64 — 264 bytes each, the shape the schema pin and the

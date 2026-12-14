@@ -3,7 +3,7 @@
  "theorem": "night-frontier-Z23 \u2014 the sampler soundness theorem (D23); night-frontier-Z24 \u2014 the mirror's mirror (D24, the instrument's own weight)",
  "family": "the arithmetic/equivalence tier over the production sampler family (hist.rs + selfcost.rs, the #[path]-included law bytes); the Z24 correction laws ride the same law file one tier down the publication chain",
  "statement": "the gate law and the tail's re-derivation admit exactly the same packet stream for every tick state (the sampled set a published row folds is the set the gate actually sampled); the two production samplers ride ONE cadence law; the admission period is exactly 2^SHIFT with no interior admission; one record books exactly one sample and the delta's full mass; the bucket ladder is total and exact over the full u64 domain; and (Z24) the nested self-weight window stays inside the outer window for every ordered clock triple, the correction mass is exact for contained populations, and the corrected pair is born only from a paired population — None on the absence and the anomaly classes, Some only as the exact removal, for every state",
- "theorem_file": "proofs/src/kani_sampler.rs",
+ "theorem_file": "proofs/src/kani_sampler.rs + proofs/src/kani_selfweight.rs (the Z24 sibling split — the 600-line law's pure move; one family, two files, one ledger, the sampler gate counts both)",
  "harnesses": [
   {
    "harness": "the_gate_and_the_due_admit_the_same_packets_for_all_ticks",

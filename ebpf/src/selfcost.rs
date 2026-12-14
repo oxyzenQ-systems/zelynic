@@ -26,13 +26,15 @@
 //!
 //! night-frontier-Z24 (the mirror's mirror): the law file grows the
 //! instrument's own arithmetic — the nested window's delta, the
-//! correction mass, and the corrected mean. The nested probe rides the
-//! SAME row shape and the SAME record law (one shape prices both
-//! quantities — the reuse is the law), and the correction fns are the
-//! publication tier's read side, compiled into BOTH the kernel object
-//! tree (the proofs crate pins them at the for-all tier) and the
-//! userspace mirror (the runtime publication consumes them through the
-//! mirror's own re-export — one law, one home, no restatement).
+//! correction mass, and the corrected mean. The nested probe rides
+//! the SAME row shape and the SAME record law (one shape prices both
+//! quantities — the reuse is the law). The correction fns are pinned
+//! at the for-all tier by the proofs crate (kani_selfweight.rs, the
+//! Z24 sibling) over THESE bytes, and the userspace runtime carries
+//! its read-side twins (src/ebpf/limiter/selfcost.rs, the
+//! schema-const twin shape — one law, twin homes, the sync pin holds
+//! them; the test-tree discipline forbids production #[path] bridges
+//! in src/, so no include runs between the trees here).
 
 /// Bucket count for the cost distribution. log2 scale: bucket b
 /// covers [2^b, 2^(b+1)) nanoseconds. 32 buckets reach 2^31 ns
@@ -203,9 +205,9 @@ pub fn self_weight_delta(t1_ns: u64, start_ns: u64) -> u64 {
 #[inline(always)]
 #[must_use]
 // The kernel object never calls the correction fns — the publication
-// is read-side (the userspace mirror's re-export, the test tree's
-// pins, and the proofs crate's for-all tier consume them; the allow
-// keeps the eBPF build's dead-code lint honest about that split).
+// is read-side (the userspace mirror's twins + the sync pin; the
+// proofs crate pins THESE bytes at the for-all tier; the allow keeps
+// the eBPF build's dead-code lint honest about that split).
 #[allow(dead_code)]
 pub fn corrected_mass(raw_sum_ns: u64, self_weight_sum_ns: u64) -> u64 {
     raw_sum_ns.wrapping_sub(self_weight_sum_ns)
