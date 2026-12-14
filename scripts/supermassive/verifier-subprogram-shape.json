@@ -2,15 +2,16 @@
  "objects": {
   "zelynic-limiter.o": {
    "b2b_sites": {
-    "cgroup_skb/egress": 14,
-    "cgroup_skb/ingress": 14,
+    "cgroup_skb/egress": 15,
+    "cgroup_skb/ingress": 15,
     "sockops": 0
    },
    "static_funcs": [
     "ecn_rescue",
     "hist_record",
     "quic_flow_key",
-    "ring_verdict"
+    "ring_verdict",
+    "selfcost_tail"
    ]
   },
   "zelynic-observer.o": {

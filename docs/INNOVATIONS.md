@@ -2404,11 +2404,18 @@ prices enforce_dl/enforce_ul on every push, the floor lane loads
 the objects on the 6.6 LTS kernel (the load-proof IS the floor's
 gate), and a budget raise names the number and the reason in the
 row's history (the growth law — the gems-1 precedents). The
-supermassive battery carries the anti-gimmick row: after the
-server stage's real policed traffic, the depth JSON's self_cost
-block MUST carry sampled data — sum(buckets) == samples, the mean
-the sum's own division, the bucket-bounded bounds bracketing it —
-null there is the JSON-shaped lie the row exists to catch.
+supermassive battery carries the anti-gimmick row: directly behind
+the histogram legs' bulk traffic (the volume law — the sampler
+records every 1024th enforcement packet per CPU, so the rows ride
+the only point the battery's own physics makes deterministic, the
+two ~58 GB legs; the mid-phase traffic measures under one sample's
+worth of verdicts, and the battery's FIRST stage answers the clean
+status document before any policy loads), the depth JSON's
+self_cost block MUST carry sampled data on BOTH halves —
+sum(buckets) == samples, the mean the sum's own division, the
+bucket-bounded bounds bracketing it — null there is the JSON-shaped
+lie the row exists to catch, and the status document must carry the
+additive key at all.
 
 **Why never-done**: no per-app bandwidth limiter in this class
 publishes its own per-packet enforcement cost — measured by the

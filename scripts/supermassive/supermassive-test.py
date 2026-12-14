@@ -1457,68 +1457,12 @@ def stage_server_headless():
             == "PASS"
             and ok
         )
-        # The mirror's machine-scope block (night-frontier-Z22, schema
-        # v36): the enforcement's own verdict-cost rows folded from the
-        # pinned per-CPU self_cost maps. The server battery has driven
-        # real policed traffic through this point — millions of
-        # enforcement verdicts against the 1/1024 per-CPU sampler — so
-        # the block MUST carry sampled data now: null here is the
-        # gimmick the row exists to catch (a mirror that never
-        # measures is a JSON-shaped lie). The sanity law on the
-        # numbers: sum(buckets) IS the samples, the mean is the
-        # sum's own division, and the bucket-bounded bounds bracket
-        # it (min_ns <= mean_ns <= max_ns; a verdict path is
-        # microsecond-class, a millisecond mean is already the clamp's
-        # neighbourhood — the honest ceiling stays generous, the floor
-        # is zero).
-        if doc is not None:
-            block = doc.get("self_cost")
-            halves = (
-                [block.get(key) for key in ("download", "upload")]
-                if isinstance(block, dict)
-                else []
-            )
-            sampled = [
-                h
-                for h in halves
-                if isinstance(h, dict)
-                and h.get("samples", 0) > 0
-                and sum(h.get("buckets", [])) == h.get("samples")
-                and h.get("sum_ns", 0) > 0
-                and h.get("min_ns", 0) <= h.get("mean_ns", 0) <= h.get("max_ns", 0)
-            ]
-            ok = (
-                record(
-                    "server: ee --depth self_cost block carries sampled enforcement cost",
-                    "PASS" if sampled else "FAIL",
-                    f"sampled halves: {len(sampled)} (samples "
-                    f"{[h.get('samples') for h in sampled]}, "
-                    f"mean_ns {[h.get('mean_ns') for h in sampled]})",
-                )
-                == "PASS"
-                and ok
-            )
-        # The status surface's tail block: its OWN fresh read (the
-        # depth doc above carries the key trivially — the status key
-        # is the additive scripting contract's own row; null = nothing
-        # sampled yet, the honest absence; its absence wholesale would
-        # mean a pre-v36 binary).
-        rc_st, stdout_st, _ = run_zel_headless(["status", "--print-json"])
-        doc_st = None
-        if rc_st == 0:
-            try:
-                doc_st = json.loads(stdout_st)
-            except json.JSONDecodeError:
-                doc_st = None
-        ok = (
-            record(
-                "server: status --print-json self_cost key rides",
-                "PASS" if doc_st is not None and "self_cost" in doc_st else "FAIL",
-                f"exit {rc_st}; the additive key rides the scripting contract",
-            )
-            == "PASS"
-            and ok
-        )
+        # night-frontier-Z22 relocation: the self_cost assertions ride
+        # the parallel-readers stage, not here — see the receiving
+        # stage's own comment for the timing law (a mirror's sampled
+        # data needs enforcement verdicts behind it; this stage is the
+        # battery's FIRST server stage, before any policy write or
+        # policed byte).
     else:
         record(
             "server: eagle-eyes --depth --print-json answers headless",
@@ -1782,6 +1726,13 @@ def stage_server_parallel_readers():
         )
         == "PASS"
     )
+    # night-frontier-Z22 relocation note: the self_cost assertions do
+    # NOT ride here either — mid-phase traffic measures only ~16 MB
+    # and the sampler's empirical ~29.75 MB per sample (loopback's
+    # post-GSO skb) leaves under one sample's worth of verdicts at
+    # this point: a coin flip, never a gate. The rows live in
+    # stage_server_selfcost, directly behind the histogram legs (the
+    # ~116 GB of bulk verdicts the depth reads deserve).
     run_zel(["unstrict", "::".join(str(i) for i in subset)])
     return ok
 
@@ -3183,6 +3134,129 @@ def stage_server_histogram():
     return True
 
 
+def stage_server_selfcost():
+    """night-frontier-Z22 (the mirror's live proof): the machine-scope
+    verdict-cost block on the two report surfaces, AFTER enforcement
+    has demonstrably run. The volume law that places this stage HERE
+    and nowhere earlier: the selfcost sampler records every 1024th
+    enforcement packet per CPU (SELF_COST_SAMPLE_SHIFT), and the
+    e2e rootfs boots with a clean pin directory — so the battery's
+    FIRST server stage answers the fixed clean status document (no
+    self_cost key) and an empty depth-mirror block. The rows as the
+    Z22 landing placed them (the headless stage) asserted sampled
+    data where no sampled data could exist yet; the mid-phase traffic
+    (dense fleet, daemon leg) measures only ~16 MB, and at the
+    empirically measured ~29.75 MB per selfcost sample (loopback's
+    post-GSO skb, the same physics the histogram sampler rides) that
+    is under one sample's worth of verdicts — a coin flip, never a
+    gate. The histogram stage directly above this one just moved two
+    ~58 GB bulk legs through the enforcement path — thousands of
+    selfcost samples per direction, deterministic — while keeping the
+    pin skeleton alive for the reads. The stage's own apply (1tb, a
+    ceiling loopback physics cannot touch) restores the session after
+    the histogram stage's teardown, so the depth read has a row to
+    read and the status read has limits to name.
+
+    The rows themselves, two surfaces one law:
+      - the depth doc's self_cost block MUST carry sampled data on
+        BOTH halves (the histogram legs drove download AND the
+        request-direction upload half; a half with zero samples is
+        the JSON-shaped lie the row exists to catch — a mirror that
+        never measures).
+      - the status document must carry the additive self_cost key at
+        all (null = nothing sampled yet is the honest absence, but
+        its absence wholesale would mean a pre-v36 binary).
+    The sanity law on the numbers: sum(buckets) IS the samples, the
+    mean is the sum's own division, and the bucket-bounded bounds
+    bracket it (min_ns <= mean_ns <= max_ns; a verdict path is
+    microsecond-class — the honest ceiling stays generous, the floor
+    is zero)."""
+    out()
+    out("━━━ server depth: self_cost mirror live proof (post-bulk reads) ━━━")
+    if not CG.dedicated:
+        record(
+            "server: ee --depth self_cost block carries sampled enforcement cost",
+            "SKIP",
+            "session-cgroup fallback — the dedicated fleet's bulk legs never ran",
+        )
+        record(
+            "server: status --print-json self_cost key rides",
+            "SKIP",
+            "session-cgroup fallback — the dedicated fleet's bulk legs never ran",
+        )
+        return False
+    a_id = CG.ids["a"]
+    rc, so, se = run_zel(["strict", str(a_id), "1tb"], timeout=30)
+    if rc != 0:
+        record(
+            "server: ee --depth self_cost block carries sampled enforcement cost",
+            "FAIL",
+            f"session apply (strict 1tb) failed: exit {rc}, {(se or so).strip()[:200]}",
+        )
+        record(
+            "server: status --print-json self_cost key rides",
+            "FAIL",
+            f"session apply (strict 1tb) failed: exit {rc}, {(se or so).strip()[:200]}",
+        )
+        return False
+    rc_ee, stdout_ee, _ = run_zel_headless(
+        ["eagle-eyes", f"cg:{a_id}", "--depth", "--print-json"], timeout=60
+    )
+    doc_ee = None
+    if rc_ee == 0:
+        try:
+            doc_ee = json.loads(stdout_ee)
+        except json.JSONDecodeError:
+            doc_ee = None
+    block = doc_ee.get("self_cost") if doc_ee is not None else None
+    halves = [block.get(key) for key in ("download", "upload")] if isinstance(block, dict) else []
+    sampled = [
+        h
+        for h in halves
+        if isinstance(h, dict)
+        and h.get("samples", 0) > 0
+        and sum(h.get("buckets", [])) == h.get("samples")
+        and h.get("sum_ns", 0) > 0
+        and h.get("min_ns", 0) <= h.get("mean_ns", 0) <= h.get("max_ns", 0)
+    ]
+    ok = (
+        record(
+            "server: ee --depth self_cost block carries sampled enforcement cost",
+            "PASS" if len(sampled) == 2 else "FAIL",
+            f"sampled halves: {len(sampled)} (samples "
+            f"{[h.get('samples') for h in sampled]}, "
+            f"mean_ns {[h.get('mean_ns') for h in sampled]})"
+            + ("" if len(sampled) == 2 else f"; the depth read exit {rc_ee} on cg:{a_id}"),
+        )
+        == "PASS"
+    )
+    # The status surface's tail block: its OWN fresh read (the depth
+    # doc above carries the key trivially — the status key is the
+    # additive scripting contract's own row; null = nothing sampled
+    # yet, the honest absence; its absence wholesale would mean a
+    # pre-v36 binary).
+    rc_st, stdout_st, _ = run_zel_headless(["status", "--print-json"])
+    doc_st = None
+    if rc_st == 0:
+        try:
+            doc_st = json.loads(stdout_st)
+        except json.JSONDecodeError:
+            doc_st = None
+    ok = (
+        record(
+            "server: status --print-json self_cost key rides",
+            "PASS" if doc_st is not None and "self_cost" in doc_st else "FAIL",
+            f"exit {rc_st}; the additive key rides the scripting contract",
+        )
+        == "PASS"
+        and ok
+    )
+    # The stage's own teardown, best-effort, before the verdict — the
+    # slate ends as the phase found it.
+    run_zel(["u", str(a_id)], timeout=30)
+    return ok
+
+
 def run_server_phase():
     """NIGHT-blade-4: the server depth phase — headless env, dense
     population, daemonized traffic, concurrent readers, orderly
@@ -3228,6 +3302,13 @@ def run_server_phase():
     # read wants, and the leg itself applies no policy (the sampler
     # records pre-policy; see the stage's doc).
     stage_server_histogram()
+    # night-frontier-Z22: the mirror's own live proof rides directly
+    # behind the histogram legs — the two bulk legs just moved ~116
+    # GB through the enforcement path (millions of verdicts against
+    # the 1/1024 per-CPU sampler), and this stage's own apply keeps
+    # the pin skeleton alive for the reads. See the stage's doc for
+    # why the volume law places it HERE and nowhere earlier.
+    stage_server_selfcost()
     failed = [r for r in RESULTS if r["test"].startswith("server:") and r["verdict"] == "FAIL"]
     if failed:
         out()
