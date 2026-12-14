@@ -3234,8 +3234,8 @@ def stage_server_selfcost():
             "server: ee --depth self_cost block carries sampled enforcement cost",
             "PASS" if sampled else "FAIL",
             f"sampled halves: {len(sampled)} (samples "
-            f"{[h.get('samples') for h in halves]}, "
-            f"mean_ns {[h.get('mean_ns') for h in halves]})"
+            f"{[h.get('samples') if isinstance(h, dict) else None for h in halves]}, "
+            f"mean_ns {[h.get('mean_ns') if isinstance(h, dict) else None for h in halves]})"
             + (
                 ""
                 if sampled
