@@ -23,6 +23,16 @@
 //! Same discipline as the law files it mirrors (math.rs, hist.rs):
 //! the row shape IS the map value, and the schema sync pin holds the
 //! twin sizes.
+//!
+//! night-frontier-Z24 (the mirror's mirror): the law file grows the
+//! instrument's own arithmetic — the nested window's delta, the
+//! correction mass, and the corrected mean. The nested probe rides the
+//! SAME row shape and the SAME record law (one shape prices both
+//! quantities — the reuse is the law), and the correction fns are the
+//! publication tier's read side, compiled into BOTH the kernel object
+//! tree (the proofs crate pins them at the for-all tier) and the
+//! userspace mirror (the runtime publication consumes them through the
+//! mirror's own re-export — one law, one home, no restatement).
 
 /// Bucket count for the cost distribution. log2 scale: bucket b
 /// covers [2^b, 2^(b+1)) nanoseconds. 32 buckets reach 2^31 ns
@@ -57,7 +67,11 @@ pub const SELF_COST_SAMPLE_MASK: u64 = (1 << SELF_COST_SAMPLE_SHIFT) - 1;
 /// forensic leg measured their replace pairs multiplying the
 /// verifier's explored states past the 1M insn walk budget at the
 /// wrapper's position -- and the bounds ride the buckets themselves,
-/// the mirror's `bucket_bounded_bounds` read.
+/// the mirror's `bucket_bounded_bounds` read. night-frontier-Z24
+/// reuses this shape WHOLE for the instrument's own weight (the
+/// nested probe's per-CPU rows): one distribution shape, one record
+/// law, one fold -- a second row type would be a second law to keep
+/// in lockstep for nothing.
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct SelfCostRow {
@@ -146,12 +160,87 @@ pub fn cost_record(row: *mut SelfCostRow, delta_ns: u64) {
     // SAFETY: the caller hands the per-CPU array's own row pointer
     // (get_ptr_mut on the CPU-local slot) -- stable kernel memory for
     // this invocation, 8-aligned repr(C) fields, this CPU the slot's
-    // only writer between invocations. Plain RMW derefs, never
-    // aliased with a &mut, never copied out of the map.
+    // only writer between invocations. Plain RMW derefs, never aliased
+    // with a &mut, never copied out of the map.
     unsafe {
         let bp = core::ptr::addr_of_mut!((*row).buckets[b]);
         *bp = (*bp).wrapping_add(1);
         let sp = core::ptr::addr_of_mut!((*row).sum_ns);
         *sp = (*sp).wrapping_add(delta_ns);
     }
+}
+
+/// The nested window's delta law (night-frontier-Z24): ONE subtraction
+/// prices BOTH windows the tail publishes. The outer window ends at
+/// the t1 clock read; the nested self-weight window -- the tail's own
+/// in-window machinery between the nested capture (sw0, read inside
+/// the sampled arm, before the t0 word) and that SAME t1 -- ends there
+/// too. The reuse is the shape's law: the nested probe pays ONE extra
+/// clock read per sampled packet, never two (the second read would
+/// measure its own tail past the point that matters and multiply the
+/// verifier's compared state for nothing). Wrapping on the u64 ns
+/// scale is the boot-clock absurdity class the outer delta already
+/// carries -- a dropped-shape sample, never a panic.
+///
+/// The containment law this fn makes provable (the proofs crate pins
+/// it, kani_selfweight family): the clock is monotonic and sw0 is
+/// sampled AFTER t0 (the gate's capture precedes the callee by program
+/// order), so for every reachable triple t0 <= sw0 <= t1 the nested
+/// delta never exceeds the outer delta -- the correction can never
+/// underflow the row it subtracts from.
+#[inline(always)]
+#[must_use]
+pub fn self_weight_delta(t1_ns: u64, start_ns: u64) -> u64 {
+    t1_ns.wrapping_sub(start_ns)
+}
+
+/// The correction mass (night-frontier-Z24): the sampled mass with the
+/// instrument's own measured weight removed. Total by wrapping -- the
+/// pairing guard at the publication site is what makes the subtraction
+/// meaningful (the guard lives in [`corrected_mean`], the one place
+/// the corrected figure is born), and the containment law above says
+/// the wrap is unreachable whenever the two rows' sample counts pair.
+#[inline(always)]
+#[must_use]
+// The kernel object never calls the correction fns — the publication
+// is read-side (the userspace mirror's re-export, the test tree's
+// pins, and the proofs crate's for-all tier consume them; the allow
+// keeps the eBPF build's dead-code lint honest about that split).
+#[allow(dead_code)]
+pub fn corrected_mass(raw_sum_ns: u64, self_weight_sum_ns: u64) -> u64 {
+    raw_sum_ns.wrapping_sub(self_weight_sum_ns)
+}
+
+/// The corrected mean (night-frontier-Z24): the verdict-path mean with
+/// the nested probe's measured weight removed -- the corrected mass's
+/// own division by the paired sample count (the Z22 mean law's shape:
+/// a mean IS its mass over its count, never a second figure). The
+/// guards are the publication's honesty in one place:
+///
+/// - `paired_samples == 0`: nothing sampled -- the honest absence,
+///   never a zero dressed as a measurement (the section
+///   constructor's own law, one tier down);
+/// - `self_weight_sum_ns > raw_sum_ns`: the containment law violated
+///   -- the instrument outweighed the thing it measures. The
+///   for-all tier says this is unreachable while the rows pair; if a
+///   live read ever answers it, the honest answer is None -- never a
+///   wrapped fiction, never a "corrected" figure that subtracted
+///   more than existed.
+///
+/// Every Some is the exact identity: the mass the verdict path
+/// carried minus the weight the nested window measured, over the
+/// count both rows share.
+#[must_use]
+// The kernel object never calls the correction fns — the publication
+// is read-side (see corrected_mass's note).
+#[allow(dead_code)]
+pub fn corrected_mean(
+    raw_sum_ns: u64,
+    self_weight_sum_ns: u64,
+    paired_samples: u64,
+) -> Option<u64> {
+    if paired_samples == 0 || self_weight_sum_ns > raw_sum_ns {
+        return None;
+    }
+    Some(corrected_mass(raw_sum_ns, self_weight_sum_ns) / paired_samples)
 }

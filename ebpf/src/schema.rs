@@ -174,8 +174,39 @@
 ///     gate distinguishing "no samples yet" from "no such lane"; the
 ///     forced reload (once, re-apply after upgrade) re-pins the full
 ///     v36 map set.
+/// v37 (night-frontier-Z24, the mirror's mirror — the instrument
+///     prices its own weight): two additive per-CPU maps —
+///     selfcost_sw_dl/ul (PerCpuArray<SelfCostRow>, the SAME 264-byte
+///     row shape the v36 lanes ride, reused WHOLE: one distribution
+///     shape, one record law, one fold — a second row type would be a
+///     second law to keep in lockstep for nothing). The nested probe
+///     opens on the sampled arm's own clock read (the unsampled arm
+///     never reaches it — the NIGHT-lts-2 law holds: a packet that
+///     does not sample pays one map RMW, nothing else) and closes on
+///     the SAME t1 read that closes the outer window — one extra
+///     clock read per sampled packet, never two. The nested window
+///     prices the tail's in-window machinery (the t0 scratch read,
+///     the exit clock's own cost); the head before it (the callee's
+///     entry, the scratch pointer's resolution, the tick read, the
+///     mask check) stays the NAMED STATIC RESIDUAL — the budget
+///     ledger's own instruction count, never converted to
+///     nanoseconds. The publication (ee --depth / status
+///     --print-json, the same self_cost block) gains the additive
+///     self_weight half and the corrected pair — the verdict-path
+///     mean with the instrument's measured weight removed, guarded by
+///     the pairing law (equal counts) and the containment law
+///     (sw <= raw, the proofs crate's for-all tier); the corrected
+///     figure errs HIGH by the named residual, the tool does not
+///     flatter itself. The outer window's v36 meaning holds byte for
+///     byte — the one addition the sw0 prologue rides inside it is
+///     exactly what the sw row itself prices. The existing rows are
+///     byte-identical to v36 — the bump is REQUIRED, not polite: a
+///     pinned v36 object lacks the sw maps entirely, and the version
+///     is the one gate distinguishing "no samples yet" from "no such
+///     lane"; the forced reload (once, re-apply after upgrade)
+///     re-pins the full v37 map set.
 #[allow(dead_code)]
-pub(crate) const SCHEMA_VERSION: u32 = 36;
+pub(crate) const SCHEMA_VERSION: u32 = 37;
 
 // ---------------------------------------------------------------------------
 // Maps. The static names ARE the userspace contract (limiter/mod.rs

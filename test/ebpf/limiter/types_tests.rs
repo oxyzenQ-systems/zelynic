@@ -301,7 +301,12 @@ fn test_schema_version_constant() {
     // maps (self_cost_dl/ul + selfcost_scratch), the LimiterStats
     // row byte-identical to v35 — the forced reload re-pins the
     // full v36 map set.
-    assert_eq!(SCHEMA_VERSION_EXPECTED, 36);
+    // v37 (night-frontier-Z24, the mirror's mirror): two ADDITIVE
+    // per-CPU maps (selfcost_sw_dl/ul, the same 264-byte
+    // SelfCostRow shape reused whole), the existing rows
+    // byte-identical to v36 — the forced reload re-pins the full
+    // v37 map set.
+    assert_eq!(SCHEMA_VERSION_EXPECTED, 37);
 }
 
 // ── night-spark-4, schema v26: the CE ledger's layout pins ─────────

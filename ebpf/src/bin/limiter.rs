@@ -398,6 +398,27 @@ static self_cost_dl: PerCpuArray<selfcost::SelfCostRow> = PerCpuArray::pinned(1,
 #[map]
 static self_cost_ul: PerCpuArray<selfcost::SelfCostRow> = PerCpuArray::pinned(1, 0);
 
+/// The mirror's own weight rows (night-frontier-Z24, schema v37): the
+/// nested probe's per-CPU cost distribution — the tail's in-window
+/// machinery (the t0 scratch read, the exit clock's own cost) priced
+/// by the SAME SelfCostRow shape and the SAME record law the outer
+/// rows ride (one shape, one law, no second type to keep in
+/// lockstep). The corrected pair the publication carries — the
+/// verdict-path mean with the instrument's weight removed — is
+/// computed read-side from these rows against the raw pair above; a
+/// pre-v37 pin has no such maps (the version gate names the lane).
+/// Pinned by name (the map law): the publication must survive
+/// process exit like every policy the estate keeps.
+#[allow(non_upper_case_globals)]
+#[map]
+static selfcost_sw_dl: PerCpuArray<selfcost::SelfCostRow> = PerCpuArray::pinned(1, 0);
+
+/// The instrument's own weight row — the ul twin of selfcost_sw_dl
+/// (the same direction split the raw pair carries).
+#[allow(non_upper_case_globals)]
+#[map]
+static selfcost_sw_ul: PerCpuArray<selfcost::SelfCostRow> = PerCpuArray::pinned(1, 0);
+
 /// The mirror's sampler scratch (night-frontier-Z22): tick + t0 in
 /// per-CPU map memory — the verdict path's start time rides OUTSIDE
 /// the verifier's compared state (the Z6-era register-carry wall the
@@ -443,7 +464,12 @@ static selfcost_scratch: PerCpuArray<selfcost::SelfCostScratch> = PerCpuArray::p
 /// rides the b2b callee family's shape (one walked copy, the Z14
 /// law). The delta is exact wall time, the row's buckets the
 /// distribution, sum(buckets) the count — the laws live in
-/// selfcost.rs and the userspace mirror.
+/// selfcost.rs and the userspace mirror. night-frontier-Z24 adds the
+/// instrument's own weight: the second row map is the nested probe's
+/// distribution — the same sampled arm records both rows, the
+/// corrected pair the publication carries is the sw row against the
+/// raw one (the tool prices its own bias, for all states the proofs
+/// crate pins).
 #[cgroup_skb(ingress)]
 fn enforce_dl(ctx: SkBuffContext) -> i32 {
     selfcost_gate();
@@ -465,7 +491,7 @@ fn enforce_dl(ctx: SkBuffContext) -> i32 {
         &cake_flow::flow_ledger_dl,
         &depth_hist_dl,
     );
-    selfcost_tail(&self_cost_dl);
+    selfcost_tail(&self_cost_dl, &selfcost_sw_dl);
     verdict
 }
 
@@ -494,7 +520,7 @@ fn enforce_ul(ctx: SkBuffContext) -> i32 {
         &cake_flow::flow_ledger_ul,
         &depth_hist_ul,
     );
-    selfcost_tail(&self_cost_ul);
+    selfcost_tail(&self_cost_ul, &selfcost_sw_ul);
     verdict
 }
 

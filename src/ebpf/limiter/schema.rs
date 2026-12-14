@@ -168,7 +168,22 @@
 ///     lacks the mirror maps entirely, and the version is the one
 ///     gate distinguishing "no samples yet" from "no such lane"; the
 ///     forced reload re-pins the full v36 map set.
-pub const SCHEMA_VERSION_EXPECTED: u32 = 36;
+/// v37 (night-frontier-Z24, the mirror's mirror): two additive per-CPU
+///     maps — selfcost_sw_dl/ul (the SAME 264-byte SelfCostRow shape,
+///     reused whole) carrying the nested probe's own weight — the
+///     tail's in-window machinery priced between the sampled arm's
+///     clock read and the SAME t1 that closes the outer window (one
+///     extra clock read per sampled packet; the unsampled arm never
+///     reaches the probe, the NIGHT-lts-2 law holds). The self_cost
+///     JSON block gains the additive self_weight half and the
+///     corrected pair (raw mass minus the measured weight, guarded by
+///     the pairing and containment laws the proofs crate pins);
+///     corrected errs HIGH by the named static residual — the callee
+///     head's instruction count, never converted to ns. The existing
+///     rows are byte-identical to v36; the bump is REQUIRED, not
+///     polite: a pinned v36 object lacks the sw maps entirely, and
+///     the forced reload re-pins the full v37 map set.
+pub const SCHEMA_VERSION_EXPECTED: u32 = 37;
 
 #[cfg(test)]
 #[path = "../../../test/ebpf/limiter/schema_sync_pin_tests.rs"]
