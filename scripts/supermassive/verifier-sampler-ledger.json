@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "theorem": "night-frontier-Z23 \u2014 the sampler soundness theorem (D23)",
- "family": "the arithmetic/equivalence tier over the production sampler family (hist.rs + selfcost.rs, the #[path]-included law bytes)",
- "statement": "the gate law and the tail's re-derivation admit exactly the same packet stream for every tick state (the sampled set a published row folds is the set the gate actually sampled); the two production samplers ride ONE cadence law; the admission period is exactly 2^SHIFT with no interior admission; one record books exactly one sample and the delta's full mass; the bucket ladder is total and exact over the full u64 domain",
+ "theorem": "night-frontier-Z23 \u2014 the sampler soundness theorem (D23); night-frontier-Z24 \u2014 the mirror's mirror (D24, the instrument's own weight)",
+ "family": "the arithmetic/equivalence tier over the production sampler family (hist.rs + selfcost.rs, the #[path]-included law bytes); the Z24 correction laws ride the same law file one tier down the publication chain",
+ "statement": "the gate law and the tail's re-derivation admit exactly the same packet stream for every tick state (the sampled set a published row folds is the set the gate actually sampled); the two production samplers ride ONE cadence law; the admission period is exactly 2^SHIFT with no interior admission; one record books exactly one sample and the delta's full mass; the bucket ladder is total and exact over the full u64 domain; and (Z24) the nested self-weight window stays inside the outer window for every ordered clock triple, the correction mass is exact for contained populations, and the corrected pair is born only from a paired population — None on the absence and the anomaly classes, Some only as the exact removal, for every state",
  "theorem_file": "proofs/src/kani_sampler.rs",
  "harnesses": [
   {
@@ -34,6 +34,21 @@
    "harness": "the_bucket_ladder_is_total_and_exact_for_all_ns",
    "law": "cost_bucket is total (the clamp holds for all u64), exact below 2^31 (2^b <= ns|1 < 2^(b+1)), and clamps to 31 above \u2014 the clz law's domain law, for all u64",
    "role": "ladder law (totality and exactness)"
+  },
+  {
+   "harness": "the_nested_window_stays_inside_the_outer_for_all_ordered_clocks",
+   "law": "for every clock triple t0 <= sw0 <= t1 (the monotone clock's forward-only promise plus the callee's program order — the premise is the physics, the assertion is the arithmetic), the nested self-weight delta never exceeds the outer delta and both differences are exact — the correction can never underflow the row it subtracts from; the boundaries answer exactly (the nested start at t0 gives the full outer window, at t1 gives zero)",
+   "role": "containment law (the Z24 family: the instrument's window inside the verdict window)"
+  },
+  {
+   "harness": "the_correction_mass_is_exact_for_contained_populations",
+   "law": "summed over paired populations (every sample's sw <= its own outer delta, the composition decided at two samples — the n-scaling is the induction the unit tier's fold pin carries), the sw mass never exceeds the raw mass, corrected_mass is the exact remainder (no wrap reachable under the containment and the below-the-wrap premise), and the corrected mean is the corrected mass's own division",
+   "role": "mass law (the Z24 family: the correction's exactness)"
+  },
+  {
+   "harness": "the_corrected_pair_is_born_only_from_a_paired_population_for_all_states",
+   "law": "for every (raw, sw, n) state, corrected_mean answers None on the guard classes (n == 0 \u2014 the honest absence; sw > raw \u2014 the containment violated, the anomaly named never dressed) and Some(m) with m the corrected mass's own floor division otherwise \u2014 the quotient pinned by its DEFINING property (m*n <= corrected, corrected - m*n < n: multiply-and-compare, the divider circuit dissolved); the first draft's direct division assert grounded past the lane timeout, the Z12 lemma decomposition applied one more tier (the direct identity stays the unit tier's pins and the battery's live rows)",
+   "role": "guard totality law (the Z24 family: the publication's last line)"
   }
  ],
  "calibration": {
@@ -52,12 +67,27 @@
    "verdict": "REFUTED (the constants' equality)",
    "meaning": "the family harness carries the constants as its domain \u2014 a real check, never a tautology-shaped pass"
   },
-  "note": "the calibration controls are run-by-run instruments, never committed harnesses: the flipped claims are refuted on the calibration run (local, kani 0.68.0 / CBMC 6.11.0, 2026-12-14) and recorded here; the committed tree carries only the six green theorem harnesses"
+  "negative_control_4": {
+   "claim_flipped": "the nested window ESCAPES the outer one (the containment law inverted)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-14, kani 0.68.0 / CBMC 6.11.0)",
+   "meaning": "the containment harness binds to ordered states where the nested window sits inside \u2014 the real theorem's claim is falsifiable, never vacuous"
+  },
+  "negative_control_5": {
+   "claim_flipped": "the paired sw mass EXCEEDS the raw mass (the mass law inverted)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-14)",
+   "meaning": "the mass harness binds to contained populations where the subtraction is exact \u2014 a real check"
+  },
+  "negative_control_6": {
+   "claim_flipped": "the guard classes answer SOME (the guard totality inverted)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-14)",
+   "meaning": "the guard harness binds to the absence and anomaly classes \u2014 the None answer is load-bearing, never a vacuous pass"
+  },
+  "note": "the calibration controls are run-by-run instruments, never committed harnesses: the flipped claims are refuted on the calibration run (local, kani 0.68.0 / CBMC 6.11.0; the Z23 trio 2026-12-14, the Z24 trio 2026-12-14) and recorded here; the committed tree carries only the green theorem harnesses (six Z23 rows, three Z24 rows). The Z24 controls ride sed flip/revert passes over the committed bytes (the calibration is the git-checkout lesson's own shape: never revert uncommitted work with checkout)"
  },
- "boundary": "an arithmetic/equivalence theorem over the tick word and the record law \u2014 the STATISTICAL tier (what N samples over M packets imply about the verdict-path distribution at confidence c) is open by named verdict, never silently: a concentration bound needs a distribution assumption the tree refuses to assume without field evidence (the FIELD_EVIDENCE.md discipline); the equivalence tier is the foundation the statistical tier would build on \u2014 sampling soundness is the claim the sampled set is the gate's set, the concentration bounds are the claim about what the set implies",
- "open_lane": "the mirror sampling statistical lower bound (the owner's named candidate): a samples-vs-verdicts confidence theorem over the 1/1024 cadence \u2014 the arithmetic foundation lands here, the statistical half waits on the field-evidence corpus (FIELD_EVIDENCE.md) the estate's own discipline requires",
+ "boundary": "an arithmetic/equivalence theorem over the tick word and the record law (Z23) plus the correction arithmetic over the ordered clocks and the paired populations (Z24) \u2014 the STATISTICAL tier (what N samples over M packets imply about the verdict-path distribution at confidence c) is open by named verdict, never silently: a concentration bound needs a distribution assumption the tree refuses to assume without field evidence (the FIELD_EVIDENCE.md discipline); the equivalence and correction tiers are the foundation the statistical tier would build on. The Z24 pairing itself (one outer record and one sw record per sampled invocation) is the datapath wiring's shape \u2014 the unit tier's import law and the supermassive battery's live row hold it; the for-all tier proves the arithmetic every publication consumer rides",
+ "open_lane": "the mirror sampling statistical lower bound (the owner's named candidate): a samples-vs-verdicts confidence theorem over the 1/1024 cadence \u2014 the arithmetic foundation lands here (Z23) and the Z24 instrument-bias lane closes the correction half; the statistical half still waits on the field-evidence corpus (FIELD_EVIDENCE.md) the estate's own discipline requires",
  "upper_bound_homes": {
-  "live_publication": "the supermassive battery's Z22 anti-gimmick rows (sum(buckets) == samples, the mean the sum's own division, the bucket-bounded bounds bracketing it, on real policed traffic)",
+  "live_publication": "the supermassive battery's Z22/Z24 anti-gimmick rows (sum(buckets) == samples, the mean the sum's own division, the bucket-bounded bounds bracketing it, the self-weight pair carrying equal counts and the corrected pair exact, on real policed traffic)",
   "write_side_pins": "selfcost_core_tests.rs / hist_tests.rs (the rootless unit pins \u2014 sampled inputs, the same law files the theorems compile)"
  }
 }

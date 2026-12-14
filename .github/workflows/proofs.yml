@@ -297,6 +297,27 @@ jobs:
           - the_admission_period_is_exact_for_all_admitted_ticks
           - one_record_books_exactly_one_sample_and_its_full_mass
           - the_bucket_ladder_is_total_and_exact_for_all_ns
+          # night-frontier-Z24 (the mirror's mirror, D24): the
+          # instrument's OWN weight — the nested self-weight window the
+          # Z22 mirror rides — at the for-all tier. Three laws, the
+          # same law file (selfcost.rs's Z24 fns, the bytes the kernel
+          # object tree builds): the containment law (the nested
+          # window never escapes the verdict window for every ordered
+          # clock triple — the monotone clock's promise plus the
+          # callee's program order as the premise, the arithmetic as
+          # the assertion), the mass law (the paired sw mass never
+          # exceeds the raw mass, the correction's subtraction exact
+          # while the containment holds), and the guard totality law
+          # (the corrected pair born only from a paired population —
+          # None on the absence and the anomaly classes, Some only as
+          # the exact removal, for every state). The pairing itself
+          # (one record per row per sampled invocation) stays the
+          # wiring tier's and the battery's live row's. The ledger
+          # gate's census moved 6 -> 9 with this family (the
+          # verifier-sampler-gate.py own schema).
+          - the_nested_window_stays_inside_the_outer_for_all_ordered_clocks
+          - the_correction_mass_is_exact_for_contained_populations
+          - the_corrected_pair_is_born_only_from_a_paired_population_for_all_states
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, NIGHT-hunt-20 SHA pin

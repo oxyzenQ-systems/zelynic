@@ -178,5 +178,3 @@ mod terminal_laws;
 #[cfg(kani)]
 #[path = "kani_terminal.rs"]
 mod kani_terminal;
-
-

@@ -4,10 +4,13 @@
 # OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
 
 """verifier-sampler-gate.py — the sampler soundness theorem's ledger gate
-(night-frontier-Z23, D23 — the arithmetic/equivalence tier, pinned).
+(night-frontier-Z23, D23 — the arithmetic/equivalence tier, pinned;
+night-frontier-Z24, D24 — the mirror's mirror's correction laws, the
+same gate one family wider).
 
 The hole: the sampler soundness theorem (proofs/src/kani_sampler.rs,
-the six kani harnesses the proofs lane runs) is the estate's first
+the nine kani harnesses the proofs lane runs — six Z23 sampler rows
+plus three Z24 correction rows) is the estate's first
 instrument that proves the SAMPLER family's laws for all states —
 the gate/tail equivalence (the sampled set the publication folds
 is the set the gate actually sampled), the one-cadence family law,
@@ -107,9 +110,10 @@ def validate_schema(ledger: dict) -> list:
         if key not in ledger:
             errors.append(f"missing top-level key '{key}'")
     harnesses = ledger.get("harnesses", [])
-    if len(harnesses) != 6:
+    if len(harnesses) != 9:
         errors.append(
-            f"harnesses must carry exactly 6 rows (the theorem census), got {len(harnesses)}"
+            f"harnesses must carry exactly 9 rows (the theorem census: six Z23 "
+            f"sampler rows + three Z24 correction rows), got {len(harnesses)}"
         )
     for i, row in enumerate(harnesses):
         for key in HARNESS_KEYS:
@@ -145,7 +149,8 @@ def main() -> int:
                 fail(f"self-test: {e}")
             return 1
         print(
-            "self-test: OK — the ledger holds (schema, 6 harness rows, 3 calibrations, the open lane named)"
+            "self-test: OK — the ledger holds (schema, 9 harness rows: six Z23 "
+            "sampler + three Z24 correction, 3 calibrations, the open lane named)"
         )
         return 0
     if errors:
@@ -189,10 +194,10 @@ def main() -> int:
             fail(r)
         return 1
     print(
-        "Z23: sampler ledger holds — "
+        "Z23/Z24: sampler ledger holds — "
         f"{len(file_harnesses)} harnesses, ledger and workflow in lockstep"
     )
-    print("::notice::sampler ledger holds (night-frontier-Z23)")
+    print("::notice::sampler ledger holds (night-frontier-Z23 + Z24)")
     return 0
 
 
