@@ -136,7 +136,7 @@ pub(crate) fn selfcost_tail(
             selfcost::cost_record(sw_row, sw_delta_ns);
         } // else: the honest miss -- an unreadable row drops the pair's half
     } // else: the honest miss, same class as the gate's -- an
-      // unreadable slot drops the sample, and the fall-through IS the
-      // miss (the function's end answers it; the needless-return lint
-      // owns the shape)
+    // unreadable slot drops the sample, and the fall-through IS the
+    // miss (the function's end answers it; the needless-return lint
+    // owns the shape)
 }
