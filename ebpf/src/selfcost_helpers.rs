@@ -135,7 +135,8 @@ pub(crate) fn selfcost_tail(
             // live row and the JSON's paired counts hold it).
             selfcost::cost_record(sw_row, sw_delta_ns);
         } // else: the honest miss -- an unreadable row drops the pair's half
-    } else {
-        return; // the honest miss, same class as the gate's
-    }
+    } // else: the honest miss, same class as the gate's -- an
+      // unreadable slot drops the sample, and the fall-through IS the
+      // miss (the function's end answers it; the needless-return lint
+      // owns the shape)
 }

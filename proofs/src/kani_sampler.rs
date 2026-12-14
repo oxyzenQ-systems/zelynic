@@ -104,8 +104,7 @@
 //! one family, two files, one ledger).
 use crate::hist_core::{HIST_SAMPLE_MASK, HIST_SAMPLE_SHIFT};
 use crate::selfcost_core::{
-    SELF_COST_SAMPLE_MASK, SELF_COST_SAMPLE_SHIFT, SelfCostRow, corrected_mass, corrected_mean,
-    cost_bucket, cost_record, self_weight_delta,
+    SELF_COST_SAMPLE_MASK, SELF_COST_SAMPLE_SHIFT, SelfCostRow, cost_bucket, cost_record,
 };
 
 // ── the two admission laws, as the production code spells them ──
