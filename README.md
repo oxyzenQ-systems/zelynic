@@ -233,6 +233,15 @@ the `registry-prebuilt` lane; release artifacts use `release-prebuilt`;
 the dormant lane (eBPF surfaces
 disabled) is the explicit opt-out: `--no-default-features`.
 
+One expectation to carry before checking provenance on a registry
+install: `zelynic sig` there answers 4/6 TAMPERED by design — D5
+has no `.git` to verify inside a registry tarball, and D4 finds no
+proof pack beside the lone installed binary. The 6/6 AUTHENTIC lane
+is the release tarball plus its GPG signature; the contract is
+written once in
+[docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) (section 4's sig
+verdict contract).
+
 Full channel contract, provenance, and the prebuilt-lane freshness
 story: [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) (section 4,
 with the owner's first-publish manual).

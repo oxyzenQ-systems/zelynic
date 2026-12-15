@@ -144,6 +144,29 @@ installs, how to verify it, and the owner's manual for the first
 publish — zelynic is a NEW crate on the registry, so the first upload
 creates the name and cannot be automated from a cold start.
 
+### The sig verdict contract for this channel
+
+A registry build reports what the registry can prove, and the
+honest answer is a partial one: `cargo install zelynic` then
+`zelynic sig` answers **4/6 depths — TAMPERED, exit 1 — by
+design**, never a defect. The two failing rows are the channel's
+own physics: D5 `no-vcs` (a crates.io source tarball carries no
+`.git` directory, so the commit-signature binding has nothing to
+verify at build time — stated as such, never guessed) and D4's
+proof-pack miss (the five verifier JSONs ride the RELEASE tarball
+beside its binary, while `cargo install` lands a lone binary in
+`~/.cargo/bin` with no pack beside it — the depth names every
+candidate directory it searched). The verdict law stays
+two-state, fail-closed: the registry build is not diluted to an
+"unverified" tier, and the report itself teaches the reader the
+exact missing evidence. Two ways close the gap: copy the release
+`proof-pack/` directory next to the installed binary (the
+resolver's candidate sweep then re-verifies the pack — 5/6, D5
+still `no-vcs`), or verify through **the 6/6 lane this document
+is about**: the GitHub Release tarball + its GPG signature
+(sections 1-2), where the pack ships beside the binary and the
+release build stamps D5 `verified`.
+
 ### What the channel installs — the full-featured lane
 
 `cargo install zelynic` builds and installs the **full-featured
