@@ -2645,7 +2645,7 @@ estate's proof layer was built to carry.
   `forgiven`, `unpaired`, `products`) and their laws — the clock
   band (the stamp never passes the clock), the window chain
   (every owned nanosecond claimed once inside the stamp chain,
-  the disjointness the ownership CAS buys), the exact debt ledger
+  the disjoint ownership the CAS buys), the exact debt ledger
   (the word IS the marked minus the forgiven), and the
   forgiveness pairing (the split tier's named unpaired residue
   pricing the pairing a single segment cannot see — Tier 0 pins

@@ -79,7 +79,7 @@ The laws (`engine_order_ok`, the structural half):
 - **PE2 (the window chain)**: `owned_ns <= stamp − pool_stamp0`
   — the owned windows are disjoint by the ownership CAS (each
   window ends where the next begins; the preservation proof is
-  the induction that carries the disjointness through every
+  the induction that carries the disjoint ownership through every
   interleaving).
 - **PE4 (the exact debt ledger)**: `debt_word + forgiven ==
   marked` — CAS-guarded on both sides.

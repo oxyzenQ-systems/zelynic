@@ -3343,7 +3343,6 @@ def stage_server_selfcost():
     return ok
 
 
-
 # ── night-frontier-Z25: the engine theorem's live witness ──────────────────
 
 _PY_UDP_SINK = r"""import socket, sys, time
