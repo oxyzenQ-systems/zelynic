@@ -118,10 +118,10 @@ use crate::interleave_segments::{
     belt_stamp_gated_seg, belt_stamp_quiet_seg, belt_zero_seg, consume_seg, debt_charge_seg,
     debt_pay_forgive_seg, debt_pay_tokens_seg, draw_leaf_credit_seg, draw_pool_take_seg,
     draw_rollback_seg, draw_stamp_seg, init_seg, mutate_seg, refill_cap_clamp, refill_credit,
-    refill_frac_write, refill_seed_clamp, refill_window_take, run_refill_direct,
+    refill_frac_write, refill_seed_clamp, refill_window_take,
 };
-use crate::kani_interleave::{SYSTEM_MAX_RATE, any_policy, any_world};
-use crate::math_core::{Bucket, MAX_ENFORCABLE_BURST, NS_PER_SEC, tokens_read};
+use crate::kani_interleave::{any_policy, any_world};
+use crate::math_core::NS_PER_SEC;
 
 /// The genesis contracts the composition's Tier C states (the
 /// apply path's own reachable class, the Z12 domain precedent):
@@ -129,97 +129,6 @@ use crate::math_core::{Bucket, MAX_ENFORCABLE_BURST, NS_PER_SEC, tokens_read};
 /// clamp's ceiling — a freshly attached bucket starts at most
 /// full), and the debt word never opens above its cap (the charge
 /// guard's own ceiling; the apply path writes zero).
-/// The driver tier's own pre-state constructor: the engine-
-/// relevant words symbolic (the pool bucket, the debt word, the
-/// ledger and account shadows), the plumbing the driver never
-/// touches carried at its coherent trivial values (a live born
-/// leaf at zero, no generations, no sock row) — the driver's
-/// induction quantifies over the words its own program order can
-/// reach, never the full World's thirty free symbols (the census
-/// economics: the full-world driver shape ground past the
-/// ceiling at 77k variables).
-fn any_engine_state() -> World {
-    let tokens: u64 = kani::any();
-    let last: u64 = kani::any();
-    let frac: u64 = kani::any();
-    let debt: u64 = kani::any();
-    let pool0: u128 = kani::any();
-    let entered: u128 = kani::any();
-    let spent: u128 = kani::any();
-    let paid: u128 = kani::any();
-    let burned: u128 = kani::any();
-    let t: u64 = kani::any();
-    let stamp0: u64 = kani::any();
-    let frac0: u64 = kani::any();
-    let owned: u128 = kani::any();
-    let products: u128 = kani::any();
-    let windows: u128 = kani::any();
-    let marked: u128 = kani::any();
-    let forgiven: u128 = kani::any();
-    kani::assume(entered < (1u128 << 90));
-    kani::assume(spent < (1u128 << 90));
-    kani::assume(paid < (1u128 << 90));
-    kani::assume(burned < (1u128 << 90));
-    kani::assume(owned < (1u128 << 90));
-    kani::assume(products < (1u128 << 90));
-    kani::assume(windows < (1u128 << 90));
-    kani::assume(marked < (1u128 << 90));
-    kani::assume(forgiven < (1u128 << 90));
-    let mut w = World {
-        pool: Bucket {
-            tokens,
-            last_refill_ns: last,
-            frac_rem: frac,
-        },
-        leaf: Bucket {
-            tokens: 0,
-            last_refill_ns: 0,
-            frac_rem: 0,
-        },
-        debt: Bucket {
-            tokens: debt,
-            last_refill_ns: 0,
-            frac_rem: 0,
-        },
-        sock_rate: 0,
-        sock_gen: 0,
-        g_live: 0,
-        born: true,
-        dead: 0,
-        live: 0,
-        stamp0: 0,
-        frac0: 0,
-        debt0: debt,
-        pool0,
-        leaf0: 0,
-        entered,
-        burned,
-        spent,
-        paid,
-        inflight: 0,
-        t,
-        pool_stamp0: stamp0,
-        pool_frac0: frac0,
-        owned_ns: owned,
-        products,
-        windows,
-        marked,
-        forgiven,
-        unpaired: 0,
-    };
-    // The P-state's own coherence: the conservation ledger over
-    // the words the driver reaches (the leaf and the draw lanes
-    // ride their zero genesis, the stock terms the equation
-    // carries assumed exact).
-    let stock = u128::from(w.pool.tokens);
-    let total = stock
-        .checked_add(w.spent)
-        .and_then(|v| v.checked_add(w.paid))
-        .and_then(|v| v.checked_add(w.burned));
-    kani::assume(total == Some(w.pool0 + w.entered));
-    w
-}
-
 fn genesis_contracts(w: &World, burst: u64) -> bool {
     w.pool0 + w.leaf0 <= u128::from(burst) && w.debt0 <= ECN_DEBT_CAP
 }
@@ -242,9 +151,10 @@ fn debt_pay_never_forgives_more_than_it_pays_for_all_inputs() {
     let mut k_debt = debt0;
     let k_ptr_t = &mut k_tokens as *mut u64;
     let k_ptr_d = &mut k_debt as *mut u64;
-    // SAFETY: the harness's own live, 8-aligned u64 locals — the
-    // same shape the standing debt fidelity lemma rides.
-    unsafe { crate::ecn_core::debt_pay(k_ptr_t, k_ptr_d) };
+    // The harness's own live, 8-aligned u64 locals — the same
+    // shape the standing debt fidelity lemma rides (debt_pay is a
+    // safe fn over raw pointers).
+    crate::ecn_core::debt_pay(k_ptr_t, k_ptr_d);
     let paid = stock - k_tokens;
     let forgiven = debt0 - k_debt;
     assert!(paid >= forgiven, "a debt_pay forgave more than it deducted");
@@ -259,12 +169,12 @@ fn debt_pay_never_forgives_more_than_it_pays_for_all_inputs() {
 /// hostile world (the Z17 band) with the account's induction
 /// hypothesis stated over it — never hidden inside a constructor.
 fn any_account_world() -> World {
-    let mut w = any_world();
+    let w = any_world();
     // The full invariant the induction carries: the Z17 laws
     // (P1-P8, the conservation and taint floor the segments' own
     // arithmetic rides — the consume's taint split subtracts only
     // under P3) plus the engine order (the aggregate bound's
-    /// structural half).
+    // structural half).
     kani::assume(w.laws_ok());
     kani::assume(w.engine_order_ok());
     w
@@ -350,7 +260,6 @@ fn every_refill_segment_preserves_the_engine_order_for_all_states() {
 /// pairing Tier 0 pins at the kernel's own program order.
 #[kani::proof]
 fn every_verdict_segment_preserves_the_engine_order_for_all_states() {
-    let pol = any_policy();
     let mut w = any_account_world();
     let target = match kani::any() {
         false => Target::Pool,
@@ -394,7 +303,6 @@ fn every_verdict_segment_preserves_the_engine_order_for_all_states() {
 /// segment carry the account, not only the ones that move it.
 #[kani::proof]
 fn every_plumbing_segment_preserves_the_engine_order_for_all_states() {
-    let pol = any_policy();
     let mut w = any_account_world();
     let quantum: u64 = kani::any();
     let learned: u16 = kani::any();

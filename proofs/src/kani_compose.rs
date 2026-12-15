@@ -10,7 +10,6 @@
 //! files, one ledger — the engine gate counts both).
 
 use crate::ecn_core::ECN_DEBT_CAP;
-use crate::kani_interleave::any_world;
 use crate::math_core::NS_PER_SEC;
 
 /// THE CONSERVATIVE BOUND, composed in the Z12 lemma-decomposed
