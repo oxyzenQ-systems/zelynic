@@ -78,11 +78,19 @@ pub fn refill_seed_clamp(w: &mut World, burst: u64, seeded_obs: u64) {
 /// ledger is untouched; the credit the window arms lands in its
 /// own segment, so a mid-verb observation still sees a consistent
 /// ledger (P1 holds at every point of every schedule).
+/// night-frontier-Z25: the segment also advances the world clock
+/// (the ktime premise — a time-carrying segment is driven with
+/// `now >= t`, the clock's own promise) and carries the window
+/// chain's stamp move; the owned mass lands with the CREDIT the
+/// window arms (the pairing the credit segment's domain states).
 pub fn refill_window_take(
     w: &mut World,
     now: u64,
     last_obs: u64,
 ) -> crate::interleave_model::WindowOutcome {
+    if now > w.t {
+        w.t = now;
+    }
     if now > last_obs {
         if draw_stamp_take(&mut w.pool, last_obs, now) {
             // The elapsed, computed the kernel's own expression
@@ -118,6 +126,14 @@ pub fn refill_window_take(
 /// earlier read of the fraction (the documented stale-fraction
 /// window, sub-byte, safe direction — exposed as a parameter so
 /// the theorem tier sees it instead of hiding it inside a call).
+/// night-frontier-Z25: the credit lands the window's mass in the
+/// engine account — `owned_ns` grows by the elapsed the window
+/// armed and `windows` counts the credit (the per-window carry
+/// byte the conservative mass law prices). The engine tier's
+/// domain states the pairing the split tier cannot see: the
+/// elapsed a credit runs with is a window the stamp already
+/// claimed (the Z17 draw-pairing precedent — program order,
+/// stated, never hidden).
 pub fn refill_credit(
     w: &mut World,
     pol: &Policy,
@@ -127,6 +143,27 @@ pub fn refill_credit(
     let (whole, new_frac) = refill_credits(pol.rate_bps, pol.burst_bytes, elapsed, frac_obs);
     let before = tokens_fetch_add(&mut w.pool, whole);
     w.entered += u128::from(whole);
+    w.owned_ns += u128::from(elapsed);
+    w.windows += 1;
+    // The window's product, the kernel's own split-multiply shape
+    // (night-frontier-Z25): rate = hi << 32 | lo, so the product
+    // over the one-second-capped elapsed is p1 x 2^32 + p2 — each
+    // multiply bounded by the cap (elapsed < 2^30, each half <
+    // 2^32), the widened sum exact in u128 even in the branch the
+    // u64 reassembly cannot form. The mass law's anchor, booked
+    // beside the credit it prices (one transition).
+    let capped = if elapsed > crate::math_core::NS_PER_SEC {
+        crate::math_core::NS_PER_SEC
+    } else {
+        elapsed
+    };
+    if capped > 0 && pol.rate_bps > 0 {
+        let hi = pol.rate_bps >> 32;
+        let lo = pol.rate_bps & 0xFFFF_FFFF;
+        let p1 = capped * hi;
+        let p2 = capped * lo;
+        w.products += (u128::from(p1) << 32) + u128::from(p2);
+    }
     crate::interleave_model::CreditOutcome {
         cap_branch: before.saturating_add(whole) > pol.burst_bytes,
         new_frac,
@@ -188,7 +225,12 @@ pub fn consume_seg(w: &mut World, target: Target, want: u32, observed_obs: u64) 
 /// arithmetic; the ledger is untouched. An absent leaf slot is
 /// the kernel's fail-open miss (get_leaf_ptr returned nothing —
 /// the draw never runs): the verb completes as a no-op.
+/// night-frontier-Z25: the draw's `now` advances the world clock
+/// too (the ktime premise — every time-carrying verb).
 pub fn draw_stamp_seg(w: &mut World, now: u64, stamp_obs: u64) -> bool {
+    if now > w.t {
+        w.t = now;
+    }
     if !w.born {
         return false;
     }
@@ -243,7 +285,12 @@ pub fn draw_leaf_credit_seg(w: &mut World, d: u64) {
 /// epoch's start — the retry-every-packet admission the kernel
 /// rolls to). Pure stamp arithmetic, born-gated with the verb's
 /// own miss posture.
+/// night-frontier-Z25: the rollback's `now` advances the world
+/// clock (the ktime premise).
 pub fn draw_rollback_seg(w: &mut World, now: u64, epoch_start: u64) {
+    if now > w.t {
+        w.t = now;
+    }
     if !w.born {
         return;
     }
@@ -256,10 +303,17 @@ pub fn draw_rollback_seg(w: &mut World, now: u64, epoch_start: u64) {
 /// debt word (the note_share discipline's two-attempt shape, one
 /// attempt per segment; the guard rides the same observation the
 /// CAS compares, so a lost race cannot slip past the cap).
+/// night-frontier-Z25: a landed charge books its bytes into the
+/// engine account's marked column (the delivered-CE bytes the
+/// budget must eventually buy back — PE4's CAS-guarded twin).
 pub fn debt_charge_seg(w: &mut World, pkt_len: u32, observed_obs: u64) -> bool {
     let want = u64::from(pkt_len);
-    observed_obs.saturating_add(want) <= ECN_DEBT_CAP
-        && tokens_cas(&mut w.debt, observed_obs, observed_obs + want)
+    let landed = observed_obs.saturating_add(want) <= ECN_DEBT_CAP
+        && tokens_cas(&mut w.debt, observed_obs, observed_obs + want);
+    if landed {
+        w.marked += u128::from(want);
+    }
+    landed
 }
 
 /// Segment P1: the pay's token deduction — `pay` is computed by
@@ -302,9 +356,19 @@ pub fn debt_pay_tokens_seg(
 /// SEPARATE segments on purpose: the gap between them is the
 /// documented over-pay window (safe direction, one pay wide) the
 /// theorem tier now sees instead of assumes.
+/// night-frontier-Z25: a landed forgiveness books its bytes into
+/// the engine account's forgiven column, and the armed pay rides
+/// the unpaired residue — the pairing a single segment cannot see
+/// (the driver tier's Tier B theorem pins the kernel's own
+/// debt_pay at forgive <= its own armed pay for every call, so
+/// the residue is the SPLIT tier's over-approximation, named —
+/// never a silent assumption).
 pub fn debt_pay_forgive_seg(w: &mut World, pay: u64, fresh_obs: u64) {
     let forgive = fresh_obs.min(pay);
-    let _ = tokens_cas(&mut w.debt, fresh_obs, fresh_obs - forgive);
+    if tokens_cas(&mut w.debt, fresh_obs, fresh_obs - forgive) {
+        w.forgiven += u128::from(forgive);
+        w.unpaired += u128::from(pay);
+    }
 }
 
 // ── The belt verb's segments (drr_flow.rs's leaf belt) ─────────────

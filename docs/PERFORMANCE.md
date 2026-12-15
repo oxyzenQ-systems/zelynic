@@ -557,6 +557,21 @@ under every adversarial shape the battery throws at it:
   lane_consumed + tokens_deducted <= refill_credits
   =>  delivered <= rate*t + burst + 64 KiB
 
+THE ENGINE THEOREM (night-frontier-Z25, D25): the chain above is
+no longer prose — it is a machine-checked composed theorem. The
+conservation ledger and the window chain are proven for every
+interleaved schedule (the engine order account's single-step
+preservation, the Z17 induction one tier up), the debt pairing
+is proven over the kernel's own debt_pay bytes for every call,
+and the assembly is proven in exact integer arithmetic
+(burst + products/NS + 64 KiB, the Z12-decomposed linear form)
+— with the mass identity and the fresh-read bank carried by the
+sampled tier's 4096-case families (the kani census priced the
+division-inversion wall and retired those shapes with records)
+and the live ECT battery row witnessing the composed bound on
+real traffic against the CE-ignoring adversary. The full record:
+[docs/research/NIGHT_Z25_ENGINE_THEOREM.md](research/NIGHT_Z25_ENGINE_THEOREM.md).
+
 The CALL-SITE LAW is the design's load-bearing wall: the pay runs
 ONLY on the lane's allow path, from the leftover after a delivery.
 A pay that ran on every packet (drop path included) would drain

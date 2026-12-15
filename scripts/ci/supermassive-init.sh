@@ -650,6 +650,31 @@ verifier | all)
 	else
 		note "sampler ledger - lockstep with the tree (night-frontier-Z23)" FAIL
 	fi
+	# night-frontier-Z25: the engine theorem's ledger gate - the
+	# committed scripts/supermassive/verifier-engine-ledger.json
+	# (the eight-harness aggregate-bound record: the Tier 0 debt
+	# pairing over the kernel's own debt_pay bytes, the Tier A
+	# engine-order preservation over every segment family, the
+	# Tier C composition lemmas in the Z12-decomposed linear form,
+	# with the census's retired shapes and the sampled tier's four
+	# carried families named) is asserted against the tree in
+	# lockstep: every ledger row names a harness that exists in
+	# proofs/src/kani_engine.rs, every harness in the file carries
+	# a ledger row (a new witness is a review event, never a
+	# silent pass), every harness rides the proofs workflow (a
+	# theorem not run is a theorem not held), and the sampled
+	# carrier's four families exist by name in
+	# proofs/src/engine_laws.rs (the census's carried laws never
+	# silently deleted). Rootless by nature (a JSON/tree
+	# cross-walk, no kernel, no solver), it rides the verifier
+	# battery beside the Z20/Z23 gates so the three theorem
+	# statements and the walk verdict share one lane.
+	if python3 scripts/supermassive/verifier-engine-gate.py \
+		--assert; then
+		note "engine ledger - lockstep with the tree (night-frontier-Z25)" PASS
+	else
+		note "engine ledger - lockstep with the tree (night-frontier-Z25)" FAIL
+	fi
 	# night-frontier-Z21: the proof-carrying release's live probe -
 	# the REAL binary this lane installed has its `zelynic sig` D4
 	# row re-verify the proof pack (the five census/budget/theorem

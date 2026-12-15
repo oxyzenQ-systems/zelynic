@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "theorem": "night-frontier-Z25 (D25) — the engine theorem: the aggregate bound, machine-checked as the composed form of the conservation ledger (Z17), the refill mass, the debt pairing, and the genesis contracts",
+ "family": "the aggregate bound's own tier over the two-CPU segment model's World and the kernel's own includeable law bytes (math.rs, ecn.rs): the per-call debt pairing (Tier 0, the KERNEL bytes), the interleaved engine order account's single-step preservation (Tier A, every segment family), and the composition lemmas in the Z12-decomposed linear form (Tier C, three conservative columns plus the tight row)",
+ "statement": "for every credit, one debt_pay call never forgives more than it deducts (the call-site law's arithmetic half, the kernel bytes); for every account state and every segment of the five verbs, the engine order account holds (the clock band, the window chain — every owned nanosecond inside the stamp chain — the exact debt ledger, the forgiveness pairing), so by the Z17 induction every interleaving of every length preserves it; and for every banded account state satisfying the conservation ledger's spent-and-paid half, the debt column's exactness, the pairing, the cap contract, and the byte-form mass premise, the delivered volume (the spends plus the marked bytes) never exceeds burst + products/NS + windows + unpaired + 65,536 (the conservative row, every interleaved schedule) and burst + products/NS + 65,536 + 1 (the tight row — the documented headline bound's byte form, the +1 the genesis remainder's ceiling, zero at the apply path's zero-bucket genesis)",
+ "theorem_file": "proofs/src/kani_engine.rs (the kani tier) + proofs/src/engine_laws.rs (the sampled tier's carried laws)",
+ "harnesses": [
+  {
+   "harness": "debt_pay_never_forgives_more_than_it_pays_for_all_inputs",
+   "law": "for every stock and debt word, one debt_pay call (the kernel's own bytes) never forgives more debt than the tokens it deducts, and never mints on either side — the call-site pairing ecn.rs's doc declares load-bearing, program order, stated",
+   "role": "Tier 0 lemma (the per-call pairing over the kernel bytes)"
+  },
+  {
+   "harness": "every_refill_segment_preserves_the_engine_order_for_all_states",
+   "law": "for every (Z17-law + engine-order) state and every refill segment (the seed clamp, the window-ownership CAS, the credit, the cap clamp, the fraction write), the engine order holds — the ktime premise kills the absurd-excursion heal from every account state (the heal's backward move is a branch the solver itself proves dead), and the credit's window pairing is the stated program-order domain (the Z17 draw-pairing precedent)",
+   "role": "Tier A preservation (the refill family)"
+  },
+  {
+   "harness": "every_verdict_segment_preserves_the_engine_order_for_all_states",
+   "law": "for every account state and every verdict-path segment (the consume, the debt charge, the pay's token deduction, the pay's forgiveness), the engine order holds — the charge books its bytes into the marked column only on the CAS that landed them, and the forgiveness's armed pay rides the named unpaired residue (the split tier's over-approximation of the pairing Tier 0 pins at the kernel's program order)",
+   "role": "Tier A preservation (the verdict family)"
+  },
+  {
+   "harness": "every_plumbing_segment_preserves_the_engine_order_for_all_states",
+   "law": "for every account state and every plumbing segment (the draw's four, the belt's zeroing and both stamp forms, the generation mutation, the NOEXIST init), the engine order holds — the induction's completeness demands every segment carry the account, not only the ones that move it",
+   "role": "Tier A preservation (the plumbing family)"
+  },
+  {
+   "harness": "the_debt_column_never_exceeds_its_paid_and_capped_form_for_all_states",
+   "law": "for every banded state, the exact debt ledger (marked == debt + forgiven), the forgiveness pairing (forgiven <= paid + unpaired), and the cap contract give marked <= cap + paid + unpaired",
+   "role": "Tier C composition lemma one (the debt column)"
+  },
+  {
+   "harness": "the_stock_column_never_exceeds_its_mass_and_burst_form_for_all_states",
+   "law": "for every banded state, the conservation ledger's spent-and-paid half, the genesis stock contract (one burst), and the byte-form mass premise (entered <= q + windows) give spent + paid <= burst + q + windows",
+   "role": "Tier C composition lemma two (the stock column)"
+  },
+  {
+   "harness": "the_conservative_columns_compose_the_engine_bound_for_all_states",
+   "law": "for every banded state, the debt column's ceiling and the stock column's ceiling compose into the conservative bound — the paid term cancels, and the delivered volume never exceeds burst + products/NS + windows + unpaired + 65,536 (the Z12 lemma-decomposed form; the monolithic eleven-variable shape ground past the ceiling, the census record in the harness file's header)",
+   "role": "Tier C composition (the assembly, the conservative row)"
+  },
+  {
+   "harness": "the_tight_account_composes_the_engine_bound_for_all_states",
+   "law": "for every banded state with the tight mass premise (the bank's byte form: entered <= q + 1) and the call-site pairing (forgiven <= paid), the delivered volume never exceeds burst + products/NS + 65,536 + 1 — the documented headline bound's byte form, the +1 the genesis remainder's ceiling (zero at the apply path's zero-bucket genesis)",
+   "role": "Tier C composition (the tight row — the documented bound)"
+  }
+ ],
+ "calibration": {
+  "negative_control_1": {
+   "claim_flipped": "a debt_pay call forgives MORE than it deducts (the pairing inverted)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-16, kani 0.68.0 / CBMC 6.11.0)",
+   "meaning": "the pairing harness binds to states where the kernel bytes can over-forgive under the flipped claim — the real theorem is falsifiable, never vacuous"
+  },
+  "negative_control_2": {
+   "claim_flipped": "the tight bound with the 64 KiB cap term DROPPED (delivered <= burst + q)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-16)",
+   "meaning": "the cap term is load-bearing — a CE-reactive sender's marked deliveries are real bytes the bound must carry"
+  },
+  "negative_control_3": {
+   "claim_flipped": "the window chain INVERTED at the refill family (the segments BREAK the chain law)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-16)",
+   "meaning": "the preservation harness binds to states where the window chain genuinely holds after the segments — never a vacuous pass"
+  },
+  "note": "the calibration controls are run-by-run instruments, never committed harnesses: the flipped claims are refuted on the calibration run (local, kani 0.68.0 / CBMC 6.11.0, 2026-12-16) and recorded here; the committed tree carries only the green theorem harnesses (the sed flip/revert passes over the committed bytes)"
+ },
+ "census": {
+  "retired_from_kani": [
+   "the per-window mass identity (whole x NS + new_frac <= product + healthy): three shapes measured (the raw product form, the u64 identity form — which also carried an overflow in the harness's own arithmetic, caught by the probe — and the u128-widened identity form), every one grinding past the ceilings at 36k-40k variables; the division-inversion circuit class the Z12 census named",
+   "the credit segment's full-account preservation (the mass law inside the single-step tier): the minimal credit-only shape measured at 63k variables, undecided past 300 seconds — the bridge's division circuit beside the segment's own pipeline",
+   "the assembled per-packet driver (the capstone's assembled form): the full-world shape at 77k variables and the minimal engine-state still undecided past 280 seconds — the capstone's content lives composed (Tier A induction + Tier 0 + Tier C) and the driver's own fresh-read bank plus mass identity ride the sampled tier's driver family",
+   "the monolithic composition harnesses: the eleven-variable linear shapes ground past 200 seconds — the Z12 lemma decomposition (three conservative columns of seven or fewer free shadows each) decides in their place"
+  ],
+  "carried_by_the_sampled_tier": [
+   "engine_laws.rs: the mass identity over the kernel bytes (4096 shrinkable cases)",
+   "engine_laws.rs: the split-product equality (the account anchor's exactness)",
+   "engine_laws.rs: the nonnegative multiplication's monotonicity micro-law (the dt conversion's own arithmetic)",
+   "engine_laws.rs: the driver family — random packet sequences through the verdict path's own program order, the FULL account (order, mass, bank) asserted after every packet, the composed conservative and tight bounds at the end"
+  ],
+  "reopen_lever": "a solver generation that common-subexpresses the split-multiply against the division's own product (or a domain-sliced decomposition — the lo-only and hi-carrying rate halves), and a per-packet lemma decomposition for the assembled driver — the same doors the retired forward-clock refill fidelity and Z12 shapes hold"
+ },
+ "boundary": "the kani tier proves the structural laws for every state and every schedule (the order account's preservation by induction over the Z17 segment model, the debt pairing over the kernel bytes, the linear compositions over the banded shadows) CONDITIONAL on the byte-form mass premise, whose carrier is the sampled tier (4096 shrinkable cases per run over the kernel's own refill_credits bytes) — the census record prices the kani wall honestly. The battery's live ECT row (supermassive-test.py's server phase) witnesses the composed bound on real traffic with the ECN lane engaged. The statistical tier (what the bound implies at confidence over real traffic distributions) is open by named verdict, the FIELD_EVIDENCE.md discipline",
+ "open_lane": "the engine theorem's statistical half — a delivered-vs-bound confidence theorem over field traffic shapes — waits on the field-evidence corpus the estate's own discipline requires; the arithmetic and structural foundations land here (Z25)",
+ "upper_bound_homes": {
+  "live_publication": "the supermassive battery's Z25 live ECT row (bytes_allowed inside rate x span + burst + 64 KiB with the CE ledger engaged, on real policed traffic)",
+  "write_side_pins": "engine_laws.rs (the sampled carriers) + test/ebpf/limiter's standing rootless pins over the same law bytes"
+ }
+}

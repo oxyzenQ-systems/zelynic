@@ -140,7 +140,7 @@ env:
 
 jobs:
   property:
-    name: Proptest exhaustion (27 laws, 4096 cases each, stable, rootless)
+    name: Proptest exhaustion (31 laws, 4096 cases each, stable, rootless)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
@@ -318,6 +318,43 @@ jobs:
           - the_nested_window_stays_inside_the_outer_for_all_ordered_clocks
           - the_correction_mass_is_exact_for_contained_populations
           - the_corrected_pair_is_born_only_from_a_paired_population_for_all_states
+          # night-frontier-Z25 (the engine theorem, D25): the
+          # aggregate bound's own tier — the composed form of the
+          # conservation ledger (Z17's D17), the refill mass, the
+          # debt pairing, and the genesis contracts. Eight seats,
+          # three tiers: the per-call pairing lemma over the KERNEL's
+          # own debt_pay bytes (the call-site law's arithmetic half);
+          # the interleaved engine ORDER account's single-step
+          # preservation over every segment family (the clock band,
+          # the window chain, the debt ledger, the forgiveness
+          # pairing — the time tier the conservation ledger never
+          # carried, addition-only by construction); and the
+          # composition lemmas in the Z12-decomposed linear form
+          # (three conservative columns plus the tight row — the
+          # documented headline bound, machine-checked in its byte
+          # form with the products quotient pinned by its defining
+          # property, the Z24 multiply-and-compare discipline). The
+          # mass identity, the credit-segment's mass preservation,
+          # the assembled per-packet driver, and the monolithic
+          # composition shapes stand RETIRED BY CENSUS (the kani
+          # wall: the division-inversion and multiply-monotonicity
+          # circuit classes, measured at 36k-77k variables in every
+          # shape) — carried by the property lane's four Z25
+          # families (the mass identity over the kernel bytes, the
+          # split-product equality, the monotonicity micro-law, and
+          # the driver family asserting the FULL account and the
+          # composed bounds over random packet sequences). The
+          # ledger gate (verifier-engine-gate.py) asserts these
+          # rows stay in lockstep with the committed
+          # verifier-engine-ledger.json.
+          - debt_pay_never_forgives_more_than_it_pays_for_all_inputs
+          - every_refill_segment_preserves_the_engine_order_for_all_states
+          - every_verdict_segment_preserves_the_engine_order_for_all_states
+          - every_plumbing_segment_preserves_the_engine_order_for_all_states
+          - the_debt_column_never_exceeds_its_paid_and_capped_form_for_all_states
+          - the_stock_column_never_exceeds_its_mass_and_burst_form_for_all_states
+          - the_conservative_columns_compose_the_engine_bound_for_all_states
+          - the_tight_account_composes_the_engine_bound_for_all_states
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, NIGHT-hunt-20 SHA pin

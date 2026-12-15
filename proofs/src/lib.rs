@@ -87,6 +87,26 @@ mod kani_sock;
 #[path = "kani_selfweight.rs"]
 mod kani_selfweight;
 
+// night-frontier-Z25 (the engine theorem, D25): the aggregate
+// bound's own tier — the per-window lemmas (the kernel bytes'
+// credit mass and debt pairing), the interleaved engine account's
+// single-step preservation (the time tier over the SAME World the
+// Z17 theorems drive), the composition lemmas (conservation +
+// account + genesis contracts => the delivered bound, conservative
+// and tight), and the capstone verdict-path driver. The ledger
+// gate (verifier-engine-gate.py) holds the family's rows against
+// the proofs workflow.
+#[cfg(kani)]
+#[path = "kani_engine.rs"]
+mod kani_engine;
+
+// night-frontier-Z25's Tier C sibling (the 600-line cap's pure
+// move): the composition lemmas — kani_engine.rs's header carries
+// the family's record; one family, two files, one ledger.
+#[cfg(kani)]
+#[path = "kani_compose.rs"]
+mod kani_compose;
+
 // night-frontier-Z20 (the tightness theorem): the adversary/
 // lower-bound family — the belt's one-word lower bound (three
 // exhibits plus the two-word control) and the six-layer necessity
@@ -122,6 +142,19 @@ mod interleave_laws;
 #[cfg(test)]
 #[path = "interleave_sampler.rs"]
 mod interleave_sampler;
+
+// night-frontier-Z25 (the engine theorem's sampled tier): the
+// carried laws the kani census retired — the mass identity (the
+// per-window credit's exact bound against the true product), the
+// split-product equality (the account anchor's exactness), the
+// monotonicity micro-law (the dt conversion's own arithmetic),
+// and the driver family (random packet sequences through the
+// verdict path's own program order, the FULL account — order,
+// mass, and bank — asserted after every packet, the composed
+// bounds at the end).
+#[cfg(test)]
+#[path = "engine_laws.rs"]
+mod engine_laws;
 
 // ── The instruments (each cfg-gated; see the module docs).
 

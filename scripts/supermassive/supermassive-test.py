@@ -3343,6 +3343,180 @@ def stage_server_selfcost():
     return ok
 
 
+
+# ── night-frontier-Z25: the engine theorem's live witness ──────────────────
+
+_PY_UDP_SINK = r"""import socket, sys, time
+port, window = int(sys.argv[1]), float(sys.argv[2])
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.bind(("127.0.0.1", port))
+s.settimeout(0.2)
+deadline = time.perf_counter() + window
+got = 0
+while time.perf_counter() < deadline:
+    try:
+        data, _ = s.recvfrom(65536)
+        got += len(data)
+    except OSError:
+        pass
+print(got)
+"""
+
+_PY_ECT_BLASTER = r"""import socket, sys, time
+# The ECT(0) UDP blaster — the engine theorem's own adversarial
+# shape: an ECT-capable sender that NEVER reacts to a CE mark
+# (the CE-ignoring hammer class the debt law's budget law exists
+# to bound). One socket, IP_TOS = 0x02, line-rate sends.
+port, window = int(sys.argv[1]), float(sys.argv[2])
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.setsockopt(socket.IPPROTO_IP, socket.IP_TOS, 0x02)
+payload = b"z" * 1400
+deadline = time.perf_counter() + window
+sent = 0
+try:
+    while time.perf_counter() < deadline:
+        s.sendto(payload, ("127.0.0.1", port))
+        sent += 1
+except OSError:
+    pass
+print(sent)
+"""
+
+
+def stage_server_engine_bound():
+    """night-frontier-Z25 (the engine theorem's live witness): the
+    aggregate bound asserted LIVE on real traffic with the ECN
+    lane ENGAGED. The theorem (proofs/src/kani_engine.rs + the
+    sampled tier's engine_laws.rs) composes the conservation
+    ledger, the refill mass, the debt pairing, and the genesis
+    contracts into the delivered-volume bound:
+
+      bytes_allowed <= rate x span + burst + 64 KiB
+
+    — the 64 KiB term is the ECN debt cap itself (the one-time
+    convergence slack a CE-reactive sender spends and a
+    CE-ignoring one farms exactly once). This row drives the
+    adversarial shape the theorem exists for — an ECT(0) UDP
+    hammer blasting an over-budget cgroup, never reacting to a
+    mark — and asserts the kernel ledger's OWN allowed column
+    stayed inside the bound for the MEASURED span, with the CE
+    ledger naming the lane's engagement (ce_marked_bytes > 0 — a
+    bound row that never marked would be vacuous for the debt
+    composition, the exact gimmick this battery refuses).
+
+    The verdict never reads the sender's own count (the
+    NIGHT-dinner-13 law: the ledger-budget ceiling is exact per
+    run by construction — span x rate + burst + 65,536, the
+    engine's own arithmetic, measured not assumed)."""
+    out()
+    out("━━━ server depth: engine bound live proof (the ECT aggregate row) ━━━")
+    if not CG.dedicated:
+        record(
+            "server: engine bound held under an ECT blast (rate x span + burst + 64 KiB)",
+            "SKIP",
+            "session-cgroup fallback — the dedicated cgroup lane never ran",
+        )
+        record(
+            "server: the CE ledger names the lane's engagement",
+            "SKIP",
+            "session-cgroup fallback — the dedicated cgroup lane never ran",
+        )
+        return False
+    a_id = CG.ids["a"]
+    rate_bps = 500_000  # 500kb — the policy's own rate
+    rc, so, se = run_zel(["strict", str(a_id), "500kb", PROBE_FLAG], timeout=30)
+    if rc != 0:
+        record(
+            "server: engine bound held under an ECT blast (rate x span + burst + 64 KiB)",
+            "FAIL",
+            f"session apply (strict 500kb) failed: exit {rc}, {(se or so).strip()[:200]}",
+        )
+        record(
+            "server: the CE ledger names the lane's engagement",
+            "FAIL",
+            f"session apply (strict 500kb) failed: exit {rc}",
+        )
+        return False
+    # The baseline ledger read (the ladder's own shape): the span
+    # is EXACTLY the measured windows on both sides.
+    base = limit_entry(status_json(), a_id) or {}
+    base_allowed = base.get("bytes_allowed", 0)
+    base_marked = base.get("ce_marked_bytes", 0)
+    # The sink: an unpoliced receiver outside the cgroup, so every
+    # blaster send rides the cgroup's EGRESS hook on its way out.
+    tmp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    tmp.bind(("127.0.0.1", 0))
+    sink_port = tmp.getsockname()[1]
+    tmp.close()
+    sink = subprocess.Popen(
+        [sys.executable, "-c", _PY_UDP_SINK, str(sink_port), "4.0"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    t_apply = time.monotonic()
+    try:
+        # The blaster: ECT(0), line rate, 2.5 seconds, inside the
+        # cgroup (the hammer the debt law bounds).
+        blast = spawn_bg_in_cgroup_path(
+            CG.paths["a"], [sys.executable, "-c", _PY_ECT_BLASTER, str(sink_port), "2.5"]
+        )
+        if blast is None:
+            record(
+                "server: engine bound held under an ECT blast (rate x span + burst + 64 KiB)",
+                "FAIL",
+                "the ECT blaster never settled into the cgroup",
+            )
+            return False
+        try:
+            blast.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            blast.kill()
+            blast.wait()
+    finally:
+        try:
+            sink.wait(timeout=6)
+        except subprocess.TimeoutExpired:
+            sink.kill()
+            sink.wait()
+    # The ledger read: one snapshot, one instant (the boost-27 law).
+    entry = limit_entry(status_json(), a_id)
+    t_read = time.monotonic()
+    live = t_read - t_apply
+    allowed = max(0, (entry or {}).get("bytes_allowed", 0) - base_allowed)
+    marked = max(0, (entry or {}).get("ce_marked_bytes", 0) - base_marked)
+    burst_bytes = lib.default_burst(rate_bps)
+    ceiling = lib.ledger_budget(live, rate_bps) + 65_536
+    ok_bound = (
+        record(
+            "server: engine bound held under an ECT blast (rate x span + burst + 64 KiB)",
+            "PASS" if 0 <= allowed <= ceiling else "FAIL",
+            f"{allowed:,} B allowed over {live:.2f} s inside the {ceiling:,}-byte bound "
+            f"(rate x span + burst {burst_bytes:,} + the 64 KiB debt cap) — the CE-ignoring "
+            "hammer's aggregate, theorem-held on live traffic",
+            {
+                "allowed_bytes": allowed,
+                "ceiling_bytes": round(ceiling),
+                "span_s": round(live, 3),
+                "rate_bps": rate_bps,
+                "burst_bytes": burst_bytes,
+            },
+        )
+        == "PASS"
+    )
+    ok_engaged = (
+        record(
+            "server: the CE ledger names the lane's engagement",
+            "PASS" if marked > 0 else "FAIL",
+            f"{marked:,} B delivered CE-marked (the debt lane engaged — a bound row that "
+            "never marked would be vacuous for the debt composition)",
+            {"ce_marked_bytes": marked},
+        )
+        == "PASS"
+    )
+    run_zel(["unstrict", str(a_id)], timeout=30)
+    return ok_bound and ok_engaged
+
+
 def run_server_phase():
     """NIGHT-blade-4: the server depth phase — headless env, dense
     population, daemonized traffic, concurrent readers, orderly
@@ -3395,6 +3569,13 @@ def run_server_phase():
     # the pin skeleton alive for the reads. See the stage's doc for
     # why the volume law places it HERE and nowhere earlier.
     stage_server_selfcost()
+    # night-frontier-Z25: the engine theorem's live witness rides
+    # LAST of the traffic stages — the selfcost stage's 1tb apply
+    # keeps the session alive for this stage's own 500kb apply, and
+    # the ECT hammer's aggregate wants a clean row (the zombie
+    # sweep and the cap-crossing teardowns already left the maps
+    # empty, so this row starts fresh).
+    stage_server_engine_bound()
     failed = [r for r in RESULTS if r["test"].startswith("server:") and r["verdict"] == "FAIL"]
     if failed:
         out()

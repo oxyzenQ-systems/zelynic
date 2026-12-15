@@ -180,6 +180,51 @@ pub struct World {
     /// Genesis debt word (P2's anchor against hostile state — a
     /// hostile stored word persists unread, never worsens).
     pub debt0: u64,
+    // ── the engine account (night-frontier-Z25: the aggregate bound's
+    // own shadows — the time tier the conservation ledger never had) ──
+    /// The monotone world clock: every segment that receives a
+    /// kernel `now` advances it (the ktime premise — a harness or
+    /// sampler that drives a time-carrying segment states
+    /// `now >= t` as its domain, the clock's own promise).
+    pub t: u64,
+    /// The pool stamp's genesis anchor (the window chain's origin —
+    /// every owned nanosecond is claimed inside
+    /// [pool_stamp0, the current stamp]).
+    pub pool_stamp0: u64,
+    /// The pool fraction's genesis anchor (the tight bank's
+    /// zero-credit baseline).
+    pub pool_frac0: u64,
+    /// Sum of the elapsed of every CREDITED refill window (the
+    /// windows the stamp CAS claimed and the credit segment armed —
+    /// u128: the window account is exact over unbounded schedules).
+    pub owned_ns: u128,
+    /// Sum of the credited windows' rate-times-elapsed products,
+    /// each computed the kernel's own split-multiply shape and
+    /// widened to u128 (the exact product even in the branch the
+    /// u64 reassembly cannot form — p1 x 2^32 + p2 over the
+    /// one-second-capped elapsed). The mass law's anchor: the
+    /// kani tier carries it as a shadow (addition-only laws), the
+    /// identity that ties it to the credited whole rides the
+    /// sampled tier (the census record, this file's header).
+    pub products: u128,
+    /// The credited-window count (the stale-carry residue's own
+    /// bound: each window's fraction carry can over-credit at most
+    /// one byte under a stale fraction read — the conservative
+    /// tier's named term, zero under the fresh-read discipline the
+    /// driver tier carries).
+    pub windows: u128,
+    /// Sum of every landed ECN debt charge's bytes (the marked
+    /// deliveries — CAS-guarded by the debt word's own compare).
+    pub marked: u128,
+    /// Sum of every landed debt forgiveness's bytes (the pays that
+    /// retired marked bytes back into real budget).
+    pub forgiven: u128,
+    /// The split-forgive residue: the conservative tier's named
+    /// term for the pairing a single segment cannot see (the
+    /// forgiveness's armed pay rides here until the driver tier
+    /// pins the program order — the kernel's own debt_pay keeps it
+    /// at zero for every call, the Tier B theorem).
+    pub unpaired: u128,
 }
 
 impl World {
@@ -285,7 +330,110 @@ impl World {
             stamp0,
             frac0: pool.frac_rem,
             debt0: debt,
+            // The engine account's genesis (night-frontier-Z25): the
+            // clock starts at the pool stamp's own instant, the
+            // window chain anchors at the stamp it observes, the
+            // fraction bank anchors at the word it carries, and the
+            // debt ledger's marked column opens at the word the map
+            // handed (a hostile genesis debt rides as pre-existing
+            // marked bytes — the cap's own domain names it).
+            t: pool.last_refill_ns,
+            pool_stamp0: pool.last_refill_ns,
+            pool_frac0: pool.frac_rem,
+            owned_ns: 0,
+            products: 0,
+            windows: 0,
+            marked: u128::from(debt),
+            forgiven: 0,
+            unpaired: 0,
         }
+    }
+
+    // ── The engine account's laws (night-frontier-Z25, D25: the
+    // aggregate bound's own invariant — the time tier the P1
+    // conservation ledger never carried. Every law is stated over
+    // the SAME World the Z17 theorems drive, so the account rides
+    // every schedule the conservation ledger already covers).
+
+    /// PE1 (the clock band): the pool stamp lives inside
+    /// [its genesis anchor, the world clock] — the stamp only
+    /// moves through window CASes and (from P-states, never —
+    /// the preservation itself proves the branch dead) the
+    /// absurd-excursion heal.
+    pub fn engine_clock_ok(&self) -> bool {
+        self.pool_stamp0 <= self.pool.last_refill_ns && self.pool.last_refill_ns <= self.t
+    }
+
+    /// PE2 (the window chain): every credited window's elapsed lies
+    /// inside [pool_stamp0, the current stamp] — the windows are
+    /// disjoint by the stamp CAS (each window ends where the next
+    /// begins), each window's elapsed capped at one second.
+    pub fn engine_window_ok(&self) -> bool {
+        u128::from(self.pool.last_refill_ns.saturating_sub(self.pool_stamp0)) >= self.owned_ns
+    }
+
+    /// PE3 (the credit mass, the conservative tier): each credited
+    /// window's whole credit is at most its product (the shadow the
+    /// segment books with the kernel's own split-multiply shape)
+    /// plus one carry byte — the stale-fraction window the math.rs
+    /// module docs name, sub-byte per window, priced as one byte
+    /// per credited window by the conservative account.
+    pub fn engine_mass_ok(&self) -> bool {
+        self.entered * u128::from(NS_PER_SEC)
+            <= self.products + self.windows * u128::from(NS_PER_SEC)
+    }
+
+    /// PE4 (the debt ledger): the debt word is exactly the marked
+    /// bytes the charges landed minus the forgivenesses that
+    /// retired them — CAS-guarded on both sides, exact for every
+    /// schedule.
+    pub fn engine_debt_ok(&self) -> bool {
+        u128::from(self.debt.tokens) + self.forgiven == self.marked
+    }
+
+    /// PE5 (the forgiveness pairing, the conservative tier): every
+    /// retired marked byte was paid for by real token deductions
+    /// plus the split tier's named unpaired residue (the driver
+    /// tier pins the residue at zero — the kernel's own debt_pay
+    /// forgives at most its own armed pay, in program order).
+    pub fn engine_forgive_ok(&self) -> bool {
+        self.forgiven <= self.paid + self.unpaired
+    }
+
+    /// The engine ORDER laws — the account's structural half:
+    /// the clock band, the window chain, the debt ledger, and the
+    /// forgiveness pairing (addition-only, every one). This is the
+    /// half the kani tier preserves for every segment of every
+    /// interleaved schedule; the mass law (PE3) and the bank (PE6)
+    /// ride the sampled tier — the census record in
+    /// kani_engine.rs's header prices the wall (the
+    /// division-inversion circuit class, three shapes and the
+    /// credit-preservation shape all measured past the ceilings).
+    pub fn engine_order_ok(&self) -> bool {
+        self.engine_clock_ok()
+            && self.engine_window_ok()
+            && self.engine_debt_ok()
+            && self.engine_forgive_ok()
+    }
+
+    /// The conservative engine account — the FULL invariant the
+    /// sampled tier asserts after every micro-step of every
+    /// schedule (the order laws plus the mass law), the induction
+    /// that carries every interleaving of every length.
+    pub fn engine_account_ok(&self) -> bool {
+        self.engine_order_ok() && self.engine_mass_ok()
+    }
+
+    /// PE6 (the tight bank, the driver tier's discipline): the
+    /// credited mass plus the fraction word the pool carries never
+    /// exceeds the products plus the genesis fraction — exact under
+    /// fresh reads (the sequential discipline the kernel's own
+    /// program order runs; a stale fraction read is the documented
+    /// sub-byte window the conservative account prices instead).
+    pub fn tight_bank_ok(&self) -> bool {
+        let healthy = |v: u64| if v < NS_PER_SEC { v } else { 0 };
+        self.entered * u128::from(NS_PER_SEC) + u128::from(healthy(self.pool.frac_rem))
+            <= self.products + u128::from(healthy(self.pool_frac0))
     }
 
     /// P1: the exact conservation ledger. Every token is in the

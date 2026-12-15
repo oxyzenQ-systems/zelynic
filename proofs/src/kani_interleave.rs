@@ -79,14 +79,14 @@ use crate::math_core::{
 /// MAX_RATE, restated beside its source the kani_cores.rs way):
 /// the enforcement theorems quantify over the REACHABLE policy
 /// domain — no CLI path can write a rate above it.
-const SYSTEM_MAX_RATE: u64 = 1_000_000_000_000;
+pub(crate) const SYSTEM_MAX_RATE: u64 = 1_000_000_000_000;
 
 /// The MMSPA generation family's width (the memo word's u32 half —
 /// the memo theorem's own domain): the live generation is a u32
 /// value the mutations bump forward only.
 const GENERATION_MAX: u64 = u32::MAX as u64;
 
-fn any_policy() -> Policy {
+pub(crate) fn any_policy() -> Policy {
     let rate: u64 = kani::any();
     let burst: u64 = kani::any();
     kani::assume(rate <= SYSTEM_MAX_RATE);
@@ -137,6 +137,12 @@ pub(crate) fn any_world() -> World {
     let spent: u128 = kani::any();
     let paid: u128 = kani::any();
     let inflight: u128 = kani::any();
+    let owned_ns: u128 = kani::any();
+    let products: u128 = kani::any();
+    let windows: u128 = kani::any();
+    let marked: u128 = kani::any();
+    let forgiven: u128 = kani::any();
+    let unpaired: u128 = kani::any();
     let dead: u64 = kani::any();
     let live: u64 = kani::any();
     kani::assume(pool0 < (1u128 << 124));
@@ -146,6 +152,19 @@ pub(crate) fn any_world() -> World {
     kani::assume(spent < (1u128 << 124));
     kani::assume(paid < (1u128 << 124));
     kani::assume(inflight < (1u128 << 124));
+    // The engine account's OWN band (night-frontier-Z25): the
+    // byte-mass and window shadows sit under 2^90, so every
+    // NS-scaled law (x NS_PER_SEC < 2^30) stays representable in
+    // u128 with room — the band covers one terabit per second for
+    // ten billion years, orders above every value a real schedule
+    // can reach, the same philosophy the ledger band carries at
+    // the scale the scaled laws need.
+    kani::assume(owned_ns < (1u128 << 90));
+    kani::assume(products < (1u128 << 90));
+    kani::assume(windows < (1u128 << 90));
+    kani::assume(marked < (1u128 << 90));
+    kani::assume(forgiven < (1u128 << 90));
+    kani::assume(unpaired < (1u128 << 90));
     kani::assume(dead < u64::MAX / 4);
     kani::assume(live < u64::MAX / 4);
     World {
@@ -170,6 +189,19 @@ pub(crate) fn any_world() -> World {
         stamp0: kani::any(),
         frac0: kani::any(),
         debt0: kani::any(),
+        // The engine account (night-frontier-Z25): every shadow
+        // symbolic inside the same u128 band the ledger shadows
+        // ride — the engine harnesses add kani::assume(P) over this
+        // world (the induction hypothesis, stated, never hidden).
+        t: kani::any(),
+        pool_stamp0: kani::any(),
+        pool_frac0: kani::any(),
+        owned_ns,
+        products,
+        windows,
+        marked,
+        forgiven,
+        unpaired,
     }
 }
 

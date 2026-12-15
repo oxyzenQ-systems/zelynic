@@ -2614,6 +2614,134 @@ the battery refuses the flattered figure on every push. The
 full record lives in
 [docs/research/NIGHT_Z24_SELF_WEIGHT_CORRECTION_LAWS.md](research/NIGHT_Z24_SELF_WEIGHT_CORRECTION_LAWS.md).
 
+## night-frontier-Z25 — the engine theorem (D25): the aggregate bound, machine-checked
+
+The estate's own headline — the cosmic dragon engine definition's
+"the aggregate stays exactly `rate × t + burst + 64 KiB` under
+every adversarial shape" — was, before this rung, a CHAIN of
+per-piece theorems: D17 interleaved the budget core (the
+conservation ledger P1, the debt cap P2 — every schedule, no
+time), Z12 proved the refill and enforce totality (every hostile
+state, no schedule), and the COMPOSITION — conservation + window
+ownership + credit mass + debt pairing + cap ⇒ the delivered
+bound — lived in prose (ecn.rs's invariant chain, the budget law
+in PERFORMANCE.md). This rung turns the composition itself into
+verifier verdicts: not a new law, the WHOLE law, the capstone the
+estate's proof layer was built to carry.
+
+**The shape, three tiers plus the census (every boundary stated):**
+
+- **Tier 0 — the per-call pairing (the kernel's own bytes).**
+  `debt_pay_never_forgives_more_than_it_pays_for_all_inputs`:
+  for EVERY stock and debt word, one debt_pay call never forgives
+  more debt than the tokens it deducts and never mints on either
+  side — the call-site law's arithmetic half (the load-bearing
+  wall ecn.rs's own doc names), proven over the includeable
+  kernel function itself.
+- **Tier A — the engine order account (the interleaved tier).**
+  Five new proof-side shadows on the SAME World the Z17 theorems
+  drive (`interleave_model.rs`: the world clock `t`, the window
+  chain anchor `pool_stamp0`, `owned_ns`, `windows`, `marked`,
+  `forgiven`, `unpaired`, `products`) and their laws — the clock
+  band (the stamp never passes the clock), the window chain
+  (every owned nanosecond claimed once inside the stamp chain,
+  the disjointness the ownership CAS buys), the exact debt ledger
+  (the word IS the marked minus the forgiven), and the
+  forgiveness pairing (the split tier's named unpaired residue
+  pricing the pairing a single segment cannot see — Tier 0 pins
+  it at zero for the kernel's program order). Three preservation
+  harnesses, one per segment family (refill, verdict, plumbing —
+  the induction's completeness demands every segment carry the
+  account): for EVERY (Z17-law + order-law) state, every segment
+  preserves the order — and by the Z17 induction ("a violation is
+  a first order-law-failing segment") every interleaving of every
+  length preserves it. The ktime premise (`now >= t`) kills the
+  absurd-excursion heal from every account state — the solver
+  itself proves the heal's backward move a dead branch.
+- **Tier C — the composition (the Z12-decomposed linear form).**
+  Four harnesses of seven-or-fewer free shadows each (the
+  monolithic eleven-variable shape ground past the ceiling, the
+  census record in the harness file's header): the debt column
+  (marked <= cap + paid + unpaired), the stock column (spent +
+  paid <= burst + q + windows, over the byte-form mass premise),
+  the assembly (the paid term CANCELS — the conservative bound:
+  delivered <= burst + products/NS + windows + unpaired +
+  65,536, every interleaved schedule), and the TIGHT row —
+  burst + products/NS + 65,536 + 1 (the +1 the genesis
+  remainder's ceiling; ZERO at the apply path's zero-bucket
+  genesis): the documented headline bound, machine-checked in
+  its byte form, the products quotient pinned by its DEFINING
+  property (the Z24 multiply-and-compare discipline — q × NS <=
+  products, never a division circuit).
+
+**The census, honest (the retired shapes and their carriers):**
+the per-window mass identity (one refill_credits call's whole
+credit plus its new fraction never exceeds its true
+rate-times-elapsed product plus the fraction it carried) was
+measured in three kani shapes — every one grinding past the
+ceilings at 36k-40k variables, the division-inversion circuit
+class the Z12 census itself named; the credit segment's
+full-account preservation ground at 63k; the assembled per-packet
+driver at 77k. All stand RETIRED BY CENSUS with their records
+(kani_engine.rs's header and Tier D section, the ledger's census
+block) and ride the SAMPLED tier instead — `engine_laws.rs`, four
+families at 4096 shrinkable cases each: the mass identity over
+the kernel bytes, the split-product equality (the account
+anchor's exactness), the nonnegative multiplication's
+monotonicity (the dt conversion's own arithmetic), and the DRIVER
+FAMILY — random packet sequences through the verdict path's own
+program order, the FULL account (order, mass, and the fresh-read
+bank) asserted after every packet, the composed conservative and
+tight bounds at the end. The reopen levers, named: a solver
+generation that common-subexpresses the split-multiply against
+the division's own product, a domain-sliced decomposition, a
+per-packet lemma decomposition — the same doors the retired
+forward-clock refill fidelity holds.
+
+**The calibration (the ledger's own law):** three negative
+controls refuted with concrete kani counterexamples (2026-12-16,
+kani 0.68.0 / CBMC 6.11.0) — the pairing inverted (a debt_pay
+that over-forgives), the tight bound with the 64 KiB cap term
+DROPPED (the cap is load-bearing: a CE-reactive sender's marked
+deliveries are real bytes), and the window chain inverted at the
+refill family. The committed tree carries only the green theorem
+harnesses; the ledger (verifier-engine-ledger.json) holds the
+controls' record, the census, and the boundary.
+
+**The lockstep gate (the dropped-row-is-a-dropped-theorem law):**
+`verifier-engine-gate.py` asserts the committed
+verifier-engine-ledger.json against the tree — every ledger row
+names a harness that exists in kani_engine.rs, every harness
+carries a row (a new witness is a review event), every harness
+rides the proofs workflow (a theorem not run is a theorem not
+held), and the sampled tier's four carried families exist by
+name in engine_laws.rs. The gate rides the verifier battery
+beside the Z20/Z23 gates (supermassive-init.sh), rootless.
+
+**The live witness (the battery's own anti-gimmick row):**
+`stage_server_engine_bound` (supermassive-test.py's server
+phase) drives the theorem's own adversarial shape — an ECT(0)
+UDP hammer blasting an over-budget cgroup at line rate, the
+CE-ignoring class the debt law exists to bound — and asserts the
+kernel ledger's OWN allowed column stayed inside
+rate × span + burst + 64 KiB for the MEASURED span, with the CE
+ledger naming the lane's engagement (ce_marked_bytes > 0 — a
+bound row that never marked would be vacuous for the debt
+composition, the exact gimmick this battery refuses).
+
+**Why never-done**: no per-app bandwidth limiter in this class
+carries its shaping guarantee as a machine-checked composed
+theorem — conservation and window ownership proven for every
+interleaved schedule, the debt pairing proven over the kernel's
+own bytes for every call, the assembly proven in exact integer
+arithmetic, the sampled tier carrying the arithmetic identities
+the census retired with full records, and the live battery
+witnessing the composed bound on real traffic against the
+adversary it was built for. The bound stops being a claim the
+docs make and becomes a fact the CI refuses to let drift. The
+full record lives in
+[docs/research/NIGHT_Z25_ENGINE_THEOREM.md](research/NIGHT_Z25_ENGINE_THEOREM.md).
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,
