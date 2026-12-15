@@ -992,19 +992,23 @@ v80.0.0
   re-audit, every load-bearing number re-derived from the
   source.** The tell-once sweep was re-run from a clean clone by
   a second pass: the 49-map estate re-counted BOTH ways — 49
-  unique map statics across ebpf/src/ AND 49 map symbols across
-  the two shipped prebuilt objects, exact name match, source
-  equals ELF — the dependency counts re-derived (6 direct deps:
-  anyhow, aya, blake3, clap, libc, nix; 52 lockfile entries,
-  51 externals), all 473 relative .md links re-walked (the six
-  dead-looking hits inside the frozen archive and one audit doc
-  are root-relative bytes carried from the root-era file, frozen
-  history's own shape, not living-doc drift), and the post-sweep
-  duplication scan holds at its documented shape: the injected
-  disclaimer pair (the gate's own law) plus the one quota
-  rule-of-thumb twin the Z-1 record already weighed and left as
-  an accepted retelling. No new residual class surfaced; the
-  sweep's verdict stands, re-proven.
+  unique static map instances across ebpf/src/ AND 49 map symbols
+  across the two shipped prebuilt objects, exact name match,
+  source equals ELF — the dependency counts re-derived (6 direct
+  deps: anyhow, aya, blake3, clap, libc, nix; 52 lockfile
+  entries, 51 externals), all 473 relative .md links re-walked
+  (the six dead-looking hits inside the frozen archive and one
+  audit doc are root-relative bytes carried from the root-era
+  file, frozen history's own shape, not living-doc drift), and
+  the post-sweep duplication scan holds at its documented shape:
+  the injected disclaimer pair (the gate's own law) plus the one
+  quota rule-of-thumb twin the Z-1 record already weighed and
+  left as an accepted retelling. No new residual class surfaced;
+  the sweep's verdict stands, re-proven. The re-audit's own CI
+  lesson: the wholesale seat's codespell flagged the first
+  wording's static-map noun (a false-positive class the repo
+  never allow-listed), the row now phrases it as static map
+  instances — the gate's catch, honored.
 
 - **night-depth-cleanup-Z-1: the tell-once sweep — every
   load-bearing statement lives in one home.** The audit walked the
