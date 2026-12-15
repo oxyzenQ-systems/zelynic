@@ -208,7 +208,7 @@ ebpf/                   — the pure-Rust BPF source (aya-ebpf; NIGHT-improve-1
                           fractional carry, clamps): pure core, #[path]-
                           shared with the userspace test tree (depthbore-1)
   ebpf/src/bin/limiter.rs — the token-bucket enforcer (enforce_dl ingress +
-                          enforce_ul egress, eleven PIN_BY_NAME maps)
+                          enforce_ul egress, every map pinned by name)
 
 scripts/
   build.sh             — check-all orchestration

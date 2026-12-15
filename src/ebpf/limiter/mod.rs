@@ -272,11 +272,11 @@ impl Limiter {
         // 0.16 honors the pinning flag strictly — the default directory
         // serves PinningType::ByName maps only, and the two sk-storage
         // twins (pace_socket_hint, recwn_socket_hint — the BTF `.maps`
-        // defs, pinning=LIBBPF_NONE) stopped pinning, the 44-object
-        // family down to 42. Their pins ride the explicit per-map arm
-        // instead (create_pinned_by_name — reuse an existing pin via
-        // the compatibility check before it ever creates — the same
-        // persistence contract the ByName family rides).
+        // defs, pinning=LIBBPF_NONE) stopped auto-pinning. Their pins
+        // ride the explicit per-map arm instead (create_pinned_by_name —
+        // reuse an existing pin via the compatibility check before it
+        // ever creates — the same persistence contract the ByName family
+        // rides).
         let load_started = std::time::Instant::now();
         let mut bpf = EbpfLoader::new()
             .default_map_pin_directory(PIN_DIR)

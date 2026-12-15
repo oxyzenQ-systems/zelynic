@@ -142,8 +142,8 @@ pub const PIN_MAP_MMSPA_GEN: &str = "/sys/fs/bpf/zelynic/mmspa_generation";
 /// `.maps` section and their defs carry pinning=LIBBPF_NONE; aya
 /// 0.16's loader honors that flag strictly — the default pin
 /// directory serves PinningType::ByName maps only — which left the
-/// pair unpinned and the 44-object family at 42 (the night train's
-/// pin-family verdict caught it). These explicit paths ride the
+/// pair unpinned (the night train's pin-family verdict caught it).
+/// These explicit paths ride the
 /// loader's per-map arm (create_pinned_by_name: reuse an existing
 /// pin — the compatibility check — before it ever creates), the same
 /// persistence contract the ByName family gets from the default

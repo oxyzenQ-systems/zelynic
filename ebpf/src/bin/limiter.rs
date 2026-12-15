@@ -14,13 +14,16 @@
 // 2026-06 port; 0.3.0 since night-enhance-1, 2026-11-12). The
 // ELF contract with src/ebpf/limiter/mod.rs is identical (names,
 // sections, map types, struct layouts, pinning, GPL license): the
-// userspace loader opens every map through EbpfLoader::map_pin_path,
-// so all eleven maps declare PIN_BY_NAME exactly like the C twin's
+// userspace loader pins through EbpfLoader::default_map_pin_directory,
+// so every ::pinned map auto-pins ByName to
+// /sys/fs/bpf/zelynic/<map_name> exactly like the C twin's
 // LIBBPF_PIN_BY_NAME annotations (aya-ebpf exposes this as
 // HashMap::pinned / Array::pinned, which the map macro emits as the
 // pinning field of the legacy bpf_map_def; aya-obj parses that field
-// and aya 0.13.1 pins ByName maps on load — verified against the
-// pinned userspace source, not assumed).
+// and aya pins ByName maps on load — verified against the
+// pinned userspace source, not assumed). The two sk-storage hint
+// maps (pace_socket_hint, recwn_socket_hint) ride the loader's
+// explicit per-map pin arm instead (see src/ebpf/limiter/mod.rs).
 //
 // One deliberate behavioral delta from the C twin (schema v11,
 // NIGHT-think-like-light-years-3): the init-path inserts below use
