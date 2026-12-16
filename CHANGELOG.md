@@ -109,7 +109,20 @@ v80.0.0
   push; and ci.yml's ebpf-host smoke build was a third flag shape
   (no debuginfo, no BTF — the env shadowed the config's full list)
   — the line now carries the lane's full set: every builder in the
-  tree is one law. Docs: INNOVATIONS.md's night-frontier-Z28
+  tree is one law. THE FIRST CI OUTING'S OWN CATCH: the
+  cross-builder cmp passed on the first run (Ubuntu 26.04 vs
+  Debian trixie, both objects byte-identical — the rung's core
+  claim proven live), but the committed-lane tie went red and the
+  diagnosis named the mechanism: the validated pipeline's nested
+  build inherits the ROOT crate's effective rustflags through the
+  build-script environment (the root config's codegen-units=1
+  rides into the nested build), so no inline RUSTFLAGS composition
+  can equal the lane — the witness legs now ride THE VALIDATED
+  PIPELINE ITSELF (the one-writer invocation at the repo root, no
+  env rustflags), making the lane and the witness the same
+  construction. The container seat also earned its lessons
+  (harden-dns's sudo spelling, rustup's HOME=/root pin, gcc for
+  the build scripts' cc probes). Docs: INNOVATIONS.md's night-frontier-Z28
   section, docs/research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md (the
   full record), the landing audit
   (docs/audits/NIGHT_FRONTIER_Z28_DUAL_BUILDER_BIT_IDENTITY_2026-12-16.md),

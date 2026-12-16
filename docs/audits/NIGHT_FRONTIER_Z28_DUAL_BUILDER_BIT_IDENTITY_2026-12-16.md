@@ -38,8 +38,10 @@ independence a law before the witness could mean anything.
   re-written. The tree pin is UNCHANGED (no ebpf/ source was touched)
   — the same tree now produces canonical objects.
 - `.github/workflows/dualbuilder.yml` — the witness lane: builder A
-  (the estate runner image), builder B (debian:trixie container on a
-  separate VM), the verdict job (cross-builder cmp + the manifest
+  (the estate runner image) and builder B (debian:trixie container on
+  a separate VM), each running the VALIDATED PIPELINE (the one-writer
+  invocation at the repo root, no env rustflags — see the follow-up
+  section), the verdict job (cross-builder cmp + the manifest
   blake3 tie + the archived witness record), per push.
 - `.github/workflows/ci.yml` — the ebpf-host direct build carries
   the full flag set + the remap trio (the third builder in the
@@ -123,6 +125,36 @@ What only CI can prove (named as CI's, the seat-class residual):
 - The remap trio covers the four KNOWN comp_dir classes; an
   unforeseen leak class would surface as a red witness verdict, not
   a silent pass.
+
+
+## The first CI outing's catch (the lane tie, red and real)
+
+The witness's first live outing answered one law green and one
+red — the red being the witness's own teeth working. The
+cross-builder cmp PASSED (Ubuntu 26.04.1 vs Debian GNU/Linux 13:
+both objects byte-identical — the rung's core claim proven on the
+very first run), but the committed-lane tie went RED: the CI
+builders' inline flag compositions produced bytes that did not
+equal the refreshed lane's. The seat reproduced and named the
+mechanism: the validated pipeline's nested build inherits the
+ROOT crate's effective rustflags through the build-script
+environment (cargo exports CARGO_ENCODED_RUSTFLAGS to build.rs;
+the root config's "-C codegen-units=1 -D warnings" rides through
+the strip/force machinery into the nested build), so the lane's
+bytes carry the root's codegen-units=1 — a flag no standalone
+inline composition carries (the seat proved it empirically:
+reproducing the inherited channel reproduces the lane's limiter
+byte-for-byte). The fix is constructional, not a flag copy: the
+witness legs now run THE VALIDATED PIPELINE ITSELF — the same
+`cargo build --release --locked --features ebpf` at the repo root
+with no env rustflags that the one-writer flow runs — so the lane
+and the witness are the same construction and the tie is a
+same-construction fact. The follow-up also carries the two
+container-seat lessons (the missing sudo for the harden-dns
+composite, the HOME=/root pin against rustup's euid guard, gcc
+for the build scripts' cc probes) and the wholesale gate's own
+catch of the tab-damage the landing's edit tool did to the
+battery row.
 
 ## The verify path (anyone's machine)
 

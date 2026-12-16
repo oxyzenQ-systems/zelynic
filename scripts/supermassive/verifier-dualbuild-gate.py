@@ -148,28 +148,38 @@ def assert_gate(tree_root: Path, ledger_path: Path) -> tuple:
             "build/flags.rs defines (one home, not two)",
         )
 
-    # 2. The lockstep law: every builder line carries the trio.
+    # 2. The lockstep law: every builder that matters carries the
+    #    trio — the witness legs through the validated pipeline
+    #    (build.rs composes it, and the legs run the one-writer
+    #    invocation with NO env rustflags, the route the lane was
+    #    written by), the ebpf-host direct build inline.
     def carries_trio(text: str, window: str) -> bool:
         return (
             all(f"=/zelynic/{root}" in text for root in ("ebpf", "cargo-home", "rustc-sysroot"))
             and text.count("--remap-path-prefix=") >= 3
         )
 
-    # dualbuilder.yml: BOTH legs carry the trio (the two build steps
-    # are the identical block; count the flag across the file).
+    # dualbuilder.yml: BOTH legs ride the validated pipeline — the
+    # one-writer invocation at the repo root with NO env rustflags
+    # (an env shadow would change the nested build's channel and the
+    # bytes with it — the first CI outing's lesson: the lane inherits
+    # the root crate's effective rustflags through the build-script
+    # environment, so no inline composition equals it).
     dual_builds = re.findall(
-        r"- name: Build the eBPF objects \(the canonical remap trio\)(.*?)- name: Stage",
+        r"- name: Build the eBPF objects \(the validated pipeline, the one-writer shape\)(.*?)- name: Stage",
         dual_text,
         re.DOTALL,
     )
+    pipeline = "cargo build --release --locked --features ebpf"
     legs_ok = len(dual_builds) == 2 and all(
-        carries_trio(block, "dualbuilder leg") for block in dual_builds
+        pipeline in block and "export RUSTFLAGS" not in block for block in dual_builds
     )
     law(
         "lockstep-witness-lane",
         legs_ok,
-        f"both dual-builder legs carry the canonical remap trio "
-        f"({len(dual_builds)} build blocks found)",
+        f"both dual-builder legs ride the validated pipeline — the "
+        f"one-writer invocation, no env rustflags ({len(dual_builds)} "
+        f"build blocks found)",
     )
 
     # ci.yml's ebpf-host line: the third builder.
@@ -270,20 +280,24 @@ def firmware_matrix() -> int:
         "--remap-path-prefix=${CARGO_ROOT}=/zelynic/cargo-home "
         '--remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot"\n'
     )
+    pipeline_step = (
+        '          export PATH="${HOME}/.local/bin:${PATH}"\n'
+        "          cargo build --release --locked --features ebpf\n"
+    )
     dual_clean = (
         "name: Dragon Guard - Dual-Builder Bit-Identity Witness (D28)\n"
         "jobs:\n"
         "  build-a:\n"
         "    runs-on: ubuntu-26.04\n"
         "    steps:\n"
-        "      - name: Build the eBPF objects (the canonical remap trio)\n"
-        f"{build_step}"
+        "      - name: Build the eBPF objects (the validated pipeline, the one-writer shape)\n"
+        f"{pipeline_step}"
         "      - name: Stage the leg's payload\n"
         "  build-b:\n"
         "    container: debian:trixie\n"
         "    steps:\n"
-        "      - name: Build the eBPF objects (the canonical remap trio)\n"
-        f"{build_step}"
+        "      - name: Build the eBPF objects (the validated pipeline, the one-writer shape)\n"
+        f"{pipeline_step}"
         "      - name: Stage the leg's payload\n"
         "  verdict:\n"
         "    steps:\n"
@@ -379,16 +393,23 @@ def firmware_matrix() -> int:
             "ledger's pin) reddened the gate — two homes is zero homes",
         )
 
-        # Row 3 — a witness leg loses the remap trio: the lockstep
-        # breaks and the gate must go red.
-        legless = dual_clean.replace("--remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot", "")
-        ledger_path = write_fixture(tmp, dual=legless)
+        # Row 3 — a witness leg drifts off the one-writer shape: an
+        # env RUSTFLAGS shadow rides the build step, the nested
+        # channel changes with it, and the gate must go red.
+        shadowed = dual_clean.replace(
+            "          cargo build --release --locked --features ebpf\n",
+            '          export RUSTFLAGS="-D warnings"\n'
+            "          cargo build --release --locked --features ebpf\n",
+            1,
+        )
+        ledger_path = write_fixture(tmp, dual=shadowed)
         _, ok = assert_gate(tmp, ledger_path)
         check(
             "fw3-witness-leg-lockstep-red",
             not ok,
-            "a builder leg that lost the remap trio reddened the gate — "
-            "its objects would be path-dependent again",
+            "a builder leg that drifted off the one-writer shape (an env "
+            "rustflags shadow) reddened the gate — the lane inherits the "
+            "root crate's flags, so no env composition equals it",
         )
 
         # Row 4 — ci.yml's ebpf-host line loses the trio: the third

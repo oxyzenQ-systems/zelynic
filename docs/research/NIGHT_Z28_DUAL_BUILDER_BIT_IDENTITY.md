@@ -59,9 +59,26 @@ no-channel route (the owner's bare root build) — which previously
 fell through to `ebpf/.cargo/config.toml`'s static flags, which
 cannot express a dynamic remap — now sets the full forced set (v3,
 the BTF pair, the remap trio, `-Dwarnings`) explicitly on the 0x1F
-channel. One law, every route, every builder: the nested build's
-codegen-relevant flags are route-invariant, and the emitted
+channel. One law, every route: the nested build's emitted
 `DW_AT_comp_dir` values are the canonical twins everywhere.
+
+The flag CHANNEL, though, is the lane's own — and the first CI
+outing caught the lesson the hard way: the validated pipeline's
+nested build inherits the ROOT crate's effective rustflags through
+the build-script environment (cargo exports `CARGO_ENCODED_
+RUSTFLAGS` to build.rs, and the root config's `-C codegen-units=1
+-D warnings` rides into the nested build through the strip/force
+machinery), so the lane's bytes carry the root's codegen-units=1 —
+and NO inline RUSTFLAGS composition (the natural shape for a
+standalone builder) can ever equal it. The witness legs therefore
+ride THE VALIDATED PIPELINE ITSELF — `cargo build --release
+--locked --features ebpf` at the repo root with no env rustflags,
+the one-writer invocation — so the lane and the witness are the
+same construction, and the tie is a same-construction fact rather
+than a flag-copying exercise. (The cross-environment half does not
+need the pipeline to share: the first outing proved Ubuntu 26.04
+and Debian trixie byte-identical on the inline composition too —
+environment-independence held either way.)
 
 The flag is the TOP-LEVEL `--remap-path-prefix` — not a `-C`
 codegen option. The seat's first live run caught the compiler
@@ -74,10 +91,13 @@ correct form.
 night-fly-1 law; no schedule), no shared cache (a cache would be a
 third opinion about what "the inputs" are):
 
-- **Builder A** — the estate's standard `ubuntu-26.04` runner image.
+- **Builder A** — the estate's standard `ubuntu-26.04` runner
+  image, running the validated pipeline (the one-writer invocation
+  at the repo root).
 - **Builder B** — a `debian:trixie` container on a separate runner
   VM: a different base distro, a different libc, a different
-  filesystem layout, none of builder A's state.
+  filesystem layout, none of builder A's state — running the same
+  one-writer invocation.
 - **The verdict** — two fail-closed laws, per push:
   1. **Cross-builder identity**: `cmp` both objects leg A vs leg B,
      byte-for-byte. Two environments that never shared anything but

@@ -106,6 +106,11 @@ jobs:
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
 
+      - name: Install Rust toolchain (the root build's pin)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+
       - name: Install eBPF nightly toolchain (dated pin)
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
         with:
@@ -115,30 +120,30 @@ jobs:
       - name: Install bpf-linker 0.11.1 (prebuilt static musl)
         run: bash scripts/dev/install-bpf-linker.sh "$HOME/.local/bin"
 
-      # The canonical remap trio, composed from THIS builder's actual
-      # roots (the workspace, the cargo home, the nightly sysroot — the
-      # same three roots build/flags.rs composes for the validated
-      # pipeline), so the emitted DWARF comp_dirs are the canonical twins
-      # every builder agrees on. The flag set is the lane's full set:
-      # v3, the BTF pair, the remap trio, warnings denied.
-      - name: Build the eBPF objects (the canonical remap trio)
-        working-directory: ebpf
+      # THE VALIDATED PIPELINE ITSELF — the one-writer invocation, byte
+      # for byte: `cargo build --release --locked --features ebpf` at
+      # the repo root, with NO env rustflags (the no-channel route the
+      # one-writer flow runs). build.rs composes the nested eBPF build
+      # — the preflight, the dated nightly, the pinned bpf-linker, and
+      # the canonical remap trio (the path-independence law) — so the
+      # lane's flags ride the pipeline, not an env shadow. The first
+      # CI outing proved the two environments byte-identical on an
+      # inline flag composition but caught the lane tie red: the
+      # one-writer lane inherits the ROOT crate's effective rustflags
+      # through the build-script environment (codegen-units=1 rides
+      # into the nested build), so no inline composition can equal
+      # the lane — the witness now rides the same invocation the lane
+      # was written by, making the tie a same-construction fact.
+      - name: Build the eBPF objects (the validated pipeline, the one-writer shape)
         run: |
           set -euo pipefail
           export PATH="${HOME}/.local/bin:${PATH}"
-          EBPF_ROOT="${PWD}"
-          CARGO_ROOT="${CARGO_HOME:-${HOME}/.cargo}"
-          SYSROOT="$(rustc --print sysroot)"
-          export RUSTFLAGS="-Dwarnings -Ctarget-cpu=v3 -Cdebuginfo=2 -Clink-arg=--btf \
-            --remap-path-prefix=${EBPF_ROOT}=/zelynic/ebpf \
-            --remap-path-prefix=${CARGO_ROOT}=/zelynic/cargo-home \
-            --remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot"
           echo "builder seat: $(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")"
           echo "rustc: $(rustc --version)"
           echo "bpf-linker: $(bpf-linker --version)"
-          cargo build --release --locked
-          test -f target/bpfel-unknown-none/release/zelynic-limiter
-          test -f target/bpfel-unknown-none/release/zelynic-observer
+          cargo build --release --locked --features ebpf
+          test -f ebpf/target/bpfel-unknown-none/release/zelynic-limiter
+          test -f ebpf/target/bpfel-unknown-none/release/zelynic-observer
 
       - name: Stage the leg's payload
         run: |
@@ -207,6 +212,11 @@ jobs:
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
 
+      - name: Install Rust toolchain (the root build's pin)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+
       - name: Install eBPF nightly toolchain (dated pin)
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
         with:
@@ -216,28 +226,21 @@ jobs:
       - name: Install bpf-linker 0.11.1 (prebuilt static musl)
         run: bash scripts/dev/install-bpf-linker.sh "$HOME/.local/bin"
 
-      # The identical build step to builder A — the same pinned inputs,
-      # the same canonical remap trio, the same full flag set. Only the
-      # ENVIRONMENT differs; if the objects are a function of the pins
-      # alone, the bytes cannot differ.
-      - name: Build the eBPF objects (the canonical remap trio)
-        working-directory: ebpf
+      # The identical build step to builder A — the one-writer
+      # invocation (the validated pipeline at the repo root, no env
+      # rustflags; build.rs composes the nested build and the remap
+      # trio). Only the ENVIRONMENT differs; if the objects are a
+      # function of the pins alone, the bytes cannot differ.
+      - name: Build the eBPF objects (the validated pipeline, the one-writer shape)
         run: |
           set -euo pipefail
           export PATH="${HOME}/.local/bin:${PATH}"
-          EBPF_ROOT="${PWD}"
-          CARGO_ROOT="${CARGO_HOME:-${HOME}/.cargo}"
-          SYSROOT="$(rustc --print sysroot)"
-          export RUSTFLAGS="-Dwarnings -Ctarget-cpu=v3 -Cdebuginfo=2 -Clink-arg=--btf \
-            --remap-path-prefix=${EBPF_ROOT}=/zelynic/ebpf \
-            --remap-path-prefix=${CARGO_ROOT}=/zelynic/cargo-home \
-            --remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot"
           echo "builder seat: $(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")"
           echo "rustc: $(rustc --version)"
           echo "bpf-linker: $(bpf-linker --version)"
-          cargo build --release --locked
-          test -f target/bpfel-unknown-none/release/zelynic-limiter
-          test -f target/bpfel-unknown-none/release/zelynic-observer
+          cargo build --release --locked --features ebpf
+          test -f ebpf/target/bpfel-unknown-none/release/zelynic-limiter
+          test -f ebpf/target/bpfel-unknown-none/release/zelynic-observer
 
       - name: Stage the leg's payload
         run: |

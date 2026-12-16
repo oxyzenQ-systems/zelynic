@@ -3023,9 +3023,19 @@ identical for every builder — the space axis of reproducibility
 the way SOURCE_DATE_EPOCH (D4's lineage) is the time axis. The
 trio rides BOTH rustflags routes now (the no-channel route that
 used to fall through to the config file composes the full forced
-set explicitly), and every direct builder that matters composes
-the same trio inline: both witness legs and ci.yml's ebpf-host
-line — one law, every builder, every route. The refreshed lane
+set explicitly), and every direct builder that matters carries
+the same trio (ci.yml's ebpf-host line composes it inline). The
+flag CHANNEL is the lane's own, and the first CI outing caught
+the lesson the hard way: the validated pipeline's nested build
+inherits the ROOT crate's effective rustflags through the
+build-script environment (the root config's codegen-units=1 rides
+into the nested build), so no inline RUSTFLAGS composition can
+ever equal the lane's bytes — the witness legs therefore ride THE
+VALIDATED PIPELINE ITSELF, the one-writer invocation at the repo
+root with no env rustflags, making the lane and the witness the
+same construction (and the cross-environment half held either
+way: the outing's inline composition still proved Ubuntu 26.04
+and Debian trixie byte-identical before the tie went red). The refreshed lane
 proved the change touched exactly the path-carrying debug data:
 `.text`, every program section, every executable relocation is
 byte-identical old-vs-new; the manifest's tree pin is unchanged
