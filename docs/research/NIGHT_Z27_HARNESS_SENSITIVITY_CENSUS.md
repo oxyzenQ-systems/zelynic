@@ -64,7 +64,13 @@ The SURVIVOR verdict is the census's whole reason to exist: a
 fault the battery still passes is reported by name and fails the
 run. That verdict is a real finding about the battery, and the
 lane goes red on it deliberately — the census cannot be green
-while the estate is vacuous.
+while the estate is vacuous. (Proven on day one, on the census's
+own battery: the first full-tier CI outing returned 7 of 8 — R2's
+boundary pin passed the seeded off-by-one because its data never
+reached the equality edge (total 950 scales the compare
+strictly), the lane went red by name, and the follow-up re-armed
+the pin with total 1000, where the > mutant reads one bucket past
+the completing edge.)
 
 ## The pinned catalog (eight seeded faults, two tiers)
 

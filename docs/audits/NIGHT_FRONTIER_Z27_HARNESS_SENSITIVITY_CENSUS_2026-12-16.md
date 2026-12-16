@@ -85,6 +85,22 @@ What only CI can prove (the battery tier, named as CI's):
   The anchors and killers were verified by direct read of the
   law files and their pins; the runs are CI's verdict.
 
+## The survivor the census caught on its own battery (CI run 49832301936)
+
+The first full-tier CI outing (follow-up 1's head) answered 7 of 8:
+R2's seeded `>=` -> `>` walked straight through
+`quantile_read_is_exact_at_the_boundary` — a SURVIVOR, the job red,
+the vacuity finding real. The pin's data could never produce the
+equality edge it was named for: with total 950 the scaled compare
+runs `cum * 1000` (950000) against `total * permille` (902500), a
+strict inequality both operators answer the same way. Follow-up 2
+re-arms the tooth on the same law: total 1000 makes the products
+collide exactly at bucket 11 (`950 * 1000 == 1000 * 950`), the `>`
+mutant reads bucket 20 one past the completing edge, and the pin
+dies on the difference. The census proved itself the hard way —
+it found a vacuous pin in its own battery on day one, refused to
+call the run green, and named the pin.
+
 ## The verify path (anyone's machine)
 
 - Rootless, no toolchain: `python3

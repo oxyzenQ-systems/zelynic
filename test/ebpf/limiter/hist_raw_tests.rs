@@ -46,10 +46,19 @@ fn quantile_read_walks_the_cumulative_law() {
 fn quantile_read_is_exact_at_the_boundary() {
     // Exactly 950/1000 accumulated at bucket 11: the >= law lands
     // on the bucket that COMPLETED the quantile, never one past it.
+    // total = 1000 so the scaled products collide EXACTLY at the
+    // edge (950 * 1000 == 1000 * 950) — the equality case the >=
+    // exists for; a > mutant walks past bucket 11 and reads bucket
+    // 20. (night-frontier-Z27 follow-up 2: the census's first CI
+    // outing caught the previous data — total 950, whose scaled
+    // compare never reaches equality — passing the > mutant. The
+    // pin was vacuous at the very edge it was named for. Re-armed.)
     let mut b = [0u64; HIST_BUCKETS];
     b[8] = 900;
     b[11] = 50;
-    // cum after 8: 900 (90%) < 950; after 11: 950 (95%) == 950.
+    b[20] = 50;
+    // cum after 8: 900 (900000 < 950000); after 11: 950 (950000 ==
+    // 950000, the exact edge); after 20: 1000.
     assert_eq!(quantile_permille(&b, 950), Some(1 << 11));
 }
 

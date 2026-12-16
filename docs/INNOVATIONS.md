@@ -2961,7 +2961,12 @@ proven in-seat on landing day (2026-12-16): four instruments
 green at baseline, four real mutations into the committed
 records, four deterministic kills, every file restored
 byte-identical. The battery tier's kills are the supermassive
-lane's own green runs. The catalog is pinned exactly like a
+lane's own green runs — and the tier earned them honestly: the
+census's first full-tier outing returned 7 of 8 with R2's
+boundary pin named as a SURVIVOR (its data never produced the
+equality edge the >= exists for), the lane red by name, the
+follow-up re-armed the tooth. The survivor verdict works on the
+census's own battery. The catalog is pinned exactly like a
 kani ledger — a mutant added or retired is a review event that
 ships with the docs in the same commit, and the census doc
 ([docs/research/NIGHT_Z27_HARNESS_SENSITIVITY_CENSUS.md](research/NIGHT_Z27_HARNESS_SENSITIVITY_CENSUS.md)) carries
