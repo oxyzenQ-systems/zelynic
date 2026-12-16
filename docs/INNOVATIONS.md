@@ -2989,6 +2989,114 @@ IP line is proof depth, and "our verification is itself
 verified" is the only sentence that makes every other sentence
 in this file worth a buyer's diligence time.
 
+## night-frontier-Z28 — the dual-builder bit-identity witness (D28): the kernel bytes as a function of the tree and the pins alone
+
+Every byte-level trust claim in the estate rode the
+single-builder class. D4's reproducible lane proves the flagship
+binary rebuilds byte-identically — but its two legs are two fresh
+VMs of the SAME runner image: one builder, run twice. The
+prebuilt eBPF lane — the kernel-resident bytes, the
+highest-stakes artifact the estate ships — was written by one
+writer through one pipeline, and its parity gates re-read the
+committed objects against the committed manifest: a closed loop in
+which a compromised or drifted builder produces
+internally-consistent bytes nothing in the tree can contradict.
+The "modified build with no trace" class, one tier up — not a
+modified binary, a modified BUILDER. This rung closes the hole,
+and the landing found the hole was deeper than the rung knew: the
+shipped objects' DWARF still carried the writer's desktop
+comp_dir (`DW_AT_comp_dir` = /home/rezky/Desktop/... for the
+crate, the aya registry roots, the build-std core and
+compiler-builtins — four leak classes, all absolute paths of ONE
+machine), so the dual-builder claim was not merely unproven, it
+was UNPROVABLE until the build was made path-independent.
+
+**The law (the space axis):** `build/flags.rs` composes a
+canonical remap trio onto every nested build of the validated
+pipeline — `--remap-path-prefix=<actual root>=<canonical twin>`
+for the three leak roots (the workspace ebpf dir, the cargo home,
+the nightly rustc sysroot resolved live through rustup, never
+guessed): `/zelynic/ebpf`, `/zelynic/cargo-home`,
+`/zelynic/rustc-sysroot`. The canonical twins are a fake root
+namespace no real path collides with, mutually non-prefixing,
+identical for every builder — the space axis of reproducibility
+the way SOURCE_DATE_EPOCH (D4's lineage) is the time axis. The
+trio rides BOTH rustflags routes now (the no-channel route that
+used to fall through to the config file composes the full forced
+set explicitly), and every direct builder that matters composes
+the same trio inline: both witness legs and ci.yml's ebpf-host
+line — one law, every builder, every route. The refreshed lane
+proved the change touched exactly the path-carrying debug data:
+`.text`, every program section, every executable relocation is
+byte-identical old-vs-new; the manifest's tree pin is unchanged
+(same tree, canonical objects); the shape censuses still hold on
+the refreshed bytes.
+
+**The witness (the live proof, per push):** dualbuilder.yml's
+three jobs — builder A on the estate's standard ubuntu-26.04
+runner image, builder B in a debian:trixie container on a
+separate runner VM (a different base distro, a different libc, a
+different filesystem layout, no shared cache — a cache would be a
+third opinion about what "the inputs" are) — each build the two
+eBPF objects from the same commit through the same pinned inputs,
+and the verdict job requires TWO things, fail-closed: the
+cross-builder cmp (byte-identical objects from two environments
+that never shared anything but the pins — the build is a pure
+function of the tree and the pins) and the committed-lane tie
+(the fresh bytes' blake3, by the lane's own pinned b3sum 1.8.7,
+must equal the manifest pins — the shipped bytes are what any
+builder produces, which kills the circularity of a parity gate
+that only re-reads its own objects). The witness record — both
+seats' provenance, every digest, the verdict — is archived per
+run as the dualbuild-witness artifact: the per-release exhibit
+the rung asked for, carried per push.
+
+**The gate (rootless, pinned like a ledger):**
+verifier-dualbuild-gate.py asserts the committed ledger against
+the tree, fail-closed on six laws: the remap trio's home (the
+ledger's canonical roots are exactly the constants build/flags.rs
+defines), the lockstep law (both witness legs AND ci.yml's
+ebpf-host line carry the trio), the witness's wiring (the
+ledger's builder pair matches the workflow's actual jobs), the
+witness's teeth (the cmp, the manifest blake3 tie, the archive
+upload — named on both the ledger and the workflow side), the
+twin-constant law (the ledger's digest pin equals
+refresh-prebuilt.sh's B3SUM_VERSION), and the object set. The
+firmware matrix (--self-test) proves the gate's own laws on a
+synthetic tree: the clean fixture green, and six drift classes
+each red by name. The gate rides the verifier battery beside the
+Z18/Z20/Z23/Z25/Z26 gates, and the harness-sensitivity census's
+L5 mutant (a canonical root renamed behind the tree's back) kills
+it with its own red line — the Z27 growth law's first exercise:
+the census's catalog grew from eight to nine in the same commit
+as the instrument it guards, and `CENSUS (ledgers+battery): the
+battery catches 9 of 9 seeded faults` from this rung on.
+
+**The landing's own catches (the out-hunt):** the build-script
+unit test tier was DEAD CODE — cargo test never compiles or runs
+it (probe-proven on cargo 1.98.1), so the pins in build.rs and
+build/flags.rs (the host-poison leak shapes, the damaged-artifact
+self-heal, and now the remap laws) were honest code no lane ever
+executed; ci.yml's check job now compiles build.rs with `rustc
+--edition 2024 --test` and runs all of it, rootless, per push.
+And ci.yml's ebpf-host smoke build was a third flag shape (its
+inline RUSTFLAGS shadowed the config's full list, so its objects
+carried no debuginfo and no BTF) — the line now carries the
+lane's full set plus the remap trio: every builder in the tree is
+one law.
+
+**Why never-done:** the witness burns runner minutes proving
+something no user-visible feature depends on, and the
+path-independence prerequisite is invisible engineering nobody
+asks for until the first supply-chain question lands. The estate
+pays it because its IP line is proof depth, and "our kernel bytes
+are a function of the tree and the pins alone — proven by two
+independent builders per push, tied to the shipped lane" is the
+sentence that turns the whole prebuilt trust story from an
+article of faith into a machine-checked fact. The full record
+lives in
+[docs/research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md](research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md).
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,

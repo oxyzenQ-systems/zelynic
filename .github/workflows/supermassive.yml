@@ -955,7 +955,9 @@ jobs:
   # class none of them can see is the VACUOUS harness, the one that is
   # always green because nothing ever checked whether it can go red.
   # This job is the one instrument whose green verdict means "the
-  # other instruments can be red": it seeds eight controlled faults
+  # other instruments can be red": it seeds nine controlled faults
+  # (eight at the Z27 landing; the Z28 L5 row joined — the growth
+  # law exercised once)
   # into the real law files (a clz bucket boundary shifted one bit in
   # the kernel's histogram ladder, an off-by-one at the quantile
   # read's pinned edge, the footer's dl|ul column pair swapped, the

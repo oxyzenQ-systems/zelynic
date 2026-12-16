@@ -1,0 +1,375 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+# =============================================================================
+# night-frontier-Z28 — the dual-builder bit-identity witness (D28).
+# =============================================================================
+#
+# THE HOLE. Every byte-level trust claim in the estate — the parity gates,
+# the manifest pins, D4's two-host rebuild of the flagship binary — rides
+# the single-builder class. D4's alpha and beta legs are two fresh VMs of
+# the SAME runner image, and the prebuilt eBPF lane's objects were
+# written by one writer on one seat (the shipped objects' DWARF carried
+# the writer's desktop comp_dir until the path-independence law landed
+# with this rung). A compromised or drifted single builder produces
+# internally-consistent bytes that every self-referential gate then
+# re-reads and re-approves: the "modified build with no trace" class,
+# one tier up — not a modified binary, a modified BUILDER.
+#
+# THE LAW (the space axis). The objects are now a function of the tree
+# and the pins ALONE: build/flags.rs's canonical remap trio
+# (/zelynic/ebpf, /zelynic/cargo-home, /zelynic/rustc-sysroot) rides the
+# validated pipeline's nested build and every direct crate build that
+# matters, so no builder's local layout leaks into the kernel bytes —
+# the same discipline SOURCE_DATE_EPOCH (D4's lineage) holds for the
+# time axis. The lockstep is pinned rootless by
+# scripts/supermassive/verifier-dualbuild-gate.py against the ledger
+# (scripts/supermassive/verifier-dualbuild-ledger.json), which rides the
+# verifier battery beside the Z18/Z20/Z25/Z26 gates.
+#
+# THE WITNESS (this lane). Two builders as independent as hosted CI can
+# make them — builder A on the estate's standard ubuntu-26.04 runner
+# image, builder B inside a debian:trixie container (a different base
+# distro, a different libc, a different filesystem layout; the two jobs
+# are two separate runner VMs) — each builds the two eBPF objects from
+# the same commit through the same pinned inputs (the dated nightly,
+# rust-src, the bpf-linker 0.11.1 prebuilt static musl binary, --locked
+# dependencies, the identical canonical remap trio). The verdict job
+# then requires TWO things, per push, fail-closed:
+#
+#   1. CROSS-BUILDER IDENTITY — cmp both objects leg A vs leg B,
+#      byte-for-byte. Two environments that never shared a cache, a
+#      filesystem, or a libc produced the same kernel bytes: the build
+#      is a pure function of the pins.
+#   2. THE COMMITTED-LANE TIE — leg A's fresh objects' blake3 (b3sum
+#      1.8.7, the lane's own digest tool pin) must equal the committed
+#      ebpf-prebuilt/manifest.toml pins: the bytes the estate SHIPS are
+#      the bytes any builder with the pins produces. This kills the
+#      circularity of a parity gate that only ever re-reads its own
+#      committed objects.
+#
+# The verdict is archived: the witness record (both legs' digests, both
+# seats' provenance, the run and commit) is uploaded per run as the
+# dualbuild-witness artifact — the per-release evidence the rung asked
+# for, carried per push.
+#
+# THE HONEST BOUNDARY. Both builders ride GitHub's hosted runner fleet:
+# the independence proven here is image + distro + libc + filesystem +
+# VM-instance (and the whole software stack above them differs with the
+# distro), not silicon or cloud-account diversity. The deeper tier —
+# the owner's own hardware, the realnet lane's builders — is the named
+# reopen lever: when an enterprise diligence asks for on-prem
+# provenance, a third builder leg on the owner's host joins this lane
+# by the same contract. No cache is shared between the legs on purpose:
+# a cache would be a third opinion about what "the inputs" are.
+#
+# Triggers: every push and workflow_dispatch (the night-fly-1 law: no
+# test lane rides a schedule; the drift-watch posture belongs to the
+# D4 lane, and this witness re-proves the whole triangle per push).
+# Cost: two cold eBPF builds (the ebpf-host job's own cold build fits
+# cap 10 with room; 15 carries the container prep) plus one verdict
+# job under cap 10.
+
+name: Dragon Guard - Dual-Builder Bit-Identity Witness (D28)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Rapid pushes of the same ref cancel the superseded run (the estate
+# stability pattern); the two legs and the verdict are three jobs of
+# one run, so the group never races itself.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: "1.98.1"
+
+jobs:
+  build-a:
+    name: Builder A - the estate runner image (ubuntu-26.04)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Install eBPF nightly toolchain (dated pin)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: nightly-2026-09-18
+          components: rust-src
+
+      - name: Install bpf-linker 0.11.1 (prebuilt static musl)
+        run: bash scripts/dev/install-bpf-linker.sh "$HOME/.local/bin"
+
+      # The canonical remap trio, composed from THIS builder's actual
+      # roots (the workspace, the cargo home, the nightly sysroot — the
+      # same three roots build/flags.rs composes for the validated
+      # pipeline), so the emitted DWARF comp_dirs are the canonical twins
+      # every builder agrees on. The flag set is the lane's full set:
+      # v3, the BTF pair, the remap trio, warnings denied.
+      - name: Build the eBPF objects (the canonical remap trio)
+        working-directory: ebpf
+        run: |
+          set -euo pipefail
+          export PATH="${HOME}/.local/bin:${PATH}"
+          EBPF_ROOT="${PWD}"
+          CARGO_ROOT="${CARGO_HOME:-${HOME}/.cargo}"
+          SYSROOT="$(rustc --print sysroot)"
+          export RUSTFLAGS="-Dwarnings -Ctarget-cpu=v3 -Cdebuginfo=2 -Clink-arg=--btf \
+            --remap-path-prefix=${EBPF_ROOT}=/zelynic/ebpf \
+            --remap-path-prefix=${CARGO_ROOT}=/zelynic/cargo-home \
+            --remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot"
+          echo "builder seat: $(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")"
+          echo "rustc: $(rustc --version)"
+          echo "bpf-linker: $(bpf-linker --version)"
+          cargo build --release --locked
+          test -f target/bpfel-unknown-none/release/zelynic-limiter
+          test -f target/bpfel-unknown-none/release/zelynic-observer
+
+      - name: Stage the leg's payload
+        run: |
+          set -euo pipefail
+          export PATH="${HOME}/.local/bin:${PATH}"
+          mkdir -p leg
+          cp ebpf/target/bpfel-unknown-none/release/zelynic-limiter leg/zelynic-limiter
+          cp ebpf/target/bpfel-unknown-none/release/zelynic-observer leg/zelynic-observer
+          {
+            echo "seat=$(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")"
+            echo "rustc=$(rustc --version)"
+            echo "bpf-linker=$(bpf-linker --version)"
+          } > leg/provenance.txt
+          cat leg/provenance.txt
+
+      - name: Upload leg artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          name: dualbuild-leg-a
+          path: leg
+          # The legs are the evidence of this run, not the release
+          # channel; the witness artifact below carries the long-lived
+          # archive.
+          retention-days: 7
+
+  build-b:
+    name: Builder B - a different base distro (debian:trixie container)
+    runs-on: ubuntu-26.04
+    # The second environment: a Debian container on a separate runner
+    # VM — different base distro, different libc, different filesystem
+    # layout, and none of the first leg's caches. Node actions ride the
+    # runner's mounted node (glibc container, the estate's
+    # FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 posture).
+    container: debian:trixie
+    timeout-minutes: 15
+    steps:
+      - name: Prepare the Debian build seat
+        run: |
+          set -euo pipefail
+          apt-get update -q
+          apt-get install -y -q git curl ca-certificates xz-utils zstd python3 bash
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Install eBPF nightly toolchain (dated pin)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: nightly-2026-09-18
+          components: rust-src
+
+      - name: Install bpf-linker 0.11.1 (prebuilt static musl)
+        run: bash scripts/dev/install-bpf-linker.sh "$HOME/.local/bin"
+
+      # The identical build step to builder A — the same pinned inputs,
+      # the same canonical remap trio, the same full flag set. Only the
+      # ENVIRONMENT differs; if the objects are a function of the pins
+      # alone, the bytes cannot differ.
+      - name: Build the eBPF objects (the canonical remap trio)
+        working-directory: ebpf
+        run: |
+          set -euo pipefail
+          export PATH="${HOME}/.local/bin:${PATH}"
+          EBPF_ROOT="${PWD}"
+          CARGO_ROOT="${CARGO_HOME:-${HOME}/.cargo}"
+          SYSROOT="$(rustc --print sysroot)"
+          export RUSTFLAGS="-Dwarnings -Ctarget-cpu=v3 -Cdebuginfo=2 -Clink-arg=--btf \
+            --remap-path-prefix=${EBPF_ROOT}=/zelynic/ebpf \
+            --remap-path-prefix=${CARGO_ROOT}=/zelynic/cargo-home \
+            --remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot"
+          echo "builder seat: $(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")"
+          echo "rustc: $(rustc --version)"
+          echo "bpf-linker: $(bpf-linker --version)"
+          cargo build --release --locked
+          test -f target/bpfel-unknown-none/release/zelynic-limiter
+          test -f target/bpfel-unknown-none/release/zelynic-observer
+
+      - name: Stage the leg's payload
+        run: |
+          set -euo pipefail
+          export PATH="${HOME}/.local/bin:${PATH}"
+          mkdir -p leg
+          cp ebpf/target/bpfel-unknown-none/release/zelynic-limiter leg/zelynic-limiter
+          cp ebpf/target/bpfel-unknown-none/release/zelynic-observer leg/zelynic-observer
+          {
+            echo "seat=$(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")"
+            echo "rustc=$(rustc --version)"
+            echo "bpf-linker=$(bpf-linker --version)"
+          } > leg/provenance.txt
+          cat leg/provenance.txt
+
+      - name: Upload leg artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          name: dualbuild-leg-b
+          path: leg
+          retention-days: 7
+
+  verdict:
+    name: The bit-identity verdict (cross-builder cmp + the manifest tie)
+    needs: [build-a, build-b]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      # The harden-dns composite resolves against the checked-out
+      # WORKSPACE (the v80.2.0 frontier SEAT's lesson, D4's comment):
+      # a job that consumes a local `uses: ./.github/actions/...`
+      # rides a full checkout.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Download leg A
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8, NIGHT-hunt-20 SHA pin
+        with:
+          name: dualbuild-leg-a
+          path: leg-a
+      - name: Download leg B
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8, NIGHT-hunt-20 SHA pin
+        with:
+          name: dualbuild-leg-b
+          path: leg-b
+
+      - name: Install Rust toolchain (the digest tool's ride)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+
+      # The lane's own digest tool, the same pin refresh-prebuilt.sh
+      # demands (the twin-constant law: the gate cross-checks the two
+      # pins, this job uses the pin for the manifest tie).
+      - name: Install b3sum 1.8.7 (the lane's pinned digest tool)
+        run: cargo install b3sum --version 1.8.7 --locked
+
+      # THE VERDICT. Two fail-closed laws, printed with their evidence:
+      # the cross-builder cmp (the rung's core claim) and the
+      # committed-lane tie (the shipped bytes are what any builder
+      # produces). A drift names both digests and dies.
+      - name: The bit-identity verdict
+        run: |
+          set -euo pipefail
+          echo "leg A seat: $(sed -n 's/^seat=//p' leg-a/provenance.txt)"
+          echo "leg B seat: $(sed -n 's/^seat=//p' leg-b/provenance.txt)"
+          fail=0
+          for name in zelynic-limiter zelynic-observer; do
+            if cmp -s "leg-a/${name}" "leg-b/${name}"; then
+              echo "  ${name}: byte-identical across the two builders"
+              echo "    sha256 $(sha256sum leg-a/${name} | awk '{print $1}')"
+            else
+              echo "::error::${name}: the two builders' bytes DIFFER"
+              echo "::error::the build is not a function of the pins alone"
+              echo "::error::sha256 A=$(sha256sum leg-a/${name} | awk '{print $1}')"
+              echo "::error::       B=$(sha256sum leg-b/${name} | awk '{print $1}')"
+              fail=1
+            fi
+          done
+          [ "${fail}" -eq 0 ] || exit 1
+          # The committed-lane tie: leg A's fresh bytes must be the
+          # manifest's pinned bytes (b3sum 1.8.7, the lane's tool).
+          pin_for() {
+            awk -F'"' -v want="$1" '
+              /^name = / { name = $2 }
+              name == want && /^blake3 = / { print $2; exit }
+            ' ebpf-prebuilt/manifest.toml
+          }
+          for name in zelynic-limiter zelynic-observer; do
+            got="$(b3sum "leg-a/${name}" | awk '{print $1}')"
+            want="$(pin_for "${name}")"
+            if [ "${got}" = "${want}" ]; then
+              echo "  ${name}: the committed lane's pinned bytes (blake3 ${got})"
+            else
+              echo "::error::${name}: the fresh builder bytes are NOT the committed lane's"
+              echo "::error::blake3 fresh ${got} vs manifest ${want}"
+              echo "::error::the shipped objects drifted from what the pins produce"
+              echo "::error::refresh the lane through the one writer"
+              fail=1
+            fi
+          done
+          [ "${fail}" -eq 0 ] || exit 1
+          echo "::notice::D28 VERDICT: two independent builders, byte-identical objects,"
+          echo "::notice::byte-identical to the shipped lane — the kernel bytes are"
+          echo "::notice::a function of the tree and the pins alone"
+
+      # THE ARCHIVE. The witness record — this run's evidence, both
+      # seats' provenance, every digest, the verdict — uploaded per
+      # run; the per-release exhibit the rung asked for, carried per
+      # push.
+      - name: Write and archive the witness record
+        run: |
+          set -euo pipefail
+          RUN_ID="${GITHUB_RUN_ID}"
+          COMMIT="${GITHUB_SHA}"
+          WHEN="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          {
+            echo "{"
+            echo "  \"rung\": \"night-frontier-Z28 (D28) — the dual-builder bit-identity witness\","
+            echo "  \"run_id\": \"${RUN_ID}\","
+            echo "  \"commit\": \"${COMMIT}\","
+            echo "  \"generated\": \"${WHEN}\","
+            echo "  \"builder_a\": {\"seat\": \"$(sed -n 's/^seat=//p' leg-a/provenance.txt)\","
+            echo "    \"rustc\": \"$(sed -n 's/^rustc=//p' leg-a/provenance.txt)\"},"
+            echo "  \"builder_b\": {\"seat\": \"$(sed -n 's/^seat=//p' leg-b/provenance.txt)\","
+            echo "    \"rustc\": \"$(sed -n 's/^rustc=//p' leg-b/provenance.txt)\"},"
+            for name in zelynic-limiter zelynic-observer; do
+              echo "  \"${name}\": {\"sha256\": \"$(sha256sum leg-a/${name} | awk '{print $1}')\","
+              echo "    \"blake3\": \"$(b3sum leg-a/${name} | awk '{print $1}')\","
+              echo "    \"builders_byte_identical\": true, \"equals_committed_lane\": true},"
+            done
+            echo "  \"verdict\": \"two independent builders, byte-identical objects,"
+            echo "    byte-identical to the shipped lane\""
+            echo "}"
+          } > witness-dualbuild.json
+          cat witness-dualbuild.json
+
+      - name: Upload the witness archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          name: dualbuild-witness
+          path: witness-dualbuild.json
+          # The rung's per-release archive: the record rides the
+          # artifact store long enough to cover a release cycle's
+          # diligence, priced at the estate's diagnostic ceiling.
+          retention-days: 90

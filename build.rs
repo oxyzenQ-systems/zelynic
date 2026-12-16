@@ -345,8 +345,16 @@ fn run_nested_ebpf_build(ebpf_dir: &std::path::Path) {
         .env_remove("RUSTC")
         .env_remove("RUSTC_WORKSPACE_WRAPPER")
         .env_remove("RUSTC_WRAPPER");
+    // night-frontier-Z28 (D28): the path-independence remap roots —
+    // the workspace ebpf dir, this build's cargo home, and the pinned
+    // nightly's rustc sysroot (resolved through rustup, never guessed)
+    // — canonicalized onto the fixed twins every builder of the lane
+    // agrees on, so no builder's local layout can leak into the
+    // kernel bytes (see build/flags.rs's module doc).
+    let sysroot = nightly_sysroot(EBPF_TOOLCHAIN);
+    let roots = canonical_remap_roots(ebpf_dir, &sysroot);
     strip_host_poison_rustflags(&mut nested);
-    force_bpf_v3_rustflags(&mut nested);
+    force_bpf_v3_rustflags(&mut nested, &roots);
     let status = nested.status().unwrap_or_else(|e| {
         panic!(
             "failed to launch `rustup run {EBPF_TOOLCHAIN} cargo` — rustup is a \
@@ -453,7 +461,7 @@ mod validate;
 #[path = "build/vcs.rs"]
 mod vcs;
 
-use flags::{force_bpf_v3_rustflags, strip_host_poison_rustflags};
+use flags::{canonical_remap_roots, force_bpf_v3_rustflags, nightly_sysroot, strip_host_poison_rustflags};
 use preflight::preflight_ebpf_prerequisites;
 use stamp::format_build_time_utc;
 use validate::read_validated_ebpf_object;

@@ -16,19 +16,19 @@
 # binaries embed.
 
 schema = 2
-generated = "2026-12-15T09:55:50Z"
+generated = "2026-12-16T17:21:40Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
 ebpf_tree_blake3 = "d79853c1dccb6343d4fa39cbdff5b398086ce7700094cd702838e8141aaee308"
-built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
+built_by = "rezky_nightky <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zelynic-observer"
-blake3 = "6ebca994d527676464b66f1df15a7d0329079f97f8152a51e650227b8a0fa939"
-size = 108272
+blake3 = "a5ffe4c02a4f5a646f28879e80fb20de2215d3b12a1829060c3d304d2cfd1cac"
+size = 106088
 
 [[object]]
 name = "zelynic-limiter"
-blake3 = "0bdafb7a9991f9436757e5d9eea0c3834fd5679a8f3211590c352781e39d976c"
-size = 954216
+blake3 = "52ca65cf3ce58a3af2ece09c2e5b4c8035f75763bb0325f1c21cd9541825894c"
+size = 932976
 

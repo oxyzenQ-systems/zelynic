@@ -60,6 +60,63 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z28: the dual-builder bit-identity witness (D28)
+  — the kernel bytes as a function of the tree and the pins alone.**
+  Every byte-level trust claim rode the single-builder class: D4's
+  reproducible legs are one runner image run twice, and the prebuilt
+  eBPF lane's parity gates re-read the committed objects against the
+  committed manifest — a closed loop in which a compromised or
+  drifted builder produces internally-consistent bytes nothing can
+  contradict. The landing found the hole deeper than the rung knew:
+  the shipped objects' DWARF carried the writer's desktop comp_dir
+  (four leak classes — the workspace, the aya registry roots, the
+  build-std core and compiler-builtins), so the dual-builder claim
+  was unprovable until the build was path-independent. THE
+  PATH-INDEPENDENCE LAW: build/flags.rs composes a canonical remap
+  trio (`/zelynic/ebpf`, `/zelynic/cargo-home`,
+  `/zelynic/rustc-sysroot` — the nightly sysroot resolved live
+  through rustup, never guessed) onto every rustflags route of the
+  validated pipeline, and every direct builder that matters composes
+  the same trio inline (both witness legs and ci.yml's ebpf-host
+  line) — the space axis of reproducibility the way SOURCE_DATE_EPOCH
+  is the time axis. The refreshed lane (the one-writer flow, the
+  manifest's tree pin unchanged — the same tree now producing
+  canonical objects) proves the change touched exactly the
+  path-carrying debug data: .text, every program section, and every
+  executable relocation are byte-identical old-vs-new; the shape
+  censuses still hold. THE WITNESS (dualbuilder.yml, per push, no
+  shared cache): builder A on the estate runner image, builder B in
+  a debian:trixie container on a separate VM, each build the two
+  objects through the same pinned inputs, and the verdict job
+  requires the cross-builder cmp AND the committed-lane tie (the
+  fresh bytes' blake3 by the lane's pinned b3sum 1.8.7 must equal
+  the manifest pins — the shipped bytes are what any builder with
+  the pins produces) — the witness record archived per run. THE
+  GATE (rootless, riding the verifier battery beside the
+  Z18/Z20/Z23/Z25/Z26 gates): verifier-dualbuild-gate.py asserts the
+  committed ledger against the tree on six laws (the remap home, the
+  lockstep over every builder line, the witness wiring, the teeth on
+  both ledger and workflow sides, the digest twin against
+  refresh-prebuilt.sh's pin, the object set), with a seven-row
+  firmware self-test. THE CENSUS GREW: the L5 mutant (a canonical
+  root renamed behind the tree's back) kills the dual-build gate
+  with its own red line — the Z27 growth law's first exercise, the
+  catalog eight to nine, `CENSUS (ledgers+battery): the battery
+  catches 9 of 9 seeded faults` from this rung on. THE LANDING'S OWN
+  CATCHES: the build-script unit test tier was dead code (cargo test
+  never runs it, probe-proven) — ci.yml's check job now compiles
+  build.rs with rustc --edition 2024 --test and runs all of it per
+  push; and ci.yml's ebpf-host smoke build was a third flag shape
+  (no debuginfo, no BTF — the env shadowed the config's full list)
+  — the line now carries the lane's full set: every builder in the
+  tree is one law. Docs: INNOVATIONS.md's night-frontier-Z28
+  section, docs/research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md (the
+  full record), the landing audit
+  (docs/audits/NIGHT_FRONTIER_Z28_DUAL_BUILDER_BIT_IDENTITY_2026-12-16.md),
+  the census doc's catalog row, docs/CLAIMS_VERIFICATION.md's
+  builder-independent-kernel-bytes row, the README's proof-layer and
+  verify-path rows, docs/README.md's index rows.
+
 - **night-frontier-Z27: the harness-sensitivity census (D27) — the
   battery's own teeth, counted.** The whole trust estate rests on
   instruments — the rootless pin battery, the ledger and shape

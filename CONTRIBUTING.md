@@ -393,18 +393,30 @@ scripts/
     mmspa-vs-legacy-test.sh — the MMSPA A/B lane (wraps
                 mmspa-vs-legacy-test.py; --self-test rootless)
     harness-sensitivity-census.py — the verifier's verifier
-                (night-frontier-Z27, D27): seeds eight controlled
-                faults into the real law files and their committed
-                proof records and requires every instrument to go
-                red per fault — a surviving fault fails the census
-                by name (the vacuity detector). Fail-closed laws:
-                baseline-first, anchor-uniqueness, sha256-verified
-                byte-identical restoration, kill-with-evidence, the
-                wedge-guard timeout. --self-test is the rootless
+                (night-frontier-Z27, D27): seeds nine controlled
+                faults (eight at the Z27 landing; the Z28 L5 row
+                joined — the growth law's first exercise) into the
+                real law files and their committed proof records and
+                requires every instrument to go red per fault — a
+                surviving fault fails the census by name (the
+                vacuity detector). Fail-closed laws: baseline-first,
+                anchor-uniqueness, sha256-verified byte-identical
+                restoration, kill-with-evidence, the wedge-guard
+                timeout, kill attribution. --self-test is the rootless
                 firmware matrix (ci.yml's check job); the live
                 census runs both tiers in supermassive.yml's
                 sensitivity-census job, and the ledger tier is
                 rootless on any seat (--tier ledgers)
+    verifier-dualbuild-gate.py — the dual-builder bit-identity
+                witness's ledger gate (night-frontier-Z28, D28):
+                asserts the committed verifier-dualbuild-ledger.json
+                against the tree (the canonical remap trio's home,
+                the lockstep over every builder line, the witness
+                wiring, the teeth, the digest twin, the object set),
+                rootless on any seat; the LIVE witness — two
+                builders in two environments producing
+                byte-identical objects tied to the shipped lane's
+                manifest pins — is dualbuilder.yml's per-push run
 ```
 
 ## Coding Standards

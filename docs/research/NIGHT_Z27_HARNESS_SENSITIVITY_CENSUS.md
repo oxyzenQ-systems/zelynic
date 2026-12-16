@@ -80,7 +80,15 @@ strictly), the lane went red by name, and the follow-up re-armed
 the pin with total 1000, where the > mutant reads one bucket past
 the completing edge.)
 
-## The pinned catalog (eight seeded faults, two tiers)
+## The pinned catalog (nine seeded faults, two tiers)
+
+Eight rows landed with the census (night-frontier-Z27); the ninth
+(L5, the dual-build ledger gate's own tooth) joined with
+night-frontier-Z28 — the growth law's first exercise: a mutant
+added is a review event that ships with the docs in the same
+commit. The Z27 landing's records below keep their eight-count
+shape (the historical verdicts); the live census record from Z28 on
+is `9 of 9`.
 
 ### Tier ledgers — the proof layer's own instruments (rootless, pure Python + pyelftools)
 
@@ -90,6 +98,7 @@ the completing edge.)
 | L2-theorem-census-row-dropped | one of the six verdict layers deleted from the census (valid JSON, five rows) | `verifier-theorem-ledger.json` | `verifier-theorem-gate.py --assert` — the schema census (D20): "part_b.layers must carry exactly 6 rows … got 5" |
 | L3-atomic-population-drifted | a pinned BPF_ATOMIC population bumped by one site | `verifier-atomic-shape.json` | `verifier-atomic-census.py --assert` — the ratchet (D18): "atomic_add sites 13 != pinned 14" |
 | L4-subprogram-sites-drifted | a pinned b2b call-site count bumped by one site | `verifier-subprogram-shape.json` | `verifier-subprogram-census.py --assert` — the callee ratchet (D11): "b2b call sites 15 != pinned 16" |
+| L5-canonical-root-drifted (the Z28 row) | a canonical remap root renamed behind the tree's back | `verifier-dualbuild-ledger.json` | `verifier-dualbuild-gate.py --assert` — the D28 lockstep: "FAIL: dual-build gate: remap-home — CANONICAL_CARGO_HOME does not define the ledger's \"/zelynic/registry\"" |
 
 ### Tier battery — the engine law layer (cargo, the musl lane's own battery shape)
 

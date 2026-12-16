@@ -118,7 +118,10 @@ LEDGER_TIMEOUT_S = 180
 BATTERY_TIMEOUT_S = 600
 
 
-# The pinned census: eight seeded faults, two tiers. Each row names
+# The pinned census: nine seeded faults, two tiers (eight at the
+# Z27 landing, plus the Z28 L5 row — the growth law's first
+# exercise: a mutant added is a review event that ships with the
+# docs in the same commit). Each row names
 # the file, the exact anchor (must match once), the fault, and the
 # instrument that must catch it. The IDs are stable records — the
 # census doc and the audit name them by ID.
@@ -214,6 +217,20 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "instrument": [
                 "python3",
                 "scripts/supermassive/verifier-subprogram-census.py",
+                "--assert",
+            ],
+        },
+        {
+            "id": "L5-canonical-root-drifted",
+            "tier": TIER_LEDGERS,
+            "file": "scripts/supermassive/verifier-dualbuild-ledger.json",
+            "anchor": '"cargo_home": "/zelynic/cargo-home"',
+            "replacement": '"cargo_home": "/zelynic/registry"',
+            "fault": "a canonical remap root renamed behind the tree's back",
+            "law": "D28 lockstep: the ledger's canonical roots are the constants the builders carry",
+            "instrument": [
+                "python3",
+                "scripts/supermassive/verifier-dualbuild-gate.py",
                 "--assert",
             ],
         },

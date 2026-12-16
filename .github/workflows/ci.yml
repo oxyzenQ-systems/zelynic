@@ -218,6 +218,25 @@ jobs:
       - name: Harness sensitivity census engine self-test
         run: python3 scripts/supermassive/harness-sensitivity-census.py --self-test
 
+      # night-frontier-Z28: the build-script unit tests, finally
+      # EXECUTED. The seat's landing audit caught a dead tier: cargo
+      # test does not compile or run build script unit tests (proven
+      # with a probe crate on cargo 1.98.1 — no "unittests build.rs"
+      # binary ever appears), so the pins that lived in build.rs and
+      # build/flags.rs — the host-poison leak shapes, the damaged-
+      # artifact self-heal, and now the canonical remap laws — were
+      # honest code that no lane ever ran. This row compiles build.rs
+      # with --test through the pinned default toolchain (edition
+      # 2024, CARGO_MANIFEST_DIR satisfied for the one env::var read
+      # at compile time) and runs every test in it, rootless, per
+      # push. The flags law's own pins execute beside the census
+      # engine's firmware matrix now.
+      - name: Build-script unit tests (the flags law's own pins, executed)
+        run: |
+          set -euo pipefail
+          CARGO_MANIFEST_DIR="$PWD" rustc --edition 2024 --test build.rs -o /tmp/zelynic-build-script-tests
+          /tmp/zelynic-build-script-tests
+
   # NIGHT-improve-20: musl CI parity — the owner directive, now the
   # whole shipping story (night-dragon-maintenance-6: musl is the
   # ONLY libc shape the project builds and ships; the gnu pro-profile
@@ -657,8 +676,31 @@ jobs:
       # backend cannot select the BPF_ATOMIC instructions the
       # SMP-safe token bucket (ebpf/src/math.rs) compiles down to,
       # and the build dies inside bpf-linker's instruction selection.
-      - name: Build pure-Rust eBPF objects (direct crate build)
-        run: RUSTFLAGS="-D warnings -C target-cpu=v3" cargo build --release --locked
+      #
+      # night-frontier-Z28 (the path-independence law): the direct
+      # crate build now carries the LANE's full flag set plus the
+      # canonical remap trio, composed from this builder's actual
+      # roots — the same law build/flags.rs composes for the nested
+      # validated pipeline and the dual-builder witness lanes ride
+      # (dualbuilder.yml). Two honest catches this row closes: the
+      # env RUSTFLAGS below used to SHADOW ebpf/.cargo/config.toml's
+      # full list (so this smoke build's objects carried no debuginfo
+      # and no BTF — a third flag shape nobody compared; the full set
+      # makes every builder in the tree one law), and no direct build
+      # ever canonicalized its paths (the remap trio does, so this
+      # job's fresh objects are byte-comparable to the shipped lane).
+      - name: Build pure-Rust eBPF objects (direct crate build, the canonical remap trio)
+        run: |
+          set -euo pipefail
+          export PATH="${HOME}/.local/bin:${PATH}"
+          EBPF_ROOT="${PWD}"
+          CARGO_ROOT="${CARGO_HOME:-${HOME}/.cargo}"
+          SYSROOT="$(rustc --print sysroot)"
+          RUSTFLAGS="-D warnings -Ctarget-cpu=v3 -Cdebuginfo=2 -Clink-arg=--btf \
+            --remap-path-prefix=${EBPF_ROOT}=/zelynic/ebpf \
+            --remap-path-prefix=${CARGO_ROOT}=/zelynic/cargo-home \
+            --remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot" \
+            cargo build --release --locked
         working-directory: ebpf
 
       # night-dragon-lts-2e: the kernel clippy lane goes standing.
