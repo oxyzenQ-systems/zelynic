@@ -1018,6 +1018,19 @@ jobs:
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
         with:
           toolchain: ${{ env.RUST_VERSION }}
+          # night-frontier-Z28 follow-up 4 (the census job's own catch):
+          # the components ride with the install exactly as ci.yml's
+          # musl lane spells them (clippy, rustfmt) — the root
+          # rust-toolchain.toml demands both, and a component-less
+          # install left the first cargo test to rustup's on-the-fly
+          # component install, which the fleet's rustup began refusing
+          # with the bin/cargo-fmt conflict ("detected conflict",
+          # four consecutive census outings red on the battery
+          # baseline alone — the baseline-first law refusing to count
+          # kills against it, exactly as designed). The recipe now
+          # matches its musl lane source verbatim; no on-the-fly
+          # install path exists.
+          components: clippy, rustfmt
           targets: x86_64-unknown-linux-musl
 
       # The ebpf-feature battery build drives the nested pure-Rust
