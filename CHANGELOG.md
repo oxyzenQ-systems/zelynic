@@ -60,6 +60,23 @@ v80.0.0
 
 ### Added
 
+- **night-master-infra-1, follow-up: the sweep-cadence claim synced
+  to the platform's observed reality.** The live API read
+  (2026-12-17): pr-expiry.yml is armed hourly (cron minute 37) but
+  the platform's high-load schedule drops are real — eight
+  scheduled firings across 2026-12-12..16, one every 11-18 hours;
+  the same class delays the Sunday sentinel (8-14 hours late) and
+  scatters the reference estate's daily janitor across random
+  hours. The header's "honest to within the hour" claim and
+  docs/MAINTENANCE.md's row now state the armed clock plus the
+  observed cadence: the 24-hour decay law's worst case is the
+  window plus one missed sweep (~1.7 days), still tighter than the
+  reference's daily janitor, and the dispatch input remains the
+  owner's exact-clock lever. No workflow behavior changed — the
+  claim moves, not the lane. The session's re-verification record
+  (all three night-master tasks re-proven live) rides docs/audits/
+  with its docs/README.md row.
+
 - **night-master-hardening-1, follow-up: the license phrasing
   outliers healed — the NOTICE and the trademark policy now state
   the dual license the tree already carries.** Seven surfaces

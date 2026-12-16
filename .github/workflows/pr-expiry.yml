@@ -7,7 +7,11 @@
 # not linger forever — an absent month must not stack the queue with
 # unapproved bot dependency pull requests. The expiry window is one
 # day by default (the dispatch input can prove or tune it; the sweep
-# runs hourly so the window is honest to within the hour), and the
+# is armed hourly, and the platform's high-load schedule drops are
+# the observed reality — eight scheduled firings across
+# 2026-12-12..16, one every 11-18 hours, read live 2026-12-17 — so
+# the honest worst case is the window plus one missed sweep, and the
+# button below is the owner's exact-clock lever), and the
 # close is total: the pull request closes WITH its head branch, the
 # night-branch-hygiene-1 shape the ship lane already keeps for red
 # and merged branches. The task namespace is disposable by design —
@@ -36,7 +40,9 @@ name: Dragon Guard - Task PR Expiry
 
 on:
   schedule:
-    # Hourly at an off-peak minute. The night-fly-1 law keeps this
+    # Hourly at an off-peak minute — the armed clock; the observed
+    # firing cadence (the platform's high-load drops) rides the
+    # header above. The night-fly-1 law keeps this
     # lane's schedule by its own exception (maintenance-critical: the
     # review queue's age is state no commit event carries), the same
     # class maintenance.yml belongs to; the 10-minute cap rides the
