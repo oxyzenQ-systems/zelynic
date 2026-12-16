@@ -105,7 +105,24 @@ Plus the push-time guards (not scheduled, but part of the posture):
 `supermassive.yml`, `supermassive-container.yml`, `audit.yml`,
 `miri.yml`, `codeql.yml`, `fuzz.yml`, `proofs.yml` (night-frontier-Z6: the proofs package's per-push for-all and property lanes, capped at 15 minutes wall; since night-frontier-Z12 the for-all tier is a twelve-theorem matrix of one-harness jobs) and `supermassive-verify.yml` (the privileged runtime verification lane, riding every push at its measured 7.2 minutes since night-fly-1 retired its nightly clock; the solver-bound night tier proofs-night.yml retired whole the same day — its single scheduled fire burned 300.6 minutes cancelled with zero solver verdicts — and Z12 made the per-push tier strong enough that no night vehicle is missed), and the three-arm
 prebuilt-parity enforcement
-(NIGHT-dinner-1 — commit time, publish time, release time). Since
+(NIGHT-dinner-1 — commit time, publish time, release time). The
+inventory's remaining push lanes, each named once with its home:
+`supermassive-e2e.yml` (the boot-and-measure e2e battery; its
+non-binding overhead row carries the envelope-noise class recorded
+in the red-runs section below), `supermassive-server.yml` (the
+cross-distribution server lane —
+[docs/CROSS_DISTRO_RESULTS.md](CROSS_DISTRO_RESULTS.md) holds its
+record), `resource-contract.yml` (the realtime resource contract
+test — [docs/PERFORMANCE.md](PERFORMANCE.md) is its home),
+`reproducible.yml` (the release-time arm of the prebuilt-parity
+enforcement — [docs/VERIFY_RELEASE.md](VERIFY_RELEASE.md)),
+`dualbuilder.yml` (the D28 bit-identity witness —
+[docs/research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md](research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md)),
+and `netrunner-night-c77.yml` (the per-push forensic critical
+simulation stage — boots the KVM rig and reads the
+FORENSIC-VERDICT sentinel as the authority, and doubles as the
+repos-for-ci latest-head seat per [docs/AXP1-ZnQ.md](AXP1-ZnQ.md)).
+Since
 night-cyber-blade-6 the posture also carries the ship lane:
 `pr-ship.yml` (Dragon Guard - Task Ship) rides every push to a
 `night-*` branch — it opens the pull request for the slot branch

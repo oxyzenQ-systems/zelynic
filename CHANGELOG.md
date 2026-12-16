@@ -60,6 +60,31 @@ v80.0.0
 
 ### Added
 
+- **night-depth-cleanup-Z-2: the end-to-end depth cleanup sweep —
+  the workflow inventory completed, the stale-path hunt closed at
+  zero.** The sweep ran five instruments over the forward-facing
+  surface (workflow-inventory completeness against the 22 live
+  lanes, the TODO/TBD/FIXME marker hunt, a stale-tree-path
+  extraction with a read-in-context triage of all 17 hits, a
+  commented-out-code shape hunt, and the workflow-count-claim
+  check). The one real residual: docs/MAINTENANCE.md's inventory
+  named sixteen lanes and the retired history while five live
+  lanes were named nowhere — supermassive-e2e, supermassive-server,
+  resource-contract, reproducible (the release-time arm of the
+  prebuilt-parity enforcement), dualbuilder (D28), and
+  netrunner-night-c77 (the per-push forensic critical simulation
+  stage, doubling as the repos-for-ci latest-head seat). The
+  inventory paragraph now names all six with one home pointer each
+  — tell-once, never a second copy of any fact — so the inventory
+  covers all 22 lanes exactly once each. The triage verdict on the
+  rest: every sweep hit read intentional (retired-script history
+  notes, the term_reset move record, other-repo references by
+  design, prose shapes a path regex eats) — zero stale in-tree
+  path references, zero markers on the forward surface, zero
+  dead code comments, zero count claims outside the dated audit
+  records. The dated audit doc rides docs/audits/ with its
+  docs/README.md row.
+
 - **night-master-infra-1: the zejtron CI parity audit — the
   maintenance-bot estate verified identical where identity is
   the mechanism.** The owner's demand — dependency pull requests
