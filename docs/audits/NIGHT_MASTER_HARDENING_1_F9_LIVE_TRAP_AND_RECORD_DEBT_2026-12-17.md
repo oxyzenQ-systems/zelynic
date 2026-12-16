@@ -22,7 +22,7 @@ script exit — *after* `live()` has returned — so the function-local
 `"$tmp"` expansion itself dies ("tmp: unbound variable") and bash
 exits 1.
 
-Zelynic's gate (landed 1034d02, night-master-hardening-1 F1) was
+zelynic's gate (landed 1034d02, night-master-hardening-1 F1) was
 ported *before* that fix and never back-ported it — the reference
 repo carried the exact pre-fix shape at
 `scripts/ci/cla-dco-gate.sh:189-197`:
@@ -207,3 +207,54 @@ The CI watch on this push is the task's own tail: every check-run
 green before the session closes, with the same rerun discipline for
 the documented flake classes (Ubuntu mirror sync, the e2e overhead
 host-noise row).
+
+## 9. The wholesale lane's own catches (the same push, closed the same hour)
+
+The F9 push's gate-keepers run went red on three catches — the
+disclosed seat residual made real (no shfmt/markdownlint on the
+seat), plus one process slip this record owns plainly: the audit
+document was written *after* the local gate-keepers pass, so the
+seats that could have caught it locally had already spoken. The
+ordering law for every future session: the gates run after the last
+file change, or the wholesale lane runs them for you.
+
+- **shfmt (the canonical tab shape)**: the committed gate script
+  carried space-indented old function bodies beside the
+  tab-indented new rehearsal section — an editing-tool write had
+  normalized the old sections' tabs to spaces. `shfmt -w` rewrote
+  the file whole to the canonical tab shape (180 lines of pure
+  re-indentation, zero logic movement; the self-test re-proven
+  11 + 2/2 green after the rewrite).
+- **the disclaimer block**: this audit document now carries the
+  ZELYNIC-DISCLAIMER stale-data warning like every other .md in
+  the tree (injected by the gate's own --fix lane; 196/196 docs
+  covered after).
+- **name-case**: one capital-led spelling of the project name in
+  section 1 of this document — healed to the lowercase law
+  (docs/BRANDING.md 3.1; the gate now reads 0 violations over 831
+  files).
+
+Every catch re-run green in this seat before the follow-up commit:
+name-case 0 violations, disclaimers 196/196, shfmt -l clean over
+scripts/, gate-keepers all sections green with permissions
+normalized. The lesson lands as law: the census discipline applies
+to the session's own output too — a green run before the change
+it guards is worth nothing.
+
+<!-- ZELYNIC-DISCLAIMER -->
+<!--
+  Documentation Disclaimer — read before relying on any data point.
+
+  This document may contain stale data, hardcoded counts, or outdated
+  file paths and symbol names. Maintainers update source code but may
+  forget to sync every doc — perfect sync across every .md file is a
+  known maintenance burden with diminishing returns.
+
+  Source code (`src/**/*.rs`, `ebpf/src/**/*.rs`) is the single source of
+  truth. Always cross-check against the actual source files before
+  relying on any specific number (target count, LOC, rate bound),
+  file path, function name, or config key.
+
+  If you find a discrepancy, please open a PR — the doc is wrong, not
+  the source.
+-->
