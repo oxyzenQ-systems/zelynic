@@ -22,7 +22,12 @@
 # The verdict function is fixture-proven: scripts/ci/cla-dco-gate.sh
 # --self-test runs the same verdict over an 11-case matrix (the
 # exemptions, the DCO pass, the comment pass, the body pass, and the
-# three red shapes) rootless — the lane's logic is never vacuous.
+# three red shapes) rootless, then the live-mode dress rehearsal
+# drives the whole script in live mode through a stubbed gh — the
+# verdict's own exit code survives live()'s EXIT trap and the work
+# dir is cleaned on both the pass and the red lane (the zylaxium
+# fc1b8a0 trap class caught for good) — the lane's logic is never
+# vacuous.
 name: Dragon Guard - CLA/DCO Gate
 
 on:

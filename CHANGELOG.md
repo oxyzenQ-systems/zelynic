@@ -60,6 +60,45 @@ v80.0.0
 
 ### Added
 
+- **night-master-hardening-1, F9: the live-mode cleanup trap
+  back-ported and caught for good — the reference leads its own
+  port again.** The owner's zylaxium check answered plainly: yes,
+  zelynic carried the exact fc1b8a0 class — the CLA/DCO gate's
+  live() kept a function-local work-dir path under an EXIT trap
+  that fires after live() returns, so under `set -u` the expansion
+  itself died at script exit: a DCO-passing pull request would
+  exit 1 (the verdict's own code clobbered by the trap) and the
+  work dir would leak in the runner — dormant only because no
+  external pull request had opened the lane yet. The fix is
+  zylaxium fc1b8a0 back-ported whole (the path hoisted to script
+  scope as CLA_DCO_TMP_DIR, the trap and every reference riding
+  it — the shared gate logic bit-identical between the two repos
+  again). The proof it is not vacuous is new: --self-test ends
+  with the live-mode dress rehearsal — the whole script driven in
+  live mode through a stubbed gh under a controlled TMPDIR,
+  asserting the pass shape exits 0, the red shape exits exactly 1,
+  and the TMPDIR is empty after both lanes; run against the
+  pre-fix shape the rehearsal goes red exactly (the clobbered exit
+  plus the leaked dirs — three lane failures, exit 1), run
+  against the fix it goes 2/2 green. The repo-wide trap-scope
+  sweep found the remaining EXIT traps sound by construction
+  (script-scoped paths, or every exit inside the owning function
+  — check-actions-pins.sh's three in-function traps read
+  fragile-but-safe and were left to LTS law). The record debt
+  healed in the same sitting: the hardening-1 series gained its
+  missing changelog rows (F1, F2, F3, F4, F8 backfilled strictly
+  from the committed material), docs/MAINTENANCE.md's workflow
+  inventory gained the cla-dco.yml row, CLA.md's Last-Updated
+  stamp caught up to the gate paragraph it already carries, and
+  the workflow comment + CONTRIBUTING row name the rehearsal now.
+  Verified in this seat: check-all green whole (fmt, clippy
+  -D warnings on the pinned musl target, 253 + 66 tests, policy
+  checks, version sync), gate-keepers green (shellcheck/shfmt/
+  actionlint/markdownlint left to the CI seat), the gate's
+  self-test 11 + 2/2 green — the seat carrying its own battery
+  tier this time (bootstrap-ebpf.sh's bpf-linker install, b3sum
+  1.8.7 on PATH for the commit gate's prebuilt parity).
+
 - **night-frontier-Z28: the dual-builder bit-identity witness (D28)
   — the kernel bytes as a function of the tree and the pins alone.**
   Every byte-level trust claim rode the single-builder class: D4's
@@ -188,6 +227,125 @@ v80.0.0
   (docs/audits/NIGHT_FRONTIER_Z27_HARNESS_SENSITIVITY_CENSUS_2026-12-16.md),
   docs/CLAIMS_VERIFICATION.md's battery-sensitivity row, the
   README's proof-layer line, docs/README.md's research row.
+
+- **night-master-hardening-1, F1: the CLA/DCO acceptance gate — the
+  legal foundation gains its enforcement lane.** The audit finding:
+  CLA.md section 6 names two acceptance options — the Signed-off-by
+  line on every commit, or the agreeing comment — but nothing
+  verified either per pull request; a PR without them could merge
+  and the contribution never accepted the CLA: a chain-of-title
+  hole for the commercial relicensing of its code. The gate:
+  scripts/ci/cla-dco-gate.sh plus the Dragon Guard CLA/DCO workflow
+  (cla-dco.yml) — a pull_request lane (opened, synchronize, reopened,
+  edited) running the verdict function over the PR's commits and
+  comments through the read-only REST surface, with the three
+  exemptions stated in three places (script header, workflow
+  header, CLA.md): the owner's own PRs (the licensor needs no CLA
+  with itself), bot-authored PRs (a bot cannot accept legal terms),
+  and the cla-exempt label (the owner-granted lane). The proof it
+  is not vacuous: --self-test builds the fixture matrix rootless
+  and drives the identical verdict function — 11 cases, 11 green,
+  exit 0 — the two owner exemptions, the bot exemption, the label
+  exemption, the all-signed DCO pass, the comment pass, the body
+  pass, and the red shapes; the matrix caught a fixture in the
+  wrong API shape and a wrong expectation (the DCO law is every
+  commit, not some) before either could ship. Docs synced: CLA.md
+  section 6 names the gate and the exemptions; CONTRIBUTING's CLA
+  section points to it. (Row backfilled by F9, 2026-12-17, from the
+  committed material — the 12-16 session left the series without
+  changelog rows.)
+
+- **night-master-hardening-1, F2: the commercial story synced to
+  the shipped engine — fourteen scales, four URIs, the proof layer
+  priced.** The audit finding: the license document a
+  149,999-dollar buyer reads was selling the previous era — "the
+  thirteen kernel scales" in three places, a container grammar
+  naming only docker:// and k8s://, and no mention of the proof
+  layer that separates this estate from every competitor; the
+  ledger it must match carries fourteen scales (the fourteenth is
+  RECWN), a four-URI grammar, and twenty-six machine-checked proof
+  rungs. The sync: both "What You're Actually Licensing" and the
+  wrong-comparison section now name the fourteen kernel-level
+  scales, the inline scale list gains receive-window control (RECWN
+  — the clamp that holds a cooperative sender's in-flight bytes
+  down before they cross the link), and the container-native
+  grammar carries the full docker://, k8s://, netns://, iface://
+  set the README's own twin section already names. The new value
+  row: a paragraph names what the license buys beside the patterns
+  — the machine-checked tier (docs/INNOVATIONS.md, twenty-six
+  rungs), the D20 tightness lower bound, the D26 wire-volume bound,
+  and the proof-carrying release (D21): the depth the license
+  prices is verifiable by a stranger, not asserted by the seller.
+  No prices, tiers, or terms moved — the matrix and the payment
+  channel are byte-identical. (Row backfilled by F9, 2026-12-17,
+  from the committed material.)
+
+- **night-master-hardening-1, F8: policy versioning — the trademark
+  policy and NOTICE carry dated revisions.** The audit finding:
+  "This policy may be updated at any time" is the weak form — for
+  an estate heading into LTS lock, a versioned policy is the
+  forensically strong one (a fork or licensee is bound by the
+  version in force at the time of its use, and the revision record
+  is checkable); the CLA already carried a dated Last-Updated line,
+  the trademark policy and NOTICE did not. The change: the
+  trademark policy opens with Policy version 1.0 (2026-12-16) —
+  each future revision carrying a date and change note at the top,
+  git history as the revision record — and the closing line states
+  the same instead of the update-at-any-time wording; NOTICE
+  carries a Notice revision line with the same law; the footer
+  copyright year healed to 2025-2026, matching the SPDX header line
+  every file already carries. No terms changed — the fork doors,
+  the enforcement ladder, and the contact channels are
+  byte-identical. (Row backfilled by F9, 2026-12-17, from the
+  committed material.)
+
+- **night-master-hardening-1, F4: the README price one-home law —
+  figures cut to pointers, the gate armed.** The audit finding: the
+  README — 70 KB of prose carrying a drift disclaimer — echoed live
+  tier figures (the Professional entry price, the Business price,
+  the grandfathered Business figure, the retired Individual price)
+  while COMMERCIAL_LICENSE.md owns the matrix; LICENSING_FAQ held
+  the one-home law and the README broke it — the next price move
+  would have gone stale there first. The cut: both price paragraphs
+  carry the story and the pointer (the entry tier is Professional,
+  grandfathering keeps every recorded move's buyers at the terms
+  they bought, every figure lives in the license document's
+  matrix), the container grammar healed to the four-URI form, and
+  the NetLimiter $30 comparison stays (an external price is not a
+  tier figure). The gate: scripts/gates/check-readme-prices.sh,
+  wholesale section 26 — the denylist is the tier-figure family
+  (the $99 arm anchored so $999-class figures never match), whole
+  lines only, with the seeded-violation proof (a figure appended to
+  README reds the gate with the file:line and exit 1; the clean
+  tree reads OK exit 0; restore reads OK again). Doc sync: the
+  script inventory, the workflow comment list (healing its own
+  stale row — serde independence, section 25, missing from the yml
+  comment), CONTRIBUTING's gates tree, and the README's one-home
+  sentence names the gate. (Row backfilled by F9, 2026-12-17, from
+  the committed material.)
+
+- **night-master-hardening-1, F3: the SPDX one-identifier law — the
+  bare duplicate tag retired, the gate armed.** The pre-LTS
+  licensing audit's finding: 158 files carried TWO contradictory
+  SPDX-License-Identifier lines in the 10-line header window — the
+  canonical dual form (AGPL-3.0-only OR LicenseRef-Commercial) plus
+  a bare AGPL-3.0-only tag beside it; one file, two identifiers is
+  parse ambiguity to every automated compliance scanner (the
+  tooling picks a branch on its own) — the honest tree carries
+  exactly one. The sweep: 157 markdown files lost the bare tag line
+  (whole-line matches only, never inline prose; a file without the
+  dual form was never touched, so no file was left without an
+  identifier). The generator arm: refresh-prebuilt.sh no longer
+  emits the bare third line into ebpf-prebuilt/manifest.toml — the
+  shipped manifest drops the line, byte-identical to the fixed
+  writer's output (parity --check in sync). The gate arm:
+  check-headers.sh counts identifier lines in the window and fails
+  a duplicate (the seeded-violation proof: both forms in a temp
+  file reds the gate with the DUPLICATE verdict and exit 1; the
+  clean tree reads 747 OK), with the frozen-record policy stated in
+  the gate itself (docs/archive/CHANGELOG-*.md keep their era's
+  header shape). (Row backfilled by F9, 2026-12-17, from the
+  committed material.)
 
 - **night-frontier-Z26: the clamp conservation theorem (D26) — the
   wire-volume bound, machine-checked.** The quota saver's Layer 1

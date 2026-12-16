@@ -250,7 +250,10 @@ scripts/
                         (night-master-hardening-1: enforces CLA.md's
                         two acceptance options over the PR's commits
                         and comments; --self-test runs the 11-case
-                        verdict matrix rootless)
+                        verdict matrix rootless, then the live-mode
+                        dress rehearsal — a stubbed gh, the verdict's
+                        own exit code surviving live()'s EXIT trap,
+                        the work dir cleaned on both lanes)
     supermassive-init.sh — the CI supermassive VM bring-up
     actions-version-sweep.sh — the actions-pin sweep engine
                         (NIGHT-improve-39: reads every uses: pin
