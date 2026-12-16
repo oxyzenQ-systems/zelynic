@@ -119,7 +119,19 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
     """The mutant catalog, batteries composed with the cargo prefix
     (the tier-2 instruments run the same musl battery shape the ci.yml
     musl lane runs — kills are only meaningful against the battery CI
-    actually ships)."""
+    actually ships).
+
+    Target selection, the CI-caught correction (follow-up 1): the
+    crate is binary-only — there is no lib target, so a naive
+    `--lib <pin>` selector dies with "no library targets found" and
+    the census's baseline-first law correctly refused to count kills
+    against it. All four battery pins ride the bin target's unit-test
+    tree through the #[path] wiring (src/ebpf/limiter/mod.rs →
+    wiring.rs → hist_tests.rs, src/ebpf/limiter/hist.rs →
+    hist_raw_tests.rs, src/ebpf/render/eagle.rs → eagle_tests.rs,
+    src/output/sanitize.rs in-crate), so each instrument selects
+    `--bin zelynic <pin>` — the same harness the musl lane runs when
+    it runs plain cargo test."""
     cargo = shlex.split(cargo_prefix)
     return [
         # ── tier ledgers: the proof layer's own instruments ──────────
@@ -207,7 +219,7 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "replacement": "    if bytes >= 1 << 11 {\n        return 10;",
             "fault": "the clz bucket boundary shifted one bit",
             "law": "the log2 bucket law: bucket b covers [2^b, 2^(b+1))",
-            "instrument": cargo + ["--lib", "size_bucket_is_ilog2"],
+            "instrument": cargo + ["--bin", "zelynic", "size_bucket_is_ilog2"],
         },
         {
             "id": "R2-quantile-bound-off-by-one",
@@ -217,7 +229,7 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "replacement": "        if cum * 1000 > u128::from(total) * u128::from(permille) {",
             "fault": "the quantile edge off by one (equality no longer completes)",
             "law": "the bucket-bounded read lands on the completing bucket",
-            "instrument": cargo + ["--lib", "quantile_read_is_exact_at_the_boundary"],
+            "instrument": cargo + ["--bin", "zelynic", "quantile_read_is_exact_at_the_boundary"],
         },
         {
             "id": "R3-footer-peak-columns-swapped",
@@ -236,7 +248,7 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "fault": "the dl | ul column pair swapped in the footer's peak line",
             "law": "the ordered pair reads download first, upload second",
             "instrument": cargo
-            + ["--lib", "rate_columns_divide_by_the_measured_span_not_the_cadence"],
+            + ["--bin", "zelynic", "rate_columns_divide_by_the_measured_span_not_the_cadence"],
         },
         {
             "id": "R4-sanitize-bidi-guard-narrowed",
@@ -246,7 +258,8 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "replacement": "        0x202A..=0x202D   // LRE, RLE, PDF, LRO, RLO",
             "fault": "the bidi guard arm narrowed (RLO walks past the gate)",
             "law": "the Trojan-Source family dies at the same choke point",
-            "instrument": cargo + ["--lib", "test_sanitize_comm_replaces_every_bidi_format_char"],
+            "instrument": cargo
+            + ["--bin", "zelynic", "test_sanitize_comm_replaces_every_bidi_format_char"],
         },
     ]
 
