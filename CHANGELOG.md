@@ -60,6 +60,24 @@ v80.0.0
 
 ### Added
 
+- **night-master-hardening-1, follow-up: the license phrasing
+  outliers healed — the NOTICE and the trademark policy now state
+  the dual license the tree already carries.** Seven surfaces
+  already stated it (the README twice, CLA.md, CONTRIBUTING.md,
+  COMMERCIAL_LICENSE.md, AI_AGENTS_READ_THIS.md, and the
+  Cargo.toml SPDX identifier `AGPL-3.0-only OR
+  LicenseRef-Commercial`) while the NOTICE's opening sentence and
+  TRADEMARK.md's intro named AGPL-3.0-only alone — the two files a
+  downstream recipient reads first. Both now carry the estate
+  phrasing (dual-licensed: AGPL-3.0-only OR Commercial, the zejtron
+  reference convention), NOTICE revision 1.1 and trademark policy
+  version 1.1 per their own versioning law; the NOTICE also carries
+  the logo's AI-assisted provenance line TRADEMARK.md section 1
+  already held, and CODE_OF_CONDUCT.md's maintainer sentence reads
+  "I deem" again (the zejtron grammar fix, matching its own
+  subject). No legal term changed — the offer was always dual; the
+  two sentences now say so.
+
 - **night-depth-cleanup-Z-2: the end-to-end depth cleanup sweep —
   the workflow inventory completed, the stale-path hunt closed at
   zero.** The sweep ran five instruments over the forward-facing

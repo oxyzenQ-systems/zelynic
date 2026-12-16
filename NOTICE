@@ -1,13 +1,15 @@
 zelynic
 Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
 
-This software is licensed under AGPL-3.0-only.
+This software is dual-licensed: AGPL-3.0-only OR Commercial.
 See the LICENSE file in the repository root for the full text.
 A Commercial License is available for proprietary/commercial use —
 see COMMERCIAL_LICENSE.md for tiers and payment.
 
 The "zelynic" name, logo, and associated branding assets are trademarks
-of rezky_nightky (oxyzenQ) and are NOT covered by the AGPL.
+of rezky_nightky (oxyzenQ) and are NOT covered by the AGPL. The zelynic
+logo was created through AI-assisted generation under the direct,
+original creative direction and specific prompting of the owner.
 See TRADEMARK.md for usage terms.
 
 Forking policy (summary — see TRADEMARK.md §2.3 and §3.1 for full text):
@@ -25,7 +27,10 @@ GitHub Release binaries — ship identical object bytes by construction
 
 Repository: https://github.com/oxyzenQ-systems/zelynic
 
-Notice revision: 1.0 (2026-12-16) — versioned alongside the trademark
-policy; the version in force for a given use is the version published
-at the time of that use. Earlier unversioned state is recorded in
-git history.
+Notice revision: 1.1 (2026-12-17) — 1.1 states the dual license in
+the estate's phrasing and carries the logo's AI-assisted provenance
+line, aligning the notice with the README, CLA.md, CONTRIBUTING.md
+and the Cargo.toml SPDX identifiers; no term changed, the offer was
+always dual. Versioned alongside the trademark policy; the version
+in force for a given use is the version published at the time of
+that use. Earlier state is recorded in git history.

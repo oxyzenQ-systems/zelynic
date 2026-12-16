@@ -5,7 +5,7 @@
 
 # zelynic Trademark Policy
 
-This document governs the use of the **zelynic** name, logo, and associated branding assets. It supplements, but does not replace, the AGPL-3.0-only license that covers the source code.
+This document governs the use of the **zelynic** name, logo, and associated branding assets. It supplements, but does not replace, the dual license (AGPL-3.0-only OR Commercial) that covers the source code.
 
 > **Policy version 1.0** (2026-12-16) — the first versioned revision
 > of this policy. Each revision carries its date and a change note
@@ -13,6 +13,12 @@ This document governs the use of the **zelynic** name, logo, and associated bran
 > version in force for a given use is the version published at the
 > time of that use. Earlier, unversioned revisions are recorded in
 > git history.
+>
+> **Policy version 1.1** (2026-12-17) — the license-covering sentence
+> now names the dual license (AGPL-3.0-only OR Commercial) the source
+> code actually carries, aligning the policy with the NOTICE, the
+> README and the Cargo.toml SPDX identifiers (the estate phrasing;
+> no trademark term changed).
 
 Commercial licensing is separate from trademark licensing. A commercial
 source license (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)) does
