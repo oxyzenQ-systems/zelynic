@@ -7,6 +7,13 @@
 
 This document governs the use of the **zelynic** name, logo, and associated branding assets. It supplements, but does not replace, the AGPL-3.0-only license that covers the source code.
 
+> **Policy version 1.0** (2026-12-16) — the first versioned revision
+> of this policy. Each revision carries its date and a change note
+> here; the repository's git history is the revision record, and the
+> version in force for a given use is the version published at the
+> time of that use. Earlier, unversioned revisions are recorded in
+> git history.
+
 Commercial licensing is separate from trademark licensing. A commercial
 source license (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)) does
 not grant rights to the Marks, and trademark permission does not grant a
@@ -155,11 +162,11 @@ For trademark inquiries, permission requests, or clarifications, please open an 
 
 ---
 
-*This policy may be updated at any time. The most current version is always available in the repository root.*
+*This policy is versioned: each revision carries a date and a change note at the top, the repository's git history is the revision record, and the version in force for a given use is the version published at the time of that use. The most current version is always available in the repository root.*
 
 ---
 
-© 2026 rezky_nightky (oxyzenQ). All rights reserved.
+© 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
 zelynic and the zelynic logo are trademarks of rezky_nightky (oxyzenQ).
 
 <!-- ZELYNIC-DISCLAIMER -->

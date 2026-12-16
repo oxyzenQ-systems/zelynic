@@ -24,3 +24,8 @@ GitHub Release binaries — ship identical object bytes by construction
 (see docs/VERIFY_RELEASE.md).
 
 Repository: https://github.com/oxyzenQ-systems/zelynic
+
+Notice revision: 1.0 (2026-12-16) — versioned alongside the trademark
+policy; the version in force for a given use is the version published
+at the time of that use. Earlier unversioned state is recorded in
+git history.
