@@ -2742,6 +2742,160 @@ docs make and becomes a fact the CI refuses to let drift. The
 full record lives in
 [docs/research/NIGHT_Z25_ENGINE_THEOREM.md](research/NIGHT_Z25_ENGINE_THEOREM.md).
 
+## night-frontier-Z26 — the clamp conservation theorem (D26): the wire-volume bound, machine-checked
+
+The quota saver's Layer 1 claim — the README's words since
+schema v25: "cooperative TCP senders hold their in-flight bytes
+down BEFORE the bytes cross the link" — was, before this rung,
+the lane's live evidence (the recwn-probe rows, the A/B
+harness's wire verdict) plus the law's own exact-value pins
+(test/ebpf/limiter/recwn_tests.rs's twin discipline). The
+claim's own SHAPE — for EVERY cooperative sender schedule, the
+wire never carries more than the acknowledged stream plus one
+clamped window, one window per round-trip — lived in prose. This
+rung turns the composition into solver verdicts, the Z25 shape
+one lane over: not a new law, the WHOLE lane, the ingress twin
+of D25's egress aggregate bound.
+
+**The shape, three tiers plus the census (every boundary
+stated):**
+
+- **Tier 0 — the clamp's own arithmetic (the kernel's own
+  bytes).** Two theorems over the includeable law itself
+  (`#[path]` to ebpf/src/recwn.rs, the same bytes the kernel
+  object builds and recwn_flow.rs derives the advertised
+  window from): the target window's TOTALITY and band
+  membership for every hostile (u64 rate, u32 rtt) — kani's
+  own overflow discipline proving the law's PLAIN u64 multiply
+  (the BPF ISA's no-widening-multiply constraint that forbids
+  the checked form) overflow-impossible for every input, the
+  sanitize cap's prose claim upgraded to a verdict — and the
+  BDP ceiling in product form (window x 1e6 <= rate x rtt +
+  the band floor x 1e6, in u128 exact arithmetic, the
+  multiply-and-compare discipline, never a division circuit):
+  the clamp's window is one pipe's worth of bytes, never more
+  than the floor's margin above it.
+- **Tier A — the conservation account (the interleaved
+  tier).** The cooperative-sender model (proofs/src/
+  clamp_model.rs, the Z17 segment shape): P1 the
+  byte-conservation ledger (sent == acked + in_flight, bytes
+  never mint, never vanish), P2 the in-flight bound (the
+  RFC 9293 sender-side obligation, abstracted to byte
+  arithmetic), and the three segment families — the
+  cooperative send's admit guard, the drain's
+  outstanding-only guard, the retransmit/idle plumbing (the
+  retransmit booked into its OWN named residue column,
+  bounded by no window law — the lossy-link physics the ECN
+  lane owns, carried so no harness can conflate the two
+  volume classes). Three single-step preservation harnesses:
+  for EVERY (P1 + P2) state, every segment preserves the
+  account, and by the Z17 induction ("a violation is a first
+  law-failing segment") every cooperative interleaving of
+  every length preserves it — the wire never carries more
+  than the acknowledged stream plus one clamped window.
+- **Tier C — the window-integral composition (the sibling
+  file, the 600-line cap's pure move).** The one-round
+  recurrence (sent-now <= sent-lag + window, from P1 + P2 +
+  the STATED round-trip lag premise — the world's propagation
+  promise, assumed never proven, the ktime-premise
+  precedent), and the three-round chained witness (the
+  telescoping accumulation sent_3 <= sent_0 + 3 x window,
+  machine-checked at depth three — deeper chains ride the
+  same induction plus the sampled driver). The in-band quota
+  conversion — the ingress twin of D25's headline
+  (sent-delta x 1e6 <= rate x span + window x 1e6: the wire
+  volume over any span is the policy's own byte budget for
+  that span plus ONE window of convergence slack) — is
+  retired by census below, carried by the sampled driver.
+
+**The census, honest (the retired shapes and their
+carriers):** the two-call comparison family — the retune's
+extend-never-shrink law, the sub-floor byte-exactness
+contract, the srtt monotonicity — every shape measured
+grinding past the local ceilings at ~14.7k variables (two
+independent const-division circuits; CBMC common-subexpresses
+even IDENTICAL calls not), the same division-inversion class
+the Z12 census named; and the in-band quota conversion's
+assembled form — 201,254 variables / 1,131,601 clauses,
+undecided past 400 seconds, five u128 multiplies including the
+95-bit rate-times-span product, every decomposition route
+passing through the multiply-monotonicity class the Z12
+census retired. All stand RETIRED BY CENSUS with their
+records (kani_clamp.rs's header, kani_clamp_compose.rs's
+retirement record, the ledger's census block) and ride the
+SAMPLED tier instead — clamp_laws.rs, four families at 4096
+shrinkable cases each: the reference equality (the kernel
+bytes against an independent widened twin), the order laws
+(the census's carrier for the two-call family), the band
+boundary vectors (the law's own edges at exact values), and
+the COOPERATIVE DRIVER — random sender schedules through the
+model's own segments, the round-trip lag discipline enforced
+BY CONSTRUCTION (an acknowledgment pops only pending sends
+one full round old — the Tier C lag premise made mechanical,
+never assumed), the FULL account asserted after every event,
+the general row (one window per round-trip) and the in-band
+quota row asserted at the end. The reopen levers, named: a
+solver generation that common-subexpresses the duplicated law
+call or the chained multiplies, or a
+multiply-monotonicity comparator lemma the solver accepts as
+a rewrite.
+
+**The calibration (the ledger's own law):** three negative
+controls refuted with concrete kani counterexamples
+(2026-12-16, kani 0.68.0 / CBMC 6.11.0) — the cooperative
+send guard relaxed by ONE byte (a sender a single byte past
+the window breaks P2, refuted in 0.099s), the drain's
+outstanding guard dropped (an acknowledgment minting bytes
+the ledger cannot cover breaks P1, refuted in 0.068s), and
+the one-round recurrence with the lag premise dropped (a
+sender running more than one window ahead in the sub-round
+world the premise excludes, refuted in 0.043s). The committed
+tree carries only the green theorem harnesses; the ledger
+(verifier-clamp-ledger.json) holds the controls' record, the
+census, and the boundary.
+
+**The lockstep gate (the dropped-row-is-a-dropped-theorem
+law):** `verifier-clamp-gate.py` asserts the committed
+verifier-clamp-ledger.json against the tree — every ledger
+row names a harness that exists in kani_clamp.rs or its Tier C
+sibling, every harness carries a row (a new witness is a
+review event), every harness rides the proofs workflow (a
+theorem not run is a theorem not held), and the sampled
+tier's four carried families exist by name in clamp_laws.rs.
+The gate rides the verifier battery beside the Z20/Z23/Z25
+gates (supermassive-init.sh), rootless.
+
+**The live witness (the battery's own anti-gimmick row):**
+`stage_server_clamp_conservation` (supermassive-test.py's
+server phase, after the engine row) drives the lane's own
+subject — a fresh socket actively connecting from INSIDE a
+policed 500kb cgroup — and reads the clamp back from the
+kernel's own surface: the socket's SO_RCVBUF equals the law's
+window through the kernel's documented doubling (500kb x
+200 ms = 100,000 B, doubled to 200,000, the expectation
+computed from the machine's own sysctls, never assumed); an
+UNPOLICED control socket connecting to the same server reads
+the OS default, not the clamp (the lane's cgroup scoping
+proven live — the every-socket bug class recwn.rs's own
+header warns about); and the conservation row asserts the
+window-integral's arithmetic on the leg's own measured
+numbers (received <= window x (rounds + 1), the span and the
+connect round measured, never assumed).
+
+**Why never-done**: no receive-window clamp in this class
+carries its quota-saving claim as a machine-checked composed
+theorem — the clamp's arithmetic proven over the kernel's own
+bytes for every input, the conservation account proven for
+every cooperative schedule by induction, the window-integral
+composed in exact integer arithmetic, the census's retired
+shapes carried with full records by the sampled tier, and the
+live battery witnessing the clamp land with the law's exact
+bytes on a real policed socket beside an unpoliced control.
+The convergence claim stops being prose the README makes and
+becomes a fact the CI refuses to let drift. The full record
+lives in
+[docs/research/NIGHT_Z26_CLAMP_CONSERVATION.md](research/NIGHT_Z26_CLAMP_CONSERVATION.md).
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,

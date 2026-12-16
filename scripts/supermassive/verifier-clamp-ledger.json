@@ -1,0 +1,81 @@
+{
+ "schema": 1,
+ "theorem": "night-frontier-Z26 (D26) — the clamp conservation theorem: the cooperative sender's wire-volume bound, machine-checked as the composed form of the clamp's own bandwidth-delay law (Tier 0, the kernel bytes), the conservation account (Tier A, P1 the byte-conservation ledger + P2 the in-flight bound, every segment family), and the window-integral composition (Tier C, the one-round recurrence and the chained accumulation)",
+ "family": "the cooperative-sender wire-volume bound's own tier over the #[path]-included receive-window law bytes (ebpf/src/recwn.rs, the same bytes the kernel object builds and recwn_flow.rs derives the advertised window from) and the proof-side cooperative-sender model (clamp_model.rs, the Z17 segment shape): the clamp's own arithmetic (Tier 0 — totality and band, the BDP ceiling in product form), the conservation account's single-step preservation (Tier A — the send, ack, and plumbing families, the induction that carries every cooperative schedule), and the window-integral composition (Tier C — the one-round recurrence and the three-round chained witness)",
+ "statement": "for every (u64 rate, u32 rtt) the kernel's own target_window_bytes answers inside the [2 x MSS, 1 MiB] band with the plain u64 multiply proven overflow-impossible for every input, and never exceeds one bandwidth-delay product plus the band floor's margin (window x 1e6 <= rate x rtt + floor x 1e6, product form); for every (P1 + P2) state and every segment of the cooperative model's three families, the conservation account holds — sent == acked + in_flight and in_flight <= window — so by the Z17 induction every interleaving of every length preserves it: the wire never carries more than the acknowledged stream plus one clamped window, the README's schema-v25 claim made a verdict; and from P1 + P2 plus the stated round-trip lag premise, the one-round recurrence holds for every banded state (sent_now <= sent_lag + window — the sender never runs more than one window ahead of its own past) and the three-round chain composes the accumulation (sent_3 <= sent_0 + 3 x window), the ingress twin of D25's aggregate bound at one window of convergence slack per round-trip",
+ "theorem_file": "proofs/src/kani_clamp.rs (the kani tier, Tier 0 + Tier A) + proofs/src/kani_clamp_compose.rs (the kani tier, Tier C) + proofs/src/clamp_laws.rs (the sampled tier's carried laws and drivers)",
+ "harnesses": [
+  {
+   "harness": "the_target_window_is_total_and_banded_for_all_inputs",
+   "law": "for every (u64 rate, u32 rtt) — the full hostile domain, no sanitize premise — the kernel's own target_window_bytes answers inside the [2 x MSS, 1 MiB] band, and kani's own overflow discipline proves the law's PLAIN u64 multiply overflow-impossible for every input: the sanitize cap's doc claim, upgraded from prose to verdict",
+   "role": "Tier 0 lemma (the totality and band theorem over the kernel bytes)"
+  },
+  {
+   "harness": "the_window_never_exceeds_its_bdp_plus_the_band_floor_for_all_inputs",
+   "law": "for every (rate, rtt), the window never exceeds one bandwidth-delay product plus the band floor's margin — window x 1e6 <= rate_capped x rtt + floor x 1e6, in u128 exact arithmetic, the quotient pinned by the multiply-and-compare discipline (never a division circuit): the clamp's window is one pipe's worth of bytes",
+   "role": "Tier 0 lemma (the BDP ceiling, product form, over the kernel bytes)"
+  },
+  {
+   "harness": "every_send_segment_preserves_the_conservation_account_for_all_states",
+   "law": "for every (P1 + P2) state and every send the cooperative guard faces, the account holds — the admitted path moves both of P1's sides equally inside P2's guard, the refused path books nothing, and a real sender's split-into-fits sequence is a sequence of these segments",
+   "role": "Tier A preservation (the send family)"
+  },
+  {
+   "harness": "every_ack_segment_preserves_the_conservation_account_for_all_states",
+   "law": "for every (P1 + P2) state and every acknowledgment, the account holds — the drain retires only bytes actually outstanding, the guard that keeps P1's ledger from minting",
+   "role": "Tier A preservation (the ack family)"
+  },
+  {
+   "harness": "every_plumbing_segment_preserves_the_conservation_account_for_all_states",
+   "law": "for every (P1 + P2) state, the retransmit and idle segments keep the account — the retransmit books its own named residue (bounded by NO window law, the lossy-link physics the ECN lane owns) and touches the new-data account not at all; the induction's completeness demands every verb carry the account",
+   "role": "Tier A preservation (the plumbing family)"
+  },
+  {
+   "harness": "the_one_round_recurrence_composes_for_all_states",
+   "law": "for every banded state carrying P1 and P2 with the round-trip lag premise stated (every acknowledged byte was sent at least one round earlier — the world's propagation promise, assumed never proven, the ktime-premise precedent), sent_now <= sent_lag + window: the window-integral's induction step, the Z17 shape (a violation at any depth is a FIRST round failing this law)",
+   "role": "Tier C composition lemma one (the one-round recurrence, the step)"
+  },
+  {
+   "harness": "the_three_round_chain_witnesses_the_accumulation_for_all_states",
+   "law": "for every four banded lawful states chained by the lag premise at every round, sent_3 <= sent_0 + 3 x window — the telescoping accumulation verified as pure substitution, the wiring a single round cannot see; depth three is the witnessed shape, deeper chains ride the same induction plus the sampled tier's driver",
+   "role": "Tier C composition lemma two (the chained witness, the accumulation)"
+  }
+ ],
+ "calibration": {
+  "negative_control_1": {
+   "claim_flipped": "the cooperative send guard relaxed by ONE byte (a sender admitted a byte past the advertised window)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-16, kani 0.68.0 / CBMC 6.11.0, 0.099s)",
+   "meaning": "the send preservation harness binds to states where a past-the-window sender genuinely breaks P2 — the guard is load-bearing, never decorative"
+  },
+  "negative_control_2": {
+   "claim_flipped": "the drain's outstanding guard DROPPED (an acknowledgment retiring bytes never sent, the subtraction saturating)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-16, 0.068s)",
+   "meaning": "the ack preservation harness binds to states where a minting ACK genuinely breaks P1 — the ledger guard is load-bearing"
+  },
+  "negative_control_3": {
+   "claim_flipped": "the one-round recurrence with the round-trip lag premise DROPPED (bytes acknowledged before they were sent)",
+   "verdict": "REFUTED with a concrete kani counterexample (2026-12-16, 0.043s)",
+   "meaning": "the recurrence's bound genuinely fails in the sub-round world the premise excludes — the premise is load-bearing, stated never hidden"
+  },
+  "note": "the calibration controls are run-by-run instruments, never committed harnesses: the flipped claims are refuted on the calibration run (local, kani 0.68.0 / CBMC 6.11.0, 2026-12-16) and recorded here; the committed tree carries only the green theorem harnesses (the sed flip/revert passes over the committed bytes)"
+ },
+ "census": {
+  "retired_from_kani": [
+   "the TWO-CALL COMPARISON family (three shapes): the extend-never-shrink law, the sub-floor byte-exactness contract, and the srtt monotonicity — each compares two independent executions of the law's const-division circuit (measured_window versus layer1_window, or two measured windows at different srtts), every shape measured grinding past the local ceilings at ~14.7k variables, SAT checks deep: CBMC does not common-subexpress even IDENTICAL calls — the same division-inversion circuit class the Z12 census named and retired with",
+   "the IN-BAND QUOTA CONVERSION (the clean row's assembled form): measured at 201,254 variables / 1,131,601 clauses, undecided past 400 seconds — five u128 multiplies including the 95-bit rate-times-span product and the chained k-times-window-times-million, deeper than every shape the Z25 census recorded; every decomposition route (the k-scaling lemma, the product-domain split, the quotient restate) passes through the multiply-monotonicity class the Z12 census retired from kani"
+  ],
+  "carried_by_the_sampled_tier": [
+   "clamp_laws.rs: the order-laws family (the extend-never-shrink law, the srtt monotonicity, the sub-floor byte-exactness — 4096 shrinkable cases, the two-call family's carrier)",
+   "clamp_laws.rs: the reference equality (the kernel's law bytes against an independent widened twin)",
+   "clamp_laws.rs: the cooperative driver's in-band quota row (the retired conversion's carrier: the premises enforced by construction, asserted live over random schedules)",
+   "clamp_laws.rs: the band boundary vectors (the law's own edges at exact values) and the cooperative driver's general row (one window per round-trip, every schedule, the FULL account after every event)"
+  ],
+  "reopen_lever": "a solver generation that common-subexpresses the duplicated law call or chained multiplies, or a multiply-monotonicity comparator lemma the solver accepts as a rewrite — the same doors the Z12/Z25 census records hold"
+ },
+ "boundary": "the kani tier proves the structural laws for every state and every schedule (the conservation account's preservation by induction over the cooperative segment model, the clamp's own arithmetic over the kernel bytes for every input, the one-round recurrence and the three-round chain over the banded shadows) CONDITIONAL on the stated round-trip lag premise (the world's propagation promise, the ktime-premise precedent) — the two-call comparison laws and the in-band quota conversion ride the sampled tier (4096 shrinkable cases per run over the kernel's own bytes), the census record prices the kani walls honestly. The clean quota conversion (sent-delta x 1e6 <= rate x span + window x 1e6) rides the in-band premises: the raw BDP inside the [2 x MSS, 1 MiB] band and the span's round-trip floor equal to the window's own RTT term; on the band's floor edge or a short link (a round-trip below the 200 ms cadence floor) the GENERAL row holds (one window per round-trip) but the rate-times-span conversion carries the honest multiple the recwn header itself names. Retransmission volume is outside the new-data bound (its own named column, bounded by no window law); a non-cooperative sender is outside the model entirely (the policer still owns that class). The battery's live clamp row (supermassive-test.py's server phase) witnesses the law's window on a real clamped socket and the conservation row on real traffic",
+ "open_lane": "the clamp theorem's statistical half — a delivered-vs-bound confidence theorem over field traffic shapes and the short-link multiple's live calibration — waits on the field-evidence corpus the estate's own discipline requires; the arithmetic and structural foundations land here (Z26)",
+ "upper_bound_homes": {
+  "live_publication": "the supermassive battery's Z26 live clamp row (the advertised window equal to the law's own derivation, read back live from a clamped socket inside a policed cgroup, and the wire-volume row on real traffic)",
+  "write_side_pins": "clamp_laws.rs (the sampled carriers) + test/ebpf/limiter/recwn_tests.rs's standing rootless twin pins over the same law bytes"
+ }
+}

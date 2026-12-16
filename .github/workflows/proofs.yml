@@ -140,7 +140,7 @@ env:
 
 jobs:
   property:
-    name: Proptest exhaustion (31 laws, 4096 cases each, stable, rootless)
+    name: Proptest exhaustion (35 laws, 4096 cases each, stable, rootless)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
@@ -355,6 +355,47 @@ jobs:
           - the_stock_column_never_exceeds_its_mass_and_burst_form_for_all_states
           - the_conservative_columns_compose_the_engine_bound_for_all_states
           - the_tight_account_composes_the_engine_bound_for_all_states
+          # night-frontier-Z26 (the clamp conservation theorem, D26):
+          # the cooperative sender's wire-volume bound — the
+          # RECWN lane's schema-v25 claim ("cooperative TCP senders
+          # hold their in-flight bytes down before the bytes cross
+          # the link") turned into solver verdicts, the Z25 shape
+          # one lane over. Seven seats, three tiers: the clamp's
+          # own arithmetic over the KERNEL's own recwn.rs bytes
+          # (Tier 0 — the target window's totality and band for
+          # every hostile (u64 rate, u32 rtt), the plain u64
+          # multiply proven overflow-impossible for every input;
+          # the BDP ceiling in product form, never a division
+          # circuit); the conservation account's single-step
+          # preservation over the cooperative model's three
+          # segment families (Tier A — P1 the byte-conservation
+          # ledger, P2 the in-flight bound, the Z17 induction
+          # carrying every cooperative schedule of every length);
+          # and the window-integral composition (Tier C — the
+          # one-round recurrence with the stated round-trip lag
+          # premise, the three-round chained witness, the ingress
+          # twin of D25's aggregate bound at one window of
+          # convergence slack per round-trip). The two-call
+          # comparison laws (extend-never-shrink, sub-floor
+          # byte-exactness, srtt monotonicity) and the in-band
+          # quota conversion stand RETIRED BY CENSUS (measured:
+          # the duplicated const-division circuit at ~14.7k
+          # variables, the assembled conversion at 201k — the
+          # multiply-monotonicity class the Z12 census named) —
+          # carried by the property lane's four Z26 families
+          # (the reference equality, the order laws, the boundary
+          # vectors, and the cooperative driver asserting the
+          # FULL account and the composed window-integral bounds
+          # over random schedules). The ledger gate
+          # (verifier-clamp-gate.py) asserts these rows stay in
+          # lockstep with the committed verifier-clamp-ledger.json.
+          - the_target_window_is_total_and_banded_for_all_inputs
+          - the_window_never_exceeds_its_bdp_plus_the_band_floor_for_all_inputs
+          - every_send_segment_preserves_the_conservation_account_for_all_states
+          - every_ack_segment_preserves_the_conservation_account_for_all_states
+          - every_plumbing_segment_preserves_the_conservation_account_for_all_states
+          - the_one_round_recurrence_composes_for_all_states
+          - the_three_round_chain_witnesses_the_accumulation_for_all_states
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, NIGHT-hunt-20 SHA pin

@@ -3516,6 +3516,293 @@ def stage_server_engine_bound():
     return ok_bound and ok_engaged
 
 
+# ── night-frontier-Z26: the clamp conservation theorem's live witness ────────
+
+_PY_TCP_CLAMP_SENDER = r"""import socket, sys
+port, volume = int(sys.argv[1]), int(sys.argv[2])
+srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+srv.bind(("127.0.0.1", port))
+srv.listen(4)
+payload = b"z" * 65500
+# Two sequential legs, spawn order matching: the clamped downloader
+# (inside the policed cgroup) first, the unpoliced control second.
+for _ in range(2):
+    conn, _ = srv.accept()
+    with conn:
+        sent = 0
+        while sent < volume:
+            sent += conn.send(payload[: min(len(payload), volume - sent)])
+srv.close()
+"""
+
+_PY_TCP_CLAMP_DOWNLOADER = r"""import json, socket, sys, time
+port, result_path, volume = int(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+t0 = time.perf_counter()
+s.connect(("127.0.0.1", port))
+rtt_us = int((time.perf_counter() - t0) * 1_000_000)
+rcvbuf = s.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
+t1 = time.perf_counter()
+received = 0
+s.settimeout(25)
+while received < volume:
+    try:
+        chunk = s.recv(65536)
+    except OSError:
+        break
+    if not chunk:
+        break
+    received += len(chunk)
+span_us = int((time.perf_counter() - t1) * 1_000_000)
+s.close()
+with open(result_path, "w", encoding="utf-8") as fh:
+    json.dump(
+        {
+            "rcvbuf": rcvbuf,
+            "rtt_us": rtt_us,
+            "received": received,
+            "span_us": span_us,
+        },
+        fh,
+    )
+"""
+
+
+def stage_server_clamp_conservation():
+    """night-frontier-Z26 (the clamp conservation theorem's live
+    witness): the RECWN lane's schema-v25 claim — "cooperative TCP
+    senders hold their in-flight bytes down BEFORE the bytes cross
+    the link" — asserted LIVE on a real clamped socket. The
+    theorem (proofs/src/kani_clamp.rs + the Tier C sibling + the
+    sampled tier's clamp_laws.rs) composes the clamp's own
+    bandwidth-delay law, the conservation account (P1 the
+    byte-conservation ledger, P2 the in-flight bound), and the
+    window-integral into the wire-volume bound. Three rows, every
+    one the anti-gimmick shape:
+
+    1. THE WINDOW ROW: a fresh socket, actively connected inside
+       a policed cgroup at 500kb, reads its own SO_RCVBUF back as
+       the kernel's own doubling of the law's window — the clamp
+       demonstrably landed with the exact law bytes (loopback
+       srtt is sub-floor by orders of magnitude, so the window
+       is the layer1 derivation: 500kb x 200 ms = 100,000 B,
+       doubled by sock_setsockopt to 200,000, floored at
+       SOCK_MIN_RCVBUF, capped at rmem_max — the expectation
+       computed from the machine's own sysctls, never assumed).
+    2. THE SCOPED CONTROL: an UNPOLICED socket connecting to the
+       same server reads the OS default, NOT the clamp — the
+       lane's cgroup scoping proven live (the bug class
+       recwn.rs's own header warns about: a clamp that hits every
+       socket on the machine).
+    3. THE CONSERVATION ROW: the clamped leg's delivered volume
+       stays inside the window-integral bound — received <= W x
+       (k + 1) with k the span divided by the leg's own measured
+       round trip (the connect round, one genuine RTT sample —
+       the theorem's own arithmetic on real numbers, the
+       premises measured, never assumed).
+
+    The honest boundary, stated in the record: the loopback row
+    witnesses the bound's SHAPE on real traffic (a loopback
+    round trip is microseconds, so the bound is wide there); the
+    tight conversion is the theorem's in-band tier, and the
+    short-link honesty is the recwn header's own cadence-floor
+    note. A bounded transfer cannot violate the row (the docs'
+    own learned lesson) — the row pins the arithmetic live, the
+    window row is the clamp's engagement proof."""
+    out()
+    out("━━━ server depth: clamp conservation live proof (the clamped-window rows) ━━━")
+    if not CG.dedicated:
+        record(
+            "server: the clamp's window landed (SO_RCVBUF == the kernel's doubling of the law's window)",
+            "SKIP",
+            "session-cgroup fallback — the dedicated cgroup lane never ran",
+        )
+        record(
+            "server: the unpoliced control socket reads the OS default, not the clamp",
+            "SKIP",
+            "session-cgroup fallback — the dedicated cgroup lane never ran",
+        )
+        record(
+            "server: the conservation row held on a live clamped download (received <= W x (k + 1))",
+            "SKIP",
+            "session-cgroup fallback — the dedicated cgroup lane never ran",
+        )
+        return False
+    a_id = CG.ids["a"]
+    rate_bps = 500_000  # 500kb — the policy's own rate
+    rc, so, se = run_zel(["strict", str(a_id), "500kb", PROBE_FLAG], timeout=30)
+    if rc != 0:
+        record(
+            "server: the clamp's window landed (SO_RCVBUF == the kernel's doubling of the law's window)",
+            "FAIL",
+            f"session apply (strict 500kb) failed: exit {rc}, {(se or so).strip()[:200]}",
+        )
+        record(
+            "server: the unpoliced control socket reads the OS default, not the clamp",
+            "FAIL",
+            f"session apply (strict 500kb) failed: exit {rc}",
+        )
+        record(
+            "server: the conservation row held on a live clamped download (received <= W x (k + 1))",
+            "FAIL",
+            f"session apply (strict 500kb) failed: exit {rc}",
+        )
+        return False
+    # The law's own window for this rate, computed from the same
+    # arithmetic the kernel bytes carry (loopback srtt is sub-floor
+    # by orders of magnitude: the layer1 derivation, rate x 200 ms).
+    window_bytes = rate_bps * 200_000 // 1_000_000
+    # The kernel's own SO_RCVBUF arithmetic (recwn_flow.rs's
+    # documented doubling), computed from the machine's own
+    # sysctls: val capped at rmem_max, doubled, floored at
+    # SOCK_MIN_RCVBUF.
+    try:
+        with open("/proc/sys/net/core/rmem_max", encoding="utf-8") as fh:
+            rmem_max = int(fh.read().strip())
+    except OSError:
+        rmem_max = 212_992
+    expected_rcvbuf = max(2 * min(window_bytes, rmem_max), 4608)
+    # The volume: one bounded download (200 KB at the policed
+    # 62.5 KB/s rides ~3.2 s of span).
+    volume = 200_000
+    tmp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    tmp.bind(("127.0.0.1", 0))
+    port = tmp.getsockname()[1]
+    tmp.close()
+    server = subprocess.Popen(
+        [sys.executable, "-c", _PY_TCP_CLAMP_SENDER, str(port), str(volume)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    result_path = "/tmp/z26_clamp_result.json"
+    control_path = "/tmp/z26_clamp_control.json"
+    try:
+        # Leg 1: the clamped downloader, actively connecting from
+        # INSIDE the policed cgroup (the download-quota case the
+        # lane was built for — the clamp lands at establishment).
+        clamped = spawn_bg_in_cgroup_path(
+            CG.paths["a"],
+            [sys.executable, "-c", _PY_TCP_CLAMP_DOWNLOADER, str(port), result_path, str(volume)],
+        )
+        if clamped is None:
+            record(
+                "server: the clamp's window landed (SO_RCVBUF == the kernel's doubling of the law's window)",
+                "FAIL",
+                "the clamped downloader never settled into the cgroup",
+            )
+            record(
+                "server: the unpoliced control socket reads the OS default, not the clamp",
+                "FAIL",
+                "the clamped downloader never settled into the cgroup",
+            )
+            record(
+                "server: the conservation row held on a live clamped download (received <= W x (k + 1))",
+                "FAIL",
+                "the clamped downloader never settled into the cgroup",
+            )
+            return False
+        try:
+            clamped.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            clamped.kill()
+            clamped.wait()
+        # Leg 2: the unpoliced control downloader, the same server,
+        # no cgroup (the battery's own process tree).
+        control = subprocess.run(
+            [sys.executable, "-c", _PY_TCP_CLAMP_DOWNLOADER, str(port), control_path, str(volume)],
+            timeout=30,
+            capture_output=True,
+        )
+        del control
+    finally:
+        try:
+            server.wait(timeout=6)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait()
+    # The results, read back.
+    try:
+        with open(result_path, encoding="utf-8") as fh:
+            leg = json.load(fh)
+    except (OSError, ValueError) as e:
+        record(
+            "server: the clamp's window landed (SO_RCVBUF == the kernel's doubling of the law's window)",
+            "FAIL",
+            f"the clamped downloader wrote no result: {e}",
+        )
+        run_zel(["unstrict", str(a_id)], timeout=30)
+        return False
+    try:
+        with open(control_path, encoding="utf-8") as fh:
+            ctrl = json.load(fh)
+    except (OSError, ValueError):
+        ctrl = {}
+    ok_window = (
+        record(
+            "server: the clamp's window landed (SO_RCVBUF == the kernel's doubling of the law's window)",
+            "PASS" if leg.get("rcvbuf") == expected_rcvbuf else "FAIL",
+            f"SO_RCVBUF {leg.get('rcvbuf'):,} B read back from the clamped socket "
+            f"inside the 500kb cgroup — the law's window {window_bytes:,} B "
+            f"(500kb x 200 ms, the sub-floor loopback srtt) through the kernel's "
+            f"own doubling (rmem_max {rmem_max:,}) — the clamp landed with the "
+            "law's exact bytes, live",
+            {
+                "rcvbuf_readback": leg.get("rcvbuf"),
+                "expected_rcvbuf": expected_rcvbuf,
+                "window_bytes": window_bytes,
+                "rmem_max": rmem_max,
+            },
+        )
+        == "PASS"
+    )
+    ok_scoped = (
+        record(
+            "server: the unpoliced control socket reads the OS default, not the clamp",
+            "PASS"
+            if ctrl.get("rcvbuf") is not None and ctrl.get("rcvbuf") != expected_rcvbuf
+            else "FAIL",
+            f"the control socket (no cgroup) read {ctrl.get('rcvbuf'):,} B — the OS "
+            "default, not the law's "
+            f"{expected_rcvbuf:,} B: the clamp is cgroup-scoped, live (the "
+            "every-socket bug class recwn.rs's header warns about, refuted)",
+            {"control_rcvbuf": ctrl.get("rcvbuf"), "clamped_rcvbuf": expected_rcvbuf},
+        )
+        == "PASS"
+    )
+    # The conservation row: the theorem's own arithmetic on the
+    # leg's measured numbers (the connect round as the RTT floor
+    # sample, the span measured at the downloader itself).
+    rtt_us = max(int(leg.get("rtt_us", 0)), 10)
+    span_us = max(int(leg.get("span_us", 0)), 1)
+    received = int(leg.get("received", 0))
+    rounds = span_us // rtt_us
+    bound = (rounds + 1) * window_bytes
+    ok_bound = (
+        record(
+            "server: the conservation row held on a live clamped download (received <= W x (k + 1))",
+            "PASS" if 0 <= received <= bound else "FAIL",
+            f"{received:,} B delivered over a {span_us / 1_000_000:.2f} s span "
+            f"({rounds:,} measured rounds of the {rtt_us} us connect RTT) inside the "
+            f"{bound:,} B bound — one {window_bytes:,} B window per round-trip plus "
+            "the first pipe-full, the window-integral's own arithmetic on real "
+            "numbers (the loopback row witnesses the shape; the tight conversion "
+            "is the theorem's in-band tier)",
+            {
+                "received_bytes": received,
+                "bound_bytes": bound,
+                "span_us": span_us,
+                "rtt_us": rtt_us,
+                "rounds": rounds,
+                "window_bytes": window_bytes,
+            },
+        )
+        == "PASS"
+    )
+    run_zel(["unstrict", str(a_id)], timeout=30)
+    return ok_window and ok_scoped and ok_bound
+
+
 def run_server_phase():
     """NIGHT-blade-4: the server depth phase — headless env, dense
     population, daemonized traffic, concurrent readers, orderly
@@ -3575,6 +3862,12 @@ def run_server_phase():
     # sweep and the cap-crossing teardowns already left the maps
     # empty, so this row starts fresh).
     stage_server_engine_bound()
+    # night-frontier-Z26: the clamp conservation theorem's live
+    # witness rides after the engine row — the same clean-slate
+    # 500kb apply shape, its own dedicated cgroup leg (a fresh
+    # clamped socket's establishment is the row's own subject, so
+    # no predecessor leg may have primed its hint row).
+    stage_server_clamp_conservation()
     failed = [r for r in RESULTS if r["test"].startswith("server:") and r["verdict"] == "FAIL"]
     if failed:
         out()

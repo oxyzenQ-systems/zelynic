@@ -53,6 +53,14 @@ mod quic_core;
 #[path = "../../ebpf/src/ecn.rs"]
 mod ecn_core;
 
+// night-frontier-Z26 (the clamp conservation theorem): the
+// receive-window law joins the included law files the same way
+// (pure core, zero aya — the discipline recwn.rs's own header
+// carries; the bytes the kernel object builds, the same bytes
+// recwn_flow.rs derives the advertised window from).
+#[path = "../../ebpf/src/recwn.rs"]
+mod recwn_core;
+
 // The two-CPU segment model over the dual-compiled primitives —
 // three files, one implementation, both instruments below it (the
 // vt_model precedent: the model is a law library, pinned by
@@ -107,6 +115,45 @@ mod kani_engine;
 #[path = "kani_compose.rs"]
 mod kani_compose;
 
+// night-frontier-Z26 (the clamp conservation theorem, D26): the
+// cooperative sender's wire-volume bound — the clamp's own
+// arithmetic over the kernel bytes (Tier 0: totality and band,
+// the BDP ceiling in product form, the retune's extend-never-
+// shrink law, the sub-floor byte-exactness contract, the srtt
+// monotonicity), the conservation account's single-step
+// preservation over the model's three segment families (Tier
+// A: P1 the byte-conservation ledger, P2 the in-flight bound —
+// by the Z17 induction every cooperative schedule of every
+// length preserves them), and the window-integral composition
+// (the Tier C sibling file: the one-round recurrence, the
+// three-round chained witness, and the in-band quota
+// conversion — the ingress twin of D25's aggregate bound). The
+// ledger gate (verifier-clamp-gate.py) holds the family's rows
+// against the proofs workflow.
+#[cfg(kani)]
+#[path = "kani_clamp.rs"]
+mod kani_clamp;
+
+// night-frontier-Z26's Tier C sibling (the 600-line cap's pure
+// move, the Z24/Z25 precedent): the window-integral composition
+// lemmas — kani_clamp.rs's header carries the family's record;
+// one family, two files, one ledger (the clamp gate counts
+// both).
+#[cfg(kani)]
+#[path = "kani_clamp_compose.rs"]
+mod kani_clamp_compose;
+
+// The cooperative-sender conservation account (the clamp
+// theorem's model tier, the Z17 shape): the World-equivalent
+// segment model both Z26 instruments drive — the kani tier
+// proves the single-step preservation, the property tier
+// drives long random schedules with the lag discipline
+// enforced by construction. A law library in the vt_model
+// precedent's sense: one implementation, both instruments
+// below it, pinned by conformance.
+#[path = "clamp_model.rs"]
+mod clamp_model;
+
 // night-frontier-Z20 (the tightness theorem): the adversary/
 // lower-bound family — the belt's one-word lower bound (three
 // exhibits plus the two-word control) and the six-layer necessity
@@ -155,6 +202,18 @@ mod interleave_sampler;
 #[cfg(test)]
 #[path = "engine_laws.rs"]
 mod engine_laws;
+
+// night-frontier-Z26 (the clamp theorem's sampled tier): the
+// reference equality (the kernel's law bytes against an
+// independent widened twin), the band boundary vectors (the
+// law's own edges at exact values), and the cooperative driver
+// (random sender schedules through the model's own segments,
+// the round-trip lag discipline enforced by construction, the
+// FULL account after every event, the composed window-integral
+// bounds at the end).
+#[cfg(test)]
+#[path = "clamp_laws.rs"]
+mod clamp_laws;
 
 // ── The instruments (each cfg-gated; see the module docs).
 
