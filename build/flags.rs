@@ -406,7 +406,11 @@ mod tests {
         assert_eq!(roots[2].1, CANONICAL_RUSTC_SYSROOT);
         // The canonical twins are mutually non-prefixing: no remap
         // output can be re-matched by a sibling pair.
-        let canons = [CANONICAL_EBPF_DIR, CANONICAL_CARGO_HOME, CANONICAL_RUSTC_SYSROOT];
+        let canons = [
+            CANONICAL_EBPF_DIR,
+            CANONICAL_CARGO_HOME,
+            CANONICAL_RUSTC_SYSROOT,
+        ];
         for (i, a) in canons.iter().enumerate() {
             for (j, b) in canons.iter().enumerate() {
                 if i != j {

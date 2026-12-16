@@ -105,46 +105,46 @@ export PYTHONDONTWRITEBYTECODE=1
 FAILURES=0
 
 note() {
-        echo "MASS-RESULT: $1 — $2"
-        if [ "$2" != "PASS" ]; then
-                FAILURES=$((FAILURES + 1))
-        fi
+	echo "MASS-RESULT: $1 — $2"
+	if [ "$2" != "PASS" ]; then
+		FAILURES=$((FAILURES + 1))
+	fi
 }
 
 guest_exit() {
-        # The serial drain (the 2026-10-28 e2e best-specs seat lesson,
-        # the class fix): the final sentinel row's only drain window
-        # is the gap between its echo and this exit — isa-debug-exit
-        # ends the VM the instant the port write lands, and the
-        # emulated 16550's TX shift is not guaranteed done by then
-        # (the e2e seat lost the race with every leg green: vm.log
-        # carried a verdict cut mid-word). Two seconds of quiet
-        # before the port write buys the drain for the MASS- verdict
-        # the same way.
-        sleep 2
-        # The deterministic VM exit (the kernel-floor run-4 lesson):
-        # qemu's isa-debug-exit device ends the VM the moment one
-        # byte lands on port 0xf4; /dev/port is the root-writable
-        # port-I/O window (seek = the port number), and the written
-        # value 0 makes qemu exit with status 1 — the rc the
-        # workflow's boot step accepts as the guest's deliberate
-        # exit, the MASS-* sentinel lines being the verdict.
-        printf '\x00' | dd of=/dev/port bs=1 seek=244 count=1 2>/dev/null || true
-        # Belts, in order: the raw poweroff syscall (if this guest
-        # ever grows an ACPI S5 path), then the sleep loop (never
-        # spin the runner's budget — the outer timeout owns the
-        # last resort).
-        python3 -c 'import os; os.sync(); os.reboot(os.LINUX_REBOOT_CMD_POWER_OFF)' 2>/dev/null || true
-        while true; do sleep 60; done
+	# The serial drain (the 2026-10-28 e2e best-specs seat lesson,
+	# the class fix): the final sentinel row's only drain window
+	# is the gap between its echo and this exit — isa-debug-exit
+	# ends the VM the instant the port write lands, and the
+	# emulated 16550's TX shift is not guaranteed done by then
+	# (the e2e seat lost the race with every leg green: vm.log
+	# carried a verdict cut mid-word). Two seconds of quiet
+	# before the port write buys the drain for the MASS- verdict
+	# the same way.
+	sleep 2
+	# The deterministic VM exit (the kernel-floor run-4 lesson):
+	# qemu's isa-debug-exit device ends the VM the moment one
+	# byte lands on port 0xf4; /dev/port is the root-writable
+	# port-I/O window (seek = the port number), and the written
+	# value 0 makes qemu exit with status 1 — the rc the
+	# workflow's boot step accepts as the guest's deliberate
+	# exit, the MASS-* sentinel lines being the verdict.
+	printf '\x00' | dd of=/dev/port bs=1 seek=244 count=1 2>/dev/null || true
+	# Belts, in order: the raw poweroff syscall (if this guest
+	# ever grows an ACPI S5 path), then the sleep loop (never
+	# spin the runner's budget — the outer timeout owns the
+	# last resort).
+	python3 -c 'import os; os.sync(); os.reboot(os.LINUX_REBOOT_CMD_POWER_OFF)' 2>/dev/null || true
+	while true; do sleep 60; done
 }
 
 Z=/opt/zelynic
 if ! cd "$Z"; then
-        # A PID 1 must never plain-exit (the guest would panic-wedge):
-        # exit through the port device with the verdict already naming
-        # the failure.
-        echo "MASS-VERDICT: FAIL (cannot cd $Z — rootfs assembly bug)"
-        guest_exit
+	# A PID 1 must never plain-exit (the guest would panic-wedge):
+	# exit through the port device with the verdict already naming
+	# the failure.
+	echo "MASS-VERDICT: FAIL (cannot cd $Z — rootfs assembly bug)"
+	guest_exit
 fi
 
 # ── the kernel surfaces, before anything that needs them ──────────────
@@ -165,9 +165,9 @@ kver=$(uname -r)
 major=${kver%%.*}
 minor=$(echo "$kver" | cut -d. -f2 | grep -oE '^[0-9]+' || echo 0)
 if [ "${major:-0}" -gt 6 ] || { [ "${major:-0}" -eq 6 ] && [ "${minor:-0}" -ge 6 ]; }; then
-        note "kernel $kver (the 6.6+ verified floor)" PASS
+	note "kernel $kver (the 6.6+ verified floor)" PASS
 else
-        note "kernel (uname -r = $kver, wanted >= 6.6)" FAIL
+	note "kernel (uname -r = $kver, wanted >= 6.6)" FAIL
 fi
 
 # Everything the batteries need (PID 1 owns them all): tmpfs scratch
@@ -176,15 +176,15 @@ fi
 # surface), devpts (the v2 pty batteries), loopback (the v1 loopback
 # traffic lane — the realnet lane rides the egress block below).
 if mount -t tmpfs tmp /tmp &&
-        mount -t tmpfs run /run &&
-        mkdir -p /sys/fs/cgroup /sys/fs/bpf /dev/pts &&
-        mount -t cgroup2 none /sys/fs/cgroup &&
-        mount -t bpf bpf /sys/fs/bpf &&
-        mount -t devpts devpts /dev/pts &&
-        ip link set lo up; then
-        note "kernel surfaces (proc, sysfs, devtmpfs, cgroup2, bpffs, devpts, loopback)" PASS
+	mount -t tmpfs run /run &&
+	mkdir -p /sys/fs/cgroup /sys/fs/bpf /dev/pts &&
+	mount -t cgroup2 none /sys/fs/cgroup &&
+	mount -t bpf bpf /sys/fs/bpf &&
+	mount -t devpts devpts /dev/pts &&
+	ip link set lo up; then
+	note "kernel surfaces (proc, sysfs, devtmpfs, cgroup2, bpffs, devpts, loopback)" PASS
 else
-        note "kernel surfaces" FAIL
+	note "kernel surfaces" FAIL
 fi
 
 # ── the realnet lane's egress (NIGHT-approved-1, the owner's ──────
@@ -210,21 +210,21 @@ fi
 KVER=$(uname -r)
 KMOD="/lib/modules/$KVER/kernel"
 for mod in drivers/virtio/virtio_ring drivers/virtio/virtio \
-        drivers/virtio/virtio_pci_legacy_dev drivers/virtio/virtio_pci_modern_dev \
-        drivers/virtio/virtio_pci net/core/failover drivers/net/net_failover \
-        drivers/net/virtio_net; do
-        f="$KMOD/$mod.ko"
-        [ -f "$f" ] || continue
-        insmod "$f" 2>/dev/null || true
+	drivers/virtio/virtio_pci_legacy_dev drivers/virtio/virtio_pci_modern_dev \
+	drivers/virtio/virtio_pci net/core/failover drivers/net/net_failover \
+	drivers/net/virtio_net; do
+	f="$KMOD/$mod.ko"
+	[ -f "$f" ] || continue
+	insmod "$f" 2>/dev/null || true
 done
 if [ -e /sys/class/net/eth0 ] &&
-        ip link set eth0 up &&
-        ip addr add 10.0.2.15/24 dev eth0 &&
-        ip route add default via 10.0.2.2 &&
-        printf 'nameserver 10.0.2.3\n' >/etc/resolv.conf; then
-        note "egress (SLIRP user-net, virtio-net 10.0.2.15 via 10.0.2.2)" PASS
+	ip link set eth0 up &&
+	ip addr add 10.0.2.15/24 dev eth0 &&
+	ip route add default via 10.0.2.2 &&
+	printf 'nameserver 10.0.2.3\n' >/etc/resolv.conf; then
+	note "egress (SLIRP user-net, virtio-net 10.0.2.15 via 10.0.2.2)" PASS
 else
-        note "egress (virtio-net eth0 bring-up)" FAIL
+	note "egress (virtio-net eth0 bring-up)" FAIL
 fi
 
 # ── the lean prelude: the binary runs, the bpf syscall answers ───────
@@ -236,18 +236,18 @@ fi
 # marker.
 FLAVOR="unknown"
 if [ -r "$Z/PAYLOAD-FLAVOR" ]; then
-        FLAVOR=$(tr -d '[:space:]' <"$Z/PAYLOAD-FLAVOR")
+	FLAVOR=$(tr -d '[:space:]' <"$Z/PAYLOAD-FLAVOR")
 fi
 echo "MASS: payload flavor: $FLAVOR"
 if ./zelynic -V >/dev/null 2>&1; then
-        note "zelynic -V ($FLAVOR payload + CPU match)" PASS
+	note "zelynic -V ($FLAVOR payload + CPU match)" PASS
 else
-        note "zelynic -V ($FLAVOR payload + CPU match)" FAIL
+	note "zelynic -V ($FLAVOR payload + CPU match)" FAIL
 fi
 if ./zelynic doctor; then
-        note "doctor (bpf syscall on the floor)" PASS
+	note "doctor (bpf syscall on the floor)" PASS
 else
-        note "doctor (bpf syscall on the floor)" FAIL
+	note "doctor (bpf syscall on the floor)" FAIL
 fi
 
 # ── the battery selector (night-T-1's shard relay) ───────────────────
@@ -268,16 +268,16 @@ BATTERIES="all"
 CMDLINE=$(cat /proc/cmdline)
 # shellcheck disable=SC2086
 for word in $CMDLINE; do
-        case "$word" in
-        zelynic-batteries=*) BATTERIES=${word#zelynic-batteries=} ;;
-        esac
+	case "$word" in
+	zelynic-batteries=*) BATTERIES=${word#zelynic-batteries=} ;;
+	esac
 done
 case "$BATTERIES" in
 engine | legacy | survival | rigs | desktop | verifier | all) ;;
 *)
-        note "battery selector '$BATTERIES' (wanted engine|legacy|survival|rigs|desktop|verifier|all)" FAIL
-        BATTERIES="all"
-        ;;
+	note "battery selector '$BATTERIES' (wanted engine|legacy|survival|rigs|desktop|verifier|all)" FAIL
+	BATTERIES="all"
+	;;
 esac
 echo "MASS: battery selector: $BATTERIES"
 
@@ -285,41 +285,41 @@ echo "MASS: battery selector: $BATTERIES"
 # sound inside this userland before either full battery runs.
 case "$BATTERIES" in
 engine | all)
-        if python3 scripts/supermassive/supermassive-test.py --self-test; then
-                note "supermassive engine self-test" PASS
-        else
-                note "supermassive engine self-test" FAIL
-        fi
+	if python3 scripts/supermassive/supermassive-test.py --self-test; then
+		note "supermassive engine self-test" PASS
+	else
+		note "supermassive engine self-test" FAIL
+	fi
 
-        # v3's engine smoke (NIGHT-improve-34): the container depth harness is
-        # sound — v1 importable, the shared lib surface present, v3's grammar
-        # tables populated. Runs before the full container depth battery.
-        if python3 scripts/supermassive/supermassive-test-v3.py --self-test; then
-                note "supermassive v3 engine self-test" PASS
-        else
-                note "supermassive v3 engine self-test" FAIL
-        fi
+	# v3's engine smoke (NIGHT-improve-34): the container depth harness is
+	# sound — v1 importable, the shared lib surface present, v3's grammar
+	# tables populated. Runs before the full container depth battery.
+	if python3 scripts/supermassive/supermassive-test-v3.py --self-test; then
+		note "supermassive v3 engine self-test" PASS
+	else
+		note "supermassive v3 engine self-test" FAIL
+	fi
 
-        # v4's engine smoke (NIGHT-improve-35): the CLI depth harness is sound
-        # — v1 importable, the shared lib surface present, v4's case tables
-        # populated. Runs before the full CLI depth battery.
-        if python3 scripts/supermassive/supermassive-test-v4.py --self-test; then
-                note "supermassive v4 engine self-test" PASS
-        else
-                note "supermassive v4 engine self-test" FAIL
-        fi
+	# v4's engine smoke (NIGHT-improve-35): the CLI depth harness is sound
+	# — v1 importable, the shared lib surface present, v4's case tables
+	# populated. Runs before the full CLI depth battery.
+	if python3 scripts/supermassive/supermassive-test-v4.py --self-test; then
+		note "supermassive v4 engine self-test" PASS
+	else
+		note "supermassive v4 engine self-test" FAIL
+	fi
 
-        # The emergency rescue smoke (NIGHT-improve-31's terminal half): the
-        # rescue runs clean on the floor kernel and exits 0 — as PID 1 there
-        # is no interposer and no parent, so this proves the classic path's
-        # exit shape, not the sudo lane (whose proof is the pin family plus
-        # the live harness, recorded in SAFETY_ANALYSIS).
-        if ./zelynic --reset-terminal; then
-                note "zelynic --reset-terminal (exit 0 on the floor)" PASS
-        else
-                note "zelynic --reset-terminal (exit 0 on the floor)" FAIL
-        fi
-        ;;
+	# The emergency rescue smoke (NIGHT-improve-31's terminal half): the
+	# rescue runs clean on the floor kernel and exits 0 — as PID 1 there
+	# is no interposer and no parent, so this proves the classic path's
+	# exit shape, not the sudo lane (whose proof is the pin family plus
+	# the live harness, recorded in SAFETY_ANALYSIS).
+	if ./zelynic --reset-terminal; then
+		note "zelynic --reset-terminal (exit 0 on the floor)" PASS
+	else
+		note "zelynic --reset-terminal (exit 0 on the floor)" FAIL
+	fi
+	;;
 esac
 
 # ── the stresstest: BOTH full engines, canonical invocations ─────────
@@ -344,29 +344,29 @@ esac
 # desktop half is never sharded inside.
 case "$BATTERIES" in
 engine)
-        if python3 scripts/supermassive/supermassive-test.py \
-                --binary /opt/zelynic/zelynic --server-only; then
-                note "supermassive v1 - server depth phase (full, server-first)" PASS
-        else
-                note "supermassive v1 - server depth phase (full, server-first)" FAIL
-        fi
-        ;;
+	if python3 scripts/supermassive/supermassive-test.py \
+		--binary /opt/zelynic/zelynic --server-only; then
+		note "supermassive v1 - server depth phase (full, server-first)" PASS
+	else
+		note "supermassive v1 - server depth phase (full, server-first)" FAIL
+	fi
+	;;
 desktop)
-        if python3 scripts/supermassive/supermassive-test.py \
-                --binary /opt/zelynic/zelynic --desktop-only; then
-                note "supermassive v1 - desktop matrix (full, loopback + realnet)" PASS
-        else
-                note "supermassive v1 - desktop matrix (full, loopback + realnet)" FAIL
-        fi
-        ;;
+	if python3 scripts/supermassive/supermassive-test.py \
+		--binary /opt/zelynic/zelynic --desktop-only; then
+		note "supermassive v1 - desktop matrix (full, loopback + realnet)" PASS
+	else
+		note "supermassive v1 - desktop matrix (full, loopback + realnet)" FAIL
+	fi
+	;;
 all)
-        if python3 scripts/supermassive/supermassive-test.py \
-                --binary /opt/zelynic/zelynic; then
-                note "supermassive v1 - limiter matrix (full, server-first)" PASS
-        else
-                note "supermassive v1 - limiter matrix (full, server-first)" FAIL
-        fi
-        ;;
+	if python3 scripts/supermassive/supermassive-test.py \
+		--binary /opt/zelynic/zelynic; then
+		note "supermassive v1 - limiter matrix (full, server-first)" PASS
+	else
+		note "supermassive v1 - limiter matrix (full, server-first)" FAIL
+	fi
+	;;
 esac
 
 # ── the MMSPA-vs-legacy DELTA (NIGHT-perf-1, the owner's ask: "verify
@@ -384,18 +384,18 @@ esac
 # on the supermassive lanes.
 case "$BATTERIES" in
 legacy | all)
-        if [ -x /opt/zelynic/legacy/zelynic ]; then
-                if python3 scripts/supermassive/mmspa-vs-legacy-test.py \
-                        --binary /opt/zelynic/zelynic \
-                        --legacy-binary /opt/zelynic/legacy/zelynic; then
-                        note "MMSPA vs legacy v11.0.0 - subtree coverage delta (>= 99%)" PASS
-                else
-                        note "MMSPA vs legacy v11.0.0 - subtree coverage delta (>= 99%)" FAIL
-                fi
-        else
-                note "MMSPA vs legacy v11.0.0 - subtree coverage delta (>= 99%)" SKIP
-        fi
-        ;;
+	if [ -x /opt/zelynic/legacy/zelynic ]; then
+		if python3 scripts/supermassive/mmspa-vs-legacy-test.py \
+			--binary /opt/zelynic/zelynic \
+			--legacy-binary /opt/zelynic/legacy/zelynic; then
+			note "MMSPA vs legacy v11.0.0 - subtree coverage delta (>= 99%)" PASS
+		else
+			note "MMSPA vs legacy v11.0.0 - subtree coverage delta (>= 99%)" FAIL
+		fi
+	else
+		note "MMSPA vs legacy v11.0.0 - subtree coverage delta (>= 99%)" SKIP
+	fi
+	;;
 esac
 
 # v2, the survival battery (the e2e pipeline's phase three, LAST per
@@ -411,71 +411,71 @@ esac
 # head), the old kernel-floor probe's surface and more.
 case "$BATTERIES" in
 survival | all)
-        if python3 scripts/supermassive/supermassive-test-v2.py \
-                --binary /opt/zelynic/zelynic; then
-                note "supermassive v2 - survival battery (full, server-first)" PASS
-        else
-                note "supermassive v2 - survival battery (full, server-first)" FAIL
-        fi
+	if python3 scripts/supermassive/supermassive-test-v2.py \
+		--binary /opt/zelynic/zelynic; then
+		note "supermassive v2 - survival battery (full, server-first)" PASS
+	else
+		note "supermassive v2 - survival battery (full, server-first)" FAIL
+	fi
 
-        # v3, the container depth battery (NIGHT-improve-34, the e2e
-        # pipeline's phase four): the docker:// and k8s:// target surface
-        # end to end — the URI grammar depth (every malformed shape the
-        # parse_container pure core rejects), the resolution error paths
-        # (no docker socket, no /var/log/pods, no container named X), the
-        # resolve-only contract (container targets ride the same strict-
-        # single machinery), and the docker E2E lane (self-skips when no
-        # daemon — the CI micro-VM ships no docker, the same shape v1's
-        # realnet lane self-skips when every endpoint is down). A green row here is
-        # the "names a workload by its container and enforces on the cgroup
-        # the name resolves to, clean on every error path" verdict. The
-        # rootless stages (help + privilege gate) run on every host; the
-        # root stages (grammar + resolution) run on this leg's root (the
-        # floor or the latest head). NIGHT-improve-49: this leg runs as
-        # root (the init context), so the privilege-gate stage's refusal
-        # rows re-execute through the real-user drop lane (setpriv to uid
-        # 65534) instead of skipping — the gate refuses the dropped user
-        # exactly as it refuses a real one, the refusal needle asserts for
-        # real on every leg.
-        if python3 scripts/supermassive/supermassive-test-v3.py \
-                --binary /opt/zelynic/zelynic; then
-                note "supermassive v3 - container depth battery (full, user rows via the real-user drop)" PASS
-        else
-                note "supermassive v3 - container depth battery (full, user rows via the real-user drop)" FAIL
-        fi
+	# v3, the container depth battery (NIGHT-improve-34, the e2e
+	# pipeline's phase four): the docker:// and k8s:// target surface
+	# end to end — the URI grammar depth (every malformed shape the
+	# parse_container pure core rejects), the resolution error paths
+	# (no docker socket, no /var/log/pods, no container named X), the
+	# resolve-only contract (container targets ride the same strict-
+	# single machinery), and the docker E2E lane (self-skips when no
+	# daemon — the CI micro-VM ships no docker, the same shape v1's
+	# realnet lane self-skips when every endpoint is down). A green row here is
+	# the "names a workload by its container and enforces on the cgroup
+	# the name resolves to, clean on every error path" verdict. The
+	# rootless stages (help + privilege gate) run on every host; the
+	# root stages (grammar + resolution) run on this leg's root (the
+	# floor or the latest head). NIGHT-improve-49: this leg runs as
+	# root (the init context), so the privilege-gate stage's refusal
+	# rows re-execute through the real-user drop lane (setpriv to uid
+	# 65534) instead of skipping — the gate refuses the dropped user
+	# exactly as it refuses a real one, the refusal needle asserts for
+	# real on every leg.
+	if python3 scripts/supermassive/supermassive-test-v3.py \
+		--binary /opt/zelynic/zelynic; then
+		note "supermassive v3 - container depth battery (full, user rows via the real-user drop)" PASS
+	else
+		note "supermassive v3 - container depth battery (full, user rows via the real-user drop)" FAIL
+	fi
 
-        # v4, the CLI depth battery (NIGHT-improve-35, the e2e pipeline's phase
-        # five): every CLI surface end to end — every command (canonical +
-        # alias), every global flag, every color mode (zero to hero), every
-        # near-miss typo's suggestion tip, every rate-explode shape's category
-        # error, every removed/retired command's clean redirect, and every
-        # hidden subcommand. Rootless by design (the CLI surface parses
-        # before the root check), so v4 is the most CI-friendly supermassive
-        # test — it runs on every host without sudo. A green row here is the
-        # "the surface is COMPLETE" verdict — v4 proves coverage, v2 proves
-        # hardness (the same surface from both ends). NIGHT-hunt-Z9 adds
-        # stage 9, the hardening seat: hostile control-byte payloads against
-        # every pre-root echo path (the render boundary's '?' contract), the
-        # shadowed-positional ladder, and the hidden-vocabulary leak cases.
-        # This leg runs the battery as root (the init context), so the
-        # rootless-lane rows — the ones asserting the root-refusal message a
-        # real user sees — re-execute through the real-user drop lane
-        # (NIGHT-improve-49: setpriv to uid 65534) instead of skipping: the
-        # gate refuses the dropped user exactly as it refuses a real one,
-        # and a dropped uid cannot pass the root gate, so no v4 case ever
-        # makes an enforcement attempt (only a host without setpriv keeps
-        # the honest SKIP — this rootfs ships util-linux, so the drop runs).
-        # The rootless Dragon Guard - CI leg still runs all rows on every
-        # push that touches the Rust/scripts surface (ci.yml is
-        # paths-filtered — NIGHT-hunt-32 corrected the unqualified "every
-        # push").
-        if python3 scripts/supermassive/supermassive-test-v4.py \
-                --binary /opt/zelynic/zelynic; then
-                note "supermassive v4 - CLI depth battery (full, user rows via the real-user drop)" PASS
-        else
-                note "supermassive v4 - CLI depth battery (full, user rows via the real-user drop)" FAIL
-        fi
-        ;;
+	# v4, the CLI depth battery (NIGHT-improve-35, the e2e pipeline's phase
+	# five): every CLI surface end to end — every command (canonical +
+	# alias), every global flag, every color mode (zero to hero), every
+	# near-miss typo's suggestion tip, every rate-explode shape's category
+	# error, every removed/retired command's clean redirect, and every
+	# hidden subcommand. Rootless by design (the CLI surface parses
+	# before the root check), so v4 is the most CI-friendly supermassive
+	# test — it runs on every host without sudo. A green row here is the
+	# "the surface is COMPLETE" verdict — v4 proves coverage, v2 proves
+	# hardness (the same surface from both ends). NIGHT-hunt-Z9 adds
+	# stage 9, the hardening seat: hostile control-byte payloads against
+	# every pre-root echo path (the render boundary's '?' contract), the
+	# shadowed-positional ladder, and the hidden-vocabulary leak cases.
+	# This leg runs the battery as root (the init context), so the
+	# rootless-lane rows — the ones asserting the root-refusal message a
+	# real user sees — re-execute through the real-user drop lane
+	# (NIGHT-improve-49: setpriv to uid 65534) instead of skipping: the
+	# gate refuses the dropped user exactly as it refuses a real one,
+	# and a dropped uid cannot pass the root gate, so no v4 case ever
+	# makes an enforcement attempt (only a host without setpriv keeps
+	# the honest SKIP — this rootfs ships util-linux, so the drop runs).
+	# The rootless Dragon Guard - CI leg still runs all rows on every
+	# push that touches the Rust/scripts surface (ci.yml is
+	# paths-filtered — NIGHT-hunt-32 corrected the unqualified "every
+	# push").
+	if python3 scripts/supermassive/supermassive-test-v4.py \
+		--binary /opt/zelynic/zelynic; then
+		note "supermassive v4 - CLI depth battery (full, user rows via the real-user drop)" PASS
+	else
+		note "supermassive v4 - CLI depth battery (full, user rows via the real-user drop)" FAIL
+	fi
+	;;
 esac
 
 # ── the rig suites (NIGHT-hunt-35): the root bash rigs, canonical ────
@@ -495,30 +495,30 @@ esac
 RIG_MOVE='echo $$ > "/sys/fs/cgroup/zelynic-rig-suite/cgroup.procs"; exec "$@"'
 case "$BATTERIES" in
 rigs | all)
-        mkdir -p /sys/fs/cgroup/zelynic-rig-suite
-        if bash -c "$RIG_MOVE" rig \
-                ./scripts/depth/reload-test.sh --binary /opt/zelynic/zelynic; then
-                note "rig suite - reload (rate changes under live traffic)" PASS
-        else
-                note "rig suite - reload (rate changes under live traffic)" FAIL
-        fi
-        if bash -c "$RIG_MOVE" rig \
-                ./scripts/depth/crash-recovery-test.sh --binary /opt/zelynic/zelynic; then
-                note "rig suite - crash recovery (pin death, recover, auto-heal)" PASS
-        else
-                note "rig suite - crash recovery (pin death, recover, auto-heal)" FAIL
-        fi
-        if bash -c "$RIG_MOVE" rig \
-                ./scripts/depth/race-condition-test.sh --binary /opt/zelynic/zelynic; then
-                note "rig suite - race condition (the lock under concurrency)" PASS
-        else
-                note "rig suite - race condition (the lock under concurrency)" FAIL
-        fi
-        # The lane empties itself (each rig kills its own sleeps and curls in
-        # cleanup; a straggler zombie can hold the directory a moment) — the
-        # removal is best-effort hygiene, never a verdict.
-        rmdir /sys/fs/cgroup/zelynic-rig-suite 2>/dev/null || true
-        ;;
+	mkdir -p /sys/fs/cgroup/zelynic-rig-suite
+	if bash -c "$RIG_MOVE" rig \
+		./scripts/depth/reload-test.sh --binary /opt/zelynic/zelynic; then
+		note "rig suite - reload (rate changes under live traffic)" PASS
+	else
+		note "rig suite - reload (rate changes under live traffic)" FAIL
+	fi
+	if bash -c "$RIG_MOVE" rig \
+		./scripts/depth/crash-recovery-test.sh --binary /opt/zelynic/zelynic; then
+		note "rig suite - crash recovery (pin death, recover, auto-heal)" PASS
+	else
+		note "rig suite - crash recovery (pin death, recover, auto-heal)" FAIL
+	fi
+	if bash -c "$RIG_MOVE" rig \
+		./scripts/depth/race-condition-test.sh --binary /opt/zelynic/zelynic; then
+		note "rig suite - race condition (the lock under concurrency)" PASS
+	else
+		note "rig suite - race condition (the lock under concurrency)" FAIL
+	fi
+	# The lane empties itself (each rig kills its own sleeps and curls in
+	# cleanup; a straggler zombie can hold the directory a moment) — the
+	# removal is best-effort hygiene, never a verdict.
+	rmdir /sys/fs/cgroup/zelynic-rig-suite 2>/dev/null || true
+	;;
 esac
 
 # ── the verifier budget ledger (night-frontier-Z9) ─────────────────────
@@ -537,216 +537,216 @@ esac
 # half-armed state exists).
 case "$BATTERIES" in
 verifier | all)
-        if python3 scripts/supermassive/verifier-budget-test.py \
-                --binary /opt/zelynic/zelynic; then
-                note "verifier budget ledger - census + gate (verified_insns)" PASS
-        else
-                note "verifier budget ledger - census + gate (verified_insns)" FAIL
-        fi
-        # night-frontier-Z14: the subprogram shape gate - the callee
-        # family the walk collapse rides (ring_verdict, ecn_rescue,
-        # quic_flow_key beside hist_record) is pinned in
-        # scripts/supermassive/verifier-subprogram-shape.json and
-        # asserted against the SHIPPED objects the repo snapshot
-        # carries: a re-inline (the #[inline(always)] regression) or
-        # a silent family change fails the battery before the walk
-        # budget can drift one commit at a time. Rootless by nature
-        # (a raw ELF/BTF walk, no kernel), it rides the verifier
-        # battery so the shape and the walk verdict share one lane.
-        if python3 scripts/supermassive/verifier-subprogram-census.py \
-                --assert; then
-                note "subprogram shape - callee family pinned (night-frontier-Z14)" PASS
-        else
-                note "subprogram shape - callee family pinned (night-frontier-Z14)" FAIL
-        fi
-        # night-frontier-Z18: the atomicity-window shape gate - the
-        # BPF_ATOMIC RMW population (fetch_add / cmpxchg / xchg / the
-        # XADD-era add) the SHIPPED objects carry is pinned in
-        # scripts/supermassive/verifier-atomic-shape.json and asserted
-        # against the repo snapshot's prebuilt bytes: a re-inline that
-        # lowers one CAS site to a plain load/store pair (the
-        # boost-38 regression class, the race the interleaving
-        # theorem's model would no longer match the shipped bytes) or
-        # a silent population growth fails the battery before the drift
-        # can ride a release out. Rootless by nature (a raw ELF walk,
-        # no kernel, no disassembler - the 8-byte instruction record
-        # is enumerated by hand), it rides the verifier battery so the
-        # ISA shape and the walk verdict share one lane.
-        if python3 scripts/supermassive/verifier-atomic-census.py \
-                --assert; then
-                note "atomic shape - RMW population pinned (night-frontier-Z18)" PASS
-        else
-                note "atomic shape - RMW population pinned (night-frontier-Z18)" FAIL
-        fi
-        # night-frontier-Z19: the ordering-tier shape gate - the
-        # Ordering:: discipline every RMW call site in ebpf/src/
-        # carries (the six AcqRel/Acquire CAS pairs that establish the
-        # happens-before edges the protocol's correctness rides, the
-        # Relaxed counters whose correctness is D17's model tier
-        # arithmetic) plus the READ_ONCE/WRITE_ONCE volatile
-        # population per file is pinned in
-        # scripts/supermassive/verifier-ordering-shape.json and
-        # asserted against the repo snapshot's source: a quietly
-        # lowered window-ownership CAS (AcqRel -> Relaxed - the
-        # exact one-copy-paste regression the object census cannot
-        # see, a cmpxchg being a cmpxchg whatever ordering produced
-        # it) or a volatile form demoted to a plain deref fails the
-        # battery before the drift can ride a release out. The
-        # reconciliation law then binds the source's method families
-        # to the Z18 object pin (cmpxchg / atomic_add+fetch_add / xchg)
-        # so the source tier and the object tier meet at a number and
-        # neither can drift while the other holds. Rootless by nature
-        # (a raw source walk, no kernel, no ELF), it rides the verifier
-        # battery so the ordering premise and the walk verdict share
-        # one lane.
-        if python3 scripts/supermassive/verifier-ordering-census.py \
-                --assert; then
-                note "ordering shape - source discipline pinned (night-frontier-Z19)" PASS
-        else
-                note "ordering shape - source discipline pinned (night-frontier-Z19)" FAIL
-        fi
-        # night-frontier-Z20: the tightness theorem's ledger gate - the
-        # committed scripts/supermassive/verifier-theorem-ledger.json
-        # (the eleven-harness lower-bound record: the belt's one-word
-        # lower bound, three exhibits plus the two-word control, and the
-        # six-layer necessity census) is asserted against the tree in
-        # lockstep: every ledger row names a harness that exists in
-        # proofs/src/kani_tightness.rs, every harness in the file
-        # carries a ledger row (a new witness is a review event, never a
-        # silent pass), and every harness rides the proofs workflow (a
-        # theorem not run is a theorem not held). A harness renamed, an
-        # exhibit dropped, a layer row removed, or a workflow listing
-        # deleted fails the battery before the theorem can drift out
-        # from under its own record. Rootless by nature (a JSON/tree
-        # cross-walk, no kernel, no solver), it rides the verifier
-        # battery so the theorem statement and the walk verdict share
-        # one lane - the solver verdicts themselves live in the proofs
-        # lane (the Z20 harness rows the matrix carries).
-        if python3 scripts/supermassive/verifier-theorem-gate.py \
-                --assert; then
-                note "theorem ledger - lockstep with the tree (night-frontier-Z20)" PASS
-        else
-                note "theorem ledger - lockstep with the tree (night-frontier-Z20)" FAIL
-        fi
-        # night-frontier-Z23: the sampler soundness theorem's ledger
-        # gate - the committed scripts/supermassive/verifier-sampler-
-        # ledger.json (the six-harness arithmetic/equivalence record:
-        # the gate/tail equivalence over both sampler family members,
-        # the one-cadence family law, the exact admission period, the
-        # count law's write half, the bucket ladder's totality) is
-        # asserted against the tree in lockstep: every ledger row names
-        # a harness that exists in proofs/src/kani_sampler.rs, every
-        # harness in the file carries a ledger row (a new witness is a
-        # review event, never a silent pass), and every harness rides
-        # the proofs workflow (a theorem not run is a theorem not
-        # held). Rootless by nature (a JSON/tree cross-walk, no kernel,
-        # no solver), it rides the verifier battery beside the Z20
-        # gate so the two theorem statements and the walk verdict share
-        # one lane - the solver verdicts themselves live in the proofs
-        # lane (the Z23 harness rows the matrix carries).
-        if python3 scripts/supermassive/verifier-sampler-gate.py \
-                --assert; then
-                note "sampler ledger - lockstep with the tree (night-frontier-Z23)" PASS
-        else
-                note "sampler ledger - lockstep with the tree (night-frontier-Z23)" FAIL
-        fi
-        # night-frontier-Z25: the engine theorem's ledger gate - the
-        # committed scripts/supermassive/verifier-engine-ledger.json
-        # (the eight-harness aggregate-bound record: the Tier 0 debt
-        # pairing over the kernel's own debt_pay bytes, the Tier A
-        # engine-order preservation over every segment family, the
-        # Tier C composition lemmas in the Z12-decomposed linear form,
-        # with the census's retired shapes and the sampled tier's four
-        # carried families named) is asserted against the tree in
-        # lockstep: every ledger row names a harness that exists in
-        # proofs/src/kani_engine.rs, every harness in the file carries
-        # a ledger row (a new witness is a review event, never a
-        # silent pass), every harness rides the proofs workflow (a
-        # theorem not run is a theorem not held), and the sampled
-        # carrier's four families exist by name in
-        # proofs/src/engine_laws.rs (the census's carried laws never
-        # silently deleted). Rootless by nature (a JSON/tree
-        # cross-walk, no kernel, no solver), it rides the verifier
-        # battery beside the Z20/Z23 gates so the three theorem
-        # statements and the walk verdict share one lane.
-        if python3 scripts/supermassive/verifier-engine-gate.py \
-                --assert; then
-                note "engine ledger - lockstep with the tree (night-frontier-Z25)" PASS
-        else
-                note "engine ledger - lockstep with the tree (night-frontier-Z25)" FAIL
-        fi
-        # night-frontier-Z26: the clamp conservation theorem's ledger
-        # gate - the committed scripts/supermassive/verifier-clamp-
-        # ledger.json (the seven-harness cooperative-sender wire-volume
-        # record: the Tier 0 clamp arithmetic over the kernel's own
-        # recwn.rs bytes, the Tier A conservation account's
-        # preservation over the model's three segment families, the
-        # Tier C window-integral composition, with the census's
-        # retired shapes and the sampled tier's four carried families
-        # named) is asserted against the tree in lockstep: every
-        # ledger row names a harness that exists in proofs/src/
-        # kani_clamp.rs or its Tier C sibling kani_clamp_compose.rs,
-        # every harness in the files carries a ledger row (a new
-        # witness is a review event, never a silent pass), every
-        # harness rides the proofs workflow (a theorem not run is a
-        # theorem not held), and the sampled carrier's four families
-        # exist by name in proofs/src/clamp_laws.rs (the census's
-        # carried laws never silently deleted). Rootless by nature (a
-        # JSON/tree cross-walk, no kernel, no solver), it rides the
-        # verifier battery beside the Z20/Z23/Z25 gates so the four
-        # theorem statements and the walk verdict share one lane.
-        if python3 scripts/supermassive/verifier-clamp-gate.py \
-                --assert; then
-                note "clamp ledger - lockstep with the tree (night-frontier-Z26)" PASS
-        else
-                note "clamp ledger - lockstep with the tree (night-frontier-Z26)" FAIL
-        fi
-        # night-frontier-Z28: the dual-builder bit-identity witness's
-        # ledger gate - the committed scripts/supermassive/
-        # verifier-dualbuild-ledger.json (the canonical remap trio,
-        # the builder pair, the digest twin, the witness teeth) is
-        # asserted against the repo snapshot in lockstep: the three
-        # canonical roots must be the constants build/flags.rs
-        # defines, both dual-builder legs in dualbuilder.yml and
-        # ci.yml's ebpf-host line must carry the trio (every builder
-        # that matters, one law), the ledger's builder pair must match
-        # the workflow's actual jobs, and the digest tool pin must
-        # equal refresh-prebuilt.sh's B3SUM_VERSION. The LIVE witness
-        # - two real builders in two environments producing
-        # byte-identical objects tied to the committed lane's manifest
-        # pins - runs as dualbuilder.yml's three jobs on every push,
-        # per the night-fly-1 law; this row pins the law the witness
-        # lane proves. Rootless by nature (a JSON/YAML/Rust text
-        # cross-walk, no toolchain, no kernel), it rides the verifier
-        # battery so the lockstep law and the witness verdict share
-        # one lane. The harness-sensitivity census's L5 mutant kills
-        # this gate's own vacuity (a canonical root renamed behind
-        # the tree's back reddens it).
-        if python3 scripts/supermassive/verifier-dualbuild-gate.py \
-                --assert; then
-                note "dual-build ledger - lockstep with the tree (night-frontier-Z28)" PASS
-        else
-                note "dual-build ledger - lockstep with the tree (night-frontier-Z28)" FAIL
-        fi
-        # night-frontier-Z21: the proof-carrying release's live probe -
-        # the REAL binary this lane installed has its `zelynic sig` D4
-        # row re-verify the proof pack (the five census/budget/theorem
-        # JSONs) against the seal its build stamped. Three phases, the
-        # anti-gimmick shape: GREEN (the pristine pack re-verifies AND
-        # the binary's sealed digest equals the probe's independent
-        # recomputation over the pack on disk), TAMPER (one budget row
-        # flipped on disk - the same binary must answer SIGNATURE:
-        # TAMPERED, both digests named), RESTORE (green again, no
-        # residue). A decorative stamp cannot tell an edited pack from
-        # a pristine one; this probe proves the seal is real, live, on
-        # the binary the VM runs - not just on the bench that built it.
-        if python3 scripts/supermassive/verifier-proof-pack-test.py \
-                --binary /opt/zelynic/zelynic; then
-                note "proof pack - the release carries its evidence (night-frontier-Z21)" PASS
-        else
-                note "proof pack - the release carries its evidence (night-frontier-Z21)" FAIL
-        fi
-        ;;
+	if python3 scripts/supermassive/verifier-budget-test.py \
+		--binary /opt/zelynic/zelynic; then
+		note "verifier budget ledger - census + gate (verified_insns)" PASS
+	else
+		note "verifier budget ledger - census + gate (verified_insns)" FAIL
+	fi
+	# night-frontier-Z14: the subprogram shape gate - the callee
+	# family the walk collapse rides (ring_verdict, ecn_rescue,
+	# quic_flow_key beside hist_record) is pinned in
+	# scripts/supermassive/verifier-subprogram-shape.json and
+	# asserted against the SHIPPED objects the repo snapshot
+	# carries: a re-inline (the #[inline(always)] regression) or
+	# a silent family change fails the battery before the walk
+	# budget can drift one commit at a time. Rootless by nature
+	# (a raw ELF/BTF walk, no kernel), it rides the verifier
+	# battery so the shape and the walk verdict share one lane.
+	if python3 scripts/supermassive/verifier-subprogram-census.py \
+		--assert; then
+		note "subprogram shape - callee family pinned (night-frontier-Z14)" PASS
+	else
+		note "subprogram shape - callee family pinned (night-frontier-Z14)" FAIL
+	fi
+	# night-frontier-Z18: the atomicity-window shape gate - the
+	# BPF_ATOMIC RMW population (fetch_add / cmpxchg / xchg / the
+	# XADD-era add) the SHIPPED objects carry is pinned in
+	# scripts/supermassive/verifier-atomic-shape.json and asserted
+	# against the repo snapshot's prebuilt bytes: a re-inline that
+	# lowers one CAS site to a plain load/store pair (the
+	# boost-38 regression class, the race the interleaving
+	# theorem's model would no longer match the shipped bytes) or
+	# a silent population growth fails the battery before the drift
+	# can ride a release out. Rootless by nature (a raw ELF walk,
+	# no kernel, no disassembler - the 8-byte instruction record
+	# is enumerated by hand), it rides the verifier battery so the
+	# ISA shape and the walk verdict share one lane.
+	if python3 scripts/supermassive/verifier-atomic-census.py \
+		--assert; then
+		note "atomic shape - RMW population pinned (night-frontier-Z18)" PASS
+	else
+		note "atomic shape - RMW population pinned (night-frontier-Z18)" FAIL
+	fi
+	# night-frontier-Z19: the ordering-tier shape gate - the
+	# Ordering:: discipline every RMW call site in ebpf/src/
+	# carries (the six AcqRel/Acquire CAS pairs that establish the
+	# happens-before edges the protocol's correctness rides, the
+	# Relaxed counters whose correctness is D17's model tier
+	# arithmetic) plus the READ_ONCE/WRITE_ONCE volatile
+	# population per file is pinned in
+	# scripts/supermassive/verifier-ordering-shape.json and
+	# asserted against the repo snapshot's source: a quietly
+	# lowered window-ownership CAS (AcqRel -> Relaxed - the
+	# exact one-copy-paste regression the object census cannot
+	# see, a cmpxchg being a cmpxchg whatever ordering produced
+	# it) or a volatile form demoted to a plain deref fails the
+	# battery before the drift can ride a release out. The
+	# reconciliation law then binds the source's method families
+	# to the Z18 object pin (cmpxchg / atomic_add+fetch_add / xchg)
+	# so the source tier and the object tier meet at a number and
+	# neither can drift while the other holds. Rootless by nature
+	# (a raw source walk, no kernel, no ELF), it rides the verifier
+	# battery so the ordering premise and the walk verdict share
+	# one lane.
+	if python3 scripts/supermassive/verifier-ordering-census.py \
+		--assert; then
+		note "ordering shape - source discipline pinned (night-frontier-Z19)" PASS
+	else
+		note "ordering shape - source discipline pinned (night-frontier-Z19)" FAIL
+	fi
+	# night-frontier-Z20: the tightness theorem's ledger gate - the
+	# committed scripts/supermassive/verifier-theorem-ledger.json
+	# (the eleven-harness lower-bound record: the belt's one-word
+	# lower bound, three exhibits plus the two-word control, and the
+	# six-layer necessity census) is asserted against the tree in
+	# lockstep: every ledger row names a harness that exists in
+	# proofs/src/kani_tightness.rs, every harness in the file
+	# carries a ledger row (a new witness is a review event, never a
+	# silent pass), and every harness rides the proofs workflow (a
+	# theorem not run is a theorem not held). A harness renamed, an
+	# exhibit dropped, a layer row removed, or a workflow listing
+	# deleted fails the battery before the theorem can drift out
+	# from under its own record. Rootless by nature (a JSON/tree
+	# cross-walk, no kernel, no solver), it rides the verifier
+	# battery so the theorem statement and the walk verdict share
+	# one lane - the solver verdicts themselves live in the proofs
+	# lane (the Z20 harness rows the matrix carries).
+	if python3 scripts/supermassive/verifier-theorem-gate.py \
+		--assert; then
+		note "theorem ledger - lockstep with the tree (night-frontier-Z20)" PASS
+	else
+		note "theorem ledger - lockstep with the tree (night-frontier-Z20)" FAIL
+	fi
+	# night-frontier-Z23: the sampler soundness theorem's ledger
+	# gate - the committed scripts/supermassive/verifier-sampler-
+	# ledger.json (the six-harness arithmetic/equivalence record:
+	# the gate/tail equivalence over both sampler family members,
+	# the one-cadence family law, the exact admission period, the
+	# count law's write half, the bucket ladder's totality) is
+	# asserted against the tree in lockstep: every ledger row names
+	# a harness that exists in proofs/src/kani_sampler.rs, every
+	# harness in the file carries a ledger row (a new witness is a
+	# review event, never a silent pass), and every harness rides
+	# the proofs workflow (a theorem not run is a theorem not
+	# held). Rootless by nature (a JSON/tree cross-walk, no kernel,
+	# no solver), it rides the verifier battery beside the Z20
+	# gate so the two theorem statements and the walk verdict share
+	# one lane - the solver verdicts themselves live in the proofs
+	# lane (the Z23 harness rows the matrix carries).
+	if python3 scripts/supermassive/verifier-sampler-gate.py \
+		--assert; then
+		note "sampler ledger - lockstep with the tree (night-frontier-Z23)" PASS
+	else
+		note "sampler ledger - lockstep with the tree (night-frontier-Z23)" FAIL
+	fi
+	# night-frontier-Z25: the engine theorem's ledger gate - the
+	# committed scripts/supermassive/verifier-engine-ledger.json
+	# (the eight-harness aggregate-bound record: the Tier 0 debt
+	# pairing over the kernel's own debt_pay bytes, the Tier A
+	# engine-order preservation over every segment family, the
+	# Tier C composition lemmas in the Z12-decomposed linear form,
+	# with the census's retired shapes and the sampled tier's four
+	# carried families named) is asserted against the tree in
+	# lockstep: every ledger row names a harness that exists in
+	# proofs/src/kani_engine.rs, every harness in the file carries
+	# a ledger row (a new witness is a review event, never a
+	# silent pass), every harness rides the proofs workflow (a
+	# theorem not run is a theorem not held), and the sampled
+	# carrier's four families exist by name in
+	# proofs/src/engine_laws.rs (the census's carried laws never
+	# silently deleted). Rootless by nature (a JSON/tree
+	# cross-walk, no kernel, no solver), it rides the verifier
+	# battery beside the Z20/Z23 gates so the three theorem
+	# statements and the walk verdict share one lane.
+	if python3 scripts/supermassive/verifier-engine-gate.py \
+		--assert; then
+		note "engine ledger - lockstep with the tree (night-frontier-Z25)" PASS
+	else
+		note "engine ledger - lockstep with the tree (night-frontier-Z25)" FAIL
+	fi
+	# night-frontier-Z26: the clamp conservation theorem's ledger
+	# gate - the committed scripts/supermassive/verifier-clamp-
+	# ledger.json (the seven-harness cooperative-sender wire-volume
+	# record: the Tier 0 clamp arithmetic over the kernel's own
+	# recwn.rs bytes, the Tier A conservation account's
+	# preservation over the model's three segment families, the
+	# Tier C window-integral composition, with the census's
+	# retired shapes and the sampled tier's four carried families
+	# named) is asserted against the tree in lockstep: every
+	# ledger row names a harness that exists in proofs/src/
+	# kani_clamp.rs or its Tier C sibling kani_clamp_compose.rs,
+	# every harness in the files carries a ledger row (a new
+	# witness is a review event, never a silent pass), every
+	# harness rides the proofs workflow (a theorem not run is a
+	# theorem not held), and the sampled carrier's four families
+	# exist by name in proofs/src/clamp_laws.rs (the census's
+	# carried laws never silently deleted). Rootless by nature (a
+	# JSON/tree cross-walk, no kernel, no solver), it rides the
+	# verifier battery beside the Z20/Z23/Z25 gates so the four
+	# theorem statements and the walk verdict share one lane.
+	if python3 scripts/supermassive/verifier-clamp-gate.py \
+		--assert; then
+		note "clamp ledger - lockstep with the tree (night-frontier-Z26)" PASS
+	else
+		note "clamp ledger - lockstep with the tree (night-frontier-Z26)" FAIL
+	fi
+	# night-frontier-Z28: the dual-builder bit-identity witness's
+	# ledger gate - the committed scripts/supermassive/
+	# verifier-dualbuild-ledger.json (the canonical remap trio,
+	# the builder pair, the digest twin, the witness teeth) is
+	# asserted against the repo snapshot in lockstep: the three
+	# canonical roots must be the constants build/flags.rs
+	# defines, both dual-builder legs in dualbuilder.yml and
+	# ci.yml's ebpf-host line must carry the trio (every builder
+	# that matters, one law), the ledger's builder pair must match
+	# the workflow's actual jobs, and the digest tool pin must
+	# equal refresh-prebuilt.sh's B3SUM_VERSION. The LIVE witness
+	# - two real builders in two environments producing
+	# byte-identical objects tied to the committed lane's manifest
+	# pins - runs as dualbuilder.yml's three jobs on every push,
+	# per the night-fly-1 law; this row pins the law the witness
+	# lane proves. Rootless by nature (a JSON/YAML/Rust text
+	# cross-walk, no toolchain, no kernel), it rides the verifier
+	# battery so the lockstep law and the witness verdict share
+	# one lane. The harness-sensitivity census's L5 mutant kills
+	# this gate's own vacuity (a canonical root renamed behind
+	# the tree's back reddens it).
+	if python3 scripts/supermassive/verifier-dualbuild-gate.py \
+		--assert; then
+		note "dual-build ledger - lockstep with the tree (night-frontier-Z28)" PASS
+	else
+		note "dual-build ledger - lockstep with the tree (night-frontier-Z28)" FAIL
+	fi
+	# night-frontier-Z21: the proof-carrying release's live probe -
+	# the REAL binary this lane installed has its `zelynic sig` D4
+	# row re-verify the proof pack (the five census/budget/theorem
+	# JSONs) against the seal its build stamped. Three phases, the
+	# anti-gimmick shape: GREEN (the pristine pack re-verifies AND
+	# the binary's sealed digest equals the probe's independent
+	# recomputation over the pack on disk), TAMPER (one budget row
+	# flipped on disk - the same binary must answer SIGNATURE:
+	# TAMPERED, both digests named), RESTORE (green again, no
+	# residue). A decorative stamp cannot tell an edited pack from
+	# a pristine one; this probe proves the seal is real, live, on
+	# the binary the VM runs - not just on the bench that built it.
+	if python3 scripts/supermassive/verifier-proof-pack-test.py \
+		--binary /opt/zelynic/zelynic; then
+		note "proof pack - the release carries its evidence (night-frontier-Z21)" PASS
+	else
+		note "proof pack - the release carries its evidence (night-frontier-Z21)" FAIL
+	fi
+	;;
 esac
 
 # ── the claims proof, LIVE on this leg's kernel (NIGHT-lts-6) ─────────
@@ -766,19 +766,19 @@ esac
 # on this shape.
 case "$BATTERIES" in
 survival | all)
-        if python3 scripts/bench/proof-claims.py \
-                --quick --binary /opt/zelynic/zelynic; then
-                note "claims proof (live, quick)" PASS
-        else
-                note "claims proof (live, quick)" FAIL
-        fi
-        ;;
+	if python3 scripts/bench/proof-claims.py \
+		--quick --binary /opt/zelynic/zelynic; then
+		note "claims proof (live, quick)" PASS
+	else
+		note "claims proof (live, quick)" FAIL
+	fi
+	;;
 esac
 
 # ── the verdict ───────────────────────────────────────────────────────
 if [ "$FAILURES" -eq 0 ]; then
-        echo "MASS-VERDICT: PASS"
+	echo "MASS-VERDICT: PASS"
 else
-        echo "MASS-VERDICT: FAIL ($FAILURES probe(s) failed)"
+	echo "MASS-VERDICT: FAIL ($FAILURES probe(s) failed)"
 fi
 guest_exit

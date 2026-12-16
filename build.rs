@@ -461,7 +461,9 @@ mod validate;
 #[path = "build/vcs.rs"]
 mod vcs;
 
-use flags::{canonical_remap_roots, force_bpf_v3_rustflags, nightly_sysroot, strip_host_poison_rustflags};
+use flags::{
+    canonical_remap_roots, force_bpf_v3_rustflags, nightly_sysroot, strip_host_poison_rustflags,
+};
 use preflight::preflight_ebpf_prerequisites;
 use stamp::format_build_time_utc;
 use validate::read_validated_ebpf_object;

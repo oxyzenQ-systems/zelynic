@@ -179,7 +179,12 @@ jobs:
         run: |
           set -euo pipefail
           apt-get update -q
-          apt-get install -y -q git curl ca-certificates xz-utils zstd python3 bash
+          # sudo is part of the seat for the estate's harden-dns
+          # composite (it writes /etc/resolv.conf through sudo on
+          # every lane; the container runs as root but the composite
+          # still spells sudo, and a missing sudo binary is a dead
+          # step — the first CI outing's own catch).
+          apt-get install -y -q git curl ca-certificates xz-utils zstd python3 bash sudo
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
