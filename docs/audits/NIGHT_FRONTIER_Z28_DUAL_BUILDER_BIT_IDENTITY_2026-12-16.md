@@ -126,7 +126,6 @@ What only CI can prove (named as CI's, the seat-class residual):
   unforeseen leak class would surface as a red witness verdict, not
   a silent pass.
 
-
 ## The first CI outing's catch (the lane tie, red and real)
 
 The witness's first live outing answered one law green and one
