@@ -60,6 +60,41 @@ v80.0.0
 
 ### Added
 
+- **night-master-infra-1: the zejtron CI parity audit — the
+  maintenance-bot estate verified identical where identity is
+  the mechanism.** The owner's demand — dependency pull requests
+  that auto-merge, pull requests that self-delete after 24 hours
+  without approval, "identical 100% bit to bit" with the zejtron
+  reference — answered at the three levels the claim can be
+  tested on, all read live from the API with the owner's token:
+  repository settings identical (delete_branch_on_merge, native
+  auto-merge allowed, default main); the ruleset pair identical
+  (both repos: `main-quality-oxyzenQ` — zero approving reviews,
+  merge+rebase only, the required `build.sh check-all -q` status
+  check, exactly one always-bypass actor, the Repository Admin
+  role, the estate convention — and `main-safety-oxyzenQ` —
+  deletion and non_fast_forward, empty bypass); the Sunday clock
+  identical (`0 3 * * 0`, 10:00 WIB). The auto-merge law holds in
+  both shapes: zejtron arms GitHub's native auto-merge with the
+  watchdog and the daily janitor owning the outlived-window
+  merges; zelynic's Task Ship lane (the zylaxium night-ship-auto-1
+  production line, ported — the descendant generation) polls the
+  real runs to all-green, rebase-merges through the job's
+  ephemeral token at zero approvals, and deletes the head branch
+  inside the same run, so the linger class zejtron's janitor
+  exists for cannot occur by construction. The 24-hour decay law
+  holds in both (zejtron's daily lane-expiry at 86400 seconds;
+  zelynic's hourly pr-expiry sweep over the night-* namespace,
+  the tighter clock by design). The live ground truth: zero open
+  pull requests, zero night-* branch residue — the queue clean.
+  The one real find healed: docs/MAINTENANCE.md's maintenance row
+  claimed both rulesets carry an EMPTY bypass list — stale against
+  the live estate (and against zejtron's identical convention);
+  the sentence now states the truth with the read's date. Verdict:
+  peak — no workflow bytes touched, adding duplicate lanes would
+  be the over-engineering the owner's own LTS law forbids. The
+  dated audit doc rides docs/audits/ with its docs/README.md row.
+
 - **night-master-hardening-1, F9: the live-mode cleanup trap
   back-ported and caught for good — the reference leads its own
   port again.** The owner's zylaxium check answered plainly: yes,
