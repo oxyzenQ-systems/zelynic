@@ -192,7 +192,7 @@ Notes:
 Companies that buy the Enterprise Internal or OEM / Redistribution
 tiers are not just getting a bandwidth limiter binary. They are
 licensing the **cosmic dragon arc** — zelynic's enforcement core,
-the thirteen kernel scales and the engines, eyes, and claws around
+the fourteen kernel scales and the engines, eyes, and claws around
 them (see docs/COSMIC_DRAGON_ARC.md) — summarized by the patterns
 below:
 
@@ -208,26 +208,38 @@ below:
    auto-detected and auto-cleaned on upgrade.
 6. **The crash recovery contract** — `zelynic recover` as orphan
    sweeper.
-7. **The container-native grammar** — `docker://` / `k8s://` resolve
-   to cgroup IDs.
+7. **The container-native grammar** — `docker://` / `k8s://` /
+   `netns://` / `iface://` resolve to cgroup IDs.
 
 **Enterprise Internal** licenses these patterns for internal use
 only. **OEM / Redistribution** licenses them for embedding in a
 shipped product. For a redistribution license, the OEM tier is the
 entry price; contact <oxyzenQ@proton.me> for the agreement.
 
+Beside the patterns, the license buys the proof layer that pins
+them: the machine-checked tier (docs/INNOVATIONS.md, twenty-six
+rungs) turns the core laws into solver-verified theorems — among
+them the tightness results that name what every cheaper form
+cannot hold (the D20 lower bound: no one-word belt form can hold
+the budget law under the racing-remnant adversary) and the D26
+wire-volume bound — and the proof-carrying release (D21) ships the
+evidence with the binary, so the depth the license prices is
+verifiable by a stranger, not asserted by the seller.
+
 ### Why "just a rate limiter" is the wrong comparison
 
 A buyer who sees `sudo zelynic s brave 100kb` and thinks "just a
 limiter" is comparing the wrong thing. That one line hides the
-**cosmic dragon arc** — thirteen kernel-level scales composing one
+**cosmic dragon arc** — fourteen kernel-level scales composing one
 enforcement core: MMSPA subtree law, DRR fair-share, CAKE-shaped
 flow isolation, per-socket buckets, QUIC-aware attribution,
 ECN-first policing, guaranteed floor/ceil, in-kernel time-series
 rings, self-proving enforcement, bypass shadow detection,
-container-native resolution, atomic multi-target rollback, and
-time-windowed expiry — each one pinned by rootless unit tests,
-each one proven on six distributions.
+container-native resolution, atomic multi-target rollback,
+time-windowed expiry, and receive-window control (RECWN — the
+clamp that holds a cooperative sender's in-flight bytes down
+before they cross the link) — each one pinned by rootless unit
+tests, each one proven on six distributions.
 
 Building this yourself means:
 
@@ -240,7 +252,7 @@ Building this yourself means:
 - **Schema versioning and crash recovery** that take another 6
   months to get right (same estimate).
 
-zelynic licenses the arc — those thirteen scales and the
+zelynic licenses the arc — those fourteen scales and the
 production discipline around them — at a fraction of what an
 enterprise would spend to rebuild it with the same rigor.
 
