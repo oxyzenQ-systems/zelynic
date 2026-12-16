@@ -2937,9 +2937,16 @@ never guesses); byte-identical restoration (originals held in
 memory, restored per mutant, re-proven by sha256 against the
 startup snapshot); kill-with-evidence (the killer's own first
 red line rides the record — the gate's FAIL text, the pin's
-panic, never a bare exit code); and the wedge-guard timeout
-(one tier over: a wedged instrument is a red TIMEOUT row, never
-a silent hang). The SURVIVOR verdict is the census's reason to
+panic, never a bare exit code); the wedge-guard timeout (one
+tier over: a wedged instrument is a red TIMEOUT row, never a
+silent hang); and kill attribution (a red exit code is a KILL
+only when the instrument went red — a mutant that breaks the
+build never reached its instrument, so the census classifies it
+UNVIABLE with the compiler's own line in the record, counts it
+as an error, never as a kill, and goes red; without this law a
+non-compiling catalog could print a full count no instrument
+earned, the exact gimmick the census exists to refuse). The
+SURVIVOR verdict is the census's reason to
 exist: a fault the battery still passes fails the lane by name —
 the census cannot be green while the estate is vacuous.
 

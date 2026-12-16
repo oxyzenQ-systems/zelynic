@@ -34,8 +34,8 @@ No AST rewriting, no fuzzing, no magic — every row of the catalog
 is readable by hand, which is the point: a census nobody can read
 is a census nobody can trust.
 
-Five fail-closed laws, each one testable in the firmware matrix
-(`--self-test`, five rows, rootless, no repo file touched):
+Six fail-closed laws, each one testable in the firmware matrix
+(`--self-test`, six rows, rootless, no repo file touched):
 
 1. **Baseline-first.** Every distinct instrument runs once CLEAN
    before any fault is seeded and must answer green. A red
@@ -59,6 +59,14 @@ Five fail-closed laws, each one testable in the firmware matrix
    timeout (the wedge-guard law, one tier over): a wedged run is
    a red TIMEOUT row, never a silent hang, never the job's cap
    kill.
+6. **Kill attribution.** A red exit code is only a KILL when the
+   instrument went red. A mutant that breaks the build never
+   reaches its instrument — the compiler killed it — and the
+   census classifies it UNVIABLE with the compiler's own line in
+   the record, counts it as an error, never as a kill, and goes
+   red. Without this law a non-compiling catalog could print a
+   full count no instrument earned, which is the exact gimmick
+   the census exists to refuse.
 
 The SURVIVOR verdict is the census's whole reason to exist: a
 fault the battery still passes is reported by name and fails the
@@ -113,7 +121,8 @@ killer is the instrument CI actually runs.
   15-minute green plus the census loop.
 - **The engine's own laws:** ci.yml's check job runs
   `--self-test` beside the v1..v4 harness self-tests — the
-  firmware matrix (kill, survivor, anchor, baseline, timeout),
+  firmware matrix (kill, survivor, anchor, baseline, timeout,
+  kill attribution),
   rootless, seconds.
 - **The ship lane:** the job rides `Dragon Guard - Supermassive`
   on every push to a `night-*` slot branch, so pr-ship's floor
@@ -125,7 +134,10 @@ killer is the instrument CI actually runs.
 The verdict line is the record: `CENSUS (ledgers+battery): the
 battery catches 8 of 8 seeded faults`, printed with every kill's
 own red line and the restoration proof, one per push in the
-supermassive lane's log. The ledger tier's 4/4 was proven in-seat
+supermassive lane's log. A fault the battery passes is a SURVIVOR
+and fails the lane; a fault that breaks the build is UNVIABLE and
+fails the lane the same way — the kill count only ever counts
+instruments that went red. The ledger tier's 4/4 was proven in-seat
 on the landing day (2026-12-16) — the four instruments green at
 baseline, four real mutations applied to the committed records,
 four deterministic kills, every file restored byte-identical. The

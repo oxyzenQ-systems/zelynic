@@ -60,6 +60,65 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z27: the harness-sensitivity census (D27) — the
+  battery's own teeth, counted.** The whole trust estate rests on
+  instruments — the rootless pin battery, the ledger and shape
+  gates, the kani theorems, the live probes — and until this rung
+  no instrument in the tree could answer whether it can go red at
+  all. The vacuous harness (always green because nothing ever
+  checked) is the failure class the mutation-testing literature
+  exists for, and no eBPF project in the wild ships a census of its
+  own verification battery. D24 made the instrument price its own
+  weight; D27 raises the discipline one tier: the instruments prove
+  their own teeth. THE ENGINE:
+  scripts/supermassive/harness-sensitivity-census.py seeds eight
+  controlled faults one at a time into REAL law files and their
+  committed proof records, and REQUIRES the owning instrument to go
+  red per fault — the kernel histogram ladder's clz bucket boundary
+  shifted one bit (killed by the size_bucket_is_ilog2 pin), the
+  quantile read's completing edge off by one (killed by the boundary
+  pin), the footer's dl|ul peak pair swapped (killed by the
+  measured-span pin), the sanitizer's Trojan-Source guard arm
+  narrowed (killed by the bidi pin) — the battery tier — plus a
+  clamp ledger row renamed, a theorem census layer dropped, a pinned
+  BPF_ATOMIC population and a b2b call-site count drifted by one —
+  the ledger tier, each killed by its own verifier gate with the
+  gate's red line printed in the record. SIX FAIL-CLOSED LAWS hold
+  the engine honest, each proven by the rootless firmware matrix
+  (six rows): baseline-first (a red baseline skips its mutants —
+  kills against a red battery prove nothing), anchor-uniqueness (a
+  drifted tree aborts loudly, never guesses), byte-identical
+  sha256-verified restoration, kill-with-evidence (the killer's own
+  first red line rides the record), the wedge-guard timeout (a
+  wedged instrument is a red TIMEOUT row, never a silent hang), and
+  kill attribution (a red exit is a KILL only when the instrument
+  went red — a mutant that breaks the build is UNVIABLE, the
+  compiler's red counted as an error, never as a kill). A fault
+  that SURVIVES fails the census by name — the vacuity detector,
+  the whole point. THE RECORD: `CENSUS (ledgers+battery): the
+  battery catches 8 of 8 seeded faults`, printed per push with
+  every kill's own red line and the restoration proof
+  (supermassive run 49837719871, the job's own log). THE CENSUS'S
+  OWN TEETH, PROVEN THE HARD WAY: the first full-tier CI outing
+  (run 49832301936) answered 7 of 8 and named R2's boundary pin a
+  SURVIVOR — its data never reached the equality edge the >= exists
+  for — the lane red by name, the follow-up re-armed the pin, and
+  the kill-attribution law closed the engine's remaining gimmick
+  vector (a non-compiling mutant can never again print a kill).
+  THE WIRING (per-push, the night-fly-1 law): the live census runs
+  both tiers in supermassive.yml's `sensitivity-census` job
+  (rootless, the ci.yml musl lane's own toolchain recipe plus
+  pyelftools, cap 15); the engine's own laws self-test beside the
+  v1..v4 rows in ci.yml's check job; and the job rides
+  `Dragon Guard - Supermassive` on every `night-*` slot branch, so
+  the ship lane's floor check waits for the census. Docs:
+  INNOVATIONS.md's night-frontier-Z27 section,
+  docs/research/NIGHT_Z27_HARNESS_SENSITIVITY_CENSUS.md (the full
+  record), the landing audit
+  (docs/audits/NIGHT_FRONTIER_Z27_HARNESS_SENSITIVITY_CENSUS_2026-12-16.md),
+  docs/CLAIMS_VERIFICATION.md's battery-sensitivity row, the
+  README's proof-layer line, docs/README.md's research row.
+
 - **night-frontier-Z24: the mirror's mirror (D24) — the instrument
   prices its own weight, the correction laws at the for-all
   tier.** Z22's mirror published the verdict path's per-packet

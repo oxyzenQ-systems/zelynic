@@ -53,6 +53,13 @@ Fail-closed laws (the anti-gimmick core, each one testable):
    timeout (the wedge-guard law, one tier over): a wedged run is a
    TIMEOUT row and a red verdict, never a silent hang, never the
    job's cap kill.
+5. Kill attribution. A red exit code is only a KILL when the
+   INSTRUMENT went red. A mutant that breaks the build never
+   reaches its instrument at all — the compiler killed it — and
+   counting that as a kill would let a non-compiling catalog
+   print a full count no instrument earned. Such a mutant is
+   classified UNVIABLE with the compiler's own line in the record,
+   counted as an error, never as a kill, and the census goes red.
 
 Two tiers, both per-push (the night-fly-1 law: no test lane rides
 a schedule):
@@ -88,7 +95,7 @@ own laws proven on a synthetic law file), and --tier {ledgers,
 battery, all} to choose which tiers run (default: ledgers, the
 rootless-anywhere half). Exit 0 on a full kill count with clean
 restoration, 1 on any survivor / red baseline / timeout / anchor
-abort / integrity mismatch, 2 on usage errors.
+abort / unviable mutant / integrity mismatch, 2 on usage errors.
 
 Usage:
     python3 scripts/supermassive/harness-sensitivity-census.py
@@ -314,11 +321,33 @@ def evidence_line(output: str) -> str:
     return "(the instrument printed nothing)"
 
 
+def unviable_line(output: str) -> str:
+    """The compiler's own line, when the mutant never reached its
+    instrument. cargo answers a broken build with `could not
+    compile` / `error[E...]` and a non-zero exit BEFORE any test
+    runs; a red exit code of that class is not the instrument's
+    teeth, it is the compiler's. Returns the matching line, or an
+    empty string when the red came from the instrument itself
+    (a test failure prints `error: test failed`, a panic prints
+    `thread '...' panicked` — neither matches)."""
+    for line in output.splitlines():
+        stripped = line.strip()
+        if "could not compile" in stripped:
+            return stripped[:150]
+        if stripped.startswith("error[") and "]" in stripped:
+            # error[E0308]: mismatched types — the compiler's code
+            # form; the test harness never prints this shape.
+            code = stripped[6 : stripped.index("]")]
+            if code.startswith("E") and code[1:].isdigit():
+                return stripped[:150]
+    return ""
+
+
 def census(mutants: list[dict], root: Path, verbose: bool = True) -> dict:
     """Run the census over a catalog. The fail-closed laws live here:
     baseline-first, anchor-uniqueness, byte-identical restoration,
-    per-run timeouts. Returns the verdict dict; the caller owns the
-    exit code."""
+    per-run timeouts, kill attribution. Returns the verdict dict;
+    the caller owns the exit code."""
     rows = []
     killed = 0
     survivors = []
@@ -407,6 +436,7 @@ def census(mutants: list[dict], root: Path, verbose: bool = True) -> dict:
                 rows.append(f"  {mutant['id']}: RESTORE FAILED ({fp} left dirty)")
                 errors.append(mutant["id"] + ": restoration failed")
                 continue
+            build_break = unviable_line(output)
             if timed_out:
                 verdict = "TIMEOUT (a wedged instrument is a red verdict, never a pass)"
                 errors.append(mutant["id"] + ": instrument timed out")
@@ -415,6 +445,18 @@ def census(mutants: list[dict], root: Path, verbose: bool = True) -> dict:
                 # SURVIVOR — a vacuity finding, fail the census.
                 verdict = "SURVIVOR (the instrument stayed GREEN under the fault)"
                 survivors.append(mutant["id"])
+            elif build_break:
+                # Kill attribution: the build broke before the instrument
+                # ran. The compiler's red is not the battery's red — a
+                # non-compiling mutant can never be counted as a kill.
+                verdict = (
+                    "UNVIABLE (the fault broke the build — the compiler "
+                    "killed it, not the instrument: "
+                    f"{build_break})"
+                )
+                errors.append(
+                    mutant["id"] + ": unviable mutant (build failure — not an instrument kill)"
+                )
             else:
                 verdict = f"KILLED (rc {rc} — {evidence_line(output)})"
                 killed += 1
@@ -679,11 +721,49 @@ def firmware_matrix() -> int:
             "a wedged instrument ended as a TIMEOUT row — a red verdict, never a silent hang",
         )
 
-    total = 5
+        # Row 6 — the kill-attribution law: a mutant that breaks the
+        # BUILD never reached its instrument. The compiler's red is not
+        # the battery's red, and the census must refuse to count it.
+        # The fake instrument is green on the pristine law (so the
+        # baseline-first law passes it) and answers cargo's own
+        # build-failure shape only once the fault is seeded.
+        compiler_red = tmp / "compiler_red_battery.py"
+        compiler_red.write_text(
+            "import sys\n"
+            "text = open(sys.argv[1], encoding='utf-8').read()\n"
+            "if 'LIMIT = 11' in text:\n"
+            '    print("error: could not compile `zelynic` (bin \\"zelynic\\") '
+            'due to 1 previous error")\n'
+            "    raise SystemExit(101)\n"
+            "print('pin OK: the boundary reads 10')\n",
+            encoding="utf-8",
+        )
+        unviable_mutant = {
+            "id": "fw6-build-broken",
+            "tier": TIER_BATTERY,
+            "file": "law.py",
+            "anchor": "LIMIT = 10",
+            "replacement": "LIMIT = 11",
+            "fault": "the boundary moved in a way the compiler rejects",
+            "law": "the pin owns the edge",
+            "instrument": ["python3", str(compiler_red), str(law)],
+        }
+        verdict = census([unviable_mutant], tmp, verbose=False)
+        check(
+            "fw6-unviable-not-a-kill",
+            verdict["killed"] == 0
+            and bool(verdict["errors"])
+            and any("unviable mutant" in e for e in verdict["errors"])
+            and verdict["integrity_ok"],
+            "a mutant that broke the build was classified UNVIABLE — the "
+            "compiler's red was never counted as the instrument's kill",
+        )
+
+    total = 6
     if passed == total:
         print(
             f"self-test: OK — {passed}/{total} rows, the census engine's own "
-            "laws hold (kill, survivor, anchor, baseline, timeout)"
+            "laws hold (kill, survivor, anchor, baseline, timeout, attribution)"
         )
         return 0
     fail(f"self-test: {total - passed} of {total} rows failed")

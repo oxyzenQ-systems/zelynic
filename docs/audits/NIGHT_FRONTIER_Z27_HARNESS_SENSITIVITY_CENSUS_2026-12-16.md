@@ -101,6 +101,27 @@ dies on the difference. The census proved itself the hard way —
 it found a vacuous pin in its own battery on day one, refused to
 call the run green, and named the pin.
 
+## The kill-attribution law (the follow-up the record owed)
+
+The landing-day engine accepted any non-zero exit as a KILL. That
+is honest for the eight catalogued faults — each was verified to
+compile and to die at its instrument — but it left a gimmick
+vector in the engine itself: a future mutant that breaks the
+build would be counted as a kill the compiler scored, not the
+instrument, and a non-compiling catalog could print a full count
+no instrument earned. Follow-up 3 closes the vector with a sixth
+fail-closed law, kill attribution: a red exit is a KILL only when
+the instrument went red; a build failure (`could not compile`,
+the `error[E...]` compiler form) is classified UNVIABLE with the
+compiler's own line in the record, counted as an error, never as
+a kill, and the census goes red. The firmware matrix carries the
+proof as its sixth row (fw6-unviable-not-a-kill: a synthetic
+instrument green on the pristine law and answering cargo's own
+build-failure shape under the fault — the census reports
+UNVIABLE, killed stays 0, the run is red). Re-verified in-seat
+after the change: firmware 6/6, ledger tier 4/4 on the real
+tree, every touched file restored byte-identical.
+
 ## The verify path (anyone's machine)
 
 - Rootless, no toolchain: `python3
