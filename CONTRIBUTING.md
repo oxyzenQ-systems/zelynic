@@ -293,6 +293,11 @@ scripts/
                         (NIGHT-blade-15)
     check-permissions.sh — 644/755 permission guard
     check-policy.py    — copyright + SPDX policy check
+    check-readme-prices.sh — the README price-echo gate
+                        (night-master-hardening-1: the tier matrix
+                        in COMMERCIAL_LICENSE.md is the one home for
+                        every price figure — a re-echoed figure reds
+                        the push)
     check-release-parity.sh — release -C codegen token parity: the four
                         pro-linux-amd64-* aliases in .cargo/config.toml
                         match the release workflow matrix rustflags
@@ -485,7 +490,11 @@ aliases match the release matrix's codegen tokens), and the prebuilt
 eBPF parity gate (check-prebuilt-parity.sh, NIGHT-ask-2: the
 ebpf-prebuilt/ objects match their manifest and pin the live ebpf/
 tree hash, so any ebpf/ change fails the gates until
-refresh-prebuilt.sh regenerates the lane). The script's first run on
+refresh-prebuilt.sh regenerates the lane). And the README price-echo
+gate (check-readme-prices.sh, night-master-hardening-1): the
+COMMERCIAL_LICENSE.md tier matrix is the one home for every price
+figure — the README carries the story and the pointer, never the
+numbers, and a re-echoed figure reds the push. The script's first run on
 a clone also self-installs .githooks/pre-commit (NIGHT-dinner-1:
 git config core.hooksPath=.githooks, repo-local) — from then on
 every commit executes scripts/gates/check-commit-gate.sh: the

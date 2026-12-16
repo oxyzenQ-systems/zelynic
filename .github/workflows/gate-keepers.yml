@@ -63,6 +63,14 @@
 #  24.  Signature assets - the three evidence lanes, the set contract,
 #                        and the magic-byte sweep over the signed set
 #                        (check-signature-assets.sh, night-art-master-1)
+#  25.  Serde independence - the S1/X1 ban held beyond cargo deny:
+#                        zero serde-family packages on root/fuzz/proofs
+#                        lockfiles, the ebpf chain documented
+#                        (check-serde-independence.py, night-independent-5)
+#  26.  README price echo - the tier matrix in COMMERCIAL_LICENSE.md is
+#                        the one home for every price figure; a figure
+#                        re-echoed into README.md reds the push
+#                        (check-readme-prices.sh, night-master-hardening-1)
 #
 # NIGHT-dinner-1: the wholesale run also self-installs the local
 # pre-commit hook (section 0 in the script — git config

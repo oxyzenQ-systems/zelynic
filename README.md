@@ -1184,30 +1184,31 @@ Full terms, payment instructions, the two OEM paths (annual vs
 perpetual), and the grandfathering clause live in
 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
 
-zelynic's entry paid tier starts at $1,899 (Professional), not $99.
-zelynic is not a hobbyist tool — it ships 5 audit documents, a
-quota-saver physics whitepaper with a formal peak declaration,
-container-native support (docker://, k8s://), and a real Ubuntu
-Server 24.04 CI leg. Its commercial buyer is an SRE, a fleet
-operator, or a bandwidth-cost owner whose infrastructure value pays
-off the license in one shift. The $99 tier was retired in the same
+zelynic's entry paid tier is Professional — priced for its buyer
+class, not for hobbyists. zelynic is not a hobbyist tool: it ships
+5 audit documents, a quota-saver physics whitepaper with a formal
+peak declaration, container-native support
+(docker://, k8s://, netns://, iface://), and a real Ubuntu Server
+24.04 CI leg. Its commercial buyer is an SRE, a fleet operator, or
+a bandwidth-cost owner whose infrastructure value pays off the
+license in one shift. The Individual tier was retired in the same
 revision that made zelynic's claims auditable per byte. Full
-reasoning and the market calibration live in
-[COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
+reasoning, the market calibration, and every price figure live in
+[COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) — the tier matrix is
+the one home for the numbers, and a wholesale gate row
+(check-readme-prices.sh) holds this page to the story and the
+pointer, never the figures.
 
 The business end of the ladder follows the value upward
 (NIGHT-dinner-31, the second move after NIGHT-dinner-25): zelynic's
 value increases year by year — the
 price tracks the value, and it will keep rising as the work
 compounds. Buyers who paid before a move are grandfathered at the
-price they bought, for the term they bought. Business tier
-customers who paid $5,199 before this revision are grandfathered at
-$5,199 for the term they bought; new Business licenses are $9,999.
-The $99 Individual tier is retired as of this revision (the entry
-paid tier is now Professional at $1,899, matching the owner's
-forensic tool zejtron); any Individual-tier customer who bought
-before this revision is grandfathered at $99 for the term they
-bought.
+price they bought, for the term they bought. Every recorded move
+carries its own grandfathering terms in the license document — the
+retired Individual tier's buyers and the Business tier's earlier
+buyers keep the terms they bought — and the entry paid tier is
+Professional, matching the owner's forensic tool zejtron.
 
 **Unauthorized use is theft.** Taking this code — stealing it,
 forking it illegally, stripping the license, or building a

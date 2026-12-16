@@ -157,6 +157,12 @@
 #       name, so the JSON stack can never re-enter the estate
 #       quietly; a parse canary turns a blind dependency walk into
 #       a loud red instead of a vacuous green)
+#  26.  README price echo (night-master-hardening-1 —
+#       scripts/gates/check-readme-prices.sh: the tier matrix in
+#       COMMERCIAL_LICENSE.md is the one home for every price
+#       figure, current and retired; a figure re-echoed into
+#       README.md reds the push — the README carries the story and
+#       the pointer, never the numbers)
 # Pre-commit hook (NIGHT-dinner-1): the first wholesale run on a
 # clone self-installs .githooks/pre-commit (git config
 # core.hooksPath=.githooks — repo-local, never --global), so every
@@ -1048,6 +1054,25 @@ if python3 scripts/gates/check-serde-independence.py 2>&1; then
 	PASS=$((PASS + 1))
 else
 	fail "serde independence drift found (a banned family member re-entered a clean lockfile, or the ebpf chain gained an undocumented consumer — see the gate output above)"
+fi
+
+# ── 26. README Price Echo (night-master-hardening-1) ───────────────────
+# The one-home law with teeth: COMMERCIAL_LICENSE.md's tier matrix
+# is where every price figure lives — the README's price paragraphs
+# were cut to pointers (night-master-hardening-1) after the audit
+# found $-figures riding a 70 KB file with a drift disclaimer, and
+# the gate holds the cut: the denylist is the tier-figure family,
+# current and retired (an external comparison price passes).
+header "README Price Echo (check-readme-prices.sh)"
+if [ -f scripts/gates/check-readme-prices.sh ]; then
+	if bash scripts/gates/check-readme-prices.sh 2>&1; then
+		info "price one-home: README carries no tier-price echo (the matrix in COMMERCIAL_LICENSE.md is the figures' home)"
+		PASS=$((PASS + 1))
+	else
+		fail "README tier-price echo found (the figure's home is the COMMERCIAL_LICENSE.md matrix — see the file:line list above)"
+	fi
+else
+	skip "check-readme-prices.sh not found — skipping"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────
