@@ -173,6 +173,15 @@ jobs:
     # runner's mounted node (glibc container, the estate's
     # FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 posture).
     container: debian:trixie
+    # The container seat's HOME pin (follow-up 2's catch): GitHub sets
+    # HOME=/github/home for container jobs while the container's root
+    # user resolves to /root — and rustup's shim REFUSES that mismatch
+    # ("$HOME differs from euid-obtained home directory", its sudo
+    # guard) before any toolchain work. One job-level HOME=/root makes
+    # every step — rustup, cargo's registry root, the build's remap
+    # trio computation — agree with the seat's real home.
+    env:
+      HOME: /root
     timeout-minutes: 15
     steps:
       - name: Prepare the Debian build seat
@@ -183,8 +192,11 @@ jobs:
           # composite (it writes /etc/resolv.conf through sudo on
           # every lane; the container runs as root but the composite
           # still spells sudo, and a missing sudo binary is a dead
-          # step — the first CI outing's own catch).
-          apt-get install -y -q git curl ca-certificates xz-utils zstd python3 bash sudo
+          # step — the first CI outing's own catch). gcc + libc6-dev
+          # close the dependency build scripts' cc-probe class (the
+          # second outing's catch: aya's build scripts detect the
+          # compiler family for their host-side probes).
+          apt-get install -y -q git curl ca-certificates xz-utils zstd python3 bash sudo gcc libc6-dev
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
