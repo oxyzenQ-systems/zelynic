@@ -28,8 +28,10 @@
 #       docs tidying: MD013 line-length disabled so prose-heavy docs
 #       breathe; NIGHT-improve-38)
 #   6.  SPDX license header check (scripts/gates/check-headers.sh — dual-line
-#       contract across rs/c/h/py/sh/toml/yml/yaml/md; untracked files
-#       included so new files fail BEFORE commit)
+#       contract plus the one-identifier law, night-master-hardening-1:
+#       exactly one SPDX-License-Identifier line per file, the duplicate
+#       bare tag rejected; across rs/c/h/py/sh/toml/yml/yaml/md, untracked
+#       files included so new files fail BEFORE commit)
 #   7.  File permission guard (owner rule — git-tracked files 644,
 #       tracked executables and directories 755, shebang parity;
 #       scripts/gates/check-permissions.sh, --fix chmods)

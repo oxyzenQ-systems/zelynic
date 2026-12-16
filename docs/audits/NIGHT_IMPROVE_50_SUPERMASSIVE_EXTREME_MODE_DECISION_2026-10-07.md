@@ -2,7 +2,6 @@
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
-<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
 # The NIGHT-improve-50 decision audit — is an extreme-mode supermassive test needed at 1000 / 1 million / 1 trillion cgroups?
 

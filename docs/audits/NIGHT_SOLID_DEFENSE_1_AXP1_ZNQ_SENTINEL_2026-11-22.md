@@ -2,7 +2,6 @@
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
-<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
 # night-solid-defense-1 — the maintenance lane becomes AXP1-ZnQ, the security supply-chain sentinel
 

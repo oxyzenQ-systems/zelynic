@@ -2,7 +2,6 @@
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
-<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
 # Contributing to zelynic
 
@@ -385,15 +384,25 @@ scripts/
 
 ## Coding Standards
 
-1. **LOC limit**: < 500 lines per `.rs` file (enforced by `scripts/gates/check-loc.sh`, wired into `gate-keepers.sh`; a file that cannot be split self-declares `// LOC_EXEMPT: <reason>`)
-2. **Copyright + SPDX**: every source, config, and doc file must have:
+1. **LOC limit**: < 600 lines per `.rs` file (hard cap, owner rule —
+   the `// LOC_EXEMPT:` marker is retired for Rust, an over-cap file is
+   split into modules; enforced by `scripts/gates/check-loc.sh`, wired
+   into `gate-keepers.sh` — the rule's home is
+   [docs/RULES.md](docs/RULES.md#file-size))
+2. **Copyright + SPDX**: every source, config, and doc file must carry,
+   within its first 10 lines:
 
    ```
-   SPDX-License-Identifier: AGPL-3.0-only
+   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
    ```
 
-   (comments prefixed per language; `.md` uses HTML comments. Enforced by
-   `scripts/gates/check-headers.sh`.)
+   (comments prefixed per language; `.md` uses HTML comments) — and
+   exactly ONE `SPDX-License-Identifier` line per file
+   (night-master-hardening-1: a second identifier in the window is
+   parse ambiguity to every automated compliance scanner). Enforced by
+   `scripts/gates/check-headers.sh`, which rejects a missing header, a
+   wrong identifier, and a duplicate identifier alike.
 3. **License**: AGPL-3.0-only
 4. **Rust toolchain**: pinned to a concrete X.Y.Z in `rust-toolchain.toml`
    (never `stable` — dormant-mode policy). Bump with

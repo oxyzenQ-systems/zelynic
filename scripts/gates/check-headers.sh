@@ -11,7 +11,13 @@
 #
 # Required (both lines, within the first 10 lines of the file):
 # Rejected: any other SPDX-License-Identifier value (project is
-# AGPL-3.0-only licensed).
+# AGPL-3.0-only licensed), and MORE THAN ONE identifier line inside
+# the 10-line window — one file, one identifier. The duplicate bare
+# AGPL-3.0-only tag (the 'SPDX-License-Identifier: AGPL-3.0-only'
+# HTML-comment line the dual-form era left beside the OR-form line)
+# parsed as a second, contradictory identifier to every automated
+# compliance scanner; the night-master-hardening-1 sweep retired it
+# from the living tree, and this arm keeps it retired.
 #
 # dinner-28: every *.sh ADDITIONALLY requires the OS line within the
 # first 10 lines — '# OS: Linux only' — the owner's rule, enforced as
@@ -25,6 +31,11 @@
 #   BEFORE it can be committed (pre-commit proxy parity).
 # Excluded: CHANGELOG.md — a frozen historical record, never
 #   rewritten (the same exclusion policy as every other gate). The
+#   same frozen-record policy covers docs/archive/CHANGELOG-*.md
+#   (night-master-hardening-1, stated here because the one-identifier
+#   law below would otherwise demand an edit history must not take:
+#   the era files carry their era's header shape on purpose — the
+#   root CHANGELOG regex below keeps the old-checkout root arm). The
 #   former CHANGELOG-V11-ERA.md root duplicate was removed in
 #   NIGHT-dinner-19 (its frozen content lives in git history);
 #   the regex below keeps the era-file arm so an old checkout
@@ -52,6 +63,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 MISSING=0
 WRONG=0
+DUPLICATE=0
 CHECKED=0
 
 EXPECTED_COPYRIGHT="SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)"
@@ -71,6 +83,18 @@ while IFS= read -r -d '' file; do
 	if ! head -10 "$file" | grep -q "SPDX-License-Identifier: ${EXPECTED_LICENSE_NAME}"; then
 		echo -e "${RED}WRONG LICENSE (expected ${EXPECTED_LICENSE_NAME}): ${file}${NC}"
 		WRONG=$((WRONG + 1))
+		continue
+	fi
+
+	# night-master-hardening-1: exactly ONE identifier line per
+	# file — the bare-tag duplicate the sweep retired. Two
+	# identifiers in one header is parse ambiguity to every
+	# compliance scanner (the tooling picks a branch on its own);
+	# this arm is what keeps the duplicate class out.
+	identifier_count="$(head -10 "$file" | grep -c 'SPDX-License-Identifier')"
+	if [ "$identifier_count" -gt 1 ]; then
+		echo -e "${RED}DUPLICATE SPDX identifier (${identifier_count} lines, one allowed): ${file}${NC}"
+		DUPLICATE=$((DUPLICATE + 1))
 		continue
 	fi
 
@@ -96,17 +120,18 @@ done < <(
 	git ls-files --cached --others --exclude-standard 2>/dev/null |
 		grep -E '\.(rs|c|h|py|sh|toml|yml|yaml|md)$' |
 		grep -v -E '^CHANGELOG(-V(11|20)-ERA)?\.md$' |
+		grep -v -E '^docs/archive/CHANGELOG' |
 		while IFS= read -r line; do
 			printf '%s\0' "${REPO_ROOT}/${line}"
 		done
 )
 
-TOTAL_FAIL=$((MISSING + WRONG))
+TOTAL_FAIL=$((MISSING + WRONG + DUPLICATE))
 
 if [[ "$TOTAL_FAIL" -eq 0 ]]; then
 	echo "OK: $CHECKED files checked, all carry the license header"
 	exit 0
 else
-	echo -e "${RED}FAIL: $MISSING missing, $WRONG wrong license (of $CHECKED checked)${NC}"
+	echo -e "${RED}FAIL: $MISSING missing, $WRONG wrong license, $DUPLICATE duplicate identifier (of $CHECKED checked)${NC}"
 	exit 1
 fi

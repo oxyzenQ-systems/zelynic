@@ -326,7 +326,6 @@ done
 {
 	echo "# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)"
 	echo "# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial"
-	echo "# SPDX-License-Identifier: AGPL-3.0-only"
 	echo "#"
 	echo "# zelynic prebuilt eBPF object manifest (NIGHT-ask-2;"
 	echo "# schema 2 since night-dragon-maintenance-0 — the digest"
