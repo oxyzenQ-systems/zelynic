@@ -98,6 +98,7 @@ it is the list of checks that make honesty cheap):
 | The wire-truth door | The booked number is never the claimed saving; the wire saving is the A/B harness's read off interface deltas | `scripts/bench/quota-saver-ab.sh` (the owner-runnable harness; the physics page's §8 is its record) |
 | The dated-immutable record | Every audit is dated, immutable, and indexed; retirements stay on display, never edited away | `scripts/gates/check-audits-index.sh` (every push) + the frozen CHANGELOG law |
 | The behavior attestation | Output changes are release-note events, ratified by frozen vectors | [GOLDEN_VECTORS.md](GOLDEN_VECTORS.md) (the ratification law) |
+| The battery's own sensitivity | Every seeded fault in the census's pinned catalog goes red at its named instrument — a fault that survives fails the lane (night-frontier-Z27, D27: the one green verdict that means the other instruments can be red) | `scripts/supermassive/harness-sensitivity-census.py` (supermassive.yml's sensitivity-census job, both tiers every push; the engine's own laws in ci.yml's self-test row; the ledger tier rootless on any seat) |
 
 **What the buyer buys.** For acquisition or licensing, the
 sellable asset is not the binary — binaries rebuild — but the

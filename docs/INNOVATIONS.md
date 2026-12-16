@@ -2895,6 +2895,88 @@ becomes a fact the CI refuses to let drift. The full record
 lives in
 [docs/research/NIGHT_Z26_CLAMP_CONSERVATION.md](research/NIGHT_Z26_CLAMP_CONSERVATION.md).
 
+## night-frontier-Z27 — the harness-sensitivity census (D27): the battery's own teeth, counted
+
+Every trust claim above this line rests on an instrument — the
+pin battery, the ledger gates, the kani theorems, the live
+probes — and until this rung, no instrument in the tree could
+answer the one question that decides whether any of them is
+worth its CI minutes: CAN it go red? The vacuous harness —
+always green because nothing ever checked — is the failure class
+the mutation-testing literature exists for, and no eBPF project
+in the wild ships a census of its own verification battery.
+D24 made the instrument price its own weight; this rung raises
+the discipline one tier: the instruments prove their own teeth.
+
+**The shape (one engine, two tiers, eight seeded faults):**
+`scripts/supermassive/harness-sensitivity-census.py` seeds one
+controlled fault at a time into a REAL law file and REQUIRES the
+owning instrument to go red — a clz bucket boundary shifted one
+bit in the kernel's histogram ladder (killed by the
+`size_bucket_is_ilog2` pin), an off-by-one at the quantile
+read's pinned edge (killed by the boundary pin), the footer's
+dl|ul peak pair swapped (killed by the measured-span pin), the
+sanitizer's Trojan-Source guard arm narrowed so an RLO walks
+past (killed by the bidi pin) — the tier battery, the engine
+law files themselves, run under the musl lane's own cargo shape
+— plus four faults in the proof layer's committed records: a
+clamp ledger row renamed behind the tree's back, one of the
+six verdict layers dropped from the theorem census, a pinned
+BPF_ATOMIC population drifted by one site, a pinned b2b
+call-site count drifted by one site — the tier ledgers, each
+killed by its own verifier gate with the gate's own red line
+printed in the record.
+
+**The laws (fail-closed, each proven by the firmware matrix):**
+baseline-first (every instrument runs clean before any fault
+and must answer green — a red baseline skips its mutants
+because kills against a red battery prove nothing);
+anchor-uniqueness (every mutant's byte anchor must match its
+target exactly once — a drifted tree aborts loudly, the census
+never guesses); byte-identical restoration (originals held in
+memory, restored per mutant, re-proven by sha256 against the
+startup snapshot); kill-with-evidence (the killer's own first
+red line rides the record — the gate's FAIL text, the pin's
+panic, never a bare exit code); and the wedge-guard timeout
+(one tier over: a wedged instrument is a red TIMEOUT row, never
+a silent hang). The SURVIVOR verdict is the census's reason to
+exist: a fault the battery still passes fails the lane by name —
+the census cannot be green while the estate is vacuous.
+
+**The wiring (the night-fly-1 law, per-push):** the live census
+runs as supermassive.yml's `sensitivity-census` job — rootless,
+the ci.yml musl lane's own toolchain recipe plus pyelftools,
+cap 15, the musl cache restored via restore-keys so the battery
+tier builds on the musl lane's warm target dir; the engine's
+own laws self-test beside the v1..v4 rows in ci.yml's check
+job; and the job rides `Dragon Guard - Supermassive` on every
+`night-*` slot branch, so the ship lane's floor check waits for
+the census like every other lane — a toothless battery can
+never quietly merge again.
+
+**The record:** `CENSUS (ledgers+battery): the battery catches
+8 of 8 seeded faults` — printed per push with every kill's own
+red line and the restoration proof. The ledger tier's 4/4 was
+proven in-seat on landing day (2026-12-16): four instruments
+green at baseline, four real mutations into the committed
+records, four deterministic kills, every file restored
+byte-identical. The battery tier's kills are the supermassive
+lane's own green runs. The catalog is pinned exactly like a
+kani ledger — a mutant added or retired is a review event that
+ships with the docs in the same commit, and the census doc
+([docs/research/NIGHT_Z27_HARNESS_SENSITIVITY_CENSUS.md](research/NIGHT_Z27_HARNESS_SENSITIVITY_CENSUS.md)) carries
+the full table, the growth law, and the honest boundary with
+its reopen levers (the kani solver tier covered by the ledger
+gates today, the in-harness mutant tier priced and named as the
+open lane).
+
+**Why never-done:** the instrument that verifies the instruments
+guards no feature and closes no bug — it is meta no shipping
+project wants to pay for. The estate pays it because its whole
+IP line is proof depth, and "our verification is itself
+verified" is the only sentence that makes every other sentence
+in this file worth a buyer's diligence time.
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,

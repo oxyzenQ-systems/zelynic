@@ -111,6 +111,7 @@ name for zelynic's entire architectural stack, indexed in
 | **Depth histogram** | `ee <target> --depth` also surfaces the SAMPLED distribution — packet size and TCP srtt in 32 log2 buckets per direction, recorded by a 1-in-1024 per-CPU sampler (the hot path pays one per-CPU tick, the sampled packet the LRU row) — bucket-bounded p50/p95/p99 per half (the lower bound of the first bucket whose cumulative count reaches the quantile), and since Z1 (schema v35) the EXACT aggregates the bounds can never say (count/sum/min/max/mean, the kernel's own words) plus the tail story: the worst-8-by-size samples with ktime stamps and the socket cookie resolved to a walked endpoint — the JSON `histogram` block for frontends, the honest null while absent (night-frontier-2B + night-frontier-Z1, schema v35; pins: test/ebpf/limiter/hist_tests.rs). |
 | **Self-cost mirror — the enforcement publishes its own per-packet tax** | The one number no other limiter in the class publishes: the verdict path's own wall time, measured by the datapath itself — `ee <target> --depth` and `status --print-json` carry the machine-scope `self_cost` block (night-frontier-Z22, schema v36): 32 log2 buckets of nanoseconds per direction folded across CPUs from the pinned per-CPU rows, sampled 1-in-1024 per CPU at the enforcement wrapper (the one convergence point of the verdict path — every allow, drop, and ECN mark is measured), the sampled record a b2b callee and the clock capture in map memory so zero new verifier state rides the verdict lattice. `samples` is sum(buckets) (the buckets ARE the count), `mean_ns` is exact, the bounds are bucket-bounded (the log2 resolution's own honesty), and the block is null while nothing has sampled. Since Z24 (schema v37) the block also carries the instrument's OWN weight: the nested probe's distribution (`self_weight`, the same shape over the same sampled set — one extra clock read per sampled packet, the unsampled arm never reaches it) and the corrected pair (`corrected_sum_ns`/`corrected_mean_ns`, the raw mass minus the measured weight, guarded by the pairing and containment laws the kani tier pins) — the corrected mean errs HIGH by the named static residual, the tool does not flatter itself. The walk it costs is priced by the verifier budget ledger, the block is proven on real traffic by the supermassive battery's anti-gimmick rows, and the laws are rootless-pinned (test/ebpf/limiter/selfcost_core_tests.rs — the Z6-preserved law file wired to production twins). |
 | **Strict dependency diet** | 6 direct deps, 51 lockfile crates, every one justified in [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md). |
+| **Verified verification** | The battery's own teeth, counted: the harness-sensitivity census seeds eight real faults into the law files and their committed proof records (a clz bucket boundary shifted one bit, an off-by-one at a pinned edge, a column pair swapped, a guard arm narrowed, plus four corrupted proof-layer records) and requires every instrument to go red per fault, on every push — a fault that survives fails the lane (night-frontier-Z27, D27). |
 
 ### Dependency policy (supply chain)
 
@@ -777,6 +778,7 @@ trails live in each row's doc, told once there:
 | [supermassive v4](docs/CROSS_DISTRO_RESULTS.md) | The CLI depth: every command, alias, option, color mode (zero to hero), typo tip, rate-explode category, removed/retired + hidden surface (rootless) | `./scripts/supermassive/supermassive-test-v4.sh` |
 | [MMSPA vs legacy](docs/CROSS_DISTRO_RESULTS.md) | The subtree contract as a DELTA: this build vs the pre-MMSPA v11.0.0 stable, seven child leaves each, the >= 99% coverage proof (~3 min) | `sudo ./scripts/supermassive/mmspa-vs-legacy-test.sh` (the v11.0.0 side auto-downloads, sha512-verified) |
 | [claims proof](docs/CLAIMS_VERIFICATION.md) | The README's four headline claims plus the one-shot footprint, proven live (~1 min) | `sudo ./scripts/bench/proof-claims.sh` |
+| [sensitivity census](docs/research/NIGHT_Z27_HARNESS_SENSITIVITY_CENSUS.md) | The battery's own teeth: eight seeded faults in the law files and the committed proof records, each required to go red at its named instrument — a surviving fault fails the lane (rootless) | `python3 scripts/supermassive/harness-sensitivity-census.py --tier ledgers` |
 | [sandbox](docs/SANDBOX.md) | No root on your box? The same micro-VM CI boots, locally — throwaway kernel, no docker, no host changes | `scripts/sandbox/zelynic-sandbox.sh --smoke` |
 
 Three facts that shape a run. The server phase always runs FIRST and
@@ -787,7 +789,12 @@ abuse family, v3 owns the container surface, v4 owns the CLI surface —
 green on all four is the full verdict. And the claims harness runs a
 version gate: it refuses any binary whose `-V` doesn't match the
 checkout's Cargo.toml, so a stale distro install can never masquerade
-as the build under test.
+as the build under test. Since night-frontier-Z27 the battery
+itself is one of the things CI verifies: the harness-sensitivity
+census seeds real faults into the law files and their committed
+proof records on every push and requires each instrument to catch
+its own — a green census is the only kind of green that means the
+battery can go red at all.
 
 No machine handy at all? The whole qualification — bring-up, v1, v2,
 v3, v4, in that order — runs on CI on every push (real root, real

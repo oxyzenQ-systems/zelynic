@@ -392,6 +392,19 @@ scripts/
                 job, the self-test in the check job)
     mmspa-vs-legacy-test.sh — the MMSPA A/B lane (wraps
                 mmspa-vs-legacy-test.py; --self-test rootless)
+    harness-sensitivity-census.py — the verifier's verifier
+                (night-frontier-Z27, D27): seeds eight controlled
+                faults into the real law files and their committed
+                proof records and requires every instrument to go
+                red per fault — a surviving fault fails the census
+                by name (the vacuity detector). Fail-closed laws:
+                baseline-first, anchor-uniqueness, sha256-verified
+                byte-identical restoration, kill-with-evidence, the
+                wedge-guard timeout. --self-test is the rootless
+                firmware matrix (ci.yml's check job); the live
+                census runs both tiers in supermassive.yml's
+                sensitivity-census job, and the ledger tier is
+                rootless on any seat (--tier ledgers)
 ```
 
 ## Coding Standards
@@ -566,13 +579,19 @@ musl flagship on the frozen ubuntu:22.04 userland (NIGHT-blade-12
 once crossed the envelopes with the payload's libc, {low, best} x
 {gnu, musl}; night-dragon-maintenance-6 retired the gnu legs with
 the gnu packaging — the era's same-distro 24.04-rootfs runs and
-their full-battery verdicts stand in the history). Its `paths:` filter is the
-binary-shaping surface plus the harness itself (src/, ebpf/, the
-cargo manifests, the toolchain pins, the setup/bootstrap/linker
-scripts, the supermassive tree, the shared lib, the CI init
-scripts, and the workflow's own file); `workflow_dispatch` fires
-all four legs on demand — the pre-release machine-qualification
-run.
+their full-battery verdicts stand in the history). Since
+night-dragon-maintenance-2 the lane rides every push UNFILTERED —
+the former estate-wide glob spelling's sync tax outgrew the
+runner minutes it saved, so any change to anything burns every
+leg (the night-hunt-34 rule's whole-tree shape); `workflow_dispatch`
+fires all four legs on demand — the pre-release machine-qualification
+run. Since night-frontier-Z27 the lane also carries the rootless
+`sensitivity-census` job: the harness-sensitivity census seeds
+real faults into the law files and the committed proof records
+and requires every instrument to catch its own (D27 — the one
+green verdict that means the other instruments can be red),
+riding the ci.yml musl lane's own toolchain recipe with the
+musl cache restored via restore-keys.
 
 The fourth contract is the release pipeline itself
 (.github/workflows/release.yml, hardened in NIGHT-lts-9): a tag

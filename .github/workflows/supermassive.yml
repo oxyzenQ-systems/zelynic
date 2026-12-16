@@ -948,6 +948,111 @@ jobs:
           path: /tmp/stage/best
           retention-days: 3
 
+  # ── the verifier's verifier: the harness-sensitivity census ───────
+  # (night-frontier-Z27, D27 — the battery's own teeth, counted). The
+  # whole trust estate rests on instruments — the rootless pin battery,
+  # the ledger and shape gates, the kani theorems — and the failure
+  # class none of them can see is the VACUOUS harness, the one that is
+  # always green because nothing ever checked whether it can go red.
+  # This job is the one instrument whose green verdict means "the
+  # other instruments can be red": it seeds eight controlled faults
+  # into the real law files (a clz bucket boundary shifted one bit in
+  # the kernel's histogram ladder, an off-by-one at the quantile
+  # read's pinned edge, the footer's dl|ul column pair swapped, the
+  # sanitizer's bidi guard arm narrowed — plus four faults in the
+  # proof layer's own committed records: a clamp ledger row renamed,
+  # a theorem census row dropped, an atomic population count and a
+  # b2b call-site count drifted by one) and REQUIRES the battery to go
+  # red per fault. A fault any instrument still passes fails this job
+  # — the survivor is a vacuity finding, exactly what this lane
+  # exists to catch. The census is fail-closed by design: every
+  # instrument runs clean first (a red baseline skips its mutants —
+  # kills against a red battery prove nothing), every anchor must
+  # match its target file exactly once (a drifted tree aborts loudly,
+  # never guesses), every mutation is restored byte-identical and
+  # re-verified by sha256, and every instrument runs under its own
+  # timeout (the wedge-guard law: a wedged run is a red row, never a
+  # silent hang).
+  #
+  # Budget: the musl job's proven-green recipe (ci.yml's toolchain
+  # steps verbatim: the 1.98.1 pin, the dated eBPF nightly, the
+  # prebuilt bpf-linker) minus its clippy/debug/pro legs, plus the
+  # census itself — one warm-up battery build, then per-mutant
+  # incremental rebuilds of one file each. The cache restores the
+  # musl lane's target dir first (restore-keys chain, the same
+  # RUSTFLAGS="-D warnings" shape the musl lane builds with, so the
+  # fingerprints line up); a cold build fits the 15-minute cap
+  # because this job is a strict subset of the musl lane's own
+  # 15-minute green. The ledger tier needs pyelftools (the shape
+  # censuses' ELF walk, pinned 0.33 — the same package the VM
+  # rootfs ships for the in-guest battery rows).
+  #
+  # The engine's own laws are proven rootless on every push in
+  # ci.yml's check job (--self-test, the firmware matrix: kill,
+  # survivor, anchor, baseline, timeout); this job is the LIVE
+  # census over the real tree, both tiers.
+  sensitivity-census:
+    name: the verifier's verifier - harness sensitivity census (rootless)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      # Sync duty (check-rust-version-sync.sh owns this pin's
+      # consistency): same toolchain family as ci.yml's musl lane.
+      RUST_VERSION: "1.98.1"
+      # Cache parity with the musl lane: the same strict flags its
+      # target dir was built with, so the restore-keys handover
+      # stays usable fingerprint for fingerprint.
+      RUSTFLAGS: "-D warnings"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          # GITHUB_TOKEN hardening: never persists into .git/config.
+          persist-credentials: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: x86_64-unknown-linux-musl
+
+      # The ebpf-feature battery build drives the nested pure-Rust
+      # eBPF build in build.rs — the dated nightly pin and bpf-linker
+      # must be present, the same contract every compile job carries.
+      - name: Install eBPF nightly toolchain (dated pin)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: nightly-2026-09-18
+          components: rust-src
+
+      - name: Install bpf-linker (prebuilt static musl)
+        run: bash scripts/dev/install-bpf-linker.sh
+
+      - name: Cache cargo registry
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6, NIGHT-hunt-20 SHA pin
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+            ebpf/target
+          key: ${{ runner.os }}-sensitivity-census-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-sensitivity-census-cargo-
+            ${{ runner.os }}-musl-ubuntu-26.04-cargo-
+            ${{ runner.os }}-musl-cargo-
+
+      # The ledger tier's shape censuses walk the shipped objects'
+      # ELF sections (the same package the VM rootfs ships for the
+      # in-guest verifier battery rows, pinned the CI way).
+      - name: Install pyelftools (pinned 0.33)
+        run: python3 -m pip install --user pyelftools==0.33
+
+      - name: The harness-sensitivity census (both tiers, the verdict)
+        run: python3 scripts/supermassive/harness-sensitivity-census.py --tier all
+
   # ── the per-push battery shards ─────────────────────────────────────
   # Every shard: download the staged bundle, boot it, run ONE battery
   # set (the cmdline selector), grep the verdict. The wall clock is

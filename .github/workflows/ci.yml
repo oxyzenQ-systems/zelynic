@@ -205,6 +205,19 @@ jobs:
       - name: Claims-proof harness engine self-test
         run: python3 scripts/bench/proof-claims.py --self-test
 
+      # night-frontier-Z27: the harness-sensitivity census's engine
+      # self-tests the same rootless way — the firmware matrix proves
+      # the census's own laws (a seeded fault goes red, a passed
+      # fault is reported as a SURVIVOR and fails the run, a drifted
+      # anchor aborts without guessing, a red baseline skips its
+      # mutants, a wedged instrument ends as a red timeout row). The
+      # LIVE census — real faults seeded into the real law files,
+      # both tiers — runs in supermassive.yml's sensitivity-census
+      # job; this row is the plumbing proof, the same engine-shape
+      # contract the v1..v4 rows above carry.
+      - name: Harness sensitivity census engine self-test
+        run: python3 scripts/supermassive/harness-sensitivity-census.py --self-test
+
   # NIGHT-improve-20: musl CI parity — the owner directive, now the
   # whole shipping story (night-dragon-maintenance-6: musl is the
   # ONLY libc shape the project builds and ships; the gnu pro-profile
