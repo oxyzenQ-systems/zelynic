@@ -25,8 +25,10 @@ commercial lane — while you keep full copyright of your own work.
 There is no separate document to sign: the DCO-style `Signed-off-by:`
 line is the acceptance. Sign every commit with `git commit -s` (the
 flag appends the line from your configured git identity), or comment
-`I have read the CLA and I agree` on the pull request. The full terms
-and the acceptance options live in [CLA.md](CLA.md).
+`I have read the CLA and I agree` on the pull request. A CI gate
+enforces the acceptance on every pull request (the failing check
+names the fix; CLA.md section 6 documents the exemptions). The full
+terms and the acceptance options live in [CLA.md](CLA.md).
 
 ## Prerequisites
 
@@ -244,6 +246,11 @@ scripts/
                 residual; --self-test engine smoke for CI)
 
   ci/                  — workflow-support scripts
+    cla-dco-gate.sh  — the pull-request CLA/DCO acceptance gate
+                        (night-master-hardening-1: enforces CLA.md's
+                        two acceptance options over the PR's commits
+                        and comments; --self-test runs the 11-case
+                        verdict matrix rootless)
     supermassive-init.sh — the CI supermassive VM bring-up
     actions-version-sweep.sh — the actions-pin sweep engine
                         (NIGHT-improve-39: reads every uses: pin
