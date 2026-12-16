@@ -119,6 +119,94 @@ v80.0.0
   docs/CLAIMS_VERIFICATION.md's battery-sensitivity row, the
   README's proof-layer line, docs/README.md's research row.
 
+- **night-frontier-Z26: the clamp conservation theorem (D26) — the
+  wire-volume bound, machine-checked.** The quota saver's Layer 1
+  claim ("cooperative TCP senders hold their in-flight bytes down
+  BEFORE the bytes cross the link") was the lane's live evidence
+  plus its exact-value pins; the claim's own SHAPE — for every
+  cooperative sender schedule the wire never carries more than the
+  acknowledged stream plus one clamped window, one window per
+  round-trip — lived in prose. D26 turns the composition into
+  solver verdicts, the Z25 shape one lane over. TIER 0, the
+  kernel's own bytes: the target window's totality and band
+  membership for every hostile (u64 rate, u32 rtt) — kani's own
+  overflow discipline proving the law's plain u64 multiply (the
+  BPF ISA's no-widening-multiply constraint) overflow-impossible
+  for every input — and the BDP ceiling in product form (window ×
+  1e6 <= rate × rtt + the band floor × 1e6, u128 exact, the
+  multiply-and-compare discipline). TIER A, the interleaved
+  conservation account: P1 the byte-conservation ledger (sent ==
+  acked + in_flight), P2 the in-flight bound, three segment
+  families (the cooperative admit, the drain, the retransmit
+  booked into its own named residue column), three single-step
+  preservation harnesses — by the Z17 induction every cooperative
+  interleaving of every length preserves the account. TIER C, the
+  window-integral composition: the one-round recurrence under the
+  STATED round-trip lag premise and the three-round chained
+  witness (sent_3 <= sent_0 + 3 × window). THE CENSUS, HONEST: the
+  two-call comparison family (~14.7k variables) and the in-band
+  quota conversion's assembled form (201,254 variables / 1,131,601
+  clauses, undecided past 400 s) stand RETIRED BY CENSUS with
+  their records and ride the sampled tier instead
+  (clamp_laws.rs, four families at 4096 shrinkable cases each,
+  including the cooperative driver with the lag discipline
+  enforced by construction). THE CALIBRATION: three negative
+  controls refuted with concrete kani counterexamples (kani
+  0.68.0 / CBMC 6.11.0) — the admit guard relaxed by one byte,
+  the drain's outstanding guard dropped, the recurrence with the
+  lag premise dropped. THE LOCKSTEP GATE: verifier-clamp-gate.py
+  asserts verifier-clamp-ledger.json against the tree — every row
+  names a live harness, every harness carries a row, every harness
+  rides the proofs workflow, the sampled families exist by name.
+  THE LIVE WITNESS: `stage_server_clamp_conservation` reads the
+  clamp back from a real policed socket's SO_RCVBUF through the
+  kernel's documented doubling, beside an unpoliced control socket
+  reading the OS default, and asserts the window-integral on the
+  leg's own measured numbers. Docs: INNOVATIONS.md's
+  night-frontier-Z26 section,
+  docs/research/NIGHT_Z26_CLAMP_CONSERVATION.md (the full record).
+
+- **night-frontier-Z25: the engine theorem (D25) — the aggregate
+  bound, machine-checked.** The estate's headline ("the aggregate
+  stays exactly rate × t + burst + 64 KiB under every adversarial
+  shape") was a CHAIN of per-piece theorems with the COMPOSITION
+  in prose; D25 turns the composition itself into verifier
+  verdicts — not a new law, the WHOLE law. TIER 0, the per-call
+  pairing over the kernel's own bytes: one debt_pay call never
+  forgives more debt than the tokens it deducts and never mints on
+  either side. TIER A, the engine order account on the SAME World
+  the Z17 theorems drive: the clock band, the window chain, the
+  exact debt ledger, the forgiveness pairing, and three
+  preservation harnesses — one per segment family (refill, verdict,
+  plumbing) — so by the Z17 induction every interleaving of every
+  length preserves the order. TIER C, the composition in the
+  Z12-decomposed linear form: the debt column, the stock column,
+  the assembly (the paid term CANCELS — delivered <= burst +
+  products/NS + windows + unpaired + 65,536, every interleaved
+  schedule), and the TIGHT row (burst + products/NS + 65,536 + 1,
+  the documented headline bound machine-checked in its byte form,
+  the products quotient pinned by its defining property). THE
+  CENSUS, HONEST: the per-window mass identity's three kani shapes
+  (36k-40k variables), the credit segment's full-account
+  preservation (63k) and the assembled per-packet driver (77k)
+  stand RETIRED BY CENSUS with their records and ride the sampled
+  tier instead (engine_laws.rs, four families at 4096 shrinkable
+  cases each, the driver family asserting the full account after
+  every packet). THE CALIBRATION: three negative controls refuted
+  with concrete kani counterexamples (kani 0.68.0 / CBMC 6.11.0) —
+  the pairing inverted, the tight bound with the 64 KiB cap term
+  dropped, the window chain inverted at the refill family. THE
+  LOCKSTEP GATE: verifier-engine-gate.py asserts
+  verifier-engine-ledger.json against the tree, rootless in the
+  verifier battery. THE LIVE WITNESS:
+  `stage_server_engine_bound` drives an ECT(0) UDP hammer at an
+  over-budget cgroup — the CE-ignoring class the debt law exists
+  to bound — and asserts the kernel ledger's allowed column stayed
+  inside rate × span + burst + 64 KiB for the measured span, with
+  the CE ledger naming the lane's engagement (ce_marked_bytes > 0).
+  Docs: INNOVATIONS.md's night-frontier-Z25 section,
+  docs/research/NIGHT_Z25_ENGINE_THEOREM.md (the full record).
+
 - **night-frontier-Z24: the mirror's mirror (D24) — the instrument
   prices its own weight, the correction laws at the for-all
   tier.** Z22's mirror published the verdict path's per-packet

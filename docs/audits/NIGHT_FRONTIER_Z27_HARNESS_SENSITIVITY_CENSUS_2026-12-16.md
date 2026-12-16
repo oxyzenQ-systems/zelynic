@@ -33,9 +33,10 @@ no engine semantics moved, no CLI surface moved, no version bump
 - `scripts/supermassive/harness-sensitivity-census.py` — the
   census engine: the pinned catalog of eight seeded faults
   (four in the proof layer's committed records, four in the
-  engine law files), the five fail-closed laws, the
-  `--self-test` firmware matrix, and the verdict line that
-  prints every kill's own red line.
+  engine law files), the six fail-closed laws (the five the
+  landing carried plus the kill-attribution law follow-up 3
+  added), the `--self-test` firmware matrix (six rows), and
+  the verdict line that prints every kill's own red line.
 - `supermassive.yml` — the new rootless `sensitivity-census`
   job (cap 15, the ci.yml musl lane's toolchain recipe,
   pyelftools 0.33 pinned, the musl cache restored via
