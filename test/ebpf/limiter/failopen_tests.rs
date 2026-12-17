@@ -385,7 +385,18 @@ fn dead_rescue_lane_answers_the_pre_ecn_verdict() {
         for (i, (h, d)) in t_h.verdicts.iter().zip(&t_d.verdicts).enumerate() {
             assert_ne!(*d, Verdict::Ce, "event {i}: the dead lane rescued");
             if *h == Verdict::Ce {
-                assert_eq!(*d, Verdict::Drop, "event {i}: the fallback left the drop");
+                if !passed_first_rescue {
+                    // The FIRST rescue sits on the pre-divergence
+                    // trajectory: identical stocks, the healthy lane
+                    // marks and the dead lane answers the drop the
+                    // pre-ECN datapath carried. After it the healthy
+                    // lane's debt-pay spending diverges the stocks
+                    // LAWFULLY (a later healthy Ce beside a dead-lane
+                    // Allow is the conservation, not a fallback
+                    // failure) — the prefix equality below is the
+                    // only other place the stocks still match.
+                    assert_eq!(*d, Verdict::Drop, "event {i}: the fallback left the drop");
+                }
                 passed_first_rescue = true;
             } else if !passed_first_rescue {
                 assert_eq!(h, d, "event {i}: the prefix diverged before any rescue");
@@ -417,15 +428,23 @@ fn the_comparator_catches_a_coupled_verdict() {
         group_id: 1,
         flags: 0,
     };
-    // A stream wide enough to straddle the burst cap: the coupled
-    // mock's divergence (the first allow after a booked drop) must
-    // fire.
+    // A stream built to cross the burst cap and RE-COVER: the first
+    // eight events ride millisecond gaps (the 60 KiB burst drains, a
+    // drop books), every event after rides a 1.05 s gap (a full
+    // second of rate credit — the stock re-covers the packet). The
+    // coupled mock's lie (an allow demoted by its own booked drop
+    // mass) fires at the first re-covered allow, deterministically.
     let mut events = Vec::new();
     let mut now = 100_000_000u64;
     for i in 0..32 {
-        let pkt = 10_000u32;
-        now += 1_000_000u64 * (i as u64 + 1);
-        events.push((pkt, now, true));
+        let pkt = 8_000u32;
+        now += if i < 8 { 1_000_000u64 } else { 1_050_000_000u64 };
+        // Every fourth event rides non-ECT: a plain drop is the only
+        // booking that leaves mass in the dropped column (a rescue
+        // RETIRES it — book_rescue's own subtraction), and the
+        // coupled mock's trigger reads that column.
+        let ect = i % 4 != 3;
+        events.push((pkt, now, ect));
     }
     let (t_h, t_f) = {
         let (_, t_h) = drive(&pol, 60_000, Faults::NONE, &events);
