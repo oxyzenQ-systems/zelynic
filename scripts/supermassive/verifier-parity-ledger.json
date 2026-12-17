@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "armed": false,
+  "legs": {
+    "dl": {
+      "gray_budget": null,
+      "interval_ns_budget": null,
+      "certain_events_min": null,
+      "history": []
+    },
+    "ul": {
+      "gray_budget": null,
+      "interval_ns_budget": null,
+      "certain_events_min": null,
+      "history": []
+    },
+    "ecn": {
+      "gray_budget": null,
+      "interval_ns_budget": null,
+      "certain_events_min": null,
+      "history": []
+    },
+    "boundary": {
+      "gray_budget": null,
+      "interval_ns_budget": null,
+      "certain_events_min": null,
+      "history": []
+    }
+  }
+}

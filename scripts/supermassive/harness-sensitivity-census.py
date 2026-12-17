@@ -118,10 +118,11 @@ LEDGER_TIMEOUT_S = 180
 BATTERY_TIMEOUT_S = 600
 
 
-# The pinned census: nine seeded faults, two tiers (eight at the
-# Z27 landing, plus the Z28 L5 row — the growth law's first
-# exercise: a mutant added is a review event that ships with the
-# docs in the same commit). Each row names
+# The pinned census: ten seeded faults, two tiers (eight at the
+# Z27 landing, plus the Z28 L5 row and the Z29 parity lane's
+# skb-overhead pin — the growth law's first exercises: a mutant
+# added is a review event that ships with the docs in the same
+# commit). Each row names
 # the file, the exact anchor (must match once), the fault, and the
 # instrument that must catch it. The IDs are stable records — the
 # census doc and the audit name them by ID.
@@ -284,6 +285,29 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "law": "the Trojan-Source family dies at the same choke point",
             "instrument": cargo
             + ["--bin", "zyntralium", "test_sanitize_comm_replaces_every_bidi_format_char"],
+        },
+        {
+            # night-frontier-Z29 (D27's tenth): the twin-parity lane's
+            # own teeth — the skb-overhead law the whole lane's
+            # verdict arithmetic rides (the hook books the full
+            # datagram: IPv4 20 + UDP 8 above the payload). A one-byte
+            # shift below breaks the law pin AND every hand-summed
+            # boundary vector in the same file; the instrument selects
+            # the parity_lane test target (its own [[test]] lane, the
+            # same musl battery shape).
+            "id": "R10-parity-skb-overhead-shifted",
+            "tier": TIER_BATTERY,
+            "file": "test/parity_lane/core.rs",
+            "anchor": "pub const SKB_OVERHEAD_BYTES: u32 = 28;",
+            "replacement": "pub const SKB_OVERHEAD_BYTES: u32 = 27;",
+            "fault": "the skb-overhead law shifted one byte below the datagram header",
+            "law": "the hook books the full datagram (IPv4 20 + UDP 8)",
+            "instrument": cargo
+            + [
+                "--test",
+                "parity_lane",
+                "skb_overhead_is_the_loopback_datagram_header",
+            ],
         },
     ]
 

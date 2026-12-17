@@ -368,6 +368,39 @@ jobs:
             cargo pro-linux-amd64-v3-musl --locked
           ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
+      # night-frontier-Z29: the twin-parity replay binary — the
+      # parity_lane test target built DORMANT for the musl VM rootfs
+      # (--no-default-features: no aya, no nested eBPF nightly —
+      # the payload step above already paid the toolchain, and the
+      # twin #[path]-includes the same ebpf/src pure cores the
+      # object builds without touching them). The verifier battery's
+      # parity gate drives it in-VM as /opt/zyntralium/parity-twin;
+      # static musl keeps the jammy rootfs honest about glibc (the
+      # runner's newer glibc would not run there).
+      - name: Build the twin-parity replay binary (night-frontier-Z29, dormant musl)
+        run: |
+          set -euo pipefail
+          cargo test --test parity_lane --no-run --locked --no-default-features \
+            --target x86_64-unknown-linux-musl --message-format=json > /tmp/parity-build.json
+          TWIN=$(python3 - <<'PY'
+          import json
+          for line in open("/tmp/parity-build.json"):
+              try:
+                  m = json.loads(line)
+              except ValueError:
+                  continue
+              if (m.get("reason") == "compiler-artifact"
+                      and m.get("executable")
+                      and m.get("target", {}).get("name") == "parity_lane"):
+                  print(m["executable"])
+                  break
+          PY
+          )
+          test -n "$TWIN" && test -x "$TWIN"
+          install -Dm755 "$TWIN" \
+            "$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/parity-twin"
+          echo "twin staged: $GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/parity-twin"
+
       # The floor kernel (night-before-newyear-1: the documented
       # floor is 6.6 LTS — the jammy 5.15 lane is retired with it):
       # Alpine's linux-lts 6.6 LTS line, fetched from the LIVE v3.20
@@ -874,6 +907,13 @@ jobs:
             tar -xf /tmp/stage/rootfs.tar -C "$DIR/rootfs"
             git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$DIR/rootfs/opt/zyntralium"
             cp "$PAYLOAD" "$DIR/rootfs/opt/zyntralium/zyntralium"
+            # night-frontier-Z29: the twin-parity replay binary rides
+            # the rootfs beside the payload (the stage step above
+            # built it dormant-musl; the verifier battery's parity
+            # gate executes it in-VM).
+            cp "$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/parity-twin" \
+              "$DIR/rootfs/opt/zyntralium/parity-twin"
+            chmod 755 "$DIR/rootfs/opt/zyntralium/parity-twin"
             # night-dragon-maintenance-6: the version dimension is
             # collapsed to musl — the marker is written by the same
             # step that copies the binary, one /opt/zyntralium apart.
