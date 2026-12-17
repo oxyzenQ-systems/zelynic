@@ -124,7 +124,7 @@ live-eBPF legs remain CI-owned — the standing boundary of the series.
   verified on both sides; recorded here so the movement is on the
   record, not a surprise for the next byte-pinned round.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

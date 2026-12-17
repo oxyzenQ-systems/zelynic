@@ -7,7 +7,7 @@
 # color modes, typos, rate-explode shapes, removed commands, hidden
 # subcommands); over the 1000 scripts cap under NIGHT-lts-2 — tracked
 # debt, the split is its own NIGHT task
-"""zelynic supermassive test v4 — the CLI depth battery
+"""zyntralium supermassive test v4 — the CLI depth battery
 (NIGHT-improve-35).
 
 v1 (supermassive-test.py) answers "does the limiter HOLD?" — the full
@@ -61,7 +61,7 @@ their refusals fire at the parse boundary, before the gate.
 Design:
 
   * Zero engine duplication: the shared lib (scripts/lib/
-    zelynic_harness_lib.py) carries BINARY, RESULTS, record, out — v4
+    zyntralium_harness_lib.py) carries BINARY, RESULTS, record, out — v4
     imports them, never redefines them. v1's engine is imported whole
     (importlib) for the self-test's importability pin.
 
@@ -163,8 +163,8 @@ if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402
-from zelynic_harness_lib import (  # noqa: E402
+import zyntralium_harness_lib as lib  # noqa: E402
+from zyntralium_harness_lib import (  # noqa: E402
     RESULTS,
     out,
     record,
@@ -364,7 +364,7 @@ HIDDEN_ALIASES = [
 # Payload families: the OSC-52 clipboard write (the paste-attack
 # classic — a webpage-copied command carrying a hidden clipboard
 # rewrite), the CSI color smuggle (screen corruption), the newline
-# forgery (a fake output line reading as zelynic's own), the C1
+# forgery (a fake output line reading as zyntralium's own), the C1
 # 8-bit control (ESC-equivalent on 8-bit terminals), and the plain
 # tab (spacing forgery). Each rides the sshd prefix where the
 # blocklist echo needs it to fire pre-root.
@@ -1133,7 +1133,7 @@ def test_short_alias_routing():
 # ── stage 4b: long-alias routing (strict, unstrict) ───────────────
 #
 # NIGHT-hunt-Z8: the help's own examples print the long aliases
-# ('zelynic strict brave -d 1mb' in strict's doc comment;
+# ('zyntralium strict brave -d 1mb' in strict's doc comment;
 # 'unstrict' mirrors the strict/unstrict pair). The two-route
 # surface the short-alias stage skipped: each long alias must reach
 # the canonical's own validation — same exit class, recognized,
@@ -1459,7 +1459,7 @@ def test_echo_boundary():
                 all_ok = False
                 continue
             # Every byte in the list must never appear raw in any
-            # zelynic output (TAB included: no refusal prints tables).
+            # zyntralium output (TAB included: no refusal prints tables).
             leaked = [repr(b) for b in RAW_CONTROL_BYTES if b in output]
             if leaked:
                 record(label, "FAIL", f"raw control bytes leaked: {leaked}")
@@ -1600,7 +1600,7 @@ def test_tier_flags():
 
 
 def self_test():
-    out("zelynic supermassive test v4 — engine self-test (no root, no zelynic, no BPF)")
+    out("zyntralium supermassive test v4 — engine self-test (no root, no zyntralium, no BPF)")
     out()
     ok = record(
         "engine: v1 harness importable",
@@ -1613,7 +1613,7 @@ def self_test():
             "PASS"
             if all(hasattr(lib, attr) for attr in ("BINARY", "RESULTS", "record", "out"))
             else "FAIL",
-            "zelynic_harness_lib carries BINARY, RESULTS, record, out",
+            "zyntralium_harness_lib carries BINARY, RESULTS, record, out",
         )
         and ok
     )
@@ -1720,7 +1720,7 @@ def run_cli_depth(phases):
 
     out()
     out("================================================================")
-    out("  zelynic supermassive test v4 — the CLI depth battery")
+    out("  zyntralium supermassive test v4 — the CLI depth battery")
     out("================================================================")
     out(f"  binary: {lib.BINARY or '(not bound — pass --binary)'}")
     out("  root:   not required (CLI surface parses before the root check)")
@@ -1757,12 +1757,12 @@ def run_cli_depth(phases):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="zelynic supermassive test v4 — the CLI depth battery",
+        description="zyntralium supermassive test v4 — the CLI depth battery",
     )
     parser.add_argument(
         "--binary",
         default="",
-        help="path to the zelynic binary (default: auto-detect or zelynic on PATH)",
+        help="path to the zyntralium binary (default: auto-detect or zyntralium on PATH)",
     )
     parser.add_argument(
         "--self-test",
@@ -1794,7 +1794,7 @@ def main():
 
     # NIGHT-total-lts-4: the shared resolution discipline, the same
     # one every other battery rides (repo-local builds outrank the
-    # system PATH, ZELYNIC_BINARY and --binary win the selection,
+    # system PATH, ZYNTRALIUM_BINARY and --binary win the selection,
     # and every candidate passes the version gate — the harness
     # tests THIS checkout, never a foreign binary silently). The
     # local block this replaces knew none of that: its /opt
@@ -1803,12 +1803,12 @@ def main():
     # produced 75 confusing false-red rows on a fresh clone (every
     # output-assertion case reading "missing" against a binary that
     # never ran) instead of the clean not-found verdict, and a
-    # stale zelynic on PATH or /opt would have been tested with no
+    # stale zyntralium on PATH or /opt would have been tested with no
     # gate at all — the exact hole NIGHT-improve-11 and the
     # 2026-09-21 debian13 incident closed for v1.
     if not lib.resolve_binary(
         args.binary,
-        "./scripts/supermassive/supermassive-test-v4.sh --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic",
+        "./scripts/supermassive/supermassive-test-v4.sh --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium",
     ):
         return 1
 

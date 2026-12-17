@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic Project Rules
+# zyntralium Project Rules
 
 ## Source Tree Layout
 
@@ -196,7 +196,7 @@ night-fly-1 audit record.
 ## Documentation Disclaimer
 
 - Every living `.md` file carries the stale-data disclaimer at the
-  bottom (`<!-- ZELYNIC-DISCLAIMER -->` block).
+  bottom (`<!-- ZYNTRALIUM-DISCLAIMER -->` block).
 - `CHANGELOG.md` is excluded — a frozen historical record, never
   rewritten (the same exclusion policy as every other gate). The
   former CHANGELOG-V11-ERA.md root duplicate was removed in
@@ -275,14 +275,14 @@ for a curated, case-sensitive Indonesian word list. The emoji sweep
 
 ## Project Name Casing
 
-- The project name is lowercase `zelynic` in every context — prose,
+- The project name is lowercase `zyntralium` in every context — prose,
   titles, headings, code, CLI output, comments, commit subjects, and
   file paths — the nginx/curl convention (BRANDING 3.1, codified in
   NIGHT-dinner-21). No context capitalizes it, including the start
   of a sentence.
 - The one uppercase family that survives is identifiers, never the
-  name itself: the `ZELYNIC_*` environment variables, the
-  `<!-- ZELYNIC-DISCLAIMER -->` marker, and the all-caps banner
+  name itself: the `ZYNTRALIUM_*` environment variables, the
+  `<!-- ZYNTRALIUM-DISCLAIMER -->` marker, and the all-caps banner
   comment titles heading the `scripts/` gate files.
 - Nothing is excluded from the scan: every tracked file and every
   tracked path is checked, hidden trees (`.github/`, `.cargo/`)
@@ -308,9 +308,9 @@ Do not guess past failing checks.
 
 ## Release Honesty
 
-- The validated limiter path is `zelynic strict` (either lane —
+- The validated limiter path is `zyntralium strict` (either lane —
   one target, or a `::` list sharing one bucket; NIGHT-improve-53).
-- The `zelynic block` family shares the same pinned-map enforcement
+- The `zyntralium block` family shares the same pinned-map enforcement
   mechanism (zero-rate policy).
 - Do not overclaim enforcement beyond what the pinned maps + watchdog
   actually guarantee.
@@ -378,7 +378,7 @@ current package version is already verified by
 `test/integration/smoke.rs::test_version` (which uses the `--version` CLI
 option), so per-module version assertions are redundant anyway.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

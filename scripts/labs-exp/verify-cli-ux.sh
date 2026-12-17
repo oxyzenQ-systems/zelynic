@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # The non-root CLI UX verification battery for the
 # night-total-hardening-1 fixes (night-total-hardening-1's local
@@ -20,12 +20,12 @@
 # VERIFY_LOCAL_HARDENING_1.md.
 #
 # The battery targets the vendored fixed CLI in this directory by
-# default; ZELYNIC_BIN overrides the binary under test (any build of
+# default; ZYNTRALIUM_BIN overrides the binary under test (any build of
 # the same tree answers the same verdicts).
 #
 # Usage:
 #   ./scripts/labs-exp/verify-cli-ux.sh
-#   ZELYNIC_BIN=./my-build ./scripts/labs-exp/verify-cli-ux.sh
+#   ZYNTRALIUM_BIN=./my-build ./scripts/labs-exp/verify-cli-ux.sh
 #
 # Exit 0 when every case passes, 1 on any failure. Pure English, no
 # emoji — the repository is English-only (NIGHT-hunt-19).
@@ -39,7 +39,7 @@ set -u
 export PYTHONDONTWRITEBYTECODE=1
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BIN=${ZELYNIC_BIN:-"$DIR/zelynic-fixed-cli-hardening-1"}
+BIN=${ZYNTRALIUM_BIN:-"$DIR/zelynic-fixed-cli-hardening-1"}
 PASS=0
 FAIL=0
 
@@ -48,7 +48,7 @@ FAIL=0
 # precedent — raw binaries are never tracked), so a default-target run
 # extracts the package into a private temp dir, verifies the pinned
 # sha256, and tests the extracted copy; the temp dir dies with the
-# battery. An explicit ZELYNIC_BIN is never touched.
+# battery. An explicit ZYNTRALIUM_BIN is never touched.
 VENDORED_SHA256="7556c6272eb114709afc3059820c434302708c7033ce2e88d041b7b4d9b2fc66"
 EXTRACTED_BIN=""
 cleanup_extracted() {
@@ -59,7 +59,7 @@ cleanup_extracted() {
 trap cleanup_extracted EXIT
 
 if [ ! -x "$BIN" ]; then
-	if [ "${ZELYNIC_BIN:-}" = "" ] && [ -f "$DIR/zelynic-fixed-cli-hardening-1.gz" ]; then
+	if [ "${ZYNTRALIUM_BIN:-}" = "" ] && [ -f "$DIR/zelynic-fixed-cli-hardening-1.gz" ]; then
 		TMPBIN="$(mktemp -d)" || {
 			echo "FAIL  vendored package staging failed (mktemp -d)"
 			exit 1
@@ -79,7 +79,7 @@ if [ ! -x "$BIN" ]; then
 		BIN="$EXTRACTED_BIN"
 	else
 		echo "FAIL  binary under test not executable: $BIN"
-		echo "      ZELYNIC_BIN=<path> names another build, or build from source:"
+		echo "      ZYNTRALIUM_BIN=<path> names another build, or build from source:"
 		echo "      ./scripts/dev/bootstrap-ebpf.sh"
 		exit 1
 	fi

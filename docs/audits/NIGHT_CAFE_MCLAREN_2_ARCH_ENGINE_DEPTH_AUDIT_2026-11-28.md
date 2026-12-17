@@ -222,7 +222,7 @@ watch runs on the pushed head until every workflow reads `success`,
 per the standing rule: watching CI until all green is the
 discipline, not a courtesy.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

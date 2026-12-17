@@ -35,7 +35,7 @@ fn name_pairs(name: &str) -> Vec<(u32, u32)> {
 
 /// night-total-hardening-1 (the owner's fatal find, the apply side):
 /// which of these DIRECT cgroup-id targets name no cgroup the mount
-/// actually holds. `zelynic s 889111` used to answer OK. for an id
+/// actually holds. `zyntralium s 889111` used to answer OK. for an id
 /// no live cgroup ever carried — the policy could never match a
 /// socket (the zombie sweep's own two-signal law retires exactly
 /// these rows), yet the success epilogue suggested an unstrict

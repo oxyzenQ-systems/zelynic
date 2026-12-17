@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """
-zelynic frame-level render benchmark (NIGHT-hunt-7 A/B protocol).
+zyntralium frame-level render benchmark (NIGHT-hunt-7 A/B protocol).
 
 Drives the in-Rust frame harness (the `frame_bench_eagle` ignored
 test in src/ebpf/render.rs) and computes the owner's visual and
@@ -69,7 +69,7 @@ DEFAULT_TIMEOUT_SECS = 600  # build + link + 10s render budget
 def run_harness(quick: bool, timeout: int):
     """Run the ignored Rust frame harness, return raw stdout text."""
     # NIGHT-hunt-32: an absent cargo is a one-line diagnosis, not a
-    # traceback; and an exported ZELYNIC_FRAME_BENCH_QUICK=1 used to
+    # traceback; and an exported ZYNTRALIUM_FRAME_BENCH_QUICK=1 used to
     # silently turn every "full 10s" run into a 1s run while the label
     # still said full — the harness's own quick flag now OWNS the env
     # var on every run (empty unless quick).
@@ -90,7 +90,7 @@ def run_harness(quick: bool, timeout: int):
         "--nocapture",
     ]
     env = dict(os.environ)
-    env["ZELYNIC_FRAME_BENCH_QUICK"] = "1" if quick else ""
+    env["ZYNTRALIUM_FRAME_BENCH_QUICK"] = "1" if quick else ""
     print(
         f"[frame-bench] running: {' '.join(cmd)}" + (" (quick)" if quick else ""), file=sys.stderr
     )

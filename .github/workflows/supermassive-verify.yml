@@ -125,13 +125,13 @@ jobs:
           echo "===== PHASE 0: BUILD + INSTALL ====="
           ./scripts/package/install-on-my-machine.sh
           echo "--- installed version (the -V contract) ---"
-          zelynic -V
+          zyntralium -V
 
       - name: "Phase 0 — doctor (the environment verdict)"
         run: |
           set -euo pipefail
           echo "===== PHASE 0: DOCTOR ====="
-          sudo zelynic doctor
+          sudo zyntralium doctor
 
       - name: "Phase 1 — v31 adaptive BDP: lab setup (netns + veth + dedicated cgroup)"
         run: |
@@ -162,12 +162,12 @@ jobs:
           CGID=$(stat -c '%i' /sys/fs/cgroup/zverify)
           echo "ZVERIFY_CGID=${CGID}" | tee /tmp/zverify_cgid
           echo "--- apply the v31 limit: cg:${CGID} at 100kb ---"
-          sudo zelynic s "cg:${CGID}" 100kb
+          sudo zyntralium s "cg:${CGID}" 100kb
           echo "APPLY_EXIT=$?"
           echo "--- status (human) ---"
-          sudo zelynic status
+          sudo zyntralium status
           echo "--- status --print-json (the recwn_limits object) ---"
-          sudo zelynic status --print-json | jq '{recwn_limits, limits: [.limits[] | {label, bytes_saved_total}]}'
+          sudo zyntralium status --print-json | jq '{recwn_limits, limits: [.limits[] | {label, bytes_saved_total}]}'
 
       - name: "Phase 1 — v31 leg A: floor window at RTT ~30ms (below the 200ms cadence floor)"
         run: |
@@ -190,10 +190,10 @@ jobs:
           sleep 2
           echo "--- ss -tipm (leg A, second pass) ---"
           sudo ip netns exec rtt ss -tipm
-          echo "--- zelynic status --print-json (leg A) ---"
-          sudo zelynic status --print-json | jq '{recwn_limits, limits: [.limits[] | {label, bytes_saved_total}]}'
+          echo "--- zyntralium status --print-json (leg A) ---"
+          sudo zyntralium status --print-json | jq '{recwn_limits, limits: [.limits[] | {label, bytes_saved_total}]}'
           echo "--- v33 assertion (leg A): the floor window holds, the ratchet below the cadence band ---"
-          if sudo zelynic status --print-json | jq -e \
+          if sudo zyntralium status --print-json | jq -e \
             '(.recwn_limits.measured_srtt_us // 0) < 200000 and .recwn_limits.window_bytes == 20000' \
             >/dev/null; then
             echo "LEG_A_ASSERT: PASS"
@@ -230,10 +230,10 @@ jobs:
           sudo ip netns exec rtt ss -tipm
           echo "--- rtt probe: the ns socket's own view (ping across the veth) ---"
           sudo ip netns exec rtt ping -c 3 -q 10.200.0.1 || true
-          echo "--- zelynic status --print-json (leg B) ---"
-          sudo zelynic status --print-json | jq '{recwn_limits, limits: [.limits[] | {label, bytes_saved_total}]}'
+          echo "--- zyntralium status --print-json (leg B) ---"
+          sudo zyntralium status --print-json | jq '{recwn_limits, limits: [.limits[] | {label, bytes_saved_total}]}'
           echo "--- v33 assertion (leg B): the measured srtt surfaced and the window extended ---"
-          if sudo zelynic status --print-json | jq -e \
+          if sudo zyntralium status --print-json | jq -e \
             '.recwn_limits.measured_srtt_us > 200000 and .recwn_limits.window_bytes > 20000' \
             >/dev/null; then
             echo "LEG_B_ASSERT: PASS"
@@ -265,7 +265,7 @@ jobs:
           echo "    adaptive window itself caps the wire near 100KB/s, no matter the applied rate"
           sudo ip netns exec rtt tc qdisc del dev veth-rtt-ns root || true
           echo "--- apply the limit (the v34 enforce hooks record; 2mb keeps the phase bounded)"
-          sudo zelynic s "cg:${CGID}" 2mb
+          sudo zyntralium s "cg:${CGID}" 2mb
           echo "--- generate traffic: the tick is every 2^10-th packet PER CPU and GRO hands"
           echo "    the hook ~2.5KB skbs, so the phase moves tens of MB (over 10k skbs) to place"
           echo "    over 10 expected samples; the former single 15s curl at 100kb moved 1.86MB"
@@ -276,7 +276,7 @@ jobs:
                exec ip netns exec rtt curl -s --max-time 15 -o /dev/null http://10.200.0.1:8000/payload.bin' || true
           done
           echo "--- the depth report's histogram block ---"
-          sudo zelynic ee --depth "cg:${CGID}" --print-json | python3 -c '
+          sudo zyntralium ee --depth "cg:${CGID}" --print-json | python3 -c '
           import json, sys
 
           doc = json.load(sys.stdin)
@@ -303,7 +303,7 @@ jobs:
           '
 
           echo "--- cleanup (the pin hygiene the sibling legs share) ---"
-          sudo zelynic u --all
+          sudo zyntralium u --all
 
       - name: "Phase 2 — v32 sk_storage: socket death, ghost rows, pin leaks"
         run: |
@@ -318,7 +318,7 @@ jobs:
             { nohup sudo bash -c 'exec sleep 900' >/dev/null 2>&1 & sleep 1; \
               pgrep -f 'exec sleep 900' | head -1 | sudo tee /sys/fs/cgroup/zverify/cgroup.procs; }
           echo "--- re-apply the limit (fresh generation) ---"
-          sudo zelynic s "cg:${CGID}" 100kb
+          sudo zyntralium s "cg:${CGID}" 100kb
           echo "--- generate traffic (RTT 10ms for speed; replace, not change:"
           echo "    phase 1.5 deleted the qdisc and change on a missing qdisc refuses) ---"
           sudo ip netns exec rtt tc qdisc replace dev veth-rtt-ns root netem delay 10ms
@@ -332,24 +332,24 @@ jobs:
           echo "--- wait 5 seconds ---"
           sleep 5
           echo "--- status (ghost-row check: the live row must be the zverify cgroup only) ---"
-          sudo zelynic status
+          sudo zyntralium status
           echo "--- recover ---"
-          sudo zelynic recover
+          sudo zyntralium recover
           echo "RECOVER_EXIT=$?"
           echo "--- u --all ---"
-          sudo zelynic u --all
-          echo "--- /sys/fs/bpf/zelynic/ (empty or absent = no pin leaks) ---"
-          sudo ls -la /sys/fs/bpf/zelynic/ 2>&1 || echo "(the pin dir is absent — zero residue)"
+          sudo zyntralium u --all
+          echo "--- /sys/fs/bpf/zyntralium/ (empty or absent = no pin leaks) ---"
+          sudo ls -la /sys/fs/bpf/zyntralium/ 2>&1 || echo "(the pin dir is absent — zero residue)"
           echo "--- re-apply + traffic + counters still book ---"
-          sudo zelynic s "cg:${CGID}" 100kb
+          sudo zyntralium s "cg:${CGID}" 100kb
           sudo bash -c \
             'echo $$ > /sys/fs/cgroup/zverify/cgroup.procs; \
              exec ip netns exec rtt curl -s --max-time 12 -o /dev/null http://10.200.0.1:8000/payload.bin' || true
-          sudo zelynic status --print-json | jq '{recwn_limits, limits: [.limits[] | {label, bytes_saved_total}]}'
-          sudo zelynic status
-          sudo zelynic u --all
+          sudo zyntralium status --print-json | jq '{recwn_limits, limits: [.limits[] | {label, bytes_saved_total}]}'
+          sudo zyntralium status
+          sudo zyntralium u --all
           echo "--- final pin dir listing (empty or absent) ---"
-          sudo ls -la /sys/fs/bpf/zelynic/ 2>&1 || echo "(the pin dir is absent — zero residue)"
+          sudo ls -la /sys/fs/bpf/zyntralium/ 2>&1 || echo "(the pin dir is absent — zero residue)"
 
       - name: "Phase 3 — netns:// resolver (success + empty failure)"
         run: |
@@ -360,20 +360,20 @@ jobs:
           sudo systemd-run --unit=zv-ns-test --scope ip netns exec test-ns sleep 300 >/dev/null 2>&1 &
           sleep 2
           echo "--- apply netns://test-ns (must resolve) ---"
-          sudo zelynic s netns://test-ns 100kb
+          sudo zyntralium s netns://test-ns 100kb
           echo "APPLY_EXIT=$?"
           echo "--- verbose trace of the resolution (re-apply, idempotent) ---"
-          sudo zelynic -v s netns://test-ns 100kb || sudo zelynic s netns://test-ns 100kb
+          sudo zyntralium -v s netns://test-ns 100kb || sudo zyntralium s netns://test-ns 100kb
           echo "--- status (the resolved scope cgroup row) ---"
-          sudo zelynic status
+          sudo zyntralium status
           echo "--- the empty-ns failure (must fail honestly) ---"
           sudo ip netns add empty-ns
-          if sudo zelynic s netns://empty-ns 100kb; then \
+          if sudo zyntralium s netns://empty-ns 100kb; then \
             echo "EMPTY_NETNS_EXIT=0 (UNEXPECTED: the empty netns apply must refuse)"; \
           else \
             echo "EMPTY_NETNS_EXIT=$? (non-zero = the honest refusal, as designed)"; \
           fi
-          sudo zelynic u --all
+          sudo zyntralium u --all
 
       - name: "Phase 3 — iface:// resolver (VRF success + both honest failures)"
         run: |
@@ -388,34 +388,34 @@ jobs:
           sudo systemd-run --unit=zv-vrf-probe --scope bash -c \
             'grep -H . /proc/self/cgroup; ip vrf identify $$ || true' || true
           echo "--- apply iface://red (must resolve) ---"
-          sudo zelynic s iface://red 100kb
+          sudo zyntralium s iface://red 100kb
           echo "APPLY_EXIT=$?"
           echo "--- verbose trace (skip-probe / walk trace) ---"
-          sudo zelynic -v s iface://red 100kb || sudo zelynic s iface://red 100kb
+          sudo zyntralium -v s iface://red 100kb || sudo zyntralium s iface://red 100kb
           echo "--- status (the vrf/red cgroup row) ---"
-          sudo zelynic status
+          sudo zyntralium status
           echo "--- failure shape 1: vrf device, no cgroup ever exec'd ---"
           sudo ip link add blue type vrf table 4243
           sudo ip link set blue up
-          if sudo zelynic s iface://blue 100kb; then \
+          if sudo zyntralium s iface://blue 100kb; then \
             echo "BLUE_NO_CGROUP_EXIT=0 (UNEXPECTED: a plain VRF device must refuse)"; \
           else \
             echo "BLUE_NO_CGROUP_EXIT=$? (non-zero = the honest refusal, as designed)"; \
           fi
           echo "--- failure shape 2: the vrf/blue cgroup exists but is empty ---"
           sudo ip vrf exec blue true
-          if sudo zelynic s iface://blue 100kb; then \
+          if sudo zyntralium s iface://blue 100kb; then \
             echo "BLUE_EMPTY_EXIT=0 (UNEXPECTED: the empty vrf cgroup must refuse)"; \
           else \
             echo "BLUE_EMPTY_EXIT=$? (non-zero = the honest refusal, as designed)"; \
           fi
-          sudo zelynic u --all
+          sudo zyntralium u --all
 
       - name: "Phase 4 — cleanup"
         run: |
           set -euo pipefail
           echo "===== PHASE 4: CLEANUP ====="
-          sudo zelynic u --all
+          sudo zyntralium u --all
           sudo pkill -f 'sleep 300' || true
           sudo pkill -f 'sleep 900' || true
           sudo ip netns delete test-ns || true
@@ -426,9 +426,9 @@ jobs:
           sudo ip link del veth-rtt-host || true
           sudo rmdir /sys/fs/cgroup/zverify || true
           echo "--- post-cleanup pin dir (must be empty or absent) ---"
-          sudo ls -la /sys/fs/bpf/zelynic/ 2>&1 || true
+          sudo ls -la /sys/fs/bpf/zyntralium/ 2>&1 || true
           echo "--- post-cleanup status ---"
-          sudo zelynic status
+          sudo zyntralium status
 
       - name: "Verdict"
         if: always()

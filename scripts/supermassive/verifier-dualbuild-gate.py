@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 
 """verifier-dualbuild-gate.py — the dual-builder bit-identity witness's
 ledger gate (night-frontier-Z28, D28 — the kernel bytes as a function
@@ -47,7 +47,7 @@ the TREE, fail-closed on every drift:
      tool), the same lockstep NIGHT-hunt-21 taught the bpf-linker
      pin: two copies of one version drift silently otherwise.
   5. THE DIGEST PARITY — the ledger must name exactly the objects the
-     lane ships (zelynic-limiter, zelynic-observer), the set
+     lane ships (zyntralium-limiter, zyntralium-observer), the set
      refresh-prebuilt.sh stages.
 
 Modes, the Z9 shape: --assert (the gate, rootless over the repo
@@ -82,7 +82,7 @@ CI_YML = REPO_ROOT / ".github" / "workflows" / "ci.yml"
 REFRESH = REPO_ROOT / "scripts" / "release" / "refresh-prebuilt.sh"
 
 CANONICAL_KEYS = ("workspace_ebpf_dir", "cargo_home", "rustc_sysroot")
-OBJECTS = ("zelynic-limiter", "zelynic-observer")
+OBJECTS = ("zyntralium-limiter", "zyntralium-observer")
 
 
 def load_ledger(path: Path) -> dict:
@@ -155,7 +155,7 @@ def assert_gate(tree_root: Path, ledger_path: Path) -> tuple:
     #    written by), the ebpf-host direct build inline.
     def carries_trio(text: str, window: str) -> bool:
         return (
-            all(f"=/zelynic/{root}" in text for root in ("ebpf", "cargo-home", "rustc-sysroot"))
+            all(f"=/zyntralium/{root}" in text for root in ("ebpf", "cargo-home", "rustc-sysroot"))
             and text.count("--remap-path-prefix=") >= 3
         )
 
@@ -270,15 +270,15 @@ def firmware_matrix() -> int:
     law and requires the gate to go red on it; the clean fixture
     must answer green. No repo file is touched."""
     flags_clean = (
-        'const CANONICAL_EBPF_DIR: &str = "/zelynic/ebpf";\n'
-        'const CANONICAL_CARGO_HOME: &str = "/zelynic/cargo-home";\n'
-        'const CANONICAL_RUSTC_SYSROOT: &str = "/zelynic/rustc-sysroot";\n'
+        'const CANONICAL_EBPF_DIR: &str = "/zyntralium/ebpf";\n'
+        'const CANONICAL_CARGO_HOME: &str = "/zyntralium/cargo-home";\n'
+        'const CANONICAL_RUSTC_SYSROOT: &str = "/zyntralium/rustc-sysroot";\n'
     )
     build_step = (
         '          export RUSTFLAGS="-Dwarnings -Ctarget-cpu=v3 -Cdebuginfo=2 '
-        "-Clink-arg=--btf --remap-path-prefix=${EBPF_ROOT}=/zelynic/ebpf "
-        "--remap-path-prefix=${CARGO_ROOT}=/zelynic/cargo-home "
-        '--remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot"\n'
+        "-Clink-arg=--btf --remap-path-prefix=${EBPF_ROOT}=/zyntralium/ebpf "
+        "--remap-path-prefix=${CARGO_ROOT}=/zyntralium/cargo-home "
+        '--remap-path-prefix=${SYSROOT}=/zyntralium/rustc-sysroot"\n'
     )
     pipeline_step = (
         '          export PATH="${HOME}/.local/bin:${PATH}"\n'
@@ -302,7 +302,7 @@ def firmware_matrix() -> int:
         "  verdict:\n"
         "    steps:\n"
         "      - run: |\n"
-        "          cmp -s leg-a/zelynic-limiter leg-b/zelynic-limiter\n"
+        "          cmp -s leg-a/zyntralium-limiter leg-b/zyntralium-limiter\n"
         "          pin=$(awk ... ebpf-prebuilt/manifest.toml)\n"
         "      - uses: actions/upload-artifact\n"
         "        with:\n"
@@ -319,9 +319,9 @@ def firmware_matrix() -> int:
     refresh_clean = 'B3SUM_VERSION="1.8.7"\n'
     ledger_clean = {
         "canonical_roots": {
-            "workspace_ebpf_dir": "/zelynic/ebpf",
-            "cargo_home": "/zelynic/cargo-home",
-            "rustc_sysroot": "/zelynic/rustc-sysroot",
+            "workspace_ebpf_dir": "/zyntralium/ebpf",
+            "cargo_home": "/zyntralium/cargo-home",
+            "rustc_sysroot": "/zyntralium/rustc-sysroot",
         },
         "builders": {
             "builder_a": {"runs_on": "ubuntu-26.04", "container": None},
@@ -381,8 +381,8 @@ def firmware_matrix() -> int:
         # Row 2 — a canonical root renamed in flags.rs: the home
         # drifts from the ledger and the gate must go red.
         drifted_flags = flags_clean.replace(
-            'const CANONICAL_CARGO_HOME: &str = "/zelynic/cargo-home"',
-            'const CANONICAL_CARGO_HOME: &str = "/zelynic/registry"',
+            'const CANONICAL_CARGO_HOME: &str = "/zyntralium/cargo-home"',
+            'const CANONICAL_CARGO_HOME: &str = "/zyntralium/registry"',
         )
         ledger_path = write_fixture(tmp, flags=drifted_flags)
         _, ok = assert_gate(tmp, ledger_path)
@@ -414,7 +414,7 @@ def firmware_matrix() -> int:
 
         # Row 4 — ci.yml's ebpf-host line loses the trio: the third
         # builder drifts out of the lockstep and the gate must go red.
-        ciless = ci_clean.replace("--remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot", "")
+        ciless = ci_clean.replace("--remap-path-prefix=${SYSROOT}=/zyntralium/rustc-sysroot", "")
         ledger_path = write_fixture(tmp, ci=ciless)
         _, ok = assert_gate(tmp, ledger_path)
         check(

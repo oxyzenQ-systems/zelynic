@@ -418,7 +418,7 @@ citable by ID.
   run is spent on it. The capture log this walk produces becomes the
   A/B baseline for every CLI UX fix that lands after.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -241,7 +241,7 @@ normalized. The lesson lands as law: the census discipline applies
 to the session's own output too — a green run before the change
 it guards is worth nothing.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

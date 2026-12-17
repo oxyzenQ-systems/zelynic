@@ -1,9 +1,9 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 # =============================================================================
-# ZELYNIC BUILD AUTOMATION SCRIPT
+# ZYNTRALIUM BUILD AUTOMATION SCRIPT
 # =============================================================================
 # Optimized build script with intelligent core detection and advanced caching
 # Author: rezky_nightky (oxyzenQ)
@@ -23,7 +23,7 @@ set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/ux_palette.sh"
 
 # Configuration with intelligent defaults
-readonly PROJECT_NAME="zelynic"
+readonly PROJECT_NAME="zyntralium"
 # NIGHT-improve-75: the miri module (stamp contract, status banner,
 # nightly runner) lives in its own sourced file, the cosmostrix
 # lib/miri.sh split — one concern, one file; the entry script owns
@@ -32,8 +32,8 @@ readonly PROJECT_NAME="zelynic"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/miri.sh"
 
 # Read version from Cargo.toml (single source of truth)
-ZELYNIC_VERSION=$(grep '^version = ' Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo "unknown")
-readonly ZELYNIC_VERSION
+ZYNTRALIUM_VERSION=$(grep '^version = ' Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo "unknown")
+readonly ZYNTRALIUM_VERSION
 
 default_target() {
 	if command -v rustc >/dev/null 2>&1; then
@@ -47,7 +47,7 @@ default_target() {
 	echo "x86_64-unknown-linux-gnu"
 }
 
-readonly TARGET="${ZELYNIC_TARGET:-$(default_target)}"
+readonly TARGET="${ZYNTRALIUM_TARGET:-$(default_target)}"
 export RUST_BACKTRACE="${RUST_BACKTRACE:-1}"
 
 # Intelligent job calculation: 75% of cores, min 1, max 8 for heat control
@@ -60,7 +60,7 @@ calculate_jobs() {
 	echo "$jobs"
 }
 
-MAX_JOBS="${ZELYNIC_JOBS:-$(calculate_jobs)}"
+MAX_JOBS="${ZYNTRALIUM_JOBS:-$(calculate_jobs)}"
 export MAKEFLAGS="-j${MAX_JOBS}"
 export CARGO_BUILD_JOBS="${MAX_JOBS}"
 
@@ -475,7 +475,7 @@ show_cache_stats() {
 show_help() {
 	cat <<EOF
 ╔════════════════════════════════════════════════════════════════╗
-║           zelynic Build Script - v${ZELYNIC_VERSION}                  ║
+║           zyntralium Build Script - v${ZYNTRALIUM_VERSION}                  ║
 ║        Per-app network rate limiter for Linux                ║
 ╚════════════════════════════════════════════════════════════════╝
 
@@ -503,7 +503,7 @@ orchestrator — release binaries do not come from here. Build with
 ./scripts/dev/bootstrap-ebpf.sh (the flagship, cargo pro-native-musl
 — musl is the only libc shape, night-dragon-maintenance-6), then
 land it on PATH yourself (cp
-target/x86_64-unknown-linux-musl/pro-native-musl/zelynic
+target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium
 ~/.local/bin/ — the release payload is that one file; the uninstall
 tool stays: ./scripts/package/uninstall.sh). The old
 basic-profile release/release-debug/ci/all/bench subcommands were
@@ -527,15 +527,15 @@ MIRI OPTIONS (NIGHT-improve-75, with the miri command only):
                     binary-spawning and root-gated families fail)
 
 ENVIRONMENT VARIABLES:
-    ZELYNIC_JOBS     Override CPU core limit (default: auto)
-    ZELYNIC_TARGET   Override build target (default: rustc host target)
+    ZYNTRALIUM_JOBS     Override CPU core limit (default: auto)
+    ZYNTRALIUM_TARGET   Override build target (default: rustc host target)
     RUST_BACKTRACE   Control backtrace verbosity (default: 1)
 
 EXAMPLES:
     ./scripts/build.sh check-all                # Recommended before commits/PRs
     ./scripts/build.sh check-all -q             # Essentials only (CI shape)
     ./scripts/build.sh debug                    # Debugger-ready dev build
-    ZELYNIC_JOBS=4 ./scripts/build.sh test      # Tests capped at 4 cores
+    ZYNTRALIUM_JOBS=4 ./scripts/build.sh test      # Tests capped at 4 cores
 
 TOOLS INTEGRATION:
     sccache   - Build caching (install: cargo install sccache)

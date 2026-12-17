@@ -46,7 +46,7 @@
 #                        any ebpf/ change until refresh-prebuilt.sh
 #                        regenerates the lane (NIGHT-ask-2,
 #                        check-prebuilt-parity.sh)
-#  19.  Name-case rule - the project name is lowercase zelynic in
+#  19.  Name-case rule - the project name is lowercase zyntralium in
 #                        every tracked file and path (identifier
 #                        family + scripts/ banner titles excepted,
 #                        check-name-case.py, NIGHT-dinner-22)

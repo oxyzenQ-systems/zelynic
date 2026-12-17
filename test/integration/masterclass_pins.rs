@@ -16,7 +16,7 @@
 //! the one computed description column (19) across both flag
 //! tables and their continuations.
 
-use crate::zelynic_cmd;
+use crate::zyntralium_cmd;
 
 /// NIGHT-improve-53 (the masterclass unification) + NIGHT-hunt-35
 /// (the synopsis law): `unstrict` IS the canonical verb now — and
@@ -31,15 +31,15 @@ use crate::zelynic_cmd;
 /// suffix) dissolved with the merge; this pin holds the new shape.
 #[test]
 fn test_help_unstrict_synopsis_is_canonical() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("zelynic unstrict <target> or <target::target::target>"),
+        stdout.contains("zyntralium unstrict <target> or <target::target::target>"),
         "--help must show the canonical unstrict synopsis (both lanes, the pointer), got:\n{stdout}"
     );
     assert!(
@@ -48,7 +48,7 @@ fn test_help_unstrict_synopsis_is_canonical() {
     );
     // The strict family pin (same masterclass shape).
     assert!(
-        stdout.contains("zelynic strict <target> or <target::target::target>"),
+        stdout.contains("zyntralium strict <target> or <target::target::target>"),
         "--help must show the canonical strict synopsis (both lanes, the pointer), got:\n{stdout}"
     );
 }
@@ -69,10 +69,10 @@ fn test_help_unstrict_synopsis_is_canonical() {
 /// per-socket example keeps its discovery path.
 #[test]
 fn test_help_strict_flags_are_complete() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -114,7 +114,7 @@ fn test_help_strict_flags_are_complete() {
 /// this pin reads 38;5).
 #[test]
 fn test_help_synopsis_lines_render_grey_under_purple_headings() {
-    let mut cmd = zelynic_cmd();
+    let mut cmd = zyntralium_cmd();
     cmd.arg("--help")
         .env_remove("NO_COLOR")
         .env_remove("CLICOLOR")
@@ -123,7 +123,7 @@ fn test_help_synopsis_lines_render_grey_under_purple_headings() {
         .env("TERM", "xterm-256color");
     let colored = cmd
         .output()
-        .expect("Failed to execute zelynic --help (grey-tier run)");
+        .expect("Failed to execute zyntralium --help (grey-tier run)");
     assert_eq!(colored.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&colored.stdout);
     let lines: Vec<&str> = stdout.lines().collect();
@@ -131,7 +131,7 @@ fn test_help_synopsis_lines_render_grey_under_purple_headings() {
     // tier below the heading, the grammar-not-content law.
     let synopsis = lines
         .iter()
-        .find(|l| l.contains("zelynic block <target> or"))
+        .find(|l| l.contains("zyntralium block <target> or"))
         .expect("the block synopsis must exist");
     assert!(
         synopsis.contains("\x1b[38;5;245m"),
@@ -176,7 +176,7 @@ fn test_help_synopsis_lines_render_grey_under_purple_headings() {
 /// this pin reads 38;5).
 #[test]
 fn test_help_flag_spellings_render_grey_across_tables_and_prose() {
-    let mut cmd = zelynic_cmd();
+    let mut cmd = zyntralium_cmd();
     cmd.arg("--help")
         .env_remove("NO_COLOR")
         .env_remove("CLICOLOR")
@@ -185,7 +185,7 @@ fn test_help_flag_spellings_render_grey_across_tables_and_prose() {
         .env("TERM", "xterm-256color");
     let colored = cmd
         .output()
-        .expect("Failed to execute zelynic --help (flag-tier run)");
+        .expect("Failed to execute zyntralium --help (flag-tier run)");
     assert_eq!(colored.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&colored.stdout);
     let lines: Vec<&str> = stdout.lines().collect();
@@ -288,7 +288,7 @@ fn test_help_flag_spellings_render_grey_across_tables_and_prose() {
     // --all example line carries green and zero grey.
     let example_line = lines
         .iter()
-        .find(|l| l.contains("sudo zelynic s --all 500kb") && l.contains('\x1b'))
+        .find(|l| l.contains("sudo zyntralium s --all 500kb") && l.contains('\x1b'))
         .expect("the --all example must exist");
     assert!(
         example_line.contains("\x1b[38;5;84m") && !example_line.contains(grey),
@@ -325,19 +325,19 @@ fn strip_csi(line: &str) -> String {
 /// discoverable from the single reference.
 #[test]
 fn test_help_documents_the_masterclass_list_grammar() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
     for needle in [
         "'::'-separated list",
-        "sudo zelynic s brave::curl::pacman 1mb",
-        "sudo zelynic s cg:1234::1245 100kb",
-        "sudo zelynic b brave::curl::pacman",
-        "sudo zelynic u brave::curl::pacman",
+        "sudo zyntralium s brave::curl::pacman 1mb",
+        "sudo zyntralium s cg:1234::1245 100kb",
+        "sudo zyntralium b brave::curl::pacman",
+        "sudo zyntralium u brave::curl::pacman",
     ] {
         assert!(
             stdout.contains(needle),
@@ -365,7 +365,7 @@ fn test_help_documents_the_masterclass_list_grammar() {
 /// this pin reads 38;5).
 #[test]
 fn test_help_target_form_tokens_render_grey_in_grammar_sections() {
-    let mut cmd = zelynic_cmd();
+    let mut cmd = zyntralium_cmd();
     cmd.arg("--help")
         .env_remove("NO_COLOR")
         .env_remove("CLICOLOR")
@@ -374,7 +374,7 @@ fn test_help_target_form_tokens_render_grey_in_grammar_sections() {
         .env("TERM", "xterm-256color");
     let colored = cmd
         .output()
-        .expect("Failed to execute zelynic --help (target-tier run)");
+        .expect("Failed to execute zyntralium --help (target-tier run)");
     assert_eq!(colored.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&colored.stdout);
     let lines: Vec<&str> = stdout.lines().collect();
@@ -406,7 +406,7 @@ fn test_help_target_form_tokens_render_grey_in_grammar_sections() {
     );
     let id_row = lines
         .iter()
-        .find(|l| l.contains("use 'zelynic list-apps' to find"))
+        .find(|l| l.contains("use 'zyntralium list-apps' to find"))
         .expect("the <cgroup_id> row must exist");
     assert!(
         id_row.contains(&format!("{grey}<cgroup_id>{reset}")),

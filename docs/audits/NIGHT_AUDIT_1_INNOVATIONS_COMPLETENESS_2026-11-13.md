@@ -97,7 +97,7 @@ row). The LTS reading: a maintainer in 2030 inherits not just the
 seventeen built innovations but the five deliberate non-builds with
 their evidence — the ledger teaches the future instead of hiding it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

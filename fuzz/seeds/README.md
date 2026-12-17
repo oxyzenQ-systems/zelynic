@@ -33,7 +33,7 @@ two expressions of the same tracked definition.
   ASCII label that must pass byte-identical, an OSC 52 clipboard-write
   attempt, and an RLO bidi masquerade.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

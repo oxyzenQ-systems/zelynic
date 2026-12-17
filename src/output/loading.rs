@@ -31,7 +31,7 @@ use std::time::{Duration, Instant};
 // fixed Grammar tier, this tree's lane rides [`crate::output::grey`]
 // — the active theme's Grey slot at the probed capability, the same
 // role (a narration dimmer than every ledger byte), adaptive through
-// zelynic's theme ladder instead of one fixed grey. The tables, the
+// zyntralium's theme ladder instead of one fixed grey. The tables, the
 // grammar, the thresholds, and the fallback detection are the
 // reference's own; the pins hold them.
 

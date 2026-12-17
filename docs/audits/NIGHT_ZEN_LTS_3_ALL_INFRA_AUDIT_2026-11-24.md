@@ -106,7 +106,7 @@ pass was the documented stale-reference class, fixed in its own
 commit with the byte-identity proof attached, and every instrument
 this seat can run ran green.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

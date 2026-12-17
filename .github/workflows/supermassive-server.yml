@@ -14,7 +14,7 @@
 # server daemon population (sshd, systemd-networkd, journald, the
 # resolve stack), the server default ulimits and sysctls, the cgroup
 # v2 unified hierarchy a server actually boots with — inside a KVM
-# micro-VM, with zelynic installed and the four-line proof driven
+# micro-VM, with zyntralium installed and the four-line proof driven
 # through the serial console.
 #
 # Approach A, argued (the owner's own bar: "not a basic distro, a
@@ -34,7 +34,7 @@
 # The test scope is the four-line proof — doctor green, apply/read/
 # clean clean, verify VERIFIED, recover leaves nothing — NOT the
 # supermassive battery (that is the kernel-span lanes' own job; this
-# lane answers "does zelynic work on Ubuntu Server", not "does every
+# lane answers "does zyntralium work on Ubuntu Server", not "does every
 # battery pass on Ubuntu Server"). The verdict rides the serial
 # sentinel SERVER-SENTINEL: PASS / SERVER-SENTINEL: FAIL <section>,
 # the same log-is-the-verdict contract the MASS-* rows own upstairs.
@@ -137,7 +137,7 @@ jobs:
       - name: Cache the pinned cloud image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6, NIGHT-hunt-20 SHA pin
         with:
-          path: ~/.cache/zelynic-server-image
+          path: ~/.cache/zyntralium-server-image
           key: server-image-24.04-release-20261017
 
       # The frozen pin (the lane's honesty clause): the dated snapshot
@@ -149,8 +149,8 @@ jobs:
       - name: Download the pinned 24.04 cloud image (SHA-512 verified)
         run: |
           set -euo pipefail
-          mkdir -p ~/.cache/zelynic-server-image
-          cd ~/.cache/zelynic-server-image
+          mkdir -p ~/.cache/zyntralium-server-image
+          cd ~/.cache/zyntralium-server-image
           IMG=ubuntu-24.04-server-cloudimg-amd64.img
           PIN_A="a4522881be8c71c3d656a377099055910907f3a35766c55146dc674b38c0704bae6811d89"
           PIN_B="d511ac0d5f485d408708a61080e8b2486978608c9286efa6a4bf039"
@@ -208,7 +208,7 @@ jobs:
         run: |
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V \
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V \
             | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
       # The payload rides a labeled ext4 virtio drive, not the network:
@@ -225,9 +225,9 @@ jobs:
           mkfs.ext4 -L PAYLOAD -F payload.ext4
           sudo mkdir -p /tmp/pmnt
           sudo mount -o loop payload.ext4 /tmp/pmnt
-          sudo cp "$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic" \
-            /tmp/pmnt/zelynic
-          sudo chmod 755 /tmp/pmnt/zelynic
+          sudo cp "$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium" \
+            /tmp/pmnt/zyntralium
+          sudo chmod 755 /tmp/pmnt/zyntralium
           sudo umount /tmp/pmnt
           echo "payload packed: $(du -h payload.ext4 | cut -f1)"
 
@@ -238,7 +238,7 @@ jobs:
       # own documented provisioning context (the honest shape — not a
       # root autologin hack; the image's ubuntu user and its sudo stay
       # exactly as the distro ships them). The script name carries no
-      # "zelynic" so the final pgrep -x cannot match the proof's own
+      # "zyntralium" so the final pgrep -x cannot match the proof's own
       # process tree.
       - name: Write the cloud-init seed
         run: |
@@ -276,13 +276,13 @@ jobs:
                 # -- 1. doctor: the payload lands, the build label is
                 #    the binary's own proof, the capability rows are
                 #    machine-grepped off the doctor's report.
-                install -Dm755 /mnt/zelynic /usr/local/bin/zelynic \
+                install -Dm755 /mnt/zyntralium /usr/local/bin/zyntralium \
                   > /tmp/proof-install.log 2>&1 || bail doctor
                 umount /mnt
-                zelynic -V > /tmp/proof-install.log 2>&1 || bail doctor
+                zyntralium -V > /tmp/proof-install.log 2>&1 || bail doctor
                 grep -F "Build: local-pro-linux-amd64-v3-musl" \
                   /tmp/proof-install.log || bail doctor
-                zelynic doctor > /tmp/proof-doctor.log 2>&1 || bail doctor
+                zyntralium doctor > /tmp/proof-doctor.log 2>&1 || bail doctor
                 grep -q "FULL-LIFE" /tmp/proof-doctor.log || bail doctor
                 grep -Eq "cgroup v2:.*YES" /tmp/proof-doctor.log || bail doctor
                 grep -Eq "BPF fs:.*YES" /tmp/proof-doctor.log || bail doctor
@@ -297,30 +297,30 @@ jobs:
                 #    the dl+ul pair per cgroup), so the count reads 1.
                 nohup bash -c 'while :; do sleep 1; done' &
                 sleep 1
-                zelynic strict bash 500kb --no-test \
+                zyntralium strict bash 500kb --no-test \
                   > /tmp/proof-apply.log 2>&1 || bail apply
-                zelynic status --print-json > /tmp/proof-status1.log 2>&1 || bail apply
+                zyntralium status --print-json > /tmp/proof-status1.log 2>&1 || bail apply
                 grep -q '"active_limits":1' /tmp/proof-status1.log || bail apply
-                zelynic unstrict bash > /tmp/proof-unstrict.log 2>&1 || bail apply
-                zelynic status --print-json > /tmp/proof-status2.log 2>&1 || bail apply
+                zyntralium unstrict bash > /tmp/proof-unstrict.log 2>&1 || bail apply
+                zyntralium status --print-json > /tmp/proof-status2.log 2>&1 || bail apply
                 grep -q '"active_limits":0' /tmp/proof-status2.log || bail apply
 
                 # -- 3. verify: the self-proving apply (no --no-test) —
                 #    the built-in probe runs a 3s loopback flow through
                 #    the limited subtree and prints VERIFIED. "applied"
                 #    is a claim; VERIFIED is the measurement.
-                zelynic strict bash 500kb > /tmp/proof-verify.log 2>&1 || bail verify
+                zyntralium strict bash 500kb > /tmp/proof-verify.log 2>&1 || bail verify
                 grep -q "VERIFIED" /tmp/proof-verify.log || bail verify
-                zelynic unstrict bash >> /tmp/proof-verify.log 2>&1 || bail verify
+                zyntralium unstrict bash >> /tmp/proof-verify.log 2>&1 || bail verify
 
                 # -- 4. recover: the cleanup verdict is read, never
                 #    assumed — no pins, no bpffs directory, no
                 #    lingering process (pgrep -x: comm-exact, so the
                 #    check cannot match anything but the real binary).
-                zelynic recover > /tmp/proof-recover.log 2>&1 || bail recover
+                zyntralium recover > /tmp/proof-recover.log 2>&1 || bail recover
                 grep "State:" /tmp/proof-recover.log | grep -q clean || bail recover
-                ls /sys/fs/bpf/zelynic > /tmp/proof-fs.log 2>&1 && bail recover
-                pgrep -x zelynic > /dev/null 2>&1 && bail recover
+                ls /sys/fs/bpf/zyntralium > /tmp/proof-fs.log 2>&1 && bail recover
+                pgrep -x zyntralium > /dev/null 2>&1 && bail recover
 
                 # The "why did it pass" proof rides the serial line
                 # ahead of the sentinel: the doctor's verdict rows and
@@ -335,7 +335,7 @@ jobs:
                   grep "VERIFIED" /tmp/proof-verify.log | tail -n 2
                   echo "---- recover ----"
                   grep "State:" /tmp/proof-recover.log
-                  echo "bpffs: $(ls /sys/fs/bpf/zelynic 2>&1)"
+                  echo "bpffs: $(ls /sys/fs/bpf/zyntralium 2>&1)"
                 } > "$TTY" 2>&1
                 emit "SERVER-SENTINEL: PASS"
                 sleep 2
@@ -345,8 +345,8 @@ jobs:
             - [ bash, /usr/local/sbin/server-proof.sh ]
           EOF
           cat > meta-data <<'EOF'
-          instance-id: zelynic-server-proof-24.04-20261017
-          local-hostname: zelynic-server
+          instance-id: zyntralium-server-proof-24.04-20261017
+          local-hostname: zyntralium-server
           EOF
           cloud-localds seed.iso user-data meta-data
           echo "seed: $(du -h seed.iso | cut -f1)"

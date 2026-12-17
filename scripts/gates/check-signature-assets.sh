@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC SIGNATURE-ASSET EVIDENCE CHECK (night-art-master-1)
+# ZYNTRALIUM SIGNATURE-ASSET EVIDENCE CHECK (night-art-master-1)
 #
 # The three-lane evidence protocol in assets/signature-assets.md
 # (BLAKE3, SHA-512, SHAKE256-64B over the master logo, the eagle-eyes

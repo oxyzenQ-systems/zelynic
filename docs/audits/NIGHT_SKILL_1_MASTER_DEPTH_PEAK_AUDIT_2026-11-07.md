@@ -326,7 +326,7 @@ defect in this record.
 - CI owns the rest: the standing battery, the kernel-clippy lane,
   and the supermassive legs run on every push.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

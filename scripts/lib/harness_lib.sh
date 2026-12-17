@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # shellcheck shell=bash
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # Shared helpers for the colored root-run harnesses (NIGHT-hunt-21
 # dedup): crash-recovery-test.sh, race-condition-test.sh, and
@@ -11,12 +11,12 @@
 # copies, and every color variable was truncated to a bare ESC
 # ('\033' with the CSI parameters lost), so each "colored" line ever
 # printed carried a stray escape byte and no color at all. One place
-# now — the bash twin of scripts/lib/zelynic_harness_lib.py (the
+# now — the bash twin of scripts/lib/zyntralium_harness_lib.py (the
 # NIGHT-improve-11 precedent for the python harnesses).
 #
 # No shebang on purpose: this file is sourced, never executed, so
 # the 644 permission rule applies (same discipline as
-# zelynic_harness_lib.py).
+# zyntralium_harness_lib.py).
 #
 # NIGHT-hunt-32 heals carried here (the dedup's own unfinished edge):
 #   - PIN_DIR is defined — the bash twin of the python lib's constant
@@ -34,12 +34,12 @@
 #
 # NIGHT-hunt-33 (the resolver twin lag — the owner's nightpc run made
 # it visible): benchmarking.py found target/pro-linux-amd64-v3-gnu/
-# zelynic while reload/crash/race died at "Binary not found:
-# target/release/zelynic" — the python twin scans every alias output
+# zyntralium while reload/crash/race died at "Binary not found:
+# target/release/zyntralium" — the python twin scans every alias output
 # (REPO_BINARY_CANDIDATES), the bash twin still had a single hardcoded
 # release default. The ladder below is the python twin's
 # resolve_binary, verbatim: explicit argv (--binary PATH or the
-# positional path), then ZELYNIC_BINARY, then the NEWEST-mtime repo
+# positional path), then ZYNTRALIUM_BINARY, then the NEWEST-mtime repo
 # build ("test what was just built" — a fresh pro-linux build
 # outranks a stale release binary of older code), PATH last. The pick
 # note carries the mtimes so mixed release/alias trees stay easy to
@@ -50,7 +50,7 @@
 #   - source it AFTER the harness's own `set` flags are chosen
 #     (each harness keeps its own -e/-u policy)
 #   - BINARY is resolved here only if the harness has not set it:
-#     --binary PATH or the positional path, then ZELYNIC_BINARY, then
+#     --binary PATH or the positional path, then ZYNTRALIUM_BINARY, then
 #     the newest repo build, then PATH (resolve_binary's ladder)
 #   - counters PASS / FAIL / TOTAL start at 0; log_* bump them
 #   - cleanup() stays harness-owned — teardown is script-specific
@@ -83,7 +83,7 @@ REPO_ROOT="$(cd "${HARNESS_LIB_DIR}/../.." && pwd)"
 # The product's pin directory (pin.rs:13, the python lib's PIN_DIR) —
 # sourced harnesses read pins through this constant, never a literal.
 # shellcheck disable=SC2034 # consumed by the sourcing harnesses, not this file
-PIN_DIR="/sys/fs/bpf/zelynic"
+PIN_DIR="/sys/fs/bpf/zyntralium"
 
 # Repo-local build outputs of the canonical build commands — the
 # bash twin of the python lib's REPO_BINARY_CANDIDATES
@@ -98,10 +98,10 @@ PIN_DIR="/sys/fs/bpf/zelynic"
 # candidates that exist, the NEWEST mtime wins — test what was just
 # built, not what was built longest ago.
 HARNESS_BINARY_CANDIDATES=(
-	"${REPO_ROOT}/zelynic"
-	"${REPO_ROOT}/target/x86_64-unknown-linux-musl/pro-native-musl/zelynic"
-	"${REPO_ROOT}/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic"
-	"${REPO_ROOT}/target/x86_64-unknown-linux-musl/pro-linux-amd64-v4-musl/zelynic"
+	"${REPO_ROOT}/zyntralium"
+	"${REPO_ROOT}/target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium"
+	"${REPO_ROOT}/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium"
+	"${REPO_ROOT}/target/x86_64-unknown-linux-musl/pro-linux-amd64-v4-musl/zyntralium"
 )
 
 # binary_label <path> — the alias that built a candidate
@@ -111,8 +111,8 @@ binary_label() {
 	local label="${1#"${REPO_ROOT}"/}"
 	label="${label#target/}"
 	label="${label#x86_64-unknown-linux-musl/}"
-	label="${label%/zelynic}"
-	if [ "${label}" = "zelynic" ]; then
+	label="${label%/zyntralium}"
+	if [ "${label}" = "zyntralium" ]; then
 		echo "repo-root copy"
 	else
 		echo "${label}"
@@ -128,7 +128,7 @@ resolve_binary() {
 	local explicit="" cand m="" newest="" newest_m=0 existing=0 rest="" found
 	if [ "${1:-}" = "--binary" ]; then
 		if [ -z "${2:-}" ]; then
-			echo "ERROR: --binary needs a path (e.g. --binary ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic)" >&2
+			echo "ERROR: --binary needs a path (e.g. --binary ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium)" >&2
 			exit 2
 		fi
 		explicit="${2}"
@@ -136,7 +136,7 @@ resolve_binary() {
 		explicit="${1}"
 	fi
 	# The argv pick outranks the env pick (the python twin's order).
-	explicit="${explicit:-${ZELYNIC_BINARY:-}}"
+	explicit="${explicit:-${ZYNTRALIUM_BINARY:-}}"
 	if [ -n "${explicit}" ]; then
 		BINARY="${explicit}"
 		return 0
@@ -162,10 +162,10 @@ resolve_binary() {
 		fi
 		return 0
 	fi
-	found="$(command -v zelynic 2>/dev/null || true)"
+	found="$(command -v zyntralium 2>/dev/null || true)"
 	if [ -n "${found}" ]; then
 		BINARY="${found}"
-		echo "  resolver: no repo build — using the PATH zelynic (${found})"
+		echo "  resolver: no repo build — using the PATH zyntralium (${found})"
 		return 0
 	fi
 	# Nothing anywhere: leave BINARY empty and record the sweep for
@@ -207,16 +207,16 @@ check_root() {
 
 check_binary() {
 	if [ -z "${BINARY:-}" ]; then
-		echo -e "${RED}ERROR: zelynic binary not found — no repo build and nothing on PATH.${NC}"
+		echo -e "${RED}ERROR: zyntralium binary not found — no repo build and nothing on PATH.${NC}"
 		echo "  Tried (repo builds first): ${BINARY_TRIED:-the shared candidate list}"
 		echo "Build first: ./scripts/dev/bootstrap-ebpf.sh (eBPF toolchain pair + flagship binary)"
-		echo "Or point at one: $(basename "${BASH_SOURCE[1]:-this-suite}") --binary ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic"
+		echo "Or point at one: $(basename "${BASH_SOURCE[1]:-this-suite}") --binary ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium"
 		exit 1
 	fi
 	if [ ! -f "${BINARY}" ]; then
 		echo -e "${RED}ERROR: Binary not found: ${BINARY}${NC}"
 		echo "Build first: ./scripts/dev/bootstrap-ebpf.sh (eBPF toolchain pair + flagship binary)"
-		echo "Or point at a real one: $(basename "${BASH_SOURCE[1]:-this-suite}") --binary ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic"
+		echo "Or point at a real one: $(basename "${BASH_SOURCE[1]:-this-suite}") --binary ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium"
 		exit 1
 	fi
 	# Version gate (NIGHT-improve-16, bash form): the harness tests THIS
@@ -225,13 +225,13 @@ check_binary() {
 	# every verdict would be decoy noise.
 	local want got
 	want="$(sed -n 's/^version = "\(.*\)"/\1/p' "${REPO_ROOT}/Cargo.toml" 2>/dev/null | head -1 || true)"
-	got="$($BINARY -V 2>/dev/null | head -1 | sed -n 's/^zelynic: v//p' || true)"
+	got="$($BINARY -V 2>/dev/null | head -1 | sed -n 's/^zyntralium: v//p' || true)"
 	if [ -z "$want" ]; then
 		echo -e "${YELLOW}WARN: version gate unavailable — no parsable version in ${REPO_ROOT}/Cargo.toml${NC}"
 		return 0
 	fi
 	if [ "$got" != "$want" ]; then
-		echo -e "${RED}ERROR: BINARY GATE — refusing to test a zelynic that is not this checkout's build.${NC}"
+		echo -e "${RED}ERROR: BINARY GATE — refusing to test a zyntralium that is not this checkout's build.${NC}"
 		echo "  ${BINARY} reports: ${got:-'(no version line)'}"
 		echo "  this checkout is: v${want} (Cargo.toml) — a wrong version means a wrong"
 		echo "  CLI surface and a wrong status schema: every verdict would be decoy noise."

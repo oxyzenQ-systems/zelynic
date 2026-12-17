@@ -143,7 +143,7 @@ the supermassive VM lane covering the removal rows end to end.
 - The render lane is untouched by construction (command-handler
   resolve paths only); the A/B frame benchmark confirms it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

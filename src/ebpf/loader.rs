@@ -8,9 +8,9 @@
 //!
 //! NIGHT-improve-1 phase 3: the object is EMBEDDED — the pure-Rust
 //! aya-ebpf build (build.rs nested nightly build) stages the
-//! zelynic-observer ELF into OUT_DIR and it rides inside the binary
+//! zyntralium-observer ELF into OUT_DIR and it rides inside the binary
 //! via include_bytes!. The former on-disk object search (bpf/ path,
-//! /usr/lib/zelynic/) is gone: one binary, zero loose artifacts, and
+//! /usr/lib/zyntralium/) is gone: one binary, zero loose artifacts, and
 //! the "BPF object file not found" error class is structurally
 //! impossible now.
 
@@ -41,7 +41,7 @@ use crate::ebpf::trace;
 /// `pub(crate)` since night-depth-hardening-Z2: the sig ladder's
 /// object-integrity depth hashes these exact bytes at runtime.
 pub(crate) static OBSERVER_ELF: &[u8] = &crate::ebpf::embedded::AlignedElf::new(*include_bytes!(
-    concat!(env!("OUT_DIR"), "/zelynic-observer.o")
+    concat!(env!("OUT_DIR"), "/zyntralium-observer.o")
 ))
 .bytes;
 

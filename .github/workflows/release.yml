@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 # NIGHT-improve-22 (cosmostrix naming lineage — its release twin is
-# "Cosmic Dragon Guard - Release"; codeql.yml set zelynic's
+# "Cosmic Dragon Guard - Release"; codeql.yml set zyntralium's
 # precedent): the Dragon Guard name replaces the plain "Release".
 name: Dragon Guard - Release
 
@@ -197,8 +197,8 @@ jobs:
   # that can run a release at all can run v3, and v3's vector paths
   # are what the limiter's hot loops actually use. The two packages,
   # and only these two, come out of every tag:
-  #   zelynic-vX.Y.Z-linux-amd64-v3-musl
-  #   zelynic-vX.Y.Z-linux-amd64-v4-musl
+  #   zyntralium-vX.Y.Z-linux-amd64-v3-musl
+  #   zyntralium-vX.Y.Z-linux-amd64-v4-musl
   # The full flag set rides each matrix entry (single source of
   # truth): "-D warnings" first (NIGHT-strict-2), then the baseline
   # -C target-cpu, plus -C target-feature=+crt-static (self-contained
@@ -379,7 +379,7 @@ jobs:
 
       # --locked on every release build (NIGHT-improve-11): a release
       # must reproduce from the committed lockfile — never a fresh
-      # resolution at tag time. ZELYNIC_BUILD stamps the build label
+      # resolution at tag time. ZYNTRALIUM_BUILD stamps the build label
       # into the binary's Build: line (see the verify step).
       - name: Build release binary (eBPF objects embedded)
         env:
@@ -390,15 +390,15 @@ jobs:
           # "pro-" + the platform id — the download page ships the
           # pro- shapes, so -V names the same shape the tarball name
           # encodes, prefix included).
-          ZELYNIC_BUILD: pro-${{ matrix.platform }}
-          ZELYNIC_USE_PREBUILT_EBPF: "1"
+          ZYNTRALIUM_BUILD: pro-${{ matrix.platform }}
+          ZYNTRALIUM_USE_PREBUILT_EBPF: "1"
           RUSTFLAGS: ${{ matrix.rustflags }}
         run: cargo build --release --locked --target ${{ matrix.target }} --features ebpf
 
       - name: Verify binary
         run: |
           set -euo pipefail
-          BIN="target/${{ matrix.target }}/release/zelynic"
+          BIN="target/${{ matrix.target }}/release/zyntralium"
           PLATFORM="${{ matrix.platform }}"
           # night-dragon-maintenance-T1: the embedded Build: label is
           # the platform id under the estate "pro-" prefix (a release
@@ -421,7 +421,7 @@ jobs:
               # AVX-512 baseline: the runner may lack AVX-512, so the
               # artifact is verified WITHOUT executing it (the
               # cosmostrix v4 contract — executing it could SIGILL):
-              # the embedded ZELYNIC_BUILD label plus the
+              # the embedded ZYNTRALIUM_BUILD label plus the
               # version-report literals prove the right variant was
               # compiled and linked. The literals are grepped as BYTES
               # straight against the artifact (grep -aFq, no encoding
@@ -475,10 +475,10 @@ jobs:
               "${BIN}" -V | grep -F "Build: ${LABEL}" \
                 || { echo "::error::Expected 'Build: ${LABEL}' in -V"; exit 1; }
               # NIGHT-lts-9: the live self-report names the tag's version
-              # (the brand header line 'zelynic: v<VERSION>') — the
+              # (the brand header line 'zyntralium: v<VERSION>') — the
               # artifact-level twin of the pre-build Cargo.toml check.
-              "${BIN}" -V | grep -F "zelynic: v${VERSION}" \
-                || { echo "::error::Expected 'zelynic: v${VERSION}' in -V (Cargo.toml/tag drift)"; exit 1; }
+              "${BIN}" -V | grep -F "zyntralium: v${VERSION}" \
+                || { echo "::error::Expected 'zyntralium: v${VERSION}' in -V (Cargo.toml/tag drift)"; exit 1; }
               ;;
           esac
           # Static proof (NIGHT-improve-20 contract kept; unconditional
@@ -501,7 +501,7 @@ jobs:
           # --- arch-baseline tarball (v3/v4, fully static musl) ---
           # Flat archive layout: files at archive root (the 2026-09-22
           # owner directive, the cosmostrix release invariant): the
-          # tarball carries zelynic + LICENSE + README.md, plus the
+          # tarball carries zyntralium + LICENSE + README.md, plus the
           # proof pack. The eBPF objects are EMBEDDED in the binary,
           # so there is nothing else to ship; the scripts and
           # installers stay in the repo checkout where they belong.
@@ -514,15 +514,15 @@ jobs:
           # carries only what ships as the product — and since Z21
           # the product's claims ship with it), landed in the same
           # commit as the D4 proof-pack row that verifies this
-          # directory at runtime (`zelynic sig` fails TAMPERED if
+          # directory at runtime (`zyntralium sig` fails TAMPERED if
           # the pack beside the binary is not the one its build
           # sealed). The tripwire below records the four entries and
           # the pack's own member list.
-          PKG="zelynic-v${VERSION}-${{ matrix.platform }}"
+          PKG="zyntralium-v${VERSION}-${{ matrix.platform }}"
           STAGE="dist/stage"
           mkdir -p "${STAGE}"
-          cp "target/${{ matrix.target }}/release/zelynic" "${STAGE}/"
-          chmod +x "${STAGE}/zelynic"
+          cp "target/${{ matrix.target }}/release/zyntralium" "${STAGE}/"
+          chmod +x "${STAGE}/zyntralium"
           cp README.md LICENSE "${STAGE}/"
           mkdir -p "${STAGE}/proof-pack"
           cp scripts/supermassive/verifier-atomic-shape.json \
@@ -531,14 +531,14 @@ jobs:
              scripts/supermassive/verifier-subprogram-shape.json \
              scripts/supermassive/verifier-theorem-ledger.json \
              "${STAGE}/proof-pack/"
-          tar -czf "dist/${PKG}.tar.gz" -C "${STAGE}" zelynic LICENSE README.md proof-pack
+          tar -czf "dist/${PKG}.tar.gz" -C "${STAGE}" zyntralium LICENSE README.md proof-pack
           ACTUAL=$(tar -tzf "dist/${PKG}.tar.gz" | sort | tr '\n' ' ')
           EXPECTED_LISTING="LICENSE README.md proof-pack/"
           EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-atomic-shape.json"
           EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-budget-ledger.json"
           EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-ordering-shape.json"
           EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-subprogram-shape.json"
-          EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-theorem-ledger.json zelynic "
+          EXPECTED_LISTING="${EXPECTED_LISTING} proof-pack/verifier-theorem-ledger.json zyntralium "
           if [ "${ACTUAL}" != "${EXPECTED_LISTING}" ]; then
             echo "tarball invariant violated for ${PKG}: ${ACTUAL}"
             exit 1
@@ -703,7 +703,7 @@ jobs:
                       --output "${artifact}.asc" "${artifact}"
                 fi
               done
-          # zelynic tripwire (same discipline as the tarball-contents
+          # zyntralium tripwire (same discipline as the tarball-contents
           # invariant above): every tarball must have an .asc sibling,
           # and every signature must verify against the imported key
           # BEFORE upload. A release never ships a broken or missing
@@ -751,7 +751,7 @@ jobs:
       # artifact download. actions/checkout@v5 with its default
       # `clean: true` DELETES the workspace contents before `git
       # init` (live log line, v11.0.0-beta.4 run 36299494146: "Deleting
-      # the contents of '/home/runner/work/zelynic/zelynic'"). Under
+      # the contents of '/home/runner/work/zyntralium/zyntralium'"). Under
       # the blade-11 order (download → checkout → publish) that wipe
       # landed exactly on the freshly downloaded dist/ — the build
       # jobs' 4 artifacts were fetched, verified by digest, then

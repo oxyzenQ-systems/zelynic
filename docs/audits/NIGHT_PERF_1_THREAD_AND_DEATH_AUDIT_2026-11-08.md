@@ -410,7 +410,7 @@ but the record should carry the host truth when the owner runs it.
   0.033% of one core, 200 wakes, 747 syscalls; method and numbers
   in Phase 2.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

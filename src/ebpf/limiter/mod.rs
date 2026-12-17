@@ -148,7 +148,7 @@ impl Limiter {
     }
 
     /// Load limiter BPF object and attach to cgroup v2 root (both ingress + egress).
-    /// Programs AND links are pinned to /sys/fs/bpf/zelynic/ so they survive process exit.
+    /// Programs AND links are pinned to /sys/fs/bpf/zyntralium/ so they survive process exit.
     ///
     /// NIGHT-boost-6: `-v` traces the full attach anatomy — object
     /// size, kernel release, load timing, the loaded map inventory
@@ -263,7 +263,7 @@ impl Limiter {
 
         // EbpfLoader + the pin directory: every map declared with
         // __uint(pinning, LIBBPF_PIN_BY_NAME) auto-pins to
-        // /sys/fs/bpf/zelynic/<map_name> — this is what makes policies
+        // /sys/fs/bpf/zyntralium/<map_name> — this is what makes policies
         // persist across invocations (without it, maps vanish when the
         // Ebpf object drops and open_pinned() hits ENOENT; the bytes are
         // the embedded pure-Rust aya-ebpf build, improve-1). NIGHT-depthtest:
@@ -402,16 +402,16 @@ impl Limiter {
             // pair with the rest — the link pin's removal detaches
             // it in-kernel, the bpf_syscall contract).
             let recwn_prog: &mut SockOps = bpf
-                .program_mut("zelynic_recwn")
-                .context("BPF program 'zelynic_recwn' not found")?
+                .program_mut("zyntralium_recwn")
+                .context("BPF program 'zyntralium_recwn' not found")?
                 .try_into()?;
-            load_with_verifier_verdict(|| recwn_prog.load(), "zelynic_recwn")?;
+            load_with_verifier_verdict(|| recwn_prog.load(), "zyntralium_recwn")?;
             recwn_prog
                 .pin(PIN_PROG_RECWN)
-                .context("Failed to pin zelynic_recwn")?;
+                .context("Failed to pin zyntralium_recwn")?;
             let recwn_prog_raw = recwn_prog
                 .fd()
-                .context("Failed to get zelynic_recwn fd")?
+                .context("Failed to get zyntralium_recwn fd")?
                 .as_fd()
                 .as_raw_fd();
             create_and_pin_link(
@@ -420,7 +420,7 @@ impl Limiter {
                 BPF_CGROUP_SOCK_OPS,
                 PIN_LINK_RECWN,
             )
-            .context("Failed to create + pin zelynic_recwn link")?;
+            .context("Failed to create + pin zyntralium_recwn link")?;
         }
 
         // night-spark-5 (Layer 3, egress pacing — schema v27): the

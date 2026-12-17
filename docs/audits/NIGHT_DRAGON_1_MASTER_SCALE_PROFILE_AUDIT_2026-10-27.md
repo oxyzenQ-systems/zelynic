@@ -162,7 +162,7 @@ documented design, not omission).
   supermassive matrix (dynamic low/best envelopes, the kernel-span
   micro-VMs); no number here comes from a projection.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

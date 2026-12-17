@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# RESEARCH TOOL — measures the saver-lane delta (latest zelynic vs
-# legacy zelynic at the SAME rate). NOT the buyer-facing proof.
+# RESEARCH TOOL — measures the saver-lane delta (latest zyntralium vs
+# legacy zyntralium at the SAME rate). NOT the buyer-facing proof.
 # The buyer-facing proof is scripts/bench/quota-saver-ab.sh
-# (zelynic vs unlimited). Keep this script for the honest peak
+# (zyntralium vs unlimited). Keep this script for the honest peak
 # declaration; never demo it to a buyer.
 #
 # Measured 2026-11-07 (night-spark-10 host run): v80.1.0 vs v80.0.0
@@ -17,10 +17,10 @@
 # at other rates before any rate-specific claim.
 #
 # The quota saver's vs-legacy proof (night-spark-9): run the A/B
-# harness TWICE — first with the working tree's latest zelynic, then
+# harness TWICE — first with the working tree's latest zyntralium, then
 # with the LEGACY release binary (default v80.0.0, the pre-saver
 # edition limiter) at the SAME rate. The owner's origin brief priced
-# the counterfactual as EITHER "no zelynic" OR "an old zelynic"; the
+# the counterfactual as EITHER "no zyntralium" OR "an old zyntralium"; the
 # harness alone answers the first (the trivial "rate limiting works").
 # The saver edition's real claim is against the old drop-based
 # limiter — the same rate on both sides of the version line is what
@@ -73,12 +73,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 LEGACY_DIR="$REPO_ROOT/legacy"
-LEGACY_BIN="$LEGACY_DIR/zelynic"
+LEGACY_BIN="$LEGACY_DIR/zyntralium"
 
 LEGACY_VERSION="${LEGACY_VERSION:-v80.0.0}"
 LEGACY_PLATFORM="${LEGACY_PLATFORM:-linux-amd64-v3-musl}"
-ASSET="zelynic-${LEGACY_VERSION}-${LEGACY_PLATFORM}.tar.gz"
-BASE_URL="https://github.com/oxyzenQ-systems/zelynic/releases/download/${LEGACY_VERSION}"
+ASSET="zyntralium-${LEGACY_VERSION}-${LEGACY_PLATFORM}.tar.gz"
+BASE_URL="https://github.com/oxyzenQ-systems/zyntralium/releases/download/${LEGACY_VERSION}"
 
 HARNESS_ARGS=(
 	--download-rate "${DL_RATE:-100kb}"
@@ -106,15 +106,15 @@ resolve_latest() {
 	fi
 	local candidate
 	for candidate in \
-		"$REPO_ROOT/target/x86_64-unknown-linux-musl/pro-native-musl/zelynic" \
-		"$REPO_ROOT/target/x86_64-unknown-linux-musl/release/zelynic" \
-		"$REPO_ROOT/target/release/zelynic"; do
+		"$REPO_ROOT/target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium" \
+		"$REPO_ROOT/target/x86_64-unknown-linux-musl/release/zyntralium" \
+		"$REPO_ROOT/target/release/zyntralium"; do
 		if [ -x "$candidate" ]; then
 			echo "$candidate"
 			return 0
 		fi
 	done
-	command -v zelynic || die "no latest zelynic binary found — build one (./scripts/build.sh release) or pass LATEST_BIN"
+	command -v zyntralium || die "no latest zyntralium binary found — build one (./scripts/build.sh release) or pass LATEST_BIN"
 }
 
 download_and_install() {
@@ -145,12 +145,12 @@ download_and_install() {
 				echo "the tarball would not unpack" >&2
 				exit 1
 			}
-		[ -f "$tmp/zelynic" ] ||
+		[ -f "$tmp/zyntralium" ] ||
 			{
-				echo "the tarball layout changed — no zelynic at its root" >&2
+				echo "the tarball layout changed — no zyntralium at its root" >&2
 				exit 1
 			}
-		install -m 755 "$tmp/zelynic" "$LEGACY_BIN" ||
+		install -m 755 "$tmp/zyntralium" "$LEGACY_BIN" ||
 			{
 				echo "could not install into $LEGACY_DIR" >&2
 				exit 1
@@ -228,7 +228,7 @@ main() {
 	latest="$(resolve_latest)"
 	ensure_legacy
 
-	run_leg "run 1 of 2 — the latest zelynic (the saver edition)" "$latest" "$LATEST_LOG"
+	run_leg "run 1 of 2 — the latest zyntralium (the saver edition)" "$latest" "$LATEST_LOG"
 	echo ""
 	echo ">> cleanup between runs: $latest u --all (the LATEST binary owns the teardown)"
 	"$latest" u --all || die "the between-runs cleanup failed — refusing to start the legacy run against a dirty kernel"
@@ -236,7 +236,7 @@ main() {
 	run_leg "run 2 of 2 — the legacy release (the pre-saver edition)" "$LEGACY_BIN" "$LEGACY_LOG"
 	echo ""
 	echo ">> final cleanup: $latest u --all"
-	"$latest" u --all || die "the final cleanup failed — check zelynic status before anything else"
+	"$latest" u --all || die "the final cleanup failed — check zyntralium status before anything else"
 
 	compare
 }

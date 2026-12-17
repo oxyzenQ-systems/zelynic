@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# The zelynic sandbox init (NIGHT-think-1) — PID 1 inside the local
-# micro-VM booted by scripts/sandbox/zelynic-sandbox.sh. Modeled on
+# The zyntralium sandbox init (NIGHT-think-1) — PID 1 inside the local
+# micro-VM booted by scripts/sandbox/zyntralium-sandbox.sh. Modeled on
 # the CI twin scripts/ci/supermassive-init.sh (the kernel-floor
 # lessons kept: no systemd, this script owns every mount, it must
 # NEVER exit without ending the VM, and the exit rides qemu's
@@ -12,7 +12,7 @@
 # a direct-boot guest). The differences are the point: the CI twin
 # runs ONE fixed battery and relays MASS-* verdict rows; this init
 # runs whatever payload the entrypoint packed into
-# /opt/zelynic/.sandbox/payload.sh (a root shell, an arbitrary
+# /opt/zyntralium/.sandbox/payload.sh (a root shell, an arbitrary
 # root-requiring script, or the supermassive batteries) and relays
 # the exit code through the SANDBOX-VERDICT sentinel line.
 #
@@ -60,7 +60,7 @@ guest_exit() {
 	while true; do sleep 60; done
 }
 
-Z=/opt/zelynic
+Z=/opt/zyntralium
 if ! cd "$Z"; then
 	# A PID 1 must never plain-exit (the guest would panic-wedge):
 	# exit through the port device with the verdict already naming
@@ -76,8 +76,8 @@ mount -t devtmpfs dev /dev
 exec >/dev/console 2>&1
 echo "SANDBOX: init on $(uname -r)"
 
-# Everything a zelynic battery needs (PID 1 owns it all): tmpfs
-# scratch (the engines' work dirs AND the /run/zelynic lock),
+# Everything a zyntralium battery needs (PID 1 owns it all): tmpfs
+# scratch (the engines' work dirs AND the /run/zyntralium lock),
 # cgroup v2 (the limiter's cgroup mkdirs need no controllers),
 # bpffs (the pin surface), devpts (the v2 pty batteries), loopback
 # (the v1 traffic lane).
@@ -95,12 +95,12 @@ fi
 
 # The lean prelude (the CI twin's shape): the binary runs and the
 # bpf syscall answers, before any payload spends its budget.
-if ./zelynic -V >/dev/null 2>&1; then
-	note "zelynic -V (binary runs on this kernel)" PASS
+if ./zyntralium -V >/dev/null 2>&1; then
+	note "zyntralium -V (binary runs on this kernel)" PASS
 else
-	note "zelynic -V (binary runs on this kernel)" FAIL
+	note "zyntralium -V (binary runs on this kernel)" FAIL
 fi
-if ./zelynic doctor; then
+if ./zyntralium doctor; then
 	note "doctor (bpf syscall answers)" PASS
 else
 	note "doctor (bpf syscall answers)" FAIL
@@ -111,7 +111,7 @@ fi
 # root bash on this console, --run executes an arbitrary root-
 # requiring script, --battery runs both supermassive engines. The
 # payload's exit code IS the verdict; bring-up FAILURES above fail
-# the run too (a machine that cannot host zelynic has no payload
+# the run too (a machine that cannot host zyntralium has no payload
 # verdict worth reporting).
 PAYLOAD="$Z/.sandbox/payload.sh"
 if [ "$FAILURES" -ne 0 ]; then

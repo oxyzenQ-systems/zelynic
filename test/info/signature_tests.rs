@@ -31,9 +31,11 @@ const MANIFEST_DORMANT_FINGERPRINT_ORACLE: u64 = 0xD8BB_2B18_D03D_2A40;
 const AUTHORS_FINGERPRINT_ORACLE: u64 = 0x6677_1E5F_273B_9CAE;
 /// Generator's printed anchor cross-check (blake3 over the framed
 /// payload). The Python mirror and the Rust crate were proven
-/// byte-identical on this value at integration time.
+/// byte-identical on this value at integration time; the value was
+/// regenerated at the night-masterclass-rebrand-1 rebrand with the
+/// domain tag (the manifest truths underneath are unchanged).
 const DEPTH_ANCHOR_HEX_ORACLE: &str =
-    "acf8e138aae172fb2974448eb34fa19fce29909d5755b2c2dca2a611e862e657";
+    "822a03266f12076521021ebda7c1a768c4d9ffa6f849974db628bb0328c67ef6";
 
 fn active_oracle() -> &'static str {
     match super::super::ebpf_lane() {
@@ -147,7 +149,8 @@ fn anchor_payload_framing_is_exact() {
     // Domain tag, then length-prefixed layers: byte-exact mirror of
     // the generator's anchor_payload. Pinned against the real
     // layer lengths (63 full + 58 dormant + 43 authors, the
-    // yearless night-ux-orion-3 truths).
+    // yearless night-ux-orion-3 truths) and the 26-byte rebrand-era
+    // domain (zelynic was 23; night-masterclass-rebrand-1).
     let full = unmask_to_bytes(&MASKED_MANIFEST_WORDS, MANIFEST_SEED, MANIFEST_BYTE_LEN);
     let dormant = unmask_to_bytes(
         &MASKED_MANIFEST_DORMANT_WORDS,
@@ -156,14 +159,14 @@ fn anchor_payload_framing_is_exact() {
     );
     let authors = unmask_to_bytes(&MASKED_AUTHORS_WORDS, AUTHORS_SEED, AUTHORS_BYTE_LEN);
     let payload = anchor_payload(&full, &dormant, &authors);
-    assert!(payload.starts_with(b"zelynic/depth-matrix/v1"));
-    assert_eq!(&payload[23..31], &63u64.to_le_bytes());
-    assert_eq!(&payload[31..94], full.as_slice());
-    assert_eq!(&payload[94..102], &58u64.to_le_bytes());
-    assert_eq!(&payload[102..160], dormant.as_slice());
-    assert_eq!(&payload[160..168], &43u64.to_le_bytes());
-    assert_eq!(&payload[168..211], authors.as_slice());
-    assert_eq!(payload.len(), 211);
+    assert!(payload.starts_with(b"zyntralium/depth-matrix/v1"));
+    assert_eq!(&payload[26..34], &63u64.to_le_bytes());
+    assert_eq!(&payload[34..97], full.as_slice());
+    assert_eq!(&payload[97..105], &58u64.to_le_bytes());
+    assert_eq!(&payload[105..163], dormant.as_slice());
+    assert_eq!(&payload[163..171], &43u64.to_le_bytes());
+    assert_eq!(&payload[171..214], authors.as_slice());
+    assert_eq!(payload.len(), 214);
 }
 
 #[test]

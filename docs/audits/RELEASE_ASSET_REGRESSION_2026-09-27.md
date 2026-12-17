@@ -154,7 +154,7 @@ AVX-512:
    total in effect. Download-after-checkout is now structural; the
    tripwire holds the line if order ever drifts again.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

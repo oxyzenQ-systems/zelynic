@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""zelynic sandbox provisioner (NIGHT-think-1) — the rootless builder
+"""zyntralium sandbox provisioner (NIGHT-think-1) — the rootless builder
 for the local KVM micro-VM.
 
 The CI micro-VM (.github/workflows/supermassive.yml) assembles its
@@ -24,14 +24,14 @@ curl, python3, and git — no docker, no host root:
   * initramfs: packed as a newc cpio by this file itself, with the
     device nodes a non-root packer cannot mknod (console, null,
     tty, ttyS0) synthesized directly into the archive stream, the
-    repo checkout (git archive HEAD) at /opt/zelynic, the static
-    musl zelynic binary beside it, and sandbox-init.sh as /init.
+    repo checkout (git archive HEAD) at /opt/zyntralium, the static
+    musl zyntralium binary beside it, and sandbox-init.sh as /init.
 
 The 644/755 permission discipline is enforced at pack time: every
 regular file lands 0644 unless executable (0755), every directory
 0755 — the image inherits the repo's own rule.
 
-Usage (the bash entrypoint scripts/sandbox/zelynic-sandbox.sh owns
+Usage (the bash entrypoint scripts/sandbox/zyntralium-sandbox.sh owns
 the orchestration; these subcommands are its legs):
   python3 scripts/sandbox/rootfs-pack.py kernel --suite floor  --cache DIR
   python3 scripts/sandbox/rootfs-pack.py initrd --cache DIR --repo DIR \
@@ -693,7 +693,7 @@ def git_archive_into(repo, dest):
 
 
 def build_initrd(cache, repo, binary, init, payload):
-    rootfs = tempfile.mkdtemp(prefix="zelynic-sandbox-rootfs-")
+    rootfs = tempfile.mkdtemp(prefix="zyntralium-sandbox-rootfs-")
     try:
         # 1. the base userland
         say("extracting the ubuntu:22.04 base...")
@@ -728,11 +728,11 @@ def build_initrd(cache, repo, binary, init, payload):
             os.symlink("python3.10", py)
         # 3. the payload, the init, the repo, the binary
         say("overlaying the repo checkout, binary, init, payload...")
-        zdir = os.path.join(rootfs, "opt", "zelynic")
+        zdir = os.path.join(rootfs, "opt", "zyntralium")
         os.makedirs(zdir, exist_ok=True)
         git_archive_into(repo, zdir)
-        shutil.copy2(binary, os.path.join(zdir, "zelynic"))
-        os.chmod(os.path.join(zdir, "zelynic"), 0o755)
+        shutil.copy2(binary, os.path.join(zdir, "zyntralium"))
+        os.chmod(os.path.join(zdir, "zyntralium"), 0o755)
         sbx = os.path.join(zdir, ".sandbox")
         os.makedirs(sbx, exist_ok=True)
         if payload:
@@ -877,7 +877,7 @@ def self_test():
         check("newc output parses", False, str(e))
 
     # The tree walker on disk: same discipline through pack_initramfs.
-    tree = tempfile.mkdtemp(prefix="zelynic-pack-selftest-")
+    tree = tempfile.mkdtemp(prefix="zyntralium-pack-selftest-")
     try:
         os.makedirs(os.path.join(tree, "dir"))
         os.makedirs(os.path.join(tree, "emptydev"), exist_ok=True)
@@ -935,7 +935,9 @@ def self_test():
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="rootfs-pack", description="the zelynic sandbox provisioner")
+    ap = argparse.ArgumentParser(
+        prog="rootfs-pack", description="the zyntralium sandbox provisioner"
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     k = sub.add_parser("kernel", help="resolve + fetch a vmlinuz into the cache")
     k.add_argument("--suite", choices=["floor", "lts", "latest"], default="lts")

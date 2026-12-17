@@ -13,7 +13,7 @@
 # The one VM detail that shape needs: everything in the guest is a
 # child of PID 1 — the cgroupfs ROOT — and strict-single rightly
 # refuses a root-catch-all target, so the init moves each rig into
-# a dedicated zelynic-rig-suite child cgroup first (the engines' own
+# a dedicated zyntralium-rig-suite child cgroup first (the engines' own
 # `echo $$ > cgroup.procs; exec` worker shape), which is also
 # exactly the sibling-cgroup contract those suites were designed
 # around (hunt-32's loopback blob-server heal). The battery budget
@@ -48,7 +48,7 @@
 # no longer exists and the version dimension collapses back to the
 # two musl legs, {low, best} x musl. The kernel span and the envelope
 # derivation are untouched. The rootfs assembly still writes
-# /opt/zelynic/PAYLOAD-FLAVOR so the init's probe rows name the
+# /opt/zyntralium/PAYLOAD-FLAVOR so the init's probe rows name the
 # payload they ran.
 #
 # NIGHT-blade-3 (the owner's re-shape): the envelope pair's small
@@ -107,7 +107,7 @@
 #    impish 5.13 lane to jammy's 5.15.0-ABI line;
 #    night-before-newyear-1 raises it to 6.6 LTS
 #    (docs/KERNEL_COMPATIBILITY.md — "6.6 LTS is the oldest kernel
-#    zelynic supports"; 6.6 is the oldest line the verified
+#    zyntralium supports"; 6.6 is the oldest line the verified
 #    matrix still covers, and the jammy 5.15 lane is gone with
 #    it). Alpine is a LIVE LTS source: the kernels come from the
 #    Fastly-anycast dl-cdn plus three probed official mirrors
@@ -218,7 +218,7 @@
 #   or an assembly again.
 #
 #   the per-push shards boot the SAME initramfs per envelope and name
-#   their battery set on the kernel cmdline (zelynic-batteries=,
+#   their battery set on the kernel cmdline (zyntralium-batteries=,
 #   scripts/ci/supermassive-init.sh reads it from /proc/cmdline):
 #   engine (the harness self-tests + v1's server depth phase),
 #   legacy (the MMSPA-vs-v11.0.0 subtree delta), survival (v2 + v3 +
@@ -366,7 +366,7 @@ jobs:
           set -euo pipefail
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
       # The floor kernel (night-before-newyear-1: the documented
       # floor is 6.6 LTS — the jammy 5.15 lane is retired with it):
@@ -730,7 +730,7 @@ jobs:
           # lottery — the stage step's comment carries the run
           # 42894093792 evidence).
           SUITE=ubuntu:22.04
-          PAYLOAD="$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic"
+          PAYLOAD="$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium"
           echo "rootfs suite: $SUITE (payload: pro-linux-amd64-v3-musl, static)"
           docker pull -q "$SUITE"
           docker rm -f floor-rootfs >/dev/null 2>&1 || true
@@ -860,7 +860,7 @@ jobs:
           # missing file or a digest mismatch FAILS the leg before
           # any VM boots — the fetch-failure doctrine, now a checksum
           # doctrine, still not soft. assemble() below extracts only
-          # the verified bytes into /opt/zelynic/legacy.
+          # the verified bytes into /opt/zyntralium/legacy.
           LEGACY_ASSET="zelynic-v11.0.0-linux-amd64-v3-musl.tar.gz"
           sudo apt-get -o Acquire::Retries=5 update -qq
           sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends b3sum
@@ -870,14 +870,14 @@ jobs:
           echo "legacy vendored pair verified: $GITHUB_WORKSPACE/legacy-for-test/$LEGACY_ASSET"
           assemble() {
             DIR=$1
-            mkdir -p "$DIR/rootfs/opt/zelynic/legacy"
+            mkdir -p "$DIR/rootfs/opt/zyntralium/legacy"
             tar -xf /tmp/stage/rootfs.tar -C "$DIR/rootfs"
-            git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$DIR/rootfs/opt/zelynic"
-            cp "$PAYLOAD" "$DIR/rootfs/opt/zelynic/zelynic"
+            git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$DIR/rootfs/opt/zyntralium"
+            cp "$PAYLOAD" "$DIR/rootfs/opt/zyntralium/zyntralium"
             # night-dragon-maintenance-6: the version dimension is
             # collapsed to musl — the marker is written by the same
-            # step that copies the binary, one /opt/zelynic apart.
-            printf '%s\n' 'musl' > "$DIR/rootfs/opt/zelynic/PAYLOAD-FLAVOR"
+            # step that copies the binary, one /opt/zyntralium apart.
+            printf '%s\n' 'musl' > "$DIR/rootfs/opt/zyntralium/PAYLOAD-FLAVOR"
             cp "$GITHUB_WORKSPACE/scripts/ci/supermassive-init.sh" "$DIR/rootfs/init"
             chmod +x "$DIR/rootfs/init"
             # night-frontier-Z21: the runner's b3sum (ubuntu-26.04's
@@ -914,9 +914,9 @@ jobs:
               fi
               echo "virtio modules staged into the rootfs cpio"
             fi
-            tar xzf "$GITHUB_WORKSPACE/legacy-for-test/$LEGACY_ASSET" -C "$DIR/rootfs/opt/zelynic/legacy"
-            test -x "$DIR/rootfs/opt/zelynic/legacy/zelynic"
-            echo "legacy staged: $("$DIR/rootfs/opt/zelynic/legacy/zelynic" -V | head -1)"
+            tar xzf "$GITHUB_WORKSPACE/legacy-for-test/$LEGACY_ASSET" -C "$DIR/rootfs/opt/zyntralium/legacy"
+            test -x "$DIR/rootfs/opt/zyntralium/legacy/zelynic"
+            echo "legacy staged: $("$DIR/rootfs/opt/zyntralium/legacy/zelynic" -V | head -1)"
             # PID 1 needs a console to exec onto before devtmpfs lands
             # (the kernel opens the initramfs's static /dev/console for
             # it; the init's devtmpfs mount takes over from there). The
@@ -1215,7 +1215,7 @@ jobs:
       # scales with GitHub's hardware instead of pinning one era's
       # runner shape.
       #
-      # zelynic-batteries=${{ matrix.battery }}: the shard's battery
+      # zyntralium-batteries=${{ matrix.battery }}: the shard's battery
       # set, read by the init from /proc/cmdline
       # (scripts/ci/supermassive-init.sh's night-T-1 relay) — ONE
       # staged initramfs per envelope, the selector rides the boot.
@@ -1242,7 +1242,7 @@ jobs:
             -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
             -kernel vmlinuz-floor \
             -initrd initrd.gz \
-            -append "console=ttyS0 panic=-1 zelynic-batteries=${{ matrix.battery }}" \
+            -append "console=ttyS0 panic=-1 zyntralium-batteries=${{ matrix.battery }}" \
             -nographic -no-reboot 2>&1 | tee vm.log
           QEMU_RC=${PIPESTATUS[0]}
           set -e
@@ -1414,7 +1414,7 @@ jobs:
             -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
             -kernel vmlinuz-floor \
             -initrd initrd.gz \
-            -append "console=ttyS0 panic=-1 zelynic-batteries=desktop" \
+            -append "console=ttyS0 panic=-1 zyntralium-batteries=desktop" \
             -nographic -no-reboot 2>&1 | tee vm.log
           QEMU_RC=${PIPESTATUS[0]}
           set -e

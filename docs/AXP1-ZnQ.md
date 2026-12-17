@@ -299,7 +299,7 @@ change must keep all eleven green.
   (`Acquire::Retries=5`, the curl retry walk) stays in place and a
   catalog-cured address still fails loud when it misbehaves mid-run.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

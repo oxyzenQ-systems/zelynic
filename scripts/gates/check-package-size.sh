@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 # PLATFORM: needs cargo, git, awk, wc — the packaging machinery, not the
 #   full build (no rustc invocation: --no-verify).
 #
-# ZELYNIC PACKAGE-SIZE CAP CHECK (night-cafe-mclaren-5; the cosmostrix
+# ZYNTRALIUM PACKAGE-SIZE CAP CHECK (night-cafe-mclaren-5; the cosmostrix
 # NIGHT-CAFE-MCLAREN-5 lineage, ported after that port was itself
 # third-party verified end to end)
 #
@@ -14,7 +14,7 @@
 # upload 10485760 bytes). The sibling estate's v100.1.3-dragon.2
 # publish died on exactly that answer in 1m36s — a 9.2 MB showcase
 # webp rode the tarball while every gate measured everything except
-# the package itself. zelynic's exposure is real: the crate is LIVE
+# the package itself. zyntralium's exposure is real: the crate is LIVE
 # on the registry (23 versions at port time) and its ship set is
 # include-mode curated, but include-mode is not a size contract —
 # the heaviest members only ever grow (the shipped CHANGELOG is

@@ -107,7 +107,7 @@ property tier and the golden vectors.
   the healed histogram leg), and the dispatched Proofs Night on
   the healed commit seats the four Z6 theorems.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

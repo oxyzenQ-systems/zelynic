@@ -6,7 +6,7 @@
 // shape): a crates.io tarball carries no ebpf/ tree (cargo's package
 // walk cannot carry the detached nested workspace), so the feature's
 // two objects ride the tarball as the maintainer-built
-// ebpf-prebuilt/zelynic-{observer,limiter}.o with their provenance
+// ebpf-prebuilt/zyntralium-{observer,limiter}.o with their provenance
 // manifest. This module verifies the manifest pins against the
 // staged bytes before anything is embedded.
 //
@@ -156,7 +156,7 @@ pub(crate) fn stage_prebuilt_objects(manifest_dir: &std::path::Path, lane: &str)
             )
         });
     let pins = parse_prebuilt_manifest(&manifest_text);
-    for name in ["zelynic-observer", "zelynic-limiter"] {
+    for name in ["zyntralium-observer", "zyntralium-limiter"] {
         // The prebuilt file carries the .o extension (the sibling
         // zejtron staged-object convention); the manifest's [[object]]
         // name stays the stem, so the pin lookup below matches on the
@@ -198,23 +198,23 @@ pub(crate) fn stage_prebuilt_objects(manifest_dir: &std::path::Path, lane: &str)
         // re-hashes the embedded objects at runtime and compares
         // against it: the binary proves the camera it planted is the
         // camera the manifest pins, not an injection. The env name
-        // strips the shared "zelynic-" stem (the var already carries
-        // the crate prefix): ZELYNIC_EBPF_OBJ_DIGEST_{OBSERVER,LIMITER},
+        // strips the shared "zyntralium-" stem (the var already carries
+        // the crate prefix): ZYNTRALIUM_EBPF_OBJ_DIGEST_{OBSERVER,LIMITER},
         // exactly what sig_report.rs reads.
         println!(
-            "cargo:rustc-env=ZELYNIC_EBPF_OBJ_DIGEST_{}={}",
-            name.strip_prefix("zelynic-")
+            "cargo:rustc-env=ZYNTRALIUM_EBPF_OBJ_DIGEST_{}={}",
+            name.strip_prefix("zyntralium-")
                 .unwrap_or(name)
                 .to_uppercase()
                 .replace('-', "_"),
             crate::blake3::blake3_hex(&data)
         );
     }
-    // The lane stamp consumed by info::ebpf_lane(): `zelynic -V`
+    // The lane stamp consumed by info::ebpf_lane(): `zyntralium -V`
     // answers the exact prebuilt lane, and its provenance (source tree
     // pin, toolchain, linker) rides the shipped
     // ebpf-prebuilt/manifest.toml.
-    println!("cargo:rustc-env=ZELYNIC_EBPF_LANE={lane}");
+    println!("cargo:rustc-env=ZYNTRALIUM_EBPF_LANE={lane}");
 }
 
 /// The build-time arm of the prebuilt-lane freshness contract
@@ -226,10 +226,10 @@ pub(crate) fn stage_prebuilt_objects(manifest_dir: &std::path::Path, lane: &str)
 /// a plain `cargo build` never silently builds against a lane that
 /// no longer describes its sources.
 ///
-/// Advisory by construction, for a zelynic-specific reason: the
+/// Advisory by construction, for a zyntralium-specific reason: the
 /// sibling's writer builds the object NESTED (its own target
 /// directory), so its build-time heal can run the full rewrite from
-/// inside build.rs; zelynic's writer deliberately routes through the
+/// inside build.rs; zyntralium's writer deliberately routes through the
 /// ROOT pipeline (`cargo build --release --locked --features ebpf` —
 /// the NIGHT-ask-2 single-source-of-build-truth law), and that root
 /// build already holds cargo's target/ lock while this build script
@@ -242,14 +242,14 @@ pub(crate) fn stage_prebuilt_objects(manifest_dir: &std::path::Path, lane: &str)
 /// In-sync lanes pay one script spawn (a verdict over a few small
 /// hashes) per build; the verdict is skipped entirely on registry
 /// extracts and packaged copies (no writer, no .git) and under the
-/// ZELYNIC_SKIP_PREBUILT_REGEN escape hatch, shared with the commit
+/// ZYNTRALIUM_SKIP_PREBUILT_REGEN escape hatch, shared with the commit
 /// gate.
 pub(crate) fn check_prebuilt_lane_freshness(manifest_dir: &std::path::Path) {
     let script = manifest_dir.join("scripts/release/refresh-prebuilt.sh");
     if !script.is_file() || !manifest_dir.join(".git").exists() {
         return;
     }
-    if std::env::var_os("ZELYNIC_SKIP_PREBUILT_REGEN").is_some() {
+    if std::env::var_os("ZYNTRALIUM_SKIP_PREBUILT_REGEN").is_some() {
         return;
     }
     // The digest tool probe: the regenerator refuses to answer without
@@ -289,7 +289,7 @@ pub(crate) fn check_prebuilt_lane_freshness(manifest_dir: &std::path::Path) {
         return;
     }
     println!(
-        "cargo:warning=zelynic: the ebpf-prebuilt lane is stale (an edit under ebpf/); \
+        "cargo:warning=zyntralium: the ebpf-prebuilt lane is stale (an edit under ebpf/); \
          the commit gate will regenerate it through the one writer at commit time, \
          or run ./scripts/release/refresh-prebuilt.sh now"
     );
@@ -310,12 +310,12 @@ ebpf_tree_blake3 = "0e65357ad18de5c263839690f7f69af0719cab41b5e03d59e033ce06ee98
 built_by = "oxyzenQ <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
-name = "zelynic-observer"
+name = "zyntralium-observer"
 blake3 = "d00e5f61acccaf927577f9e80e41e8829668d104c49ad2e95a621cd2b053a92e"
 size = 3216
 
 [[object]]
-name = "zelynic-limiter"
+name = "zyntralium-limiter"
 blake3 = "b5d6e3a6eedc43ca8e487d2be5528a3d7e20bf02a98dfcb8286539edbb066ca0"
 size = 79872
 "#;
@@ -324,13 +324,13 @@ size = 79872
     fn canonical_manifest_parses_to_both_object_rows() {
         let pins = parse_prebuilt_manifest(CANONICAL);
         assert_eq!(pins.len(), 2, "the lane carries two objects");
-        assert_eq!(pins[0].name, "zelynic-observer");
+        assert_eq!(pins[0].name, "zyntralium-observer");
         assert_eq!(
             pins[0].blake3,
             "d00e5f61acccaf927577f9e80e41e8829668d104c49ad2e95a621cd2b053a92e"
         );
         assert_eq!(pins[0].size, 3216);
-        assert_eq!(pins[1].name, "zelynic-limiter");
+        assert_eq!(pins[1].name, "zyntralium-limiter");
         assert_eq!(pins[1].size, 79872);
     }
 
@@ -357,7 +357,7 @@ size = 79872
         let broken = CANONICAL.replace("blake3 = \"b5d6e3a6", "xblake3 = \"b5d6e3a6");
         let pins = parse_prebuilt_manifest(&broken);
         assert_eq!(pins.len(), 1);
-        assert_eq!(pins[0].name, "zelynic-observer");
+        assert_eq!(pins[0].name, "zyntralium-observer");
     }
 
     #[test]
@@ -368,13 +368,13 @@ size = 79872
         );
         let pins = parse_prebuilt_manifest(&broken);
         assert_eq!(pins.len(), 1);
-        assert_eq!(pins[0].name, "zelynic-limiter");
+        assert_eq!(pins[0].name, "zyntralium-limiter");
     }
 
     #[test]
     fn size_drift_is_named_with_both_sides() {
         let pin = PrebuiltPin {
-            name: "zelynic-observer".to_owned(),
+            name: "zyntralium-observer".to_owned(),
             blake3: "d00e5f61acccaf927577f9e80e41e8829668d104c49ad2e95a621cd2b053a92e".to_owned(),
             size: 3216,
         };
@@ -385,7 +385,7 @@ size = 79872
     #[test]
     fn hash_drift_is_named_with_both_hashes() {
         let pin = PrebuiltPin {
-            name: "zelynic-observer".to_owned(),
+            name: "zyntralium-observer".to_owned(),
             blake3: "d00e5f61acccaf927577f9e80e41e8829668d104c49ad2e95a621cd2b053a92e".to_owned(),
             size: 3,
         };
@@ -400,7 +400,7 @@ size = 79872
     fn the_matching_lane_verifies_clean() {
         let data = b"abc";
         let pin = PrebuiltPin {
-            name: "zelynic-observer".to_owned(),
+            name: "zyntralium-observer".to_owned(),
             blake3: crate::blake3::blake3_hex(data),
             size: 3,
         };

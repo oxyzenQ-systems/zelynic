@@ -5,17 +5,17 @@
 //! typos get did-you-mean tips, global flags parse globally, and a
 //! short pipe reader never turns EPIPE into a panic.
 
-use crate::zelynic_cmd;
+use crate::zyntralium_cmd;
 
 /// NIGHT-hunt-5: the --no-color flag is gone — purple is branding and
 /// branding has no CLI opt-out. Color control is env-only (NO_COLOR /
 /// CLICOLOR / CLICOLOR_FORCE), exactly like cosmostrix.
 #[test]
 fn test_no_color_flag_is_rejected() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["--no-color", "doctor"])
         .output()
-        .expect("Failed to execute zelynic --no-color");
+        .expect("Failed to execute zyntralium --no-color");
 
     assert_eq!(
         output.status.code(),
@@ -41,10 +41,10 @@ fn test_typo_subcommand_gets_suggestion() {
     // the retired strict-single; the masterclass vocabulary it can
     // reach now is 'strict' itself (the redirect table owns the
     // exact retired spelling, pinned in surface_pins).
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("strict-singl")
         .output()
-        .expect("Failed to execute zelynic strict-singl");
+        .expect("Failed to execute zyntralium strict-singl");
 
     assert_eq!(output.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -63,10 +63,10 @@ fn test_typo_subcommand_gets_suggestion() {
 /// case-insensitive fallback in cli::ux (NIGHT-hunt-5).
 #[test]
 fn test_case_variant_flag_typo_gets_rescued() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["--VERBOS", "doctor"])
         .output()
-        .expect("Failed to execute zelynic --VERBOS");
+        .expect("Failed to execute zyntralium --VERBOS");
 
     assert_eq!(output.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -75,7 +75,7 @@ fn test_case_variant_flag_typo_gets_rescued() {
         "case-variant typo must suggest --verbose, got:\n{stderr}"
     );
     assert!(
-        stderr.contains("Usage: zelynic"),
+        stderr.contains("Usage: zyntralium"),
         "error must carry the real usage line, got:\n{stderr}"
     );
 }
@@ -86,10 +86,10 @@ fn test_case_variant_flag_typo_gets_rescued() {
 /// refactor cannot silently demote it to a per-command flag.
 #[test]
 fn test_verbose_flag_parses_globally() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["--verbose", "doctor"])
         .output()
-        .expect("Failed to execute zelynic --verbose doctor");
+        .expect("Failed to execute zyntralium --verbose doctor");
 
     assert_eq!(
         output.status.code(),
@@ -106,14 +106,14 @@ fn test_verbose_flag_parses_globally() {
 /// eBPF, the quiet lane every trace call site must respect).
 #[test]
 fn test_verbose_trace_never_leaks_into_stdout() {
-    let quiet = zelynic_cmd()
+    let quiet = zyntralium_cmd()
         .args(["doctor"])
         .output()
-        .expect("Failed to execute zelynic doctor");
-    let traced = zelynic_cmd()
+        .expect("Failed to execute zyntralium doctor");
+    let traced = zyntralium_cmd()
         .args(["--verbose", "doctor"])
         .output()
-        .expect("Failed to execute zelynic --verbose doctor");
+        .expect("Failed to execute zyntralium --verbose doctor");
 
     assert_eq!(
         quiet.status.code(),
@@ -128,19 +128,19 @@ fn test_verbose_trace_never_leaks_into_stdout() {
 
 /// Piping into a short reader must not panic: the safe print macros
 /// discard EPIPE instead of aborting with exit 101 (verified live
-/// before NIGHT-hunt-5: `zelynic --help | head -2` panicked — then the
+/// before NIGHT-hunt-5: `zyntralium --help | head -2` panicked — then the
 /// flag was still --help-all; merged into --help by NIGHT-improve-3).
 #[test]
 fn test_help_pipe_to_head_does_not_panic() {
     use std::io::Read as _;
     use std::process::Stdio;
 
-    let mut child = zelynic_cmd()
+    let mut child = zyntralium_cmd()
         .arg("--help")
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .expect("Failed to spawn zelynic --help");
+        .expect("Failed to spawn zyntralium --help");
 
     // Read a sliver, then drop the pipe handle — the reader end closes
     // while the child is still producing output, so its remaining
@@ -152,7 +152,7 @@ fn test_help_pipe_to_head_does_not_panic() {
         drop(stdout);
     }
 
-    let status = child.wait().expect("Failed to wait for zelynic --help");
+    let status = child.wait().expect("Failed to wait for zyntralium --help");
     assert!(
         status.success(),
         "EPIPE must truncate silently, not panic: {status}"
@@ -178,7 +178,7 @@ fn test_help_pipe_to_head_does_not_panic() {
 /// this pin reads 38;5).
 #[test]
 fn test_error_lane_flag_mentions_render_grey() {
-    let mut cmd = zelynic_cmd();
+    let mut cmd = zyntralium_cmd();
     cmd.arg("--verbos")
         .env_remove("NO_COLOR")
         .env_remove("CLICOLOR")
@@ -187,7 +187,7 @@ fn test_error_lane_flag_mentions_render_grey() {
         .env("TERM", "xterm-256color");
     let colored = cmd
         .output()
-        .expect("Failed to execute zelynic --verbos (grey-tier run)");
+        .expect("Failed to execute zyntralium --verbos (grey-tier run)");
     assert_eq!(colored.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&colored.stderr);
     // The output layer's lane: the footer's --help spelling rides
@@ -229,7 +229,7 @@ fn test_error_lane_flag_mentions_render_grey() {
 /// (observe -> eagle-eyes) carries the same style contract.
 #[test]
 fn test_removed_subcommand_redirect_successor_renders_grey() {
-    let mut cmd = zelynic_cmd();
+    let mut cmd = zyntralium_cmd();
     cmd.arg("observe")
         .env_remove("NO_COLOR")
         .env_remove("CLICOLOR")
@@ -238,7 +238,7 @@ fn test_removed_subcommand_redirect_successor_renders_grey() {
         .env("TERM", "xterm-256color");
     let colored = cmd
         .output()
-        .expect("Failed to execute zelynic observe (redirect grey-tier run)");
+        .expect("Failed to execute zyntralium observe (redirect grey-tier run)");
     assert_eq!(colored.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&colored.stderr);
     // clap's lane under force: the valid style's #8B8B8B rides its
@@ -261,13 +261,13 @@ fn test_removed_subcommand_redirect_successor_renders_grey() {
 /// contract holds on the error lane too).
 #[test]
 fn test_error_lane_mono_keeps_plain_bytes() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--verbos")
         .env_remove("NO_COLOR")
         .env_remove("CLICOLOR")
         .env_remove("CLICOLOR_FORCE")
         .output()
-        .expect("Failed to execute zelynic --verbos (mono run)");
+        .expect("Failed to execute zyntralium --verbos (mono run)");
     assert_eq!(output.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(

@@ -6,7 +6,7 @@
 //! NIGHT-cybersecurity-2 so the one canonical sanitizer is reachable
 //! from BOTH feature graphs).
 //!
-//! Two classes of untrusted string reach zelynic's printing surfaces:
+//! Two classes of untrusted string reach zyntralium's printing surfaces:
 //!
 //!  * `/proc` comm labels — `prctl(PR_SET_NAME)` lets ANY
 //!    unprivileged process set its own `/proc/<pid>/comm` to 15
@@ -19,7 +19,7 @@
 //! Every surface that prints either runs as the admin's terminal, so
 //! an unsanitized string is a terminal-injection vector: OSC 52 can
 //! rewrite the clipboard, newlines can forge lines that look like
-//! zelynic's own output (a fake cgroup-id row nudges an admin toward
+//! zyntralium's own output (a fake cgroup-id row nudges an admin toward
 //! the wrong target), and escape sequences corrupt the alt-screen
 //! monitor.
 //!

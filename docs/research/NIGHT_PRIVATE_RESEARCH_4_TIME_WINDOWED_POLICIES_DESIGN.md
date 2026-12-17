@@ -6,7 +6,7 @@
 # The time-windowed policies design brief (NIGHT-private-research-4 candidate, 2026-10-05)
 
 The owner's question, verbatim intent: how should a temporary limit
-spell itself on the CLI — `sudo zelynic ss brave 100kb --time
+spell itself on the CLI — `sudo zyntralium ss brave 100kb --time
 10:10`? — with the external research (DeepSeek, Tier A #4)
 proposing `--during 09:00-17:00` / `--until 2026-10-15`, CLI-only,
 no daemon, around 200 LOC, and the owner asking for more research
@@ -27,11 +27,11 @@ machine for the weekend; the parent blocks video at dinner and
 unblocks it manually three times a week. What both shapes want is
 the row to carry its own lifetime: apply once, the policy enforces
 for the window, and the kernel itself decides when the window is
-over — the same fire-and-forget posture every other zelynic
+over — the same fire-and-forget posture every other zyntralium
 surface already owns (the pinned bpf_links ARE the daemon; README
 claim 1, proven live by proof-claims.sh). The QoL gap is real and
 the owner's ranking (Tier A, strong but optional) is the right
-one: this is the feature that makes zelynic trivial to drop into
+one: this is the feature that makes zyntralium trivial to drop into
 a maintenance window without a second mental note.
 
 ## 2. The grammar — three candidate shapes, one of them incoherent
@@ -39,9 +39,9 @@ a maintenance window without a second mental note.
 ### Option A — `--until <when>` (one-shot auto-expire): the v1
 
 ```
-sudo zelynic strict-single brave 100kb --until 18:00
-sudo zelynic strict-single steam 2mb --until +90m
-sudo zelynic strict-single backup 10mb --until 2026-10-15
+sudo zyntralium strict-single brave 100kb --until 18:00
+sudo zyntralium strict-single steam 2mb --until +90m
+sudo zyntralium strict-single backup 10mb --until 2026-10-15
 ```
 
 Semantics: the row applies NOW and expires at the named instant.
@@ -49,7 +49,7 @@ The instant may be a clock time today (18:00, an error if already
 past — the owner retries with `+90m`), a relative duration
 (`+90m`, `+2h30m`, `+7d`), or an absolute date (optionally
 date-time). At expiry the datapath stops enforcing on its own; the
-next zelynic invocation sweeps the dead row through the existing
+next zyntralium invocation sweeps the dead row through the existing
 unstrict/reclaim path. Always coherent: "limit with auto-expire"
 has a beginning (now), an end (the instant), and no third state to
 name. Works on every lane unchanged — `-d`/`-u`, `--per-socket`,
@@ -59,8 +59,8 @@ combination of the whole feature).
 ### Option B — `--during <window>` (recurring daily window): the v2
 
 ```
-sudo zelynic strict-single brave 100kb --during 09:00-17:00
-sudo zelynic block-single shorts-app --during 22:00-06:00
+sudo zyntralium strict-single brave 100kb --during 09:00-17:00
+sudo zyntralium block-single shorts-app --during 22:00-06:00
 ```
 
 Semantics: the row lives indefinitely; enforcement is active only
@@ -114,7 +114,7 @@ The drift residue, on the record: NTP slew is bounded at ~500 ppm
 (~43 s/day worst case) and a manual `date -s` jumps arbitrarily;
 between CLI visits the offset goes stale by exactly that. The
 window edges are advisory to within the offset's age — a host
-that runs any zelynic command daily holds the error under a
+that runs any zyntralium command daily holds the error under a
 minute, and the design exposes a fire-early margin (default 2s)
 so an expiry never fires LATE by the stale side. The alternative
 — wall time in the datapath — does not exist in the kernel's
@@ -203,7 +203,7 @@ CHANGELOG-era note (~80). Honest total: 500-540 LOC including
 tests and docs, or ~300 if the sweep and display ride a later
 task. The risk register is short because the machinery is short:
 offset staleness (section 3.1, margin + stated), the sweep depends
-on CLI visits (a host that never runs zelynic again keeps a dead
+on CLI visits (a host that never runs zyntralium again keeps a dead
 row that no longer polices — the safety inverse of today's
 "applied and forgotten," and strictly safer), DST (stated), and
 the usual one-time re-apply contract a schema bump carries.
@@ -218,9 +218,9 @@ and the need it gestures at is a window. The owner's sketch
 becomes, in the shipped grammar:
 
 ```
-sudo zelynic ss brave 100kb --until +2h        # the temporary shape
-sudo zelynic ss brave 100kb --during 09:00-17:00   # the recurring shape
-sudo zelynic block-single shorts --during 22:00-06:00   # the bedtime shape
+sudo zyntralium ss brave 100kb --until +2h        # the temporary shape
+sudo zyntralium ss brave 100kb --during 09:00-17:00   # the recurring shape
+sudo zyntralium block-single shorts --during 22:00-06:00   # the bedtime shape
 ```
 
 ## 7. What this deliberately does NOT do
@@ -248,10 +248,10 @@ auto-expire, the recurring window, and the absolute date, all
 under the one spelling, in ONE schema bump (v23):
 
 ```
-sudo zelynic strict-single brave 100kb --during 09:00-17:00
-sudo zelynic strict-single steam 2mb   --during 2026-10-15
-sudo zelynic ss backup 500kb           --during 2h
-sudo zelynic ss backup 500kb           --during 20d
+sudo zyntralium strict-single brave 100kb --during 09:00-17:00
+sudo zyntralium strict-single steam 2mb   --during 2026-10-15
+sudo zyntralium ss backup 500kb           --during 2h
+sudo zyntralium ss backup 500kb           --during 20d
 ```
 
 * `HH:MM-HH:MM` (UTC) — the recurring daily window of Option B,
@@ -359,8 +359,8 @@ After a production cycle with all three shapes live, the owner
 revised the grammar to ONE shape — the timer:
 
 ```
-sudo zelynic ss brave 100kb --during 1h     # after 1 hour, auto-expire
-sudo zelynic ss backup 500kb --during 20d   # after 20 days, auto-expire
+sudo zyntralium ss brave 100kb --during 1h     # after 1 hour, auto-expire
+sudo zyntralium ss backup 500kb --during 20d   # after 20 days, auto-expire
 ```
 
 The recurring window (`09:00-17:00`) and the whole-day date
@@ -393,7 +393,7 @@ schema bump (the window row's shape is untouched), no datapath
 change, the prebuilt lane re-pinned only because the kernel
 core's header text is part of the tree hash.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

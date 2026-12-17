@@ -179,7 +179,7 @@ from-source law.
 | Kernel-witnesses span lane (below-floor refusal witness) | STILL-OPEN-OWNER-CALL | cost: a fourth KVM lane + a second frozen-mirror dependency; benefit: the live refusal direction on a real sub-5.13 kernel; the direction is currently pinned by the loader gate + the span family |
 | Release-tier payload in the container lane | STILL-OPEN-OWNER-CALL | the debug shape is the lane's documented contract; one line changes it if the owner wants the tier there |
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 
 """verifier-ordering-census.py — the memory-ordering tier census
 (night-frontier-Z19, D19 — the ordering closure, priced at the source).
@@ -155,12 +155,12 @@ ATOMIC_SHAPE_FILE = Path(__file__).resolve().parent / "verifier-atomic-shape.jso
 # is per-method: source CAS sites -> object cmpxchg, source
 # fetch_add -> object atomic_add + fetch_add, source swap -> xchg.
 OBJECT_RECONCILIATION = {
-    "zelynic-limiter.o": {
+    "zyntralium-limiter.o": {
         "compare_exchange": "cmpxchg",
         "fetch_add": "atomic_add+fetch_add",
         "swap": "xchg",
     },
-    "zelynic-observer.o": {"fetch_add": "atomic_add"},
+    "zyntralium-observer.o": {"fetch_add": "atomic_add"},
 }
 
 

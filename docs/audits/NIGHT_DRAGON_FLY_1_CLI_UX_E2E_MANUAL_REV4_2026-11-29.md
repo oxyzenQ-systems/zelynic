@@ -535,7 +535,7 @@ battery stays the fast path:
   (W3, W4) — the audit-side W5 (early-return doors) has no landing
   commit on `main` yet and stays queued, not forgotten.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

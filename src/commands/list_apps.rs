@@ -12,7 +12,7 @@ use anyhow::Result;
 
 use crate::output::{grey, ok, print_json};
 
-/// Handle `zelynic list-apps` — list apps with cgroup IDs.
+/// Handle `zyntralium list-apps` — list apps with cgroup IDs.
 ///
 /// NIGHT-hunt-8: the listing carries the cgroup's process and socket
 /// counts, because a row named "alacritty" that actually hosts curl,
@@ -122,7 +122,7 @@ pub fn handle_list_apps(json: bool) -> Result<()> {
     // no raw counter ever pushes the row past its width.
     let widths = [30usize, 7, 8, 10, 8];
     let table_w: usize = 2 + widths.iter().sum::<usize>() + (widths.len() - 1);
-    println_safe!("{}", title_bar("zelynic list-apps", table_w));
+    println_safe!("{}", title_bar("zyntralium list-apps", table_w));
     // NIGHT-private-research-3 (the compact-and-simple pass): the
     // census line lands directly above the header row it counts —
     // one table cluster under the title, zero filler lines between

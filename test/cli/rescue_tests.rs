@@ -25,9 +25,9 @@ use super::*;
 #[cfg(feature = "ebpf")]
 #[test]
 fn shadowed_root_flag_typo_gets_the_authority_redirect() {
-    let rendered = render_via_bridge(&["zelynic", "s", "brave", "1mb", "--check-updat"]);
+    let rendered = render_via_bridge(&["zyntralium", "s", "brave", "1mb", "--check-updat"]);
     assert!(
-        rendered.contains("'zelynic --check-update'"),
+        rendered.contains("'zyntralium --check-update'"),
         "the authority redirect wins, got:\n{rendered}"
     );
     assert!(
@@ -44,18 +44,18 @@ fn shadowed_root_flag_typo_gets_the_authority_redirect() {
 #[test]
 fn shadow_rescue_never_hijacks_subcommand_flag_typos() {
     // The new-grammar typos keep their subcommand tips.
-    let during = render_via_bridge(&["zelynic", "s", "brave", "1mb", "--durign", "2h"]);
+    let during = render_via_bridge(&["zyntralium", "s", "brave", "1mb", "--durign", "2h"]);
     assert!(
         during.contains("'--during'"),
         "clap's own subcommand tip survives, got:\n{during}"
     );
-    let floor = render_via_bridge(&["zelynic", "s", "brave", "1mb", "--flor", "100kb"]);
+    let floor = render_via_bridge(&["zyntralium", "s", "brave", "1mb", "--flor", "100kb"]);
     assert!(
         floor.contains("'--floor'"),
         "clap's own subcommand tip survives, got:\n{floor}"
     );
     // The root position behaves exactly as before.
-    let root = render_via_bridge(&["zelynic", "--check-updat"]);
+    let root = render_via_bridge(&["zyntralium", "--check-updat"]);
     assert!(
         root.contains("'--check-update'"),
         "the root pool's own tip is unchanged, got:\n{root}"
@@ -72,7 +72,7 @@ fn shadow_rescue_never_hijacks_subcommand_flag_typos() {
 #[cfg(feature = "ebpf")]
 #[test]
 fn exact_vocabulary_spelling_beats_claps_fuzzy_tip() {
-    let rendered = render_via_bridge(&["zelynic", "s", "brave", "1mb", "--allow-dangerous"]);
+    let rendered = render_via_bridge(&["zyntralium", "s", "brave", "1mb", "--allow-dangerous"]);
     assert!(
         rendered.contains("'--force-this'"),
         "the vocabulary answer wins, got:\n{rendered}"

@@ -164,7 +164,7 @@ about byte-identity with the sibling describes the audit-date state.
 The strings-invisibility contract held through the rotation (the
 generator's longest-printable-run assertion stayed at 3).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -46,7 +46,7 @@ fn the_walk_resolves_the_own_process_and_dedups_case() {
     let Some(comm) = crate::ebpf::identity::pid_comm(own) else {
         panic!("the test process's own comm must be readable");
     };
-    let impossible = "zelynic-no-such-comm-anywhere";
+    let impossible = "zyntralium-no-such-comm-anywhere";
     let snapshot = resolve_name_set(&[comm.clone(), impossible.to_string()]);
     if let Some(cg) = crate::ebpf::identity::pid_cgroup_id(own) {
         let pairs = snapshot

@@ -3,9 +3,9 @@
   "rung": "night-frontier-Z28 (D28) - the dual-builder bit-identity witness",
   "law": "the kernel bytes are a function of the tree and the pins alone - two independent build environments produce byte-identical objects, byte-identical to the committed ebpf-prebuilt lane",
   "canonical_roots": {
-    "workspace_ebpf_dir": "/zelynic/ebpf",
-    "cargo_home": "/zelynic/cargo-home",
-    "rustc_sysroot": "/zelynic/rustc-sysroot"
+    "workspace_ebpf_dir": "/zyntralium/ebpf",
+    "cargo_home": "/zyntralium/cargo-home",
+    "rustc_sysroot": "/zyntralium/rustc-sysroot"
   },
   "builders": {
     "builder_a": {
@@ -20,7 +20,7 @@
     }
   },
   "digest_tool": "b3sum 1.8.7",
-  "objects": ["zelynic-limiter", "zelynic-observer"],
+  "objects": ["zyntralium-limiter", "zyntralium-observer"],
   "witness": "the verdict job: cmp both objects between the two legs, tie both blake3 digests to the committed ebpf-prebuilt/manifest.toml pins, and archive the per-run witness record as the dualbuild-witness artifact",
   "workflow": ".github/workflows/dualbuilder.yml",
   "gate": "scripts/supermassive/verifier-dualbuild-gate.py",

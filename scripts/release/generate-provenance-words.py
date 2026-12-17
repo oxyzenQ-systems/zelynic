@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 """Provenance word generator for the depth-matrix signature
 (night-signature-advanced-1 masked layers and blake3 anchor; the
-cosmostrix generate-provenance-words.py lineage, adapted to zelynic's
+cosmostrix generate-provenance-words.py lineage, adapted to zyntralium's
 lane-honest manifest pair).
 
 Why this exists: the ownership claim must NOT exist as plaintext in the
@@ -17,7 +17,7 @@ per-layer seeds, so the constants in src/info/signature.rs look like
 opaque checksum material ("nobody knows what this is") and no
 contiguous ASCII fragment of the identity survives into .rodata. At
 runtime the binary unmasks the words and materializes the plaintext on
-the -V/--version surface and the `zelynic sig` report only.
+the -V/--version surface and the `zyntralium sig` report only.
 
 The cryptographic anchor: a BLAKE3 digest over the framed clear payload
 of ALL THREE layers (domain tag + length-prefixed full-life manifest +
@@ -82,7 +82,7 @@ FNV_PRIME = 0x100000001B3
 # Domain-separation tag framing the anchor payload. Changing this string
 # (or the framing below) changes every anchor value; rotate it together
 # with a re-run of this tool and a fresh paste of the Rust block.
-ANCHOR_DOMAIN = b"zelynic/depth-matrix/v1"
+ANCHOR_DOMAIN = b"zyntralium/depth-matrix/v1"
 
 
 def splitmix64_mix(z: int) -> int:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""zelynic endurance test — the ultra-long-horizon audit harness (NIGHT-blade-6).
+"""zyntralium endurance test — the ultra-long-horizon audit harness (NIGHT-blade-6).
 
 Design: the owner's blade-6 ask is a depth audit for ULTRA LONG
 ENDURANCE — no memory leaks, no overhead creep, no regressions, no
@@ -24,7 +24,7 @@ time, so this harness AMPLIFIES the two endurance clocks instead:
     proof for the smallest map. Each round also rides a full BPF
     load/pin + unpin/unload cycle, so pin residue and load churn are
     exercised 300 times over.
-  * The monitor clock (the userspace TUI). A live `zelynic ee`
+  * The monitor clock (the userspace TUI). A live `zyntralium ee`
     session renders on a pty for a soak window while loopback
     traffic flows, sampled at 1 Hz for resident memory, open file
     descriptors, and thread count. The render loop's collections are
@@ -46,8 +46,8 @@ Usage:
   sudo ./scripts/depth/endurance-test.sh                # full run (~100s)
   sudo ./scripts/depth/endurance-test.sh --quick        # fast pass (~40s)
   sudo ./scripts/depth/endurance-test.sh --json         # machine-readable
-  sudo ./scripts/depth/endurance-test.sh --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic
-  ZELYNIC_BINARY=./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic sudo -E ./scripts/depth/endurance-test.sh
+  sudo ./scripts/depth/endurance-test.sh --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium
+  ZYNTRALIUM_BINARY=./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium sudo -E ./scripts/depth/endurance-test.sh
 
 Quick mode runs fewer cycles (120) and a shorter soak (10s) — a
 smoke of the same proof, not the full exhaustion math (the 256-cap
@@ -71,7 +71,7 @@ _LIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
 if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
+import zyntralium_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
 
 # ── knobs ───────────────────────────────────────────────────────────────────
 
@@ -79,7 +79,7 @@ FULL_ROUNDS = 300  # ~150 group rounds x fresh group ids: any group-slot leak ex
 QUICK_ROUNDS = 120
 FULL_SOAK_S = 30.0
 QUICK_SOAK_S = 10.0
-# The full attach surface pinned under /sys/fs/bpf/zelynic after the
+# The full attach surface pinned under /sys/fs/bpf/zyntralium after the
 # first apply — as a NAME SET, not a count (NIGHT-harness-1: a
 # count-only pin said 9 while the real family was larger — and the
 # mismatch surfaced only on this harness's first-ever VM run; a set
@@ -97,10 +97,10 @@ QUICK_SOAK_S = 10.0
 # CID hint pair, the --during side pair) — 34 maps + 2 programs +
 # 2 links, the 38-object family. Grown once more with schema v25
 # (night-spark-2, RECWN): the recwn_socket_hint map + the
-# zelynic_recwn sock_ops program + its link — 35 maps + 3 programs
+# zyntralium_recwn sock_ops program + its link — 35 maps + 3 programs
 # + 3 links, the 41-object family. Grown once more with schema
 # v27 (night-spark-5, the quota saver's pacing lane): the
-# pace_socket_hint map, the zelynic_pace sock_ops program + its
+# pace_socket_hint map, the zyntralium_pace sock_ops program + its
 # link — 36 maps + 4 programs + 4 links, the 44-object family.
 # Schema v28 grew the family by one (the pace_saved_stamp map,
 # the Layer 4 accrual's time base); schema v29 (night-quota-audit,
@@ -173,22 +173,22 @@ PIN_FAMILY = {
     "enforce_ul",
     "enforce_dl_link",
     "enforce_ul_link",
-    "zelynic_recwn",
-    "zelynic_recwn_link",
+    "zyntralium_recwn",
+    "zyntralium_recwn_link",
     # the schema v27 addition (night-spark-5, the quota saver's
     # pacing lane): the cookie-keyed upload pacing-rate hint map,
-    # the zelynic_pace sock_ops program, and its
+    # the zyntralium_pace sock_ops program, and its
     # BPF_CGROUP_SOCK_OPS link — the loader's fourth
     # program/link pair, pinned beside the RECWN twin by the same
     # law. Re-derived from live CI reality (the E2E rig's own diff
     # output, runs 41803525041 and 41813297926: "44 pins ... extra:
-    # pace_socket_hint, zelynic_pace, zelynic_pace_link" at v27).
+    # pace_socket_hint, zyntralium_pace, zyntralium_pace_link" at v27).
     # The v28 stamp map (pace_saved_stamp) joined and left again:
     # schema v29 (night-quota-audit) retired the saved-headroom
     # accrual with the law it served.
     "pace_socket_hint",
-    "zelynic_pace",
-    "zelynic_pace_link",
+    "zyntralium_pace",
+    "zyntralium_pace_link",
     # the schema v34 additions (night-frontier-2B, the depth
     # histogram): the two per-cgroup distribution LRU rows keyed at
     # the leaf, the per-CPU sampler tick, and the zero-row template
@@ -207,10 +207,10 @@ THREAD_DRIFT = 1  # max thread-count drift
 BURST = 256 * 1024  # socketpair burst payload (mirrors lib.CHUNK)
 BEAT_S = 0.05  # traffic cadence inside a round
 
-CG_A = os.path.join(lib.CGROUP_ROOT, "zelynic-endurance-a")
-CG_B = os.path.join(lib.CGROUP_ROOT, "zelynic-endurance-b")
-LOCK_DIR = "/run/zelynic"
-LOCK_FILE = "/run/zelynic/zelynic.lock"
+CG_A = os.path.join(lib.CGROUP_ROOT, "zyntralium-endurance-a")
+CG_B = os.path.join(lib.CGROUP_ROOT, "zyntralium-endurance-b")
+LOCK_DIR = "/run/zyntralium"
+LOCK_FILE = "/run/zyntralium/zyntralium.lock"
 
 
 def cgroup_id_of(path):
@@ -275,7 +275,7 @@ def spawn_cgroup_b_twin():
     in_b = False
     try:
         with open(f"/proc/{proc.pid}/cgroup", encoding="utf-8") as f:
-            in_b = "zelynic-endurance-b" in f.read()
+            in_b = "zyntralium-endurance-b" in f.read()
     except OSError:
         pass
     return proc, in_b
@@ -366,7 +366,7 @@ def setup_cgroups():
     try:
         os.makedirs(CG_A, exist_ok=True)
         os.makedirs(CG_B, exist_ok=True)
-        # The whole harness (and every zelynic child it spawns) rides
+        # The whole harness (and every zyntralium child it spawns) rides
         # in cgroup A: its loopback traffic is what enforcement books.
         with open(os.path.join(CG_A, "cgroup.procs"), "w", encoding="utf-8") as f:
             f.write(str(os.getpid()))
@@ -601,7 +601,7 @@ def stage_residue():
         "no pins left" if ok_pins else f"leftovers: {pins[:4]}",
     )
     # NIGHT-harness-1: the lock anchor is PERSISTENT BY DESIGN — the
-    # flock guard lives in /run/zelynic/zelynic.lock inside the
+    # flock guard lives in /run/zyntralium/zyntralium.lock inside the
     # root-owned 0700 dir (SAFETY_ANALYSIS's access matrix; the smoke
     # battery pins the same contract as "only the flock anchor"). The
     # old pin demanded the anchor be gone and could only ever pass on
@@ -629,9 +629,9 @@ def stage_residue():
 def main():
     ap = argparse.ArgumentParser(
         prog="endurance-test",
-        description="zelynic ultra-long-endurance audit harness (NIGHT-blade-6)",
+        description="zyntralium ultra-long-endurance audit harness (NIGHT-blade-6)",
     )
-    ap.add_argument("--binary", help="path to the zelynic binary")
+    ap.add_argument("--binary", help="path to the zyntralium binary")
     ap.add_argument("--quick", action="store_true", help="fewer cycles, shorter soak")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument(

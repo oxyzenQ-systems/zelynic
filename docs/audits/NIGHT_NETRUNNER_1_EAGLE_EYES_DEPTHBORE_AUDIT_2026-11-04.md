@@ -55,7 +55,7 @@ death) — each contract re-verified at its file:line during this pass
 and left standing. No new dependencies, no new abstractions: two
 one-site fixes, one soak test, this record.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -10,7 +10,7 @@
 # package, this directory is its own workspace root, and
 # .github/workflows/fuzz.yml is the only automation that enters here.
 #
-# The crate under test is NOT a path dependency: zelynic is a bin-only
+# The crate under test is NOT a path dependency: zyntralium is a bin-only
 # crate (no lib target), and inventing one for the fuzzer's sake would
 # reshape the main build the whole CI estate vets. Instead each target
 # path-includes the exact parser source it protects - the harness
@@ -35,7 +35,7 @@
 # definition, the same law as the targets and the manifests.
 
 [package]
-name = "zelynic-fuzz"
+name = "zyntralium-fuzz"
 version = "80.7.0-rc.1"
 publish = false
 edition = "2024"

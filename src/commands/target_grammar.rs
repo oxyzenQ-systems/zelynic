@@ -112,7 +112,7 @@ pub(crate) fn validate_multi_targets(targets_str: &str, example: &str) -> Result
         let verb = example.split_whitespace().nth(1).unwrap_or("strict");
         return Err(anyhow::anyhow!(
             "{verb} lists need 2 or more distinct targets — '{targets_str}' carries one\n  \
-             tip: a single target needs no separator — 'zelynic {verb} {}'\n  \
+             tip: a single target needs no separator — 'zyntralium {verb} {}'\n  \
              tip: or add members to the list. Example: {example}",
             segments[0]
         ));
@@ -171,7 +171,7 @@ pub(crate) fn validate_multi_targets(targets_str: &str, example: &str) -> Result
                 "list member '{seg}' carries the cg: id prefix over a non-id — the \
                  prefix names a cgroup id, never a process name\n  \
                  tip: a process name takes no prefix; a cgroup id is cg:<number> \
-                 ('zelynic list-apps' prints live ids)"
+                 ('zyntralium list-apps' prints live ids)"
             ));
         }
     }

@@ -31,7 +31,7 @@ fn test_target_parse_name() {
 /// NIGHT-boost-37: the canonical display prefix parses to the
 /// same direct cgroup ID as the bare numeric form — the output
 /// surfaces print `cg:48181` and the suggested command
-/// (`sudo zelynic ss cg:48181 100kb`) must work verbatim.
+/// (`sudo zyntralium ss cg:48181 100kb`) must work verbatim.
 #[test]
 fn test_target_parse_cg_prefix_numeric() {
     match Target::parse("cg:48181") {
@@ -228,7 +228,7 @@ fn test_schema_version_constant() {
     // exact v23 arithmetic, the fail-open posture).
     // v25 (night-spark-2, RECWN — Receive Window Control, the
     // quota saver's Layer 1): the object's first sock_ops program
-    // (zelynic_recwn, the cgroup-root receive-window lane) plus the
+    // (zyntralium_recwn, the cgroup-root receive-window lane) plus the
     // pinned cookie-keyed recwn_socket_hint LRU; no existing struct
     // layout changes.
     // v26 (night-spark-4, the CE ledger): LimiterStats grows the

@@ -30,12 +30,12 @@ use clap::error::{ContextKind, ContextValue};
 /// suggest the very flag the user typed (a no-op tip), and the update
 /// check is deliberately top-level-only.
 const TOP_LEVEL_FLAG_RESCUES: &[(&str, &str)] = &[
-    ("help", "zelynic --help"),
-    ("h", "zelynic --help"),
-    ("version", "zelynic -V"),
-    ("V", "zelynic -V"),
-    ("check-update", "zelynic --check-update"),
-    ("check-updated", "zelynic --check-update"),
+    ("help", "zyntralium --help"),
+    ("h", "zyntralium --help"),
+    ("version", "zyntralium -V"),
+    ("V", "zyntralium -V"),
+    ("check-update", "zyntralium --check-update"),
+    ("check-updated", "zyntralium --check-update"),
 ];
 
 /// The top-level spelling a typed flag name must be redirected to,
@@ -148,7 +148,7 @@ pub(super) fn rescue_shadowed_suggestion(e: &mut clap::Error, cmd: &clap::builde
 }
 
 /// Cross-tool flag vocabulary (NIGHT-boost-13): spellings users bring
-/// from other CLIs, mapped to the zelynic flag that answers them —
+/// from other CLIs, mapped to the zyntralium flag that answers them —
 /// intent-clear names whose jaro distance to the real flag sits far
 /// under the 0.7 fuzzy bar, which would otherwise leave a tip-less
 /// dead end (`--json` scores 0.394 against `--print-json`). These
@@ -188,7 +188,7 @@ const FLAG_VOCABULARY_RESCUES: &[(&str, &str)] = &[
     ("check-updated", "--check-update"),
 ];
 
-/// The zelynic flag a typed name answers to by cross-tool vocabulary,
+/// The zyntralium flag a typed name answers to by cross-tool vocabulary,
 /// or `None` when it is not in the table.
 pub(super) fn flag_vocabulary_rescue(typed: &str) -> Option<&'static str> {
     FLAG_VOCABULARY_RESCUES

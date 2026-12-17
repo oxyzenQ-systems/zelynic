@@ -189,7 +189,7 @@ mod tests {
         );
     }
 
-    /// bpftool vocabulary for the map types zelynic objects define
+    /// bpftool vocabulary for the map types zyntralium objects define
     /// (hash + array), the near neighbors, and the unknown fallback.
     #[test]
     fn map_type_name_uses_bpftool_vocabulary() {

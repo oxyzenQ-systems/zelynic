@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 
 """harness-sensitivity-census.py — the harness-sensitivity census
 (night-frontier-Z27, D27 — the battery's own teeth, counted).
@@ -140,7 +140,7 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
     wiring.rs → hist_tests.rs, src/ebpf/limiter/hist.rs →
     hist_raw_tests.rs, src/ebpf/render/eagle.rs → eagle_tests.rs,
     src/output/sanitize.rs in-crate), so each instrument selects
-    `--bin zelynic <pin>` — the same harness the musl lane runs when
+    `--bin zyntralium <pin>` — the same harness the musl lane runs when
     it runs plain cargo test."""
     cargo = shlex.split(cargo_prefix)
     return [
@@ -224,8 +224,8 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "id": "L5-canonical-root-drifted",
             "tier": TIER_LEDGERS,
             "file": "scripts/supermassive/verifier-dualbuild-ledger.json",
-            "anchor": '"cargo_home": "/zelynic/cargo-home"',
-            "replacement": '"cargo_home": "/zelynic/registry"',
+            "anchor": '"cargo_home": "/zyntralium/cargo-home"',
+            "replacement": '"cargo_home": "/zyntralium/registry"',
             "fault": "a canonical remap root renamed behind the tree's back",
             "law": "D28 lockstep: the ledger's canonical roots are the constants the builders carry",
             "instrument": [
@@ -243,7 +243,7 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "replacement": "    if bytes >= 1 << 11 {\n        return 10;",
             "fault": "the clz bucket boundary shifted one bit",
             "law": "the log2 bucket law: bucket b covers [2^b, 2^(b+1))",
-            "instrument": cargo + ["--bin", "zelynic", "size_bucket_is_ilog2"],
+            "instrument": cargo + ["--bin", "zyntralium", "size_bucket_is_ilog2"],
         },
         {
             "id": "R2-quantile-bound-off-by-one",
@@ -253,7 +253,7 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "replacement": "        if cum * 1000 > u128::from(total) * u128::from(permille) {",
             "fault": "the quantile edge off by one (equality no longer completes)",
             "law": "the bucket-bounded read lands on the completing bucket",
-            "instrument": cargo + ["--bin", "zelynic", "quantile_read_is_exact_at_the_boundary"],
+            "instrument": cargo + ["--bin", "zyntralium", "quantile_read_is_exact_at_the_boundary"],
         },
         {
             "id": "R3-footer-peak-columns-swapped",
@@ -272,7 +272,7 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "fault": "the dl | ul column pair swapped in the footer's peak line",
             "law": "the ordered pair reads download first, upload second",
             "instrument": cargo
-            + ["--bin", "zelynic", "rate_columns_divide_by_the_measured_span_not_the_cadence"],
+            + ["--bin", "zyntralium", "rate_columns_divide_by_the_measured_span_not_the_cadence"],
         },
         {
             "id": "R4-sanitize-bidi-guard-narrowed",
@@ -283,7 +283,7 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "fault": "the bidi guard arm narrowed (RLO walks past the gate)",
             "law": "the Trojan-Source family dies at the same choke point",
             "instrument": cargo
-            + ["--bin", "zelynic", "test_sanitize_comm_replaces_every_bidi_format_char"],
+            + ["--bin", "zyntralium", "test_sanitize_comm_replaces_every_bidi_format_char"],
         },
     ]
 
@@ -749,7 +749,7 @@ def firmware_matrix() -> int:
             "import sys\n"
             "text = open(sys.argv[1], encoding='utf-8').read()\n"
             "if 'LIMIT = 11' in text:\n"
-            '    print("error: could not compile `zelynic` (bin \\"zelynic\\") '
+            '    print("error: could not compile `zyntralium` (bin \\"zyntralium\\") '
             'due to 1 previous error")\n'
             "    raise SystemExit(101)\n"
             "print('pin OK: the boundary reads 10')\n",

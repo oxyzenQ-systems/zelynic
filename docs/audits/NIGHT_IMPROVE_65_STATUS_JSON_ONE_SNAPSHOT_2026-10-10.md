@@ -98,7 +98,7 @@ monitor's render loop — the print-json family is a one-shot
 scripting surface, not the frame engine (the improve-60 precedent
 for exactly this class of change).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

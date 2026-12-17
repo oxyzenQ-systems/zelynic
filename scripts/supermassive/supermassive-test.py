@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# LOC_EXEMPT: the supermassive matrix is one self-contained harness by design — every stage shares the cgroup fleet, the traffic engine, and the verdict plumbing, so splitting it means a module package, not a script (the engine helpers it truly shares with limiter-depth-test.py ARE deduplicated into zelynic_harness_lib.py, NIGHT-improve-11; over the 1000 scripts cap under NIGHT-lts-2 — the module-package split is the tracked follow-up, its own NIGHT task)
-"""zelynic supermassive test — the limiter-scope flagship harness (NIGHT-master-2; renamed from brutal-stress-test and engine-deduplicated in NIGHT-improve-11 / security-4; scope refocused in NIGHT-refactor-2).
+# LOC_EXEMPT: the supermassive matrix is one self-contained harness by design — every stage shares the cgroup fleet, the traffic engine, and the verdict plumbing, so splitting it means a module package, not a script (the engine helpers it truly shares with limiter-depth-test.py ARE deduplicated into zyntralium_harness_lib.py, NIGHT-improve-11; over the 1000 scripts cap under NIGHT-lts-2 — the module-package split is the tracked follow-up, its own NIGHT task)
+"""zyntralium supermassive test — the limiter-scope flagship harness (NIGHT-master-2; renamed from brutal-stress-test and engine-deduplicated in NIGHT-improve-11 / security-4; scope refocused in NIGHT-refactor-2).
 
 NIGHT-master-1 (limiter-depth-test.py) answers "is the limiter ACCURATE?"
 with measured rate bands. This harness answers the owner's next question:
@@ -32,14 +32,14 @@ Design:
     light run said nothing the matrix does not say more strongly,
     while a red one usually just meant tighter timing margins.
     --self-test verifies the harness engine alone
-    (no root, no zelynic, no BPF, no network) so CI and containers can
+    (no root, no zyntralium, no BPF, no network) so CI and containers can
     smoke it anywhere — the same cross-distro minimum as NIGHT-master-1:
     python3 stdlib only, curl optional (its stages SKIP, the rest keeps
     working).
   * Shared engine: the fourteen helpers this harness and limiter-depth-
     test.py used to duplicate (verdict recording, subprocess control,
     status-JSON reading, environment probes, binary resolution, the
-    final report) live in scripts/lib/zelynic_harness_lib.py — one fix
+    final report) live in scripts/lib/zyntralium_harness_lib.py — one fix
     lands in every harness the same day (NIGHT-improve-11; the hunt-31
     kernfs-inode and the target/pro-native-gnu binary candidate each
     drifted for days between the twins before that). Since
@@ -91,7 +91,7 @@ Design:
     regime, and the overhead row's bursty class-synchronized
     contention residual, all modeled or documented, all pinned
     rootlessly in the self-test.
-  * Six dedicated cgroups (zelynic-supermassive-a..e + -hq): the harness
+  * Six dedicated cgroups (zyntralium-supermassive-a..e + -hq): the harness
     itself (in-process server + CLI calls) lives in the never-policed hq
     cgroup, while every measurement client — python workers and curls
     alike — is exec-moved into the target cgroup BEFORE its first socket
@@ -148,7 +148,7 @@ Usage:
   sudo ./scripts/supermassive/supermassive-test.sh --desktop-only # the desktop matrix alone
   sudo ./scripts/supermassive/supermassive-test.sh --heavy      # the default pair, explicit
   python3 scripts/supermassive/supermassive-test.py --self-test # engine smoke, no root
-  sudo ./scripts/supermassive/supermassive-test.sh --binary ./zelynic
+  sudo ./scripts/supermassive/supermassive-test.sh --binary ./zyntralium
   sudo ./scripts/supermassive/supermassive-test.sh --json
 
 What it verifies (verdicts PASS / FAIL / SKIP, exit 1 on any FAIL):
@@ -217,13 +217,13 @@ if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
+import zyntralium_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
 
 # NOTE: BINARY is deliberately NOT in this list — resolve_binary REBINDS it
 # inside the lib module, and a from-import would keep a stale empty string
 # here. Reference it as lib.BINARY; the mutation-only names (RESULTS) are
 # safe to bind directly.
-from zelynic_harness_lib import (  # noqa: E402 - needs the lib/ path bootstrap above
+from zyntralium_harness_lib import (  # noqa: E402 - needs the lib/ path bootstrap above
     BAND_HI,
     BAND_LO,
     CGROUP_ROOT,
@@ -248,7 +248,7 @@ from zelynic_harness_lib import (  # noqa: E402 - needs the lib/ path bootstrap 
 )
 
 CG_NAMES = "abcde"
-TEST_CGROUPS = [f"{CGROUP_ROOT}/zelynic-supermassive-{n}" for n in CG_NAMES]
+TEST_CGROUPS = [f"{CGROUP_ROOT}/zyntralium-supermassive-{n}" for n in CG_NAMES]
 # NIGHT-improve-12: the harness process (in-process HTTP server + every
 # run_zel control call) lives in a sixth, NEVER-policed hq cgroup, while
 # measurement clients run as workers inside the target fleet. When the
@@ -257,7 +257,7 @@ TEST_CGROUPS = [f"{CGROUP_ROOT}/zelynic-supermassive-{n}" for n in CG_NAMES]
 # policy) AND its ingress hook (client receiving, download policy), so
 # the combined dl+ul stats map counted each byte twice and every
 # "BPF accounting matches client bytes" row read ~200%.
-HQ_CGROUP = f"{CGROUP_ROOT}/zelynic-supermassive-hq"
+HQ_CGROUP = f"{CGROUP_ROOT}/zyntralium-supermassive-hq"
 BLOCK_GOODPUT_CEIL = 64 * 1024  # bytes per window: "blocked" means ~zero
 # (rate string, expected bps) — explicit pairs, no inversion math to drift.
 # NIGHT-improve-19: LADDER_LIGHT was retired with the light mode — the
@@ -308,10 +308,10 @@ class CgroupSet:
     for the harness process itself.
 
     Same isolation contract as NIGHT-master-1's single test cgroup —
-    zelynic polices by cgroup ID at the root, so child cgroups give the
+    zyntralium polices by cgroup ID at the root, so child cgroups give the
     harness five independent test beds without touching the owner's
     session. The harness process itself (the in-process HTTP server and
-    every zelynic CLI call) lives in hq, OUTSIDE the fleet: if the
+    every zyntralium CLI call) lives in hq, OUTSIDE the fleet: if the
     traffic server sits inside a policed cgroup, a loopback stream
     crosses that cgroup's egress AND ingress hooks and the kernel's
     combined dl+ul counter reads ~2x the client's bytes
@@ -380,7 +380,7 @@ class CgroupSet:
         """The cgroup ID is the kernfs inode number — the same numbering
         bpf_skb_cgroup_id() returns (kernfs publishes kn->id as st_ino).
         No cgroup.id file exists in any mainline kernel (NIGHT-hunt-31);
-        this mirrors zelynic's own cgroup_id_from_path, truncated to the
+        this mirrors zyntralium's own cgroup_id_from_path, truncated to the
         u32 the BPF maps key on."""
         try:
             return os.stat(path).st_ino & 0xFFFFFFFF
@@ -1219,7 +1219,7 @@ past the {ceiling:,}-byte budget — the flow is not policed",
 
 
 SERVER_FLEET_N = 64
-SERVER_FLEET_PREFIX = "zelynic-server-fleet"
+SERVER_FLEET_PREFIX = "zyntralium-server-fleet"
 # night-dragon-maintenance-4, the brutality row constants: the storm's
 # connection count and worker width (short 0.3s windows mean the storm
 # is connection CHURN, not throughput; 8 workers keep the guest's
@@ -1246,7 +1246,7 @@ STORM_WORKERS = 8
 # the policy family's 1024-ceiling must refuse the past-cap apply
 # CLEAN through the atomic rollback — the refusal IS the pin.
 CAP_FLEET_N = 4100
-CAP_FLEET_PREFIX = "zelynic-cap-fleet"
+CAP_FLEET_PREFIX = "zyntralium-cap-fleet"
 # The policy family's per-map capacity (ebpf/src/bin/limiter.rs:
 # cgroup_policy_dl/ul — HashMap::pinned(1024, 0); the bucket and
 # stats maps share the class). At-cap is the legal edge this stage
@@ -1305,7 +1305,7 @@ class ServerFleet:
     def setup(self):
         """Create the fleet with residency-guaranteed sleepers; every
         member settles or the fleet reports how many did not (a
-        half-populated fleet would read as a census bug in zelynic,
+        half-populated fleet would read as a census bug in zyntralium,
         not in the harness)."""
         self.paths = [f"{CGROUP_ROOT}/{SERVER_FLEET_PREFIX}-{i:02d}" for i in range(self.count)]
         for path in self.paths:
@@ -1368,7 +1368,7 @@ class CapFleet(ServerFleet):
         """Create the cap fleet with residency-guaranteed sleepers,
         16 barriers wide; every member settles or the fleet reports
         how many did not (a half-populated fleet would read as a
-        census bug in zelynic, not in the harness — the same honesty
+        census bug in zyntralium, not in the harness — the same honesty
         ServerFleet.setup carries)."""
         self.paths = [f"{CGROUP_ROOT}/{CAP_FLEET_PREFIX}-{i:02d}" for i in range(self.count)]
         for path in self.paths:
@@ -2319,7 +2319,7 @@ def stage_server_orphan_census():
          stats, rate_ring_dl/ul entries keyed on A's cgroup id)
       2. use bpftool to delete ONLY the policy_dl row — A's bucket_dl
          is now an orphan (no policy names it)
-      3. run `zelynic recover` — the orphan-census sweep finds the
+      3. run `zyntralium recover` — the orphan-census sweep finds the
          orphaned bucket and reclaims it
       4. assert the "Census: N orphaned state entries reclaimed" line
          appears in stderr (the hunt-34 contract)
@@ -2383,7 +2383,7 @@ def stage_server_orphan_census():
     # bytes got 1", failing the stage from its very first run
     # (under the self-harvest and death-proof layers the same
     # session peeled).
-    pin_policy_dl = "/sys/fs/bpf/zelynic/cgroup_policy_dl"
+    pin_policy_dl = "/sys/fs/bpf/zyntralium/cgroup_policy_dl"
     key_bytes = [f"{b:02x}" for b in a_id.to_bytes(4, "little")]
     key_hex = " ".join(key_bytes)
     bpftool_cmd = [
@@ -2426,7 +2426,7 @@ def stage_server_orphan_census():
     # The bpftool delete's own exit code (checked above) is the
     # row-gone truth; the recover step is the collector under
     # proof.
-    # Step 3: run `zelynic recover`. The orphan-census sweep runs as
+    # Step 3: run `zyntralium recover`. The orphan-census sweep runs as
     # part of recover's tail (src/commands/recover.rs:121) and should
     # find the orphaned bucket_dl entry and reclaim it.
     rc, stdout, stderr = run_zel(["recover"], timeout=30)
@@ -2457,7 +2457,7 @@ def stage_server_zombie_sweep():
     decision core is unit-pinned and the retirement rides the same
     lanes recover's own scan exercises, but the end-to-end shape (a
     policy whose cgroup DIED, collected by the next mutation visit
-    instead of a manual 'zelynic recover') is not crossed LIVE —
+    instead of a manual 'zyntralium recover') is not crossed LIVE —
     this stage IS that crossing, the orphan-census stage's twin one
     collector over.
 
@@ -2487,13 +2487,13 @@ def stage_server_zombie_sweep():
       4. sleep the ring horizon + margin (10s — the last delivered
          second rotates out of the 8s window set, the sweep's own
          grace window)
-      5. run 'zelynic status -v --print-json' — the visit's zombie
+      5. run 'zyntralium status -v --print-json' — the visit's zombie
          sweep retires the dead policy (no identity entry, both
          rings silent past the horizon, the directory gone from a
          complete census walk)
       6. assert the sweep's verbose trace fires AND the status JSON
          no longer carries the policy
-      7. teardown: 'zelynic u --all' — the idempotent reset that
+      7. teardown: 'zyntralium u --all' — the idempotent reset that
          unpins the empty skeleton the sweep leaves behind (the
          sweep has no unpin ladder of its own; the status visit
          never did), keeping the pin slate clean for the desktop
@@ -2517,7 +2517,7 @@ def stage_server_zombie_sweep():
     # (the first cut's bed-'e' rmdir broke the desktop matrix: block
     # d::e, mixed's block e, and both s --all residency barriers all
     # found the bed missing).
-    death_bed = f"{CGROUP_ROOT}/zelynic-supermassive-zombie"
+    death_bed = f"{CGROUP_ROOT}/zyntralium-supermassive-zombie"
 
     def _drop_death_bed():
         for _ in range(3):
@@ -2618,7 +2618,7 @@ def stage_server_zombie_sweep():
     trace_ok = "zombie sweep: retired" in combined and "dead-cgroup polic" in combined
     # Step 6b: the JSON no longer carries the policy (the sweep ran
     # before the status print in the same visit — the row the owner
-    # used to need 'sudo zelynic recover' to clear).
+    # used to need 'sudo zyntralium recover' to clear).
     row_gone = False
     try:
         doc = json.loads(stdout or "{}")
@@ -2676,7 +2676,7 @@ def _hist_null_facts(target_id=None) -> str:
         want = list(target_id.to_bytes(4, "little"))
     try:
         p = subprocess.run(
-            [bpftool, "-j", "map", "dump", "pinned", "/sys/fs/bpf/zelynic/schema_version"],
+            [bpftool, "-j", "map", "dump", "pinned", "/sys/fs/bpf/zyntralium/schema_version"],
             capture_output=True,
             text=True,
             timeout=10,
@@ -2697,7 +2697,7 @@ def _hist_null_facts(target_id=None) -> str:
                     "map",
                     "dump",
                     "pinned",
-                    f"/sys/fs/bpf/zelynic/depth_hist_{direction}",
+                    f"/sys/fs/bpf/zyntralium/depth_hist_{direction}",
                 ],
                 capture_output=True,
                 text=True,
@@ -3914,7 +3914,7 @@ def test_env():
         and ok
     )
     # NIGHT-improve-11 fix: gate on the bpf FILESYSTEM MOUNT, not the
-    # zelynic pin directory — a fresh host (bpffs mounted, zelynic never
+    # zyntralium pin directory — a fresh host (bpffs mounted, zyntralium never
     # run) is exactly the machine this harness exists to qualify, and the
     # old isdir(PIN_DIR) check failed it at the first gate (the 2026-09-21
     # run that died at "3 passed, 1 failed, 0s" having tested nothing).
@@ -3993,7 +3993,7 @@ def test_policy_write():
     # The marker now pins the CURRENT surface: the title bar plus the
     # lowercase census line (the colon separates it from the clean
     # state's "no active limits" wording).
-    rendered = "active limits:" in stdout and "zelynic status" in stdout
+    rendered = "active limits:" in stdout and "zyntralium status" in stdout
     human = record(
         "status: human table renders with a live limit",
         "PASS" if rc == 0 and rendered else "FAIL",
@@ -4830,7 +4830,7 @@ def test_during_expiry(rate_bps, window_secs, baseline):
     pure logic, all green — but no live lane ever watched a window
     CLOSE. The design's own headline is a live-behavior claim ("the
     KERNEL decides when the window is over — no daemon, no cron;
-    every zelynic visit re-stamps the clock bridge"), and this row
+    every zyntralium visit re-stamps the clock bridge"), and this row
     proves the whole sentence end to end on one target:
 
     - under the window: the limit row is live at the rate (the
@@ -5134,7 +5134,7 @@ def test_quic_connections(window, clients, rate_bps, baseline):
     # The lane's own TLS: a throwaway self-signed certificate (the
     # cryptography stack aioquic already rides; the client verifies
     # nothing — the lane proves attribution, not identity).
-    workdir = tempfile.mkdtemp(prefix="zelynic-quic-")
+    workdir = tempfile.mkdtemp(prefix="zyntralium-quic-")
     try:
         key = ec.generate_private_key(ec.SECP256R1())
         name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "127.0.0.1")])
@@ -7167,7 +7167,7 @@ def realnet_ul_probe_cmd(url):
         "-X",
         "POST",
         "--data-binary",
-        "zelynic-realnet-reachability-probe",
+        "zyntralium-realnet-reachability-probe",
         url,
     ]
 
@@ -7941,12 +7941,12 @@ def test_cleanup():
         == "PASS"
         and ok_all
     )
-    pid_left = os.path.exists("/tmp/zelynic.pid")
+    pid_left = os.path.exists("/tmp/zyntralium.pid")
     ok_all = (
         record(
             "cleanup: no pid file left",
             "PASS" if not pid_left else "FAIL",
-            "/tmp/zelynic.pid" if pid_left else "",
+            "/tmp/zyntralium.pid" if pid_left else "",
         )
         == "PASS"
         and ok_all
@@ -7965,20 +7965,20 @@ def test_cleanup():
     return ok_all
 
 
-# ── engine self-test (no root, no zelynic, no BPF) ─────────────────────────
+# ── engine self-test (no root, no zyntralium, no BPF) ─────────────────────────
 
 
 def self_test():
     """Verify the harness's own measurement engine anywhere — a CI runner,
     a container, or a friend's laptop — before trusting its verdicts."""
     global SERVER
-    out("zelynic supermassive test — engine self-test (no root, no zelynic, no BPF)")
+    out("zyntralium supermassive test — engine self-test (no root, no zyntralium, no BPF)")
     start = time.perf_counter()
 
     # NIGHT-hunt-31 pin: IDs resolve by stat(2) inode. The original
     # engine read a phantom "cgroup.id" file and died on the first real
     # machine it met — a decoy file must never win again.
-    probe = tempfile.mkdtemp(prefix="zelynic-supermassive-selftest-")
+    probe = tempfile.mkdtemp(prefix="zyntralium-supermassive-selftest-")
     try:
         with open(os.path.join(probe, "cgroup.id"), "w") as f:
             f.write("999999999\n")
@@ -8329,7 +8329,7 @@ def self_test():
     )
 
     # NIGHT-improve-16 pins: the resolve GATE. The 2026-09-21 debian13
-    # run tested a stale /usr/bin/zelynic v4.0.0-alpha (the repo build
+    # run tested a stale /usr/bin/zyntralium v4.0.0-alpha (the repo build
     # had never succeeded there) and filed 12 decoy failures — the
     # banner SHOWED the version, nothing enforced it. These rows pin
     # the gate rootlessly with STUB binaries: token parsing (both -V
@@ -8337,9 +8337,9 @@ def self_test():
     # list (absolute, musl alias included), and the accept/reject
     # decision end-to-end through the real resolve_binary.
     token_pins = (
-        ("zelynic: v11.0.0-dev.1", "11.0.0-dev.1"),  # current header shape
+        ("zyntralium: v11.0.0-dev.1", "11.0.0-dev.1"),  # current header shape
         ("Version: v4.0.0-alpha", "4.0.0-alpha"),  # legacy distro install
-        ("zelynic: v99.0.0-x.7+meta", "99.0.0-x.7+meta"),
+        ("zyntralium: v99.0.0-x.7+meta", "99.0.0-x.7+meta"),
         ("no version in this line", None),
     )
     ok_tokens = all(lib.version_token(s) == w for s, w in token_pins)
@@ -8386,7 +8386,7 @@ def self_test():
         )
     else:
         old_binary = lib.BINARY
-        stub_dir = tempfile.mkdtemp(prefix="zelynic-supermassive-gate-")
+        stub_dir = tempfile.mkdtemp(prefix="zyntralium-supermassive-gate-")
         try:
 
             def _stub(name, header):
@@ -8396,7 +8396,7 @@ def self_test():
                 os.chmod(path, 0o755)
                 return path
 
-            right = _stub("matching", f"zelynic: v{want}")
+            right = _stub("matching", f"zyntralium: v{want}")
             wrong = _stub("v4-distro", "Version: v4.0.0-alpha")
             verdicts = {}
             headlines = {}
@@ -8437,7 +8437,7 @@ def self_test():
             detail += (
                 " — server counter never folded: live enforcement on"
                 " this host shapes this test's own loopback traffic"
-                " (check: zelynic status; clear: sudo zelynic u --all;"
+                " (check: zyntralium status; clear: sudo zyntralium u --all;"
                 " then re-run)"
             )
         return record(name, "PASS" if 0.5 <= ratio <= 1.5 else "FAIL", detail)
@@ -8719,7 +8719,7 @@ def self_test():
 # Mirrors the flagship CLI's suggestion engine (src/cli/suggestion.rs):
 # case-insensitive Jaro at clap's own > 0.7 confidence threshold, so
 # `--self-tesss` suggests `--self-test` under the SAME confidence rule
-# the zelynic binary applies to its own flags — one typo contract
+# the zyntralium binary applies to its own flags — one typo contract
 # across the product and its harnesses. The retired --light gets a
 # dedicated message naming its replacement instead of a generic
 # unknown-option error: muscle memory deserves a better answer than
@@ -8888,7 +8888,7 @@ def main():
     global SERVER, CG, MODE
     ap = argparse.ArgumentParser(
         prog="supermassive-test",
-        description="zelynic limiter-scope supermassive test (NIGHT-master-2, NIGHT-refactor-2)",
+        description="zyntralium limiter-scope supermassive test (NIGHT-master-2, NIGHT-refactor-2)",
     )
     ap.add_argument(
         "--heavy",
@@ -8911,9 +8911,9 @@ def main():
     ap.add_argument(
         "--self-test",
         action="store_true",
-        help="verify the harness engine only — no root, no zelynic, no BPF, no network",
+        help="verify the harness engine only — no root, no zyntralium, no BPF, no network",
     )
-    ap.add_argument("--binary", help="path to the zelynic binary")
+    ap.add_argument("--binary", help="path to the zyntralium binary")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument(
         "--band",
@@ -8982,14 +8982,14 @@ def main():
         # "cgroups:" row only — this banner used to repeat it
         # byte-for-byte two lines above the env table.
         out(
-            f"zelynic supermassive test (NIGHT-refactor-2 + NIGHT-blade-4, {mode} mode — "
+            f"zyntralium supermassive test (NIGHT-refactor-2 + NIGHT-blade-4, {mode} mode — "
             f"limiter scope: local + real internet; phases: {' + '.join(phases)})"
         )
         out()
         env_ok = test_env()
         if not env_ok:
             out()
-            out("  environment not suitable for zelynic — stopping here.")
+            out("  environment not suitable for zyntralium — stopping here.")
         else:
             # NIGHT-blade-4: server depth FIRST — the owner's phase
             # order; a server-stage FAIL never reaches the desktop
@@ -9004,7 +9004,7 @@ def main():
         ok = final_report(
             start,
             mode,
-            "zelynic limiter scope: local loopback and the real internet — "
+            "zyntralium limiter scope: local loopback and the real internet — "
             "supermassive-verified on this machine.",
         )
         exit_code = 0 if ok else 1
@@ -9021,7 +9021,7 @@ def main():
         final_report(
             start,
             mode,
-            "zelynic limiter scope: local loopback and the real internet — "
+            "zyntralium limiter scope: local loopback and the real internet — "
             "supermassive-verified on this machine.",
         )
         exit_code = 1

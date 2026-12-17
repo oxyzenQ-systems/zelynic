@@ -54,8 +54,8 @@ the instrument that has caught what the harnesses missed.
 
 | Watch target | The reopen condition it serves (verbatim) | What the sensor records | The instrument to run |
 |---|---|---|---|
-| **Traffic-shape drift** (serves the emit-on-change histogram, -9000m) | "Reopens when: field measurements across real traffic shapes exist to tune the threshold honestly." | A representative session of a workload class (browser-heavy, sync/backup, streaming, bulk download, quiet background), its length, and the depth histogram's summary at session start and end — the bucket spread and its drift is the raw material a change-threshold must separate from sampling noise | `zelynic eagle-eyes --depth` (the `histogram:` line / `.targets[].histogram` block, schema v34-v35) read twice around the session; `scripts/bench/quota-saver-ab.sh` when the wire deltas of the workload class itself are wanted |
-| **The witnessed miss** (serves the bypass three-way, D6 — the low rung) | "Reopens when: a user-reported bypass class lands that the interface-only delta demonstrably cannot see." | A session where traffic moved the wire but never booked an observer row the delta could name — a flagged or anomalous bypass-audit window with a workload explanation, or a live workload invisible to the session view | `zelynic eagle-eyes --depth` (the `bypass audit:` line — clean names its band or floor, flagged prints the full block with the triage commands); `ss -etu` / `lsof -i` for the mover when a window flags |
+| **Traffic-shape drift** (serves the emit-on-change histogram, -9000m) | "Reopens when: field measurements across real traffic shapes exist to tune the threshold honestly." | A representative session of a workload class (browser-heavy, sync/backup, streaming, bulk download, quiet background), its length, and the depth histogram's summary at session start and end — the bucket spread and its drift is the raw material a change-threshold must separate from sampling noise | `zyntralium eagle-eyes --depth` (the `histogram:` line / `.targets[].histogram` block, schema v34-v35) read twice around the session; `scripts/bench/quota-saver-ab.sh` when the wire deltas of the workload class itself are wanted |
+| **The witnessed miss** (serves the bypass three-way, D6 — the low rung) | "Reopens when: a user-reported bypass class lands that the interface-only delta demonstrably cannot see." | A session where traffic moved the wire but never booked an observer row the delta could name — a flagged or anomalous bypass-audit window with a workload explanation, or a live workload invisible to the session view | `zyntralium eagle-eyes --depth` (the `bypass audit:` line — clean names its band or floor, flagged prints the full block with the triage commands); `ss -etu` / `lsof -i` for the mover when a window flags |
 
 The trigger discipline is deliberately asymmetric: an entry that
 does NOT match a watch target is still worth booking (the
@@ -112,7 +112,7 @@ a live session on the owner's machine is a bug-hunt instrument no
 synthetic battery replaces.
 
 **E2 — 2026-10-28, the blocked teardown.** The owner's own
-`rm -rfv zelynic` died on root-owned `__pycache__` bytecode the
+`rm -rfv zyntralium` died on root-owned `__pycache__` bytecode the
 sudo-run harnesses had left behind — the workspace incident class
 that became the `sys.dont_write_bytecode` guard block in all
 fourteen harness entry points. Instrument: the field report
@@ -210,7 +210,7 @@ Three habits, none on a clock:
 - The log is not a backlog. An entry's disposition names what
   happened; it never becomes a promise that something will.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -26,11 +26,11 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 // stayed silent on "which exact artifact am I?". The cosmostrix
 // diagnostics report (the mature reference) carries a full BUILD
 // section: version, git_sha, variant, rustc_version, the profile
-// facts. This block ports that completeness into zelynic's lean
+// facts. This block ports that completeness into zyntralium's lean
 // single-column shape: every field below is compile-time truth that
 // already rode the binary (CARGO_PKG_VERSION, GIT_HASH,
-// ZELYNIC_BUILD, ZELYNIC_BUILD_TIME) or joins it here
-// (ZELYNIC_RUSTC_VERSION, ZELYNIC_PROFILE, ZELYNIC_OPT_LEVEL —
+// ZYNTRALIUM_BUILD, ZYNTRALIUM_BUILD_TIME) or joins it here
+// (ZYNTRALIUM_RUSTC_VERSION, ZYNTRALIUM_PROFILE, ZYNTRALIUM_OPT_LEVEL —
 // stamped by build.rs). No runtime probing, no new dependencies,
 // no bloat — just the facts an owner needs before trusting a
 // downloaded binary.
@@ -41,7 +41,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// when the compiler could not answer `--version` (which cannot
 /// produce a binary either).
 fn rustc_version() -> &'static str {
-    option_env!("ZELYNIC_RUSTC_VERSION").unwrap_or("unknown")
+    option_env!("ZYNTRALIUM_RUSTC_VERSION").unwrap_or("unknown")
 }
 
 /// The cargo profile mode this binary was built through
@@ -50,7 +50,7 @@ fn rustc_version() -> &'static str {
 /// runtime guess. The "unknown" fallback only guards a build
 /// without build.rs stamping (which fails anyway).
 fn profile_mode() -> &'static str {
-    option_env!("ZELYNIC_PROFILE").unwrap_or("unknown")
+    option_env!("ZYNTRALIUM_PROFILE").unwrap_or("unknown")
 }
 
 /// The actual optimization level cargo used (night-improve-66):
@@ -58,7 +58,7 @@ fn profile_mode() -> &'static str {
 /// builds. Stamped by build.rs from cargo's OPT_LEVEL env — the
 /// real number, so a RUSTFLAGS override shows up honestly.
 fn opt_level() -> &'static str {
-    option_env!("ZELYNIC_OPT_LEVEL").unwrap_or("?")
+    option_env!("ZYNTRALIUM_OPT_LEVEL").unwrap_or("?")
 }
 
 /// The [profile.release] contract as ONE composed literal
@@ -92,7 +92,7 @@ fn profile_line() -> String {
 }
 
 /// The build facts the doctor reports on text and JSON
-/// (night-improve-66) — the cosmostrix BUILD completeness, zelynic
+/// (night-improve-66) — the cosmostrix BUILD completeness, zyntralium
 /// lean. Machine scope mirrors the human scope field-for-field so
 /// the two surfaces can never drift apart.
 #[derive(Debug, Clone)]
@@ -104,7 +104,7 @@ pub struct BuildInfo {
     /// version report's own chain: git -> GITHUB_SHA -> registry
     /// .cargo_vcs_info.json; "unknown" only when every lane failed).
     pub git_sha: String,
-    /// The canonical build label — `ZELYNIC_BUILD` when the build
+    /// The canonical build label — `ZYNTRALIUM_BUILD` when the build
     /// lane stamped it (release binaries carry `pro-<platform id>`,
     /// e.g. "pro-linux-amd64-v3-musl"; local alias builds carry the
     /// alias name under the `local-` marker, e.g.
@@ -209,7 +209,7 @@ fn build_string() -> String {
 /// (cosmostrix `canonical_build_label()` lineage; the T1 estate-wide
 /// label contract, night-dragon-maintenance-T1).
 ///
-/// Source of truth: the `ZELYNIC_BUILD` env var forwarded at compile
+/// Source of truth: the `ZYNTRALIUM_BUILD` env var forwarded at compile
 /// time by build.rs — set by the cargo alias `pro-native-musl` (label
 /// `local-pro-native-musl`, see .cargo/config.toml), its arm64 twin
 /// `pro-native-arm64-musl` (label `local-pro-native-arm64-musl`, the
@@ -227,7 +227,7 @@ fn build_string() -> String {
 /// `local-linux-amd64-gnu`: the build ran on the machine that runs
 /// it, and the label says so.
 pub(crate) fn build_label() -> String {
-    match option_env!("ZELYNIC_BUILD") {
+    match option_env!("ZYNTRALIUM_BUILD") {
         Some(label) if !label.is_empty() => label.to_string(),
         _ => format!("local-{}", build_string()),
     }
@@ -247,7 +247,7 @@ pub(crate) fn build_hash() -> &'static str {
 /// dependency tree. Falls back to "unknown" only when the build script
 /// could not read the system clock (pre-UNIX_EPOCH host clock).
 pub(crate) fn build_time() -> &'static str {
-    option_env!("ZELYNIC_BUILD_TIME").unwrap_or("unknown")
+    option_env!("ZYNTRALIUM_BUILD_TIME").unwrap_or("unknown")
 }
 
 /// The D5 commit-signature stamp (night-solid-defense-2): the
@@ -259,23 +259,23 @@ pub(crate) fn build_time() -> &'static str {
 /// fail-closed fallback (a build whose script never stamped can
 /// not claim a signature verdict — the D4 missing-stamp law).
 pub(crate) fn vcs_commit_sig() -> &'static str {
-    option_env!("ZELYNIC_VCS_COMMIT_SIG").unwrap_or("unstamped")
+    option_env!("ZYNTRALIUM_VCS_COMMIT_SIG").unwrap_or("unstamped")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Fallback contract: in a plain `cargo test` build ZELYNIC_BUILD is
+    /// Fallback contract: in a plain `cargo test` build ZYNTRALIUM_BUILD is
     /// not forwarded by build.rs, so the canonical label must equal the
     /// `local-` prefixed compile-time arch+libc detection (the T1
     /// estate contract: every local build names itself with the
     /// `local-` marker). The override path (alias builds reporting
     /// `local-pro-native-musl` etc.) is verified live by building
-    /// with the aliases and reading `zelynic -V`.
+    /// with the aliases and reading `zyntralium -V`.
     #[test]
     fn build_label_falls_back_to_the_local_marker_plus_detected_target() {
-        match option_env!("ZELYNIC_BUILD") {
+        match option_env!("ZYNTRALIUM_BUILD") {
             Some(_) => { /* alias/CI build: override path, verified live */ }
             None => assert_eq!(build_label(), format!("local-{}", build_string())),
         }

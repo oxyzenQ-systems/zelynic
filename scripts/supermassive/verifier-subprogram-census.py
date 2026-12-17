@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 
 """verifier-subprogram-census.py — the bpf2bpf subprogram population census
 (night-frontier-Z13, measurement-first).
@@ -40,7 +40,7 @@ subprogram shape for func_info dedup to act on, whatever the loader ships.
 
 Usage:
     python3 scripts/supermassive/verifier-subprogram-census.py \
-        ebpf-prebuilt/zelynic-limiter.o ebpf-prebuilt/zelynic-observer.o
+        ebpf-prebuilt/zyntralium-limiter.o ebpf-prebuilt/zyntralium-observer.o
 
 Dependencies: pyelftools (the section/symbol/relocation walk; the BTF
 and .BTF.ext parsing below is hand-rolled, struct-for-struct). The CI
@@ -454,8 +454,8 @@ def main() -> int:
     if not args:
         root = Path(__file__).resolve().parents[2]
         args = [
-            str(root / "ebpf-prebuilt" / "zelynic-limiter.o"),
-            str(root / "ebpf-prebuilt" / "zelynic-observer.o"),
+            str(root / "ebpf-prebuilt" / "zyntralium-limiter.o"),
+            str(root / "ebpf-prebuilt" / "zyntralium-observer.o"),
         ]
     report = []
     for arg in args:

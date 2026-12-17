@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # night-total-hardening-1: the critical-usage forensic simulation.
 #
 # The owner's mandate: "master depth audit and do run real use
-# all/end to end zelynic as a forensic tools to verify complete,
+# all/end to end zyntralium as a forensic tools to verify complete,
 # before landed on critical industry" — root lane, every CLI
 # surface, JSON, a measured critical-usage simulation, and the
 # regression pins for this session's fatal finds. Runs ROOT inside
-# the sandbox micro-VM (zelynic-sandbox.sh --run) and in CI
+# the sandbox micro-VM (zyntralium-sandbox.sh --run) and in CI
 # (.github/workflows/netrunner-night-c77.yml).
 #
 # What it proves, one FORENSIC-RESULT row at a time:
@@ -42,15 +42,15 @@
 # and the sandbox entrypoint grep these sentinels).
 #
 # Usage:
-#   scripts/sandbox/forensic-critical-sim.sh [--binary /path/to/zelynic]
-#   (root; zelynic-sandbox.sh --run drives it inside the micro-VM)
+#   scripts/sandbox/forensic-critical-sim.sh [--binary /path/to/zyntralium]
+#   (root; zyntralium-sandbox.sh --run drives it inside the micro-VM)
 
 set -u
 
-BIN="/opt/zelynic/zelynic"
+BIN="/opt/zyntralium/zyntralium"
 CG_ROOT="/sys/fs/cgroup"
-FLEET="${CG_ROOT}/zelynic-forensic"
-TMP="$(mktemp -d /tmp/zelynic-forensic.XXXXXX)"
+FLEET="${CG_ROOT}/zyntralium-forensic"
+TMP="$(mktemp -d /tmp/zyntralium-forensic.XXXXXX)"
 PORT=8791
 FAILURES=0
 
@@ -128,7 +128,7 @@ import os, sys
 os.setgroups([])
 os.setgid(65534)
 os.setuid(65534)
-os.execv(sys.argv[1], ['zelynic'] + sys.argv[2:])
+os.execv(sys.argv[1], ['zyntralium'] + sys.argv[2:])
 PYEOF
 }
 
@@ -150,7 +150,7 @@ while [ "$#" -gt 0 ]; do
 		shift 2
 		;;
 	*)
-		echo "usage: $0 [--binary /path/to/zelynic]" >&2
+		echo "usage: $0 [--binary /path/to/zyntralium]" >&2
 		exit 2
 		;;
 	esac
@@ -435,7 +435,7 @@ def dump(path):
 facts = []
 try:
     p = subprocess.run([bpftool, "-j", "map", "dump", "pinned",
-                        "/sys/fs/bpf/zelynic/schema_version"],
+                        "/sys/fs/bpf/zyntralium/schema_version"],
                        capture_output=True, text=True, timeout=10)
     e = json.loads(p.stdout) if p.returncode == 0 else []
     v = e[0].get("value") if isinstance(e, list) and e else None
@@ -444,7 +444,7 @@ try:
 except Exception:
     facts.append("schema_stamp=unknown")
 for d in ("dl", "ul"):
-    facts.append(f"hist_{d}={dump('/sys/fs/bpf/zelynic/depth_hist_' + d)}")
+    facts.append(f"hist_{d}={dump('/sys/fs/bpf/zyntralium/depth_hist_' + d)}")
 print(" (null-branch facts: " + ", ".join(facts) + ")")
 PYFACTS
 	)" || HIST_FACTS=""

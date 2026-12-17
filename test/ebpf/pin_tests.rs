@@ -6,7 +6,7 @@
 //! and #[path]-wired from src/ebpf/pin.rs. Every pin drives the pure
 //! `unpin_dir` core against a throwaway temp directory: the
 //! production `unpin_all()` path only ever runs as root against
-//! /sys/fs/bpf/zelynic, and the live teardown is exercised by the
+//! /sys/fs/bpf/zyntralium, and the live teardown is exercised by the
 //! enforcement handlers instead.
 //!
 //! The contract under pin (the audit's find): the old implementation
@@ -23,7 +23,8 @@ use super::*;
 /// A fresh temp directory unique to this process (the lock pins'
 /// pattern): created under std::env::temp_dir(), removed by the test.
 fn temp_pin_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("zelynic-pin-test-{tag}-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("zyntralium-pin-test-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("temp dir");
     dir
@@ -55,7 +56,7 @@ fn unpin_dir_removes_every_file_and_the_directory() {
 /// must be safe to re-run.
 #[test]
 fn unpin_dir_missing_directory_is_ok_zero() {
-    let dir = std::env::temp_dir().join("zelynic-pin-test-absent-never-created");
+    let dir = std::env::temp_dir().join("zyntralium-pin-test-absent-never-created");
     let _ = std::fs::remove_dir_all(&dir);
     let removed = unpin_dir(&dir).expect("missing dir is not an error");
     assert_eq!(removed, 0, "nothing was removed from nothing");
@@ -137,7 +138,7 @@ fn unpin_dir_is_idempotent_after_success() {
 /// security review fails here, the same way the lock path pin does.
 #[test]
 fn unpin_all_targets_the_pinned_bpffs_directory() {
-    assert_eq!(PIN_DIR, "/sys/fs/bpf/zelynic");
+    assert_eq!(PIN_DIR, "/sys/fs/bpf/zyntralium");
 }
 
 // ── The operational-pin predicate's drift pins (NIGHT-hunt-19) ─────

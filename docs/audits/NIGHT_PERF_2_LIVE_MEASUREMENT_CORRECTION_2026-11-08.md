@@ -216,7 +216,7 @@ predicts the walk syscalls dominating at large pid/fd counts.
   test/terminal/mouse_contract_tests.rs, test/terminal/diff_tests.rs,
   test/terminal/diff_soak_tests.rs.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

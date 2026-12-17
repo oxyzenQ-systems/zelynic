@@ -22,14 +22,14 @@ mod rates_shadow_tests;
 // back to them three times is the exact verbosity this task retires.
 // The unified `--force-this` flag therefore overrides the bounds
 // SILENTLY — the flag is the acknowledgment; the enforced rate is
-// visible in 'zelynic status' for the verification.
+// visible in 'zyntralium status' for the verification.
 
 /// Parse a rate string with validation.
 ///
 /// The zero refusal (the night-peak-lts review's FIX-2 find): the
 /// parser accepts `0` and `validate_rate` deliberately lets it pass
 /// (the BPF schema's BLOCK verdict, which the `block` verb owns),
-/// so `zelynic s brave 0kb` used to apply a silent full block under
+/// so `zyntralium s brave 0kb` used to apply a silent full block under
 /// the LIMIT verb — the docs' own `1kb` minimum never reached it.
 /// On the strict surface zero is refused with the pointer to the
 /// verb that owns the intent; `--force-this` stays the documented
@@ -43,7 +43,7 @@ fn parse_rate_checked(s: &str, force_this: bool) -> Result<u64> {
         if rate == 0 {
             bail!(
                 "rate must be at least 1kb (1000 B/s). \
-                 To block traffic entirely, use 'zelynic block <target>'."
+                 To block traffic entirely, use 'zyntralium block <target>'."
             );
         }
         validate_rate(rate)?;
@@ -60,7 +60,7 @@ fn parse_rate_checked(s: &str, force_this: bool) -> Result<u64> {
 /// NIGHT-hunt-Z9 (the shadowed-positional honesty note): when a
 /// positional rate rides beside -d/-u, the priority rule used to
 /// drop it WITHOUT A WORD — and without parsing it, so
-/// `zelynic s brave not-a-rate -d 100kb` sailed past the input
+/// `zyntralium s brave not-a-rate -d 100kb` sailed past the input
 /// boundary with its typo unexamined, violating the
 /// parse-before-execute ladder every handler here documents (a
 /// typo'd rate must surface its did-you-mean tip before the root
@@ -125,7 +125,7 @@ fn parse_rates(
                 if rate == 0 {
                     bail!(
                         "rate must be at least 1kb (1000 B/s). \
-                         To block traffic entirely, use 'zelynic block <target>'."
+                         To block traffic entirely, use 'zyntralium block <target>'."
                     );
                 }
                 validate_rate(rate)?;
@@ -142,7 +142,7 @@ fn parse_rates(
                 if rate == 0 {
                     bail!(
                         "rate must be at least 1kb (1000 B/s). \
-                         To block traffic entirely, use 'zelynic block <target>'."
+                         To block traffic entirely, use 'zyntralium block <target>'."
                     );
                 }
                 validate_rate(rate)?;

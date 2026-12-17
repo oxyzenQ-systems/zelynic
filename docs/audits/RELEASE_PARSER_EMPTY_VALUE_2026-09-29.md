@@ -153,7 +153,7 @@ correct heal was moving the tag:
    the presence assertion, and the empty value is a fact to hand
    downstream, not a usage error.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

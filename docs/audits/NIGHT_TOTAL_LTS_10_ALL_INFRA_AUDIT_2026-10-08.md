@@ -147,7 +147,7 @@ never pressed, the floor's scale does).
   GITHUB_TOKEN export) — a known, documented residual of the commit
   gate, not a defect this round introduced or can close rootlessly.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

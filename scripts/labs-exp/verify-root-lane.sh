@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # The root-lane verification battery for the night-total-hardening-1
 # fixes — the seven post-privilege shapes the sibling guide,
@@ -13,7 +13,7 @@
 # enforcement state. Every row ends in a refusal, a hard error, or a
 # read-only verdict — that IS the fix being pinned. The three rows
 # that need a resolvable target ride a battery-owned probe cgroup
-# (/sys/fs/cgroup/zelynic-root-lane-battery): created empty, never
+# (/sys/fs/cgroup/zyntralium-root-lane-battery): created empty, never
 # hosting a process, torn down by the EXIT trap even on Ctrl-C. The
 # once-per-process warning's full demonstration — the apply at the
 # root catch-all the forensic rig pins (scripts/sandbox/
@@ -31,7 +31,7 @@
 # Usage:
 #   sudo ./scripts/labs-exp/verify-root-lane.sh
 #   sudo ./scripts/labs-exp/verify-root-lane.sh --apply-row
-#   ZELYNIC_BIN=/usr/bin/zelynic sudo ./scripts/labs-exp/verify-root-lane.sh
+#   ZYNTRALIUM_BIN=/usr/bin/zyntralium sudo ./scripts/labs-exp/verify-root-lane.sh
 #
 # Exit 0 when every row passed, 1 on any failure. Pure English, no
 # emoji — the repository is English-only (NIGHT-hunt-19).
@@ -39,12 +39,12 @@
 set -u
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BIN=${ZELYNIC_BIN:-"$DIR/zelynic-fixed-cli-hardening-1"}
+BIN=${ZYNTRALIUM_BIN:-"$DIR/zelynic-fixed-cli-hardening-1"}
 PASS=0
 FAIL=0
 SKIP=0
 APPLY_ROW=0
-PROBE_DIR="/sys/fs/cgroup/zelynic-root-lane-battery"
+PROBE_DIR="/sys/fs/cgroup/zyntralium-root-lane-battery"
 PROBE_MADE=0
 PROBE_ID=""
 ROOT_INO=""
@@ -70,7 +70,7 @@ cleanup() {
 	if [ "$ROOT_APPLIED" -eq 1 ] && [ -n "$ROOT_INO" ]; then
 		"$BIN" u "$ROOT_INO" >/dev/null 2>&1 && ROOT_APPLIED=0
 		if [ "$ROOT_APPLIED" -eq 1 ]; then
-			echo "NOTE  the root catch-all policy may still stand — lift it: sudo zelynic u $ROOT_INO" >&2
+			echo "NOTE  the root catch-all policy may still stand — lift it: sudo zyntralium u $ROOT_INO" >&2
 		fi
 	fi
 	if [ "$PROBE_MADE" -eq 1 ] && [ -n "$PROBE_ID" ]; then
@@ -90,10 +90,10 @@ trap 'cleanup; exit 130' INT TERM
 # precedent — raw binaries are never tracked), so a default-target run
 # extracts the package into a private temp dir, verifies the pinned
 # sha256, and tests the extracted copy; the EXIT trap removes the temp
-# dir. An explicit ZELYNIC_BIN is never touched.
+# dir. An explicit ZYNTRALIUM_BIN is never touched.
 VENDORED_SHA256="7556c6272eb114709afc3059820c434302708c7033ce2e88d041b7b4d9b2fc66"
 if [ ! -x "$BIN" ]; then
-	if [ "${ZELYNIC_BIN:-}" = "" ] && [ -f "$DIR/zelynic-fixed-cli-hardening-1.gz" ]; then
+	if [ "${ZYNTRALIUM_BIN:-}" = "" ] && [ -f "$DIR/zelynic-fixed-cli-hardening-1.gz" ]; then
 		TMPBIN="$(mktemp -d)" || {
 			echo "FAIL  vendored package staging failed (mktemp -d)"
 			exit 1
@@ -113,7 +113,7 @@ if [ ! -x "$BIN" ]; then
 		BIN="$EXTRACTED_BIN"
 	else
 		echo "FAIL  binary under test not executable: $BIN"
-		echo "      ZELYNIC_BIN=<path> names another build, or build from source:"
+		echo "      ZYNTRALIUM_BIN=<path> names another build, or build from source:"
 		echo "      ./scripts/dev/bootstrap-ebpf.sh"
 		exit 1
 	fi
@@ -299,7 +299,7 @@ if [ "$APPLY_ROW" -eq 1 ]; then
 		echo "PASS  root catch-all: teardown lifted the policy clean"
 		PASS=$((PASS + 1))
 	else
-		echo "FAIL  root catch-all: teardown — lift it by hand: sudo zelynic u $ROOT_INO"
+		echo "FAIL  root catch-all: teardown — lift it by hand: sudo zyntralium u $ROOT_INO"
 		echo "      rc: $RC"
 		echo "      got: $(head -4 "$CAP" | tr '\n' '|')"
 		FAIL=$((FAIL + 1))

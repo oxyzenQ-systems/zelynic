@@ -1,6 +1,6 @@
 {
  "objects": {
-  "zelynic-limiter.o": {
+  "zyntralium-limiter.o": {
    "b2b_sites": {
     "cgroup_skb/egress": 15,
     "cgroup_skb/ingress": 15,
@@ -14,7 +14,7 @@
     "selfcost_tail"
    ]
   },
-  "zelynic-observer.o": {
+  "zyntralium-observer.o": {
    "b2b_sites": {
     "cgroup_skb/egress": 0,
     "cgroup_skb/ingress": 0

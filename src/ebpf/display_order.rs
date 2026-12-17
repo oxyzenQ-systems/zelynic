@@ -19,7 +19,7 @@
 use super::display::DisplayData;
 use crate::ebpf::identity::{IdentityMap, ProcessIdentity};
 
-/// The discovery rows' order (`zelynic list-apps`, human table and
+/// The discovery rows' order (`zyntralium list-apps`, human table and
 /// JSON document alike): sort in place on the DISPLAYED name —
 /// `comm`, which already carries the enrichment and the 24-column
 /// display cap the table prints — case-insensitive, then the cgroup

@@ -314,7 +314,7 @@ open_lane; the FIELD_EVIDENCE.md discipline).
 - `scripts/supermassive/supermassive-test.py` — the live
   clamped-window witness (`stage_server_clamp_conservation`).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

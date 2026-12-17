@@ -6,11 +6,11 @@
 // would shift the color space and break the round-trip guarantee
 // (the same rationale cosmostrix carries in its own lint config,
 // where this allowance lived file-local before going project-wide;
-// zelynic keeps it file-local — this is the only file that does
+// zyntralium keeps it file-local — this is the only file that does
 // color-math constants).
 #![allow(clippy::excessive_precision)]
 
-//! The chroma dragon engine — zelynic's port (NIGHT-improve-41).
+//! The chroma dragon engine — zyntralium's port (NIGHT-improve-41).
 //!
 //! Ported from the mature sibling (cosmostrix
 //! `src/engine/chroma_dragon_engine/gradient/`, the OKLab polar core
@@ -67,7 +67,7 @@
 //! cosmostrix's conversion clamps per CHANNEL on the way out of
 //! OKLab — a blend that exits the sRGB gamut gets each channel
 //! clamped independently, and the clamped triple's HUE is not the
-//! blended hue (the zelynic port's own pins caught it live: the
+//! blended hue (the zyntralium port's own pins caught it live: the
 //! brand purple scaled to 42% lightness clamps the green channel
 //! negative, and the anchor's hue shifts by 0.1 rad). This port
 //! maps the gamut the CSS Color 4 way instead: when a triple is

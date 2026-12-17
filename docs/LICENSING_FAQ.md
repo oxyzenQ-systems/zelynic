@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic Licensing FAQ
+# zyntralium Licensing FAQ
 
 Short answers to the questions that reach the licensing inbox most.
 The authoritative documents are [LICENSE](../LICENSE) (AGPL-3.0-only),
@@ -44,7 +44,7 @@ redistribution rights.
 ## Isn't $149,999 for an OEM license too expensive for a rate limiter?
 
 Compare it to what the license replaces, not to the CLI's length.
-Reaching zelynic's enforcement depth in-house means senior
+Reaching zyntralium's enforcement depth in-house means senior
 kernel-engineer months (the 3–6 months to reach half of it is an
 estimate from the R&D shape, not a measurement), the R&D budget that
 precedes the first production line, and kernel-side bug risk that
@@ -116,7 +116,7 @@ free path is not a trial.
 
 No. Two separate locks apply:
 
-1. **Redistribution** of zelynic or a derivative under your own terms
+1. **Redistribution** of zyntralium or a derivative under your own terms
    requires the OEM / Redistribution tier of the Commercial License —
    see [COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md).
 2. **The Marks** (name, logo, branding) are governed by
@@ -130,7 +130,7 @@ tier **plus** trademark permission.
 ## What if I just take it — fork it illegally, close the source, and sell it?
 
 Then you are the person the licensing docs warn about. Taking
-zelynic's code — stealing it, forking it illegally, stripping the
+zyntralium's code — stealing it, forking it illegally, stripping the
 license, or building a closed-source commercial product on it —
 without contacting the owner (rezky_nightky / oxyzenQ) and paying
 for the license is theft — not a gray area: a breach of
@@ -143,9 +143,9 @@ option — it is the one this warning exists for.
 ## More questions?
 
 Email [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) or open an
-issue on [GitHub](https://github.com/oxyzenQ-systems/zelynic).
+issue on [GitHub](https://github.com/oxyzenQ-systems/zyntralium).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

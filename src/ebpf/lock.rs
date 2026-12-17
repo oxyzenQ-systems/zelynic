@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! File-based lock to prevent concurrent zelynic operations.
+//! File-based lock to prevent concurrent zyntralium operations.
 //!
 //! ## Why this exists
 //!
-//! zelynic is fire-and-forget: `strict` loads BPF, writes policy,
+//! zyntralium is fire-and-forget: `strict` loads BPF, writes policy,
 //! and exits. If two operations run simultaneously (e.g., user runs
 //! `strict brave 100kb` in one terminal and `u --all` in
 //! another), they can corrupt BPF state:
@@ -19,25 +19,25 @@
 //!
 //! ## Security (NIGHT-hunt-14 / security-1 audit)
 //!
-//! The lock file lives in `/run/zelynic/` — a root-owned `0700`
-//! directory zelynic creates on first use — never in a world-writable
-//! directory. The former `/tmp/zelynic.lock` location gave any local
+//! The lock file lives in `/run/zyntralium/` — a root-owned `0700`
+//! directory zyntralium creates on first use — never in a world-writable
+//! directory. The former `/tmp/zyntralium.lock` location gave any local
 //! unprivileged user two attack primitives:
 //!
 //! - **Lock squatting (DoS):** create the file and hold `flock` on it
 //!   forever — every subsequent root operation fails with "another
-//!   zelynic operation is in progress" until an admin manually deletes
+//!   zyntralium operation is in progress" until an admin manually deletes
 //!   the file, and the attacker can simply re-plant it.
 //! - **Symlink following:** root's `open(O_WRONLY)` on the /tmp path
 //!   follows attacker-planted symlinks (no write/truncate happens today,
 //!   but the open itself must not follow untrusted links).
 //!
 //! `/run` is a root-owned tmpfs (same trust class as `/sys/fs/bpf`):
-//! only root can create entries inside `/run/zelynic`, so the open can
+//! only root can create entries inside `/run/zyntralium`, so the open can
 //! never follow an untrusted link and the lock can never be squatted by
 //! an unprivileged process. Every `acquire()` caller runs after
 //! `ensure_root()`, so the 0700 root-only policy is exactly the right
-//! access matrix. The world-writable-era `/tmp/zelynic.lock` is removed
+//! access matrix. The world-writable-era `/tmp/zyntralium.lock` is removed
 //! opportunistically (unlink removes the link itself, never the
 //! symlink target — symlink-safe by syscall semantics).
 //!
@@ -53,16 +53,16 @@ use std::os::unix::io::AsRawFd;
 
 /// Root-owned lock directory (created 0700; /run itself is root-owned,
 /// so no unprivileged process can create entries inside it).
-const RUN_DIR: &str = "/run/zelynic";
+const RUN_DIR: &str = "/run/zyntralium";
 
 /// Lock file path inside the root-only directory.
-const LOCK_FILE: &str = "/run/zelynic/zelynic.lock";
+const LOCK_FILE: &str = "/run/zyntralium/zyntralium.lock";
 
 /// Pre-audit location in the world-writable directory — removed
 /// opportunistically on acquire for old-install hygiene.
-const LEGACY_LOCK_FILE: &str = "/tmp/zelynic.lock";
+const LEGACY_LOCK_FILE: &str = "/tmp/zyntralium.lock";
 
-/// Acquire an exclusive lock on the zelynic lock file.
+/// Acquire an exclusive lock on the zyntralium lock file.
 ///
 /// Returns a `File` guard. The lock is held as long as the guard is alive.
 /// When dropped (on function return, process exit, panic, or SIGKILL),
@@ -83,7 +83,7 @@ pub fn acquire() -> Result<std::fs::File> {
 
 /// Create the root-only lock directory (0700). Idempotent: an existing
 /// directory gets its mode defensively re-tightened (only root can have
-/// created `/run/zelynic`, since `/run` itself is root-owned).
+/// created `/run/zyntralium`, since `/run` itself is root-owned).
 fn create_run_dir() -> Result<()> {
     use std::os::unix::fs::DirBuilderExt;
 
@@ -121,9 +121,9 @@ fn acquire_locked(path: &str) -> Result<std::fs::File> {
         let err = std::io::Error::last_os_error();
         if err.raw_os_error() == Some(libc::EWOULDBLOCK) {
             bail!(
-                "another zelynic operation is in progress. \
+                "another zyntralium operation is in progress. \
                  Wait for it to finish, then retry. \
-                 If no operation is running, run 'zelynic recover'."
+                 If no operation is running, run 'zyntralium recover'."
             );
         }
         bail!("Failed to acquire lock: {err}");
@@ -142,9 +142,9 @@ mod tests {
     /// succeeds.
     #[test]
     fn test_acquire_lock_cycle() {
-        let dir = std::env::temp_dir().join(format!("zelynic-lock-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zyntralium-lock-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
-        let path = dir.join("zelynic.lock");
+        let path = dir.join("zyntralium.lock");
         let path_str = path.to_str().expect("utf-8 temp path");
 
         let lock = acquire_locked(path_str);
@@ -176,9 +176,9 @@ mod tests {
     #[test]
     fn lock_path_lives_in_root_only_run_dir() {
         assert!(
-            LOCK_FILE.starts_with("/run/zelynic/"),
+            LOCK_FILE.starts_with("/run/zyntralium/"),
             "lock must live in the root-owned 0700 dir, got: {LOCK_FILE}"
         );
-        assert_eq!(RUN_DIR, "/run/zelynic");
+        assert_eq!(RUN_DIR, "/run/zyntralium");
     }
 }

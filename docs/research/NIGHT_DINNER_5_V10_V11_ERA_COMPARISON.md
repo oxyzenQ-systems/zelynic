@@ -7,7 +7,7 @@
 
 > Which era is sharper and more powerful — the v10 stable line or the
 > v11 cosmic dragon line? Asked by the owner on 2026-09-27, answered
-> live: both binaries run as root inside the zelynic sandbox micro-VM
+> live: both binaries run as root inside the zyntralium sandbox micro-VM
 > (kernel 7.0.0-34-generic, Ubuntu 26.04 LTS lane, TCG emulation —
 > this agent box has no /dev/kvm and no sudo), plus a rootless host
 > battery and the full v11.0.0-rc.1 release-lane verification. Every
@@ -58,16 +58,16 @@ removed after kernel 6.8 cast the deciding vote, atomic counters, the
 per-socket cookie maps, the 4096-entry counter capacity).
 
 **Live proof of the embedding gap.** In the sandbox VM, with only the
-bare v10 binary at `/opt/zelynic/zelynic`:
+bare v10 binary at `/opt/zyntralium/zyntralium`:
 
 ```text
-$ zelynic strict-single 31 1mb
-zelynic: BPF object file not found. Compile with:
+$ zyntralium strict-single 31 1mb
+zyntralium: BPF object file not found. Compile with:
   clang -O2 -g -target bpf -c bpf/limiter.bpf.c -o bpf/limiter.bpf.o
   Searched: ["bpf/limiter.bpf.o",
-              "/home/runner/work/zelynic/zelynic/bpf/limiter.bpf.o",
-              "/usr/lib/zelynic/limiter.bpf.o",
-              "/usr/local/lib/zelynic/limiter.bpf.o"]
+              "/home/runner/work/zyntralium/zyntralium/bpf/limiter.bpf.o",
+              "/usr/lib/zyntralium/limiter.bpf.o",
+              "/usr/local/lib/zyntralium/limiter.bpf.o"]
 ```
 
 Two era facts in one error: the objects are external, and the search
@@ -129,7 +129,7 @@ not drift.
 Targeting also matured: v10 accepts a raw cgroup id or a process name
 (`Target::parse` — a bare number is an id); v11 accepts the `cg:<id>`
 prefix **its own surfaces print** (the eagle-eyes footer suggests
-exactly `sudo zelynic ss cg:48181 100kb`), a small ergonomics fix with
+exactly `sudo zyntralium ss cg:48181 100kb`), a small ergonomics fix with
 a real story: copying a displayed `cg:48181` into a v10-era command
 would have been parsed as a process named `cg:48181`.
 
@@ -176,7 +176,7 @@ cgroup), which is exactly the visibility the eagle-eyes footer builds
 on. The status surfaces grew the same way: v11's status table closes
 with the build-stamp footer (`v11.0.0-rc.1 (65898c6) by oxyzenQ`)
 and the apply path answers with colored, copy-pasteable next commands
-(`Run 'zelynic unstrict cg:31' to remove...`) — small ergonomics, but
+(`Run 'zyntralium unstrict cg:31' to remove...`) — small ergonomics, but
 they are the difference between a tool you operate and a tool you
 read. The v11 line-up also adds the build-provenance axis (which of
 the three object paths produced this binary) to what a doctor is
@@ -191,20 +191,20 @@ next section.
 | Tarball shape | nested 12-file tree (binary, external `bpf/*.bpf.o`, man, scripts) | flat 3-file invariant (binary, LICENSE, README) |
 | Baseline coverage | whatever the host CPU was | explicit x86-64-v3 (AVX2) and v4 (AVX-512) arch-baseline legs |
 | Signature | none | GPG (EDDSA, verified Good below) |
-| crates.io | not published (first publish in project history was v11.0.0-beta.3) | full-life registry lane; `cargo install zelynic --version 11.0.0-rc.1` verified live |
+| crates.io | not published (first publish in project history was v11.0.0-beta.3) | full-life registry lane; `cargo install zyntralium --version 11.0.0-rc.1` verified live |
 | CI gates era | 4 workflows, script checks | 8 workflows, 21-gate wholesale lane + sandbox micro-VM + supermassive/depth harnesses |
 | Tree size | 73 tracked files | 239 tracked files |
 
 **The registry lane verdict (the owner's explicit question).** A
-plain, default-toolchain `cargo install zelynic --version
+plain, default-toolchain `cargo install zyntralium --version
 11.0.0-rc.1 --locked` was executed on the agent box and the installed
 binary was probed:
 
 ```text
-$ zelynic doctor
+$ zyntralium doctor
   Build:      FULL-LIFE (eBPF objects: registry-prebuilt)
   ...
-$ zelynic doctor --print-json
+$ zyntralium doctor --print-json
   {"system":{...},"ebpf_supported":false,
    "build_flavor":"full-life","ebpf_lane":"registry-prebuilt",...}
 ```
@@ -269,7 +269,7 @@ honestly reported when it occurs — the registry lane is simply not it.
 ## Method, environment, and reproduction
 
 - **The sandbox lane** (root-full): `scripts/sandbox/
-  zelynic-sandbox.sh --binary <path> --envelope best --run <probe>`,
+  zyntralium-sandbox.sh --binary <path> --envelope best --run <probe>`,
   kernel lane `lts` (7.0.0-34-generic, Ubuntu 26.04 LTS), TCG (no
   /dev/kvm on this box), 2 vCPU / 3030 MB. The probe script stages a
   python3 loopback server and curl into one cgroup, measures
@@ -312,7 +312,7 @@ doctor legitimately reports SUPPORTED on it; the span defect lives in
 the 6.8–6.16 window the box cannot boot without fetching another
 kernel lane (`--kernel floor` boots 5.13, the other edge).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

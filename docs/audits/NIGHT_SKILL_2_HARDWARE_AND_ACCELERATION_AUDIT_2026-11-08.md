@@ -417,7 +417,7 @@ recorded in the task's report, alongside the gate-keepers pass.
   net/ipv4/ip_output.c:321, :340;
   include/linux/bpf-cgroup.h:205-214 (master) / :243-251 (v5.15)
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

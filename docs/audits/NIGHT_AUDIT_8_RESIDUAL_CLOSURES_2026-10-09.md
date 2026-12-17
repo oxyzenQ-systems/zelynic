@@ -187,7 +187,7 @@ landed; what it retires, the first cut retired louder.
    means no retirement that visit — the pre-existing walk
    contract, now load-bearing for every retirement.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

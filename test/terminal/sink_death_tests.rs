@@ -3,7 +3,7 @@
 //
 // Sink-death contract pins (NIGHT-ultimate-2) — the quiet-death
 // mechanism that ends a monitor whose output sink died: a piped
-// `zelynic eagle-eyes | head -3` used to leave a root process
+// `zyntralium eagle-eyes | head -3` used to leave a root process
 // spinning at the refresh cadence forever (Rust ignores SIGPIPE,
 // every write discarded, eBPF attached, /proc walks on schedule)
 // because the diff engine's emission errors were discarded with no
@@ -21,7 +21,7 @@ use std::io::Write;
 use super::DiffScreen;
 
 /// A sink that fails every write the way a dead reader does
-/// (EPIPE-class): the pin's stand-in for `zelynic ee | head` after
+/// (EPIPE-class): the pin's stand-in for `zyntralium ee | head` after
 /// head exits.
 struct FailingSink;
 

@@ -23,7 +23,7 @@ binary, a modified BUILDER.
 
 The concrete evidence the landing found first: the shipped objects'
 DWARF still carried the writer's seat in `DW_AT_comp_dir` —
-`/home/rezky/Desktop/labs-coding/freeze-lts/zelynic/ebpf` for the
+`/home/rezky/Desktop/labs-coding/freeze-lts/zyntralium/ebpf` for the
 crate itself, `/home/rezky/.cargo/registry/...` for the aya
 dependencies, `/home/rezky/.rustup/toolchains/...` for the build-std
 core and compiler-builtins. Four leak classes, all absolute paths of
@@ -40,9 +40,9 @@ actual root>=<the canonical twin>` for the three leak roots:
 
 | Root (actual, per builder) | Canonical twin (every builder) |
 |---------------------------|--------------------------------|
-| the workspace `ebpf/` dir | `/zelynic/ebpf` |
-| the cargo home (registry) | `/zelynic/cargo-home` |
-| the nightly rustc sysroot | `/zelynic/rustc-sysroot` |
+| the workspace `ebpf/` dir | `/zyntralium/ebpf` |
+| the cargo home (registry) | `/zyntralium/cargo-home` |
+| the nightly rustc sysroot | `/zyntralium/rustc-sysroot` |
 
 The sysroot is resolved live through rustup (`rustup run <pin> rustc
 --print sysroot`), never guessed from a default — a relocated
@@ -231,7 +231,7 @@ from this rung on (the catalog grew from eight to nine with L5 — the
 Z27 growth law's first exercise: a mutant added is a review event
 that ships with the docs in the same commit).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

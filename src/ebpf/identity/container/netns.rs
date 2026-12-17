@@ -261,7 +261,7 @@ pub(super) fn resolve_netns(name: &str) -> Result<(Vec<u32>, super::ResolvedIden
             bail!(
                 "namespace '{name}' spans {} member cgroups ({list}) — a netns:// \
                  target writes one policy per workload cgroup\n  \
-                 tip: target the cgroup directly: zelynic list-apps, then cg:<id>",
+                 tip: target the cgroup directly: zyntralium list-apps, then cg:<id>",
                 ids.len()
             )
         }

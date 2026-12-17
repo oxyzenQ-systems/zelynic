@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # The quota saver's measurement script (night-netrunner-4): a REAL
 # download (3 MB from the Cloudflare/Vultr-Singapore ladder) and a
 # REAL upload (Cloudflare's discard endpoint), each under a live
-# zelynic limit, with `zelynic status --print-json` read before and
+# zyntralium limit, with `zyntralium status --print-json` read before and
 # after. The verdict lines are the exact wire contract the task pins,
 # printed once per leg:
 #
@@ -23,7 +23,7 @@
 #
 # Root + cgroup v2 + a full-life binary + curl are required — a
 # missing prerequisite refuses with the reason on stderr (exit 2),
-# never a fabricated line. Every zelynic side effect is cleaned up:
+# never a fabricated line. Every zyntralium side effect is cleaned up:
 # each leg's limit is removed and its cgroup torn down on every exit
 # path.
 #

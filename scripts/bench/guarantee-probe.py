@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""zelynic guarantee live probe (improve-40/improve-40-b follow-up) —
+"""zyntralium guarantee live probe (improve-40/improve-40-b follow-up) —
 the DRR pool's per-leaf floor/ceiling bracket, measured in REAL
 cgroups on the running kernel.
 
@@ -82,11 +82,11 @@ if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
+import zyntralium_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
 
 # The probe's cgroup geometry: one TARGET (the policy root) with four
 # REAL leaf cgroups under it — the DRR lane's own unit of fair share.
-TARGET = os.path.join(lib.CGROUP_ROOT, "zelynic-guarantee")
+TARGET = os.path.join(lib.CGROUP_ROOT, "zyntralium-guarantee")
 LEAF_NAMES = ("l0", "l1", "l2", "l3")
 N_LEAVES = len(LEAF_NAMES)
 
@@ -506,11 +506,11 @@ def run_live():
 
 def main():
     ap = argparse.ArgumentParser(
-        description="zelynic guarantee live probe (the per-leaf floor/ceiling bracket)"
+        description="zyntralium guarantee live probe (the per-leaf floor/ceiling bracket)"
     )
     ap.add_argument("--self-test", action="store_true", help="instrument lane only, no root")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
-    ap.add_argument("--binary", default=None, help="zelynic binary to drive")
+    ap.add_argument("--binary", default=None, help="zyntralium binary to drive")
     args = ap.parse_args()
 
     hint = "sudo ./scripts/bench/guarantee-probe.sh (or --self-test for the rootless lane)"

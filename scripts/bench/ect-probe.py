@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""zelynic ECT live probe (NIGHT-private-research-4 follow-up) — the
+"""zyntralium ECT live probe (NIGHT-private-research-4 follow-up) — the
 per-socket lane's ECN marking, proven on the running kernel.
 
 The ECN-first lane (schemas v19/v21, carried by the QUIC-aware v22
@@ -46,7 +46,7 @@ connection bucket):
     rootless proof derives, read off a running kernel.
 
   row 7 — the ledger cross-check: the kernel's own bookkeeping
-    (zelynic status --print-json) shows refusals booked (dropped >
+    (zyntralium status --print-json) shows refusals booked (dropped >
     0 — the schema-v9 booking law) and allowed >= the receiver's
     own count (book_rescue moved the marked drops into the allowed
     column; the kernel never under-books what the receiver read).
@@ -86,9 +86,9 @@ if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
+import zyntralium_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
 
-CGROUP = os.path.join(lib.CGROUP_ROOT, "zelynic-ect")
+CGROUP = os.path.join(lib.CGROUP_ROOT, "zyntralium-ect")
 
 # The blast geometry: 280 x 1200-byte datagrams per leg (336 KiB — five
 # times the 64 KiB burst, so the drop verdict must engage), QUIC-shaped
@@ -175,7 +175,7 @@ def _residency_ok():
     """The process's own cgroup line names the probe cgroup."""
     try:
         with open("/proc/self/cgroup", encoding="utf-8") as f:
-            return "zelynic-ect" in f.read()
+            return "zyntralium-ect" in f.read()
     except OSError:
         return False
 
@@ -254,7 +254,9 @@ def run_live():
         f.write(str(os.getpid()))
     if not _residency_ok():
         lib.record(
-            "residency in the probe cgroup", "FAIL", "/proc/self/cgroup does not name zelynic-ect"
+            "residency in the probe cgroup",
+            "FAIL",
+            "/proc/self/cgroup does not name zyntralium-ect",
         )
         return False
     cgroup_id = _read_id(CGROUP)
@@ -400,10 +402,10 @@ def run_live():
 
 
 def main():
-    ap = argparse.ArgumentParser(description="zelynic ECT live probe (per-socket lane)")
+    ap = argparse.ArgumentParser(description="zyntralium ECT live probe (per-socket lane)")
     ap.add_argument("--self-test", action="store_true", help="instrument lane only, no root")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
-    ap.add_argument("--binary", default=None, help="zelynic binary to drive")
+    ap.add_argument("--binary", default=None, help="zyntralium binary to drive")
     args = ap.parse_args()
 
     # Binary resolution, the shared engine's ladder (NIGHT-improve-11

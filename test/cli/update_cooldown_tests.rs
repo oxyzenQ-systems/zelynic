@@ -75,14 +75,14 @@ fn stamp_path_resolves_both_lanes() {
     let xdg = stamp_path(Some("/run/user/1001"), 1001);
     assert_eq!(
         xdg,
-        PathBuf::from("/run/user/1001/zelynic-update.stamp"),
+        PathBuf::from("/run/user/1001/zyntralium-update.stamp"),
         "the XDG lane names the per-user runtime dir"
     );
 
     let tmp = stamp_path(None, 1001);
     assert_eq!(
         tmp,
-        PathBuf::from("/tmp/.zelynic-update-1001"),
+        PathBuf::from("/tmp/.zyntralium-update-1001"),
         "the fallback carries the uid"
     );
 
@@ -91,7 +91,7 @@ fn stamp_path_resolves_both_lanes() {
     let empty = stamp_path(Some(""), 1001);
     assert_eq!(
         empty,
-        PathBuf::from("/tmp/.zelynic-update-1001"),
+        PathBuf::from("/tmp/.zyntralium-update-1001"),
         "an empty XDG value must fall back"
     );
 
@@ -109,12 +109,12 @@ fn stamp_path_resolves_both_lanes() {
 #[test]
 fn stamp_roundtrip_is_fail_open() {
     let dir = std::env::temp_dir().join(format!(
-        "zelynic-cooldown-test-{}-{}",
+        "zyntralium-cooldown-test-{}-{}",
         std::process::id(),
         line!()
     ));
     std::fs::create_dir_all(&dir).expect("temp dir");
-    let path = dir.join("zelynic-update.stamp");
+    let path = dir.join("zyntralium-update.stamp");
 
     assert_eq!(
         read_stamp(&path),

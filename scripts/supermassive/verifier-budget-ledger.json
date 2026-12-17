@@ -13,8 +13,8 @@
  "programs": [
   "enforce_dl",
   "enforce_ul",
-  "zelynic_recwn",
-  "zelynic_pace",
+  "zyntralium_recwn",
+  "zyntralium_pace",
   "observe_egress",
   "observe_ingress"
  ],
@@ -30,11 +30,11 @@
      "budget": null,
      "history": []
     },
-    "zelynic_recwn": {
+    "zyntralium_recwn": {
      "budget": null,
      "history": []
     },
-    "zelynic_pace": {
+    "zyntralium_pace": {
      "budget": null,
      "history": []
     },
@@ -158,7 +158,7 @@
      }
     ]
    },
-    "zelynic_recwn": {
+    "zyntralium_recwn": {
      "budget": 139,
      "history": [
       {
@@ -169,7 +169,7 @@
       }
      ]
     },
-    "zelynic_pace": {
+    "zyntralium_pace": {
      "budget": 63,
      "history": [
       {

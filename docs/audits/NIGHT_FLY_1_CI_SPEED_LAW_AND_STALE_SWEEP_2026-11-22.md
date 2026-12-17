@@ -132,7 +132,7 @@ history is not instruction.
 - The cap basis: every new cap's measured actual printed from the
   hosted run's own job timings (the API record, not estimates).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

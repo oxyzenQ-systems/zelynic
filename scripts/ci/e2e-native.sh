@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # The E2E depth-stresstest's HOST-NATIVE twin (the arm64 rung of
 # night-dragon-maintenance-2's lane): the driver of the arm64 variant
@@ -134,7 +134,7 @@ fi
 # cgroup v2 unified (the rigs' own cgroup mkdirs), bpffs (the pin
 # surface), loopback (the traffic lanes), devpts (the monitor pty
 # soak). The workflow's prepare step ensures bpffs idempotently; a
-# red row here means the HOST is not a zelynic host — loud, never
+# red row here means the HOST is not a zyntralium host — loud, never
 # silently shallow.
 if [ "$(stat -fc %T /sys/fs/cgroup 2>/dev/null)" = "cgroup2fs" ] &&
 	mountpoint -q /sys/fs/bpf &&
@@ -223,7 +223,7 @@ surface | all)
 esac
 
 # 5. The quota saver's A/B proof (night-netrunner-4): scenario A
-#    (zelynic) against the legacy drop-based counterfactual — the
+#    (zyntralium) against the legacy drop-based counterfactual — the
 #    same real download and upload twice over one virtual 100 MB
 #    ledger, the two exact contract lines. The runner's real egress
 #    plays the SLIRP lane's role here; a mirror hiccup or an honest

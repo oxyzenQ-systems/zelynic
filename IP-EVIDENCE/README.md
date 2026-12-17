@@ -81,7 +81,7 @@ sets, one evidence standard; the ownership and trademark rules live in
 [TRADEMARK.md](../TRADEMARK.md) and
 [docs/BRANDING.md](../docs/BRANDING.md).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

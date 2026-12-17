@@ -2,10 +2,10 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # LOC_EXEMPT: one self-contained harness by design, the supermassive-test family precedent — the battery imports the v1 engine whole via importlib and shares the fleet/server/verdict plumbing with the wrapper, so splitting it means a module package, not a script (over the 1000 scripts cap under NIGHT-lts-2 — tracked debt, the split is its own NIGHT task)
-"""zelynic MMSPA-vs-legacy depth test (NIGHT-perf-1) — the subtree
+"""zyntralium MMSPA-vs-legacy depth test (NIGHT-perf-1) — the subtree
 contract proven as a DELTA between two real binaries.
 
-The owner's ask: "create a script to depth test zelynic MMSPA vs non
+The owner's ask: "create a script to depth test zyntralium MMSPA vs non
 MMSPA (using old v11 stable), verify and proof the MMSPA works 99%
 or not" — turned into a permanent harness the supermassive legs run
 on the kernel floor AND the latest head (the low/best pair).
@@ -19,8 +19,8 @@ The two sides are the two REAL builds, nothing simulated:
   * LEGACY — the last pre-MMSPA stable release, v11.0.0 (schema v9,
     leaf-anchored lookups: a socket born in a child cgroup simply
     missed the policy map and ran UNLIMITED). The legacy side comes
-    from --legacy-binary, $ZELYNIC_LEGACY_BINARY, the canonical
-    release tarball staged by CI (/opt/zelynic/legacy/zelynic), the
+    from --legacy-binary, $ZYNTRALIUM_LEGACY_BINARY, the canonical
+    release tarball staged by CI (/opt/zyntralium/legacy/zelynic), the
     TREE'S OWN vendored pair (legacy-for-test/ — the exact v11.0.0 release
     bytes, verified against both checksum sidecars before a single
     byte is extracted, no network), or the canonical AUTO-DOWNLOAD
@@ -98,8 +98,8 @@ for _p in (_LIB_DIR, _HERE):
         sys.path.insert(0, _p)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
-from zelynic_harness_lib import (  # noqa: E402 - needs the lib/ path bootstrap above
+import zyntralium_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
+from zyntralium_harness_lib import (  # noqa: E402 - needs the lib/ path bootstrap above
     BAND_HI,
     RESULTS,
     final_report,
@@ -144,11 +144,11 @@ ESCAPED_FACTOR = 2.6
 # rootfs step stages.
 LEGACY_VERSION = "v11.0.0"
 LEGACY_TARBALL = "zelynic-v11.0.0-linux-amd64-v3-gnu.tar.gz"
-LEGACY_URL = f"https://github.com/oxyzenQ-systems/zelynic/releases/download/{LEGACY_VERSION}/{LEGACY_TARBALL}"
+LEGACY_URL = f"https://github.com/oxyzenQ-systems/zyntralium/releases/download/{LEGACY_VERSION}/{LEGACY_TARBALL}"
 LEGACY_SHA512_EXT = ".sha512sum"
-LEGACY_INNER = "zelynic"
+LEGACY_INNER = "zyntralium"
 LEGACY_CACHE = os.path.join(
-    os.environ.get("TMPDIR") or "/tmp", "zelynic-mmspa-legacy", LEGACY_VERSION.lstrip("v")
+    os.environ.get("TMPDIR") or "/tmp", "zyntralium-mmspa-legacy", LEGACY_VERSION.lstrip("v")
 )
 
 # The tree's OWN vendored pair (the legacy-for-test/ vendoring): the exact
@@ -201,7 +201,7 @@ def fetch_legacy():
     automatic download').
 
     The CI rootfs assembly stages the v11.0.0 release tarball into
-    /opt/zelynic/legacy before the VM boots (a fetch failure fails
+    /opt/zyntralium/legacy before the VM boots (a fetch failure fails
     the leg), and local runs get the same provenance here: the
     canonical tarball plus its sha512sum sidecar, verified, the one
     binary member extracted into a per-version cache under TMPDIR
@@ -375,21 +375,21 @@ def run_side_binary(binary, args, timeout=30):
 
 
 def _legacy_banner(cand):
-    """The -V usability gate: (banner, None) for a usable zelynic,
+    """The -V usability gate: (banner, None) for a usable zyntralium,
     (None, reason) when it exists but does not answer like one."""
     rc, stdout, _ = run_side_binary(cand, ["-V"])
     if rc != 0:
-        return None, f"{cand}: -V exited {rc} — not a usable zelynic"
+        return None, f"{cand}: -V exited {rc} — not a usable zyntralium"
     first = (stdout or "").strip().splitlines()
     first = first[0] if first else ""
-    if "zelynic" not in first.lower() and "version" not in first.lower():
-        return None, f"{cand}: -V output not a zelynic banner ({first[:60]})"
+    if "zyntralium" not in first.lower() and "version" not in first.lower():
+        return None, f"{cand}: -V output not a zyntralium banner ({first[:60]})"
     return first, None
 
 
 def resolve_legacy(explicit, download=True):
-    """The LEGACY side: --legacy-binary, then $ZELYNIC_LEGACY_BINARY,
-    then the canonical release tarball staged by CI (/opt/zelynic/
+    """The LEGACY side: --legacy-binary, then $ZYNTRALIUM_LEGACY_BINARY,
+    then the canonical release tarball staged by CI (/opt/zyntralium/
     legacy/zelynic — the rootfs assembly extracts the tree's vendored
     pair there), then the TREE'S OWN vendored pair (legacy-for-test/ — both
     checksum sidecars verified before a byte is extracted, no
@@ -406,7 +406,7 @@ def resolve_legacy(explicit, download=True):
     and FAILed the good path):
       (path, None, banner)  — healthy: note empty, banner = the -V line
       (path, reason, None)  — EXISTS but not a healthy executable
-                             zelynic: the hard-FAIL marker — the caller
+                             zyntralium: the hard-FAIL marker — the caller
                              FAILs instead of SKIP-exit-0, which CI's
                              [ -x ] + exit-code guard used to read as PASS
       (None, reason, None)  — nothing found: the loud SKIP
@@ -414,10 +414,10 @@ def resolve_legacy(explicit, download=True):
     candidates = []
     if explicit:
         candidates.append(explicit)
-    env = os.environ.get("ZELYNIC_LEGACY_BINARY")
+    env = os.environ.get("ZYNTRALIUM_LEGACY_BINARY")
     if env:
         candidates.append(env)
-    candidates.append("/opt/zelynic/legacy/zelynic")
+    candidates.append("/opt/zyntralium/legacy/zelynic")
     for cand in candidates:
         if not cand or not os.path.isfile(cand):
             continue
@@ -452,8 +452,8 @@ def resolve_legacy(explicit, download=True):
     hint = explicit or env or LEGACY_URL
     return (
         None,
-        f"no legacy binary (tried --legacy-binary / $ZELYNIC_LEGACY_BINARY / "
-        f"/opt/zelynic/legacy/zelynic / the tree's vendored pair / "
+        f"no legacy binary (tried --legacy-binary / $ZYNTRALIUM_LEGACY_BINARY / "
+        f"/opt/zyntralium/legacy/zelynic / the tree's vendored pair / "
         f"the canonical auto-download ({fetch_note}); "
         f"canonical source: {hint})",
         None,
@@ -579,7 +579,7 @@ def rebind_side(binary, is_current):
     lesson (rider I's close): the toggle must land on the module
     that READS it.
 
-    lib.BINARY is read by run_zel at call time (the zelynic_
+    lib.BINARY is read by run_zel at call time (the zyntralium_
     harness_lib module — the run-253 lesson's rebind target).
     PROBE_FLAG_SUPPORTED is a supermassive-test (sm1) module global
     read by apply_single's own body. Rider C flipped it as
@@ -778,8 +778,8 @@ def self_test():
     """The rootless engine smoke (the repo's cross-distro minimum):
     the classifier table, the coverage/delta verdict at its exact
     thresholds, the legacy resolver's failure shape, and the report
-    plumbing — python3 stdlib only, no root, no zelynic, no BPF."""
-    out("zelynic mmspa-vs-legacy depth test — engine self-test (NIGHT-perf-1)")
+    plumbing — python3 stdlib only, no root, no zyntralium, no BPF."""
+    out("zyntralium mmspa-vs-legacy depth test — engine self-test (NIGHT-perf-1)")
     out()
     t0 = time.perf_counter()
 
@@ -822,12 +822,12 @@ def self_test():
     # with a reason that names the canonical source, never a crash.
     # download=False keeps the self-test hermetic — no network in the
     # engine smoke, same as no root and no BPF.
-    path, note, _banner = resolve_legacy("/nonexistent/zelynic-legacy", download=False)
+    path, note, _banner = resolve_legacy("/nonexistent/zyntralium-legacy", download=False)
     assert path is None and "canonical source" in note, f"resolver shape: {note}"
     record("self: legacy resolver SKIP shape", "PASS", note[:100])
 
     # The run helper's timeout + missing-binary shapes.
-    rc, _, err = run_side_binary("/nonexistent/zelynic", ["-V"])
+    rc, _, err = run_side_binary("/nonexistent/zyntralium", ["-V"])
     assert rc == 127 and err, "a missing binary is exit 127 with the OS error"
     record("self: side-binary runner error shape", "PASS", f"exit {rc}: {err[:60]}")
 
@@ -838,10 +838,10 @@ def self_test():
     # failing as a harness bug). battery_order() takes both paths as
     # plain arguments, so the rebind discipline is structural: the
     # captured value survives a module-global mutation untouched.
-    captured = "/checkout/zelynic"
-    order = battery_order(captured, "/opt/zelynic/legacy/zelynic")
-    lib.BINARY = "/opt/zelynic/legacy/zelynic"  # what the first side leaves behind
-    assert order[0][0] == "legacy (pre-MMSPA)" and order[0][1] == "/opt/zelynic/legacy/zelynic"
+    captured = "/checkout/zyntralium"
+    order = battery_order(captured, "/opt/zyntralium/legacy/zelynic")
+    lib.BINARY = "/opt/zyntralium/legacy/zelynic"  # what the first side leaves behind
+    assert order[0][0] == "legacy (pre-MMSPA)" and order[0][1] == "/opt/zyntralium/legacy/zelynic"
     assert order[0][2] is False, "the legacy side names itself the control"
     assert order[1][0] == "current (MMSPA)" and order[1][1] == captured, (
         "the current side must be the captured path, never the post-rebind global"
@@ -872,7 +872,7 @@ def self_test():
     # The 501ab20 lesson, pinned as the module identity (rider I's
     # close): rider C flipped the toggle on the WRONG MODULE —
     # lib.PROBE_FLAG_SUPPORTED wrote a fresh attribute on
-    # zelynic_harness_lib that nothing reads, while apply_single
+    # zyntralium_harness_lib that nothing reads, while apply_single
     # resolves PROBE_FLAG_SUPPORTED in sm1's own globals — so the
     # toggle never flipped, the legacy v11.0.0 side kept receiving
     # --no-probe, and every supermassive leg failed on its exit 2
@@ -882,12 +882,12 @@ def self_test():
     saved_binary = lib.BINARY
     saved_toggle = sm1.PROBE_FLAG_SUPPORTED
     try:
-        rebind_side("/opt/zelynic/legacy/zelynic", False)
+        rebind_side("/opt/zyntralium/legacy/zelynic", False)
         assert sm1.PROBE_FLAG_SUPPORTED is False, "the legacy side must flip sm1's toggle"
-        assert lib.BINARY == "/opt/zelynic/legacy/zelynic", "run_zel's binary follows the side"
-        rebind_side("/opt/zelynic/zelynic", True)
+        assert lib.BINARY == "/opt/zyntralium/legacy/zelynic", "run_zel's binary follows the side"
+        rebind_side("/opt/zyntralium/zyntralium", True)
         assert sm1.PROBE_FLAG_SUPPORTED is True, "the current side must flip sm1's toggle"
-        assert lib.BINARY == "/opt/zelynic/zelynic"
+        assert lib.BINARY == "/opt/zyntralium/zyntralium"
         assert "PROBE_FLAG_SUPPORTED" in sm1.apply_single.__code__.co_names, (
             "apply_single must resolve the toggle in its own module's globals"
         )
@@ -926,8 +926,8 @@ def self_test():
     with tempfile.TemporaryDirectory() as td:
         probe = os.path.join(td, "probe.bin")
         with open(probe, "wb") as f:
-            f.write(b"zelynic legacy probe")
-        digest = hashlib.sha512(b"zelynic legacy probe").hexdigest()
+            f.write(b"zyntralium legacy probe")
+        digest = hashlib.sha512(b"zyntralium legacy probe").hexdigest()
         assert verify_sha512(probe, digest), "a matching digest verifies"
         assert not verify_sha512(probe, "0" * 128), "a tampered digest refuses"
         record("self: canonical sha512 verifier", "PASS", "match + tamper shapes pinned")
@@ -942,25 +942,25 @@ def self_test():
 def main():
     ap = argparse.ArgumentParser(
         prog="mmspa-vs-legacy-test",
-        description="zelynic MMSPA vs pre-MMSPA (v11.0.0) subtree-coverage "
+        description="zyntralium MMSPA vs pre-MMSPA (v11.0.0) subtree-coverage "
         "depth test (NIGHT-perf-1) — the 99% delta proof",
     )
     ap.add_argument(
         "--self-test",
         action="store_true",
-        help="verify the harness engine only — no root, no zelynic, no BPF",
+        help="verify the harness engine only — no root, no zyntralium, no BPF",
     )
     ap.add_argument(
         "--binary",
         default="",
-        help="the CURRENT (MMSPA) zelynic under test (default: the repo's "
+        help="the CURRENT (MMSPA) zyntralium under test (default: the repo's "
         "own resolution, newest build first)",
     )
     ap.add_argument(
         "--legacy-binary",
         default="",
-        help="the pre-MMSPA legacy zelynic (v11.0.0) for the counterfactual "
-        "side (also $ZELYNIC_LEGACY_BINARY, /opt/zelynic/legacy/zelynic "
+        help="the pre-MMSPA legacy zyntralium (v11.0.0) for the counterfactual "
+        "side (also $ZYNTRALIUM_LEGACY_BINARY, /opt/zyntralium/legacy/zelynic "
         "as staged by the supermassive CI legs, or the canonical "
         "auto-download — in that order)",
     )
@@ -1013,27 +1013,27 @@ def main():
         out(f"    curl -LO {LEGACY_URL}{LEGACY_SHA512_EXT}")
         out(
             f"    tar xzf {LEGACY_TARBALL} -C <dir> && "
-            f"export ZELYNIC_LEGACY_BINARY=<dir>/{LEGACY_INNER}"
+            f"export ZYNTRALIUM_LEGACY_BINARY=<dir>/{LEGACY_INNER}"
         )
         final_report(time.perf_counter(), "root", "skipped — no legacy binary")
         return 0
     if legacy_note is not None:
         # NIGHT-hunt-32: the resolver's own docstring contract, finally
         # enforced — a candidate that EXISTS but is not a healthy
-        # executable legacy zelynic is a hard FAIL, never a skip: the
+        # executable legacy zyntralium is a hard FAIL, never a skip: the
         # one-sided delta is exactly what this harness exists to
         # forbid, and a SKIP-exit-0 used to read as PASS through
         # supermassive-init's [ -x ] + exit-code guard.
         record("mmspa-vs-legacy: legacy side resolved", "FAIL", legacy_note)
         out()
-        out("  The legacy candidate exists but is not a healthy zelynic")
+        out("  The legacy candidate exists but is not a healthy zyntralium")
         out("  legacy binary — the delta proof refuses to run one-sided.")
         out("  Re-stage it (the sha512-verified fetch) and re-run:")
         out(f"    curl -LO {LEGACY_URL}")
         out(f"    curl -LO {LEGACY_URL}{LEGACY_SHA512_EXT}")
         out(
             f"    tar xzf {LEGACY_TARBALL} -C <dir> && "
-            f"export ZELYNIC_LEGACY_BINARY=<dir>/{LEGACY_INNER}"
+            f"export ZYNTRALIUM_LEGACY_BINARY=<dir>/{LEGACY_INNER}"
         )
         final_report(time.perf_counter(), "root", "failed — broken legacy binary")
         return 1
@@ -1046,7 +1046,7 @@ def main():
     sm1.MODE = mode
     sm1.SERVER = sm1.HttpServer()
 
-    out(f"zelynic mmspa-vs-legacy depth test (NIGHT-perf-1) — MMSPA vs {LEGACY_VERSION}, {mode}")
+    out(f"zyntralium mmspa-vs-legacy depth test (NIGHT-perf-1) — MMSPA vs {LEGACY_VERSION}, {mode}")
     out(f"  current: {current}")
     out(f"  legacy:  {legacy}")
     out()

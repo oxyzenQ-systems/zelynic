@@ -252,7 +252,7 @@ re-gate) does not.
   removing it would change bytes/frame for zero visible gain,
   the exact trade the byte-parity discipline exists to refuse.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

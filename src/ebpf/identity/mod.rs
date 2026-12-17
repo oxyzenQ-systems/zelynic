@@ -372,7 +372,7 @@ pub fn pid_cgroup_id(pid: u32) -> Option<u32> {
 /// NIGHT-engrave-7 (the owner's `WebKitNetworkPro` find): the
 /// kernel hard-caps comm at 15 bytes (TASK_COMM_LEN minus NUL), so
 /// `WebKitNetworkProcess` walks in as `WebKitNetworkPr` — a name
-/// that looks zelynic-trimmed but is the kernel's own ceiling. When
+/// that looks zyntralium-trimmed but is the kernel's own ceiling. When
 /// the comm sits AT the cap, this boundary enriches it from
 /// `/proc/<pid>/cmdline` argv[0]'s basename (the exec-time name,
 /// uncapped) under two guards: the basename must START WITH the
@@ -429,7 +429,7 @@ pub fn pid_names(pid: u32) -> Option<(String, Option<String>)> {
 /// `google-chrome-stable` (20) — while pathological argv[0] basenames
 /// (JVM classpath launchers, hashed AppImage paths) degrade to 23
 /// chars plus `…` instead of exploding the label column, the footer
-/// headline, or the `limit target with 'sudo zelynic ss <name> …'`
+/// headline, or the `limit target with 'sudo zyntralium ss <name> …'`
 /// line the frame suggests (37 + 24 + 7 = 68 columns on the classic
 /// 80 — the frame keeps its rails).
 const DISPLAY_NAME_MAX: usize = 24;

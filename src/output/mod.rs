@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Capability-aware terminal output — the zelynic output layer.
+//! Capability-aware terminal output — the zyntralium output layer.
 //!
 //! Module map (NIGHT-boost-5 split, the display.rs precedent for the
 //! owner's 500-line cap):
@@ -21,7 +21,7 @@
 //!   primitive, and the signature footer text
 //!
 //! Owner branding rule (ported from the cosmostrix output contract):
-//! the zelynic brand color is purple #A855F7 (168,85,247), rendered
+//! the zyntralium brand color is purple #A855F7 (168,85,247), rendered
 //! in whatever color depth the terminal actually supports — the full
 //! capability table lives in the [`color`] module docs.
 //!
@@ -37,7 +37,7 @@
 //! Every user-facing print goes through the broken-pipe-safe macros
 //! [`println_safe!`] / [`eprintln_safe!`] / [`eprint_safe!`]: Rust
 //! ignores SIGPIPE, so a
-//! piped reader exiting early (`zelynic --help | head -2`) turns
+//! piped reader exiting early (`zyntralium --help | head -2`) turns
 //! `println!` into a panic with exit 101. The safe macros discard the
 //! write error instead — the report is truncated at the pipe boundary
 //! and the process exits with its intended code, standard Unix CLI
@@ -94,7 +94,7 @@ pub use color::{parse_color_mode, set_forced_capability};
 //
 // Rust ignores SIGPIPE by default, so when the user pipes a report into
 // head/jq/grep and the reader exits early, println!/eprintln! panic on
-// EPIPE with exit 101 (verified live on zelynic: `zelynic --help |
+// EPIPE with exit 101 (verified live on zyntralium: `zyntralium --help |
 // head -2` aborted with 101). The macros below discard the write error
 // instead — safe for every reachable output site, including the
 // error paths that run while the terminal is being torn down.
@@ -213,7 +213,7 @@ pub fn field(label: &str, value: &str) -> String {
 
 /// The signature footer (NIGHT-boost-5; simplified by
 /// NIGHT-boost-19): the build stamp every flagship surface signs its
-/// work with — `zelynic status` prints it under the table, the
+/// work with — `zyntralium status` prints it under the table, the
 /// eagle-eyes monitor carries it as the bottom line of every frame
 /// (bottom-left, the owner's contract). `v<version> (<commit>) by
 /// oxyzenQ` — the version rides the crate manifest and the commit

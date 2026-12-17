@@ -105,7 +105,7 @@ focus view's detail indentation (its own family); the depth
 report's row format (already spoke the proto); the JSON surfaces
 (no field changed); the version (the owner's call alone).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -50,7 +50,7 @@ between them; the private vault carries the deeper creative record.
 This split keeps the public evidence reproducible by anyone with the
 repository, while the owner retains the full original archive.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

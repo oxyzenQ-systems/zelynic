@@ -5,7 +5,7 @@
 
 # Kernel Compatibility
 
-> Requirements for running zelynic (the cosmic dragon architecture).
+> Requirements for running zyntralium (the cosmic dragon architecture).
 > CO-RE portability: the objects need none — the measured audit (night-core-1, 2026-11-12:
 > docs/audits/NIGHT_CORE_1_CO_RE_PORTABILITY_AUDIT_2026-11-12.md) counted ONE kernel-internal field
 > read (`bpf_sock.protocol` @ frozen UAPI offset 12, two guard sites) and parsed both shipped
@@ -16,7 +16,7 @@
 | Component | Minimum | Recommended | Why |
 |-----------|---------|-------------|-----|
 | **Kernel** | **6.6.0** | 6.12 LTS+ | The floor since night-before-newyear-1 (the jammy 5.15 lane retired with it; night-netrunner-1 raised 5.13 → 5.15 before that): `bpf_skb_cgroup_id()` (4.18+), `bpf_skb_ancestor_cgroup_id()` (present since 5.13, exposed to cgroup_skb via `cg_skb_func_proto` — the MMSPA walk's helper, verified against v5.13 and master source, NIGHT-private-research-2), `bpf_get_socket_cookie()` (cgroup_skb-legal across the whole verified matrix — the observer's per-endpoint join since NIGHT-boost-26; the LIMITER joined it at charger-core-3b for the `--per-socket` lane and again at schema v20 for the CAKE-shaped flow-isolation lane inside the DRR leaf, so both objects ride the same proven helper), `bpf_link` (5.7+), `BPF_ATOMIC` RMW (5.12+), and the sock_ops family the RECWN lane rides (night-spark-2, schema v25 — all far under the floor: `BPF_PROG_TYPE_SOCK_OPS` + the `BPF_SOCK_OPS_RWND_INIT` callback and `bpf_setsockopt()` itself are 4.16-era uapi, `bpf_get_socket_cookie()`'s sock_ops variant and `bpf_sock_ops_cb_flags_set()` are 4.19-era, every one verified present in v5.15's `sock_ops_func_proto` and unchanged since) — 6.6 LTS is the oldest line the verified matrix still covers, and BTF, ringbuf, the modern eBPF helper set, and the verifier's own verified_insns pricing field are all mature there. The observer's events ringbuf (previously the 5.8+ floor item) is gone since NIGHT-boost-34 — see the 6.8 helper wall below |
-| **cgroup** | v2 only | v2 only | zelynic uses `cgroup_skb/egress` + `ingress` hooks, plus the `sock_ops` attach the RECWN receive-window lane rides (schema v25) |
+| **cgroup** | v2 only | v2 only | zyntralium uses `cgroup_skb/egress` + `ingress` hooks, plus the `sock_ops` attach the RECWN receive-window lane rides (schema v25) |
 | **BPF fs** | Mounted at `/sys/fs/bpf` | Mounted | Required for map + link pinning (fire-and-forget mode) |
 | **Root** | Required | Required | BPF program load + attach requires `CAP_BPF` or root |
 | **rustup nightly pin** | `nightly-2026-09-18` | same | BUILD-time only (source builds): the aya-ebpf crate cross-builds on the dated nightly pin — host install: `./scripts/dev/bootstrap-ebpf.sh`. A crates.io install needs NO nightly: the registry tarball ships the maintainer-built objects (`ebpf-prebuilt/`, NIGHT-ask-2) and compiles the userspace on stable |
@@ -41,11 +41,11 @@ is the numbering every verified kernel in the matrix ran on.
 
 ### `bpf_link_create` + `BPF_OBJ_PIN` — kernel 5.7+
 
-zelynic uses `bpf_link` (fd-based attachment) instead of legacy
+zyntralium uses `bpf_link` (fd-based attachment) instead of legacy
 `bpf_prog_attach`. Links are pinned to bpffs so enforcement survives
 process exit. Aya's public API (0.13 through 0.14, verified against
 the 0.14.0 source) does not expose link pinning for
-`CgroupSkb`, so zelynic uses raw `bpf()` syscalls. Requires kernel 5.7+
+`CgroupSkb`, so zyntralium uses raw `bpf()` syscalls. Requires kernel 5.7+
 for `bpf_link_create`.
 
 ### `BPF_ATOMIC` RMW (`fetch_add` / `cmpxchg`) — kernel 5.12+
@@ -165,7 +165,7 @@ RECWN, and pace estates ride. Used for:
 
 ### cgroup v2 — kernel 4.5+ (practical: 5.0+)
 
-zelynic requires cgroup v2 (unified hierarchy). cgroup v1 is NOT supported.
+zyntralium requires cgroup v2 (unified hierarchy). cgroup v1 is NOT supported.
 
 Check: `stat -fc %T /sys/fs/cgroup` should return `cgroup2fs`.
 
@@ -213,7 +213,7 @@ their verifications standing as history,
 the floor rode. The host fleet is night-runner-2's ubuntu-26.04 — the
 guest kernel is the leg's own variable, resolved inside its family
 anchor and booted in the KVM micro-VM. Each family leg's boot carries
-a cmdline family witness (`zelynic-kernel-glob=`) the guest init
+a cmdline family witness (`zyntralium-kernel-glob=`) the guest init
 verifies against `uname -r` — a resolver drift fails loudly instead
 of quietly testing the wrong kernel and filing a record for a family
 that never ran. The first full-green run (44163461435, all fourteen
@@ -280,9 +280,9 @@ commands to reproduce them are in the README's Test Results section.
 
 ## Known Limitations
 
-1. **cgroup v1 systems**: Not supported. zelynic will error on attach.
+1. **cgroup v1 systems**: Not supported. zyntralium will error on attach.
 2. **Kernel < 6.6.0**: refused (night-netrunner-1 raised the floor
-   to 5.15; night-before-newyear-1 raised it to 6.6 LTS). `zelynic
+   to 5.15; night-before-newyear-1 raised it to 6.6 LTS). `zyntralium
    attach` (every strict/block/eagle-eyes surface) and the doctor
    flag the floor: BTF, ringbuf, the modern eBPF helper set, and
    the verifier's own verified_insns field are mature at 6.6, so
@@ -350,7 +350,7 @@ sudo mount -t bpf bpf /sys/fs/bpf
 
 ### BPF verifier rejects program
 
-Check kernel version first — zelynic requires 6.6.0+ (the doctor
+Check kernel version first — zyntralium requires 6.6.0+ (the doctor
 refuses below the floor, and `uname -r` answers in one line).
 Some older kernels have stricter verifiers. Check dmesg for the
 verifier log.
@@ -363,7 +363,7 @@ Kernel 6.8 moved `bpf_get_current_pid_tgid` / `bpf_get_current_uid_gid` /
 the latter — so a cgroup_skb program using those helpers fails
 program load with EINVAL ("program of this type cannot use helper").
 The old observer's 1-in-100 event branch used all three (feeding the
-events ringbuf no zelynic code ever read); 6.8 hosts — including the
+events ringbuf no zyntralium code ever read); 6.8 hosts — including the
 6.8-azure CI pool — rejected the load, 6.17 restored the helpers
 quietly, and stock 5.13/5.15 never had the wall. The fix dropped the
 event branch and the ringbuf entirely (the phase-2 hunt decision,
@@ -375,7 +375,7 @@ cgroup_skb on every kernel from the 6.6.0 floor through 6.17+
     6.8 wall never touched stock 5.13/5.15, as the incident record
     above shows).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

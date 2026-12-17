@@ -3,12 +3,12 @@
 ---
 # =============================================================================
 #
-# zelynic - SUPERMASSIVE E2E (the depth-stresstest lane;
+# zyntralium - SUPERMASSIVE E2E (the depth-stresstest lane;
 # night-dragon-maintenance-2, the owner's ask: the ultimate real CI
 # function is an end-to-end realtime depth stresstest of ALL the
 # existing CLI surfaces, in the real user and root modes, on the
 # kernel span — the sibling's supermassive-e2e contract, sized to
-# zelynic's own physics).
+# zyntralium's own physics).
 #
 # The contract: every surface, every guard, every error path,
 # exercised against the REAL compiled binary, on the kernel span.
@@ -20,7 +20,7 @@
 # resolved
 # latest, nothing pinned), uploads them as artifacts, and every
 # per-push shard boots the SAME initramfs naming its slice on the
-# kernel cmdline (zelynic-suite=, scripts/ci/e2e-init.sh reads it
+# kernel cmdline (zyntralium-suite=, scripts/ci/e2e-init.sh reads it
 # from /proc/cmdline). The shard map keeps every per-push job at a
 # ~5-minute target (the owner's night-T-1 ask: no single run may
 # hang the waiting game for half an hour):
@@ -38,7 +38,7 @@
 # the hosted fleet for physics CI does not need to re-prove per
 # commit. The endurance clocks belong to the owner's own
 # host/machine, where they run at full depth on demand
-# (scripts/sandbox/zelynic-sandbox.sh --endurance — the lane the
+# (scripts/sandbox/zyntralium-sandbox.sh --endurance — the lane the
 # SAFETY_ANALYSIS contract always pointed at). Depth is never cut
 # in CI: every push proves the four depth suites on both kernel
 # envelopes plus the arm64 host.
@@ -46,7 +46,7 @@
 # The arm64 variant (the owner's arm64 mandate): the IDENTICAL
 # shard contract, run HOST-NATIVE on the free arm64 runner
 # (ubuntu-26.04-arm) — stage-arm64 builds the pro-native-arm64-musl
-# payload once, the arm shards stage it into /opt/zelynic-e2e and
+# payload once, the arm shards stage it into /opt/zyntralium-e2e and
 # drive scripts/ci/e2e-native.sh (e2e-init.sh's host-native twin:
 # the same five canonical invocations, verify-not-mount surfaces, a
 # real exit code added to the sentinel relay) with the same --suite
@@ -66,7 +66,7 @@
 # This file only makes the legs run. Four
 # canonical invocations per full sweep, the modes the owner named:
 # the unprivileged USER leg first (nonroot-depth-test.sh - the
-# honest refusal contract), then the ROOT legs (zelynic is a root
+# honest refusal contract), then the ROOT legs (zyntralium is a root
 # tool - README's kernel floor requirement (6.6 LTS+ since
 # night-before-newyear-1; "Linux kernel 5.15.0+" before it) - so the
 # enforcement depth is root by design): the limiter depth
@@ -75,7 +75,7 @@
 # eBPF, real user AND real root - no container shortcut, no
 # simulation. The fifth invocation of the original five — the
 # endurance clocks (full churn + monitor soak) — is the owner-host
-# lane (scripts/sandbox/zelynic-sandbox.sh --endurance), never a
+# lane (scripts/sandbox/zyntralium-sandbox.sh --endurance), never a
 # hosted-fleet shard again.
 #
 # Why a separate lane from supermassive.yml: that lane owns the
@@ -230,7 +230,7 @@ jobs:
           set -euo pipefail
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
       # The latest kernel (NIGHT-improve-33's resolver, the best-specs
       # twin): resolved DYNAMICALLY at run time, nothing pinned. The
@@ -700,7 +700,7 @@ jobs:
         run: |
           set -euo pipefail
           SUITE=ubuntu:24.04
-          PAYLOAD="$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic"
+          PAYLOAD="$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium"
           echo "rootfs suite: $SUITE (payload: pro-linux-amd64-v3-musl, static)"
           docker pull -q "$SUITE"
           docker rm -f e2e-rootfs >/dev/null 2>&1 || true
@@ -742,10 +742,10 @@ jobs:
             cd "$DIR"
             mkdir -p rootfs
             tar -xf /tmp/stage/rootfs.tar -C rootfs
-            mkdir -p rootfs/opt/zelynic
-            git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C rootfs/opt/zelynic
-            cp "$PAYLOAD" rootfs/opt/zelynic/zelynic
-            printf '%s\n' 'pro-linux-amd64-v3-musl' > rootfs/opt/zelynic/PAYLOAD-SHAPE
+            mkdir -p rootfs/opt/zyntralium
+            git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C rootfs/opt/zyntralium
+            cp "$PAYLOAD" rootfs/opt/zyntralium/zyntralium
+            printf '%s\n' 'pro-linux-amd64-v3-musl' > rootfs/opt/zyntralium/PAYLOAD-SHAPE
             cp "$GITHUB_WORKSPACE/scripts/ci/e2e-init.sh" rootfs/init
             chmod +x rootfs/init
             # The virtio module pair a resolver step staged (the floor
@@ -853,13 +853,13 @@ jobs:
           set -euo pipefail
           RUSTFLAGS="-D warnings -C target-cpu=native -C target-feature=+crt-static" \
             cargo pro-native-arm64-musl --locked
-          ./target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zelynic -V | grep -F "Build: local-pro-native-arm64-musl"
+          ./target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zyntralium -V | grep -F "Build: local-pro-native-arm64-musl"
 
       - name: Upload the arm64 native payload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
         with:
           name: e2e-arm64-payload
-          path: target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zelynic
+          path: target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zyntralium
           retention-days: 3
 
   # ── the per-push shards: fast + surface, three envelopes ────────────
@@ -1012,14 +1012,14 @@ jobs:
       # pair scales with GitHub's hardware instead of pinning one
       # era's runner shape.
       #
-      # zelynic-suite=${{ matrix.shard }}: the shard's slice, read by
+      # zyntralium-suite=${{ matrix.shard }}: the shard's slice, read by
       # the init from /proc/cmdline (scripts/ci/e2e-init.sh's
       # night-T-1 relay) - ONE staged initramfs, the selector rides
       # the boot.
       - name: Boot the micro-VM and run the E2E depth shard
         if: matrix.profile != 'arm64'
         env:
-          KGLOB_FLAG: ${{ matrix.kglob && format(' zelynic-kernel-glob={0}', matrix.kglob) || '' }}
+          KGLOB_FLAG: ${{ matrix.kglob && format(' zyntralium-kernel-glob={0}', matrix.kglob) || '' }}
         run: |
           set -euo pipefail
           cd /tmp/kfloor
@@ -1042,7 +1042,7 @@ jobs:
             -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
             -kernel vmlinuz-floor \
             -initrd initrd.gz \
-            -append "console=ttyS0 panic=-1 zelynic-suite=${{ matrix.shard }}${KGLOB_FLAG}" \
+            -append "console=ttyS0 panic=-1 zyntralium-suite=${{ matrix.shard }}${KGLOB_FLAG}" \
             -nographic -no-reboot 2>&1 | tee vm.log
           QEMU_RC=${PIPESTATUS[0]}
           set -e
@@ -1076,11 +1076,11 @@ jobs:
           # lesson - the runner's home tree is not nobody-traversable,
           # so the USER-mode leg's setpriv exec and the smoke battery's
           # unprivileged rows hit Permission denied straight at the
-          # path. The guest rootfs assembly ships /opt/zelynic; the
-          # host twin stages /opt/zelynic-e2e the same way and the
+          # path. The guest rootfs assembly ships /opt/zyntralium; the
+          # host twin stages /opt/zyntralium-e2e the same way and the
           # twin runs FROM it (its repo-root law resolves to the
           # stage).
-          STAGE=/opt/zelynic-e2e
+          STAGE=/opt/zyntralium-e2e
           sudo rm -rf "$STAGE"
           sudo mkdir -p "$STAGE/target/aarch64-unknown-linux-musl/pro-native-arm64-musl"
           git -C "$GITHUB_WORKSPACE" archive HEAD | sudo tar -x -C "$STAGE"
@@ -1090,20 +1090,20 @@ jobs:
           # lands 0644 and the twin's -x gate refuses it (run
           # 42887939274's lesson).
           sudo install -m 0755 \
-            "$GITHUB_WORKSPACE/target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zelynic" \
-            "$STAGE/target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zelynic"
+            "$GITHUB_WORKSPACE/target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zyntralium" \
+            "$STAGE/target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zyntralium"
           cd "$GITHUB_WORKSPACE"
           set +e
-          # ZELYNIC_UPLOAD_WINDOWS=4: the estimator-rung widen (the
+          # ZYNTRALIUM_UPLOAD_WINDOWS=4: the estimator-rung widen (the
           # rig's own comment carries the run 42870927440 evidence) —
           # more samples of the same honest max for the host whose
           # physics sit outside the guest envelope; the x86 legs keep
           # the default 2 untouched. --suite names the shard's slice
           # (the twin's night-T-1 relay, the cmdline param's argv
           # twin).
-          sudo ZELYNIC_UPLOAD_WINDOWS=4 timeout ${{ matrix.vm_timeout }} \
+          sudo ZYNTRALIUM_UPLOAD_WINDOWS=4 timeout ${{ matrix.vm_timeout }} \
             bash "$STAGE/scripts/ci/e2e-native.sh" \
-            --binary "$STAGE/target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zelynic" \
+            --binary "$STAGE/target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zyntralium" \
             --suite "${{ matrix.shard }}" \
             2>&1 | tee /tmp/kfloor/vm.log
           RC=${PIPESTATUS[0]}

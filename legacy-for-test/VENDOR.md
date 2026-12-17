@@ -85,7 +85,7 @@ tarball's README would clobber a tracked `README.md` on every
 extraction, and a doc that fights its own test fixture is a doc
 that loses.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

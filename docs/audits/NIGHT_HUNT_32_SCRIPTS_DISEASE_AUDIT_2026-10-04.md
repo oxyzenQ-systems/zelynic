@@ -234,7 +234,7 @@ owner's next nightpc run each should either PASS or fail with a
 reason that names its true cause — the one behavior the disease
 family never allowed.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

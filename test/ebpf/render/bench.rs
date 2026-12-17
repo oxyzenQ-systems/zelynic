@@ -74,7 +74,7 @@ fn frame_bench_eagle() {
 
     // Quick mode: 1s budget for smoke runs (driven by
     // scripts/bench/frame-bench.py --quick through the environment).
-    let quick = std::env::var_os("ZELYNIC_FRAME_BENCH_QUICK").is_some_and(|v| v == "1");
+    let quick = std::env::var_os("ZYNTRALIUM_FRAME_BENCH_QUICK").is_some_and(|v| v == "1");
     let budget = if quick {
         Duration::from_secs(1)
     } else {

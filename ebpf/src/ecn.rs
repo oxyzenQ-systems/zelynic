@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
-// The zelynic ECN-first debt core (NIGHT-private-research-4, schema
+// The zyntralium ECN-first debt core (NIGHT-private-research-4, schema
 // v19): the pure arithmetic behind mark-instead-of-drop policing,
 // extracted the math.rs/drr.rs way — zero aya/eBPF dependencies so
 // the SAME file compiles into the kernel object (ebpf/src/bin/

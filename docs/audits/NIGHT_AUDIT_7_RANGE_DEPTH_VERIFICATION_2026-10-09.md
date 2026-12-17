@@ -82,7 +82,7 @@ gate-extension or no-render-path changes with byte-identical
 visual metrics — consistent with the diffs, which touch no layout
 engine.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

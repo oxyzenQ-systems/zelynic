@@ -7,7 +7,7 @@
 //! contract. The render-side pins (example layout, green tier, depth
 //! lines, the --help-all redirect) live in help_render_pins.rs.
 
-use crate::zelynic_cmd;
+use crate::zyntralium_cmd;
 
 /// NIGHT-improve-3: --help is the single end-to-end reference (the
 /// former --help-all merged in). Every CLI surface name must appear
@@ -45,10 +45,10 @@ fn test_help_lists_every_command() {
         "doctor",
     ];
 
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0), "--help exits 0");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -72,13 +72,13 @@ fn test_help_lists_every_command() {
     // NIGHT-hunt-12: the removed `man` subcommand must NOT be
     // documented anymore — --help is the only reference surface.
     assert!(
-        !stdout.contains("zelynic man"),
+        !stdout.contains("zyntralium man"),
         "--help must not document the removed 'man' command, got:\n{stdout}"
     );
     // NIGHT-boost-1: the merged monitor is documented as ONE surface
     // — the retired observe/top synopses must not linger.
     assert!(
-        !stdout.contains("zelynic observe") && !stdout.contains("zelynic top "),
+        !stdout.contains("zyntralium observe") && !stdout.contains("zyntralium top "),
         "--help must not document the merged observe/top commands, got:\n{stdout}"
     );
     // NIGHT-blade-2: the retired limit-all/la spellings must not
@@ -115,12 +115,12 @@ fn test_help_lists_every_command() {
         "bm = ",
         "us = ",
         "um = ",
-        "zelynic ss",
-        "zelynic sm",
-        "zelynic bs",
-        "zelynic bm",
-        "zelynic us",
-        "zelynic um",
+        "zyntralium ss",
+        "zyntralium sm",
+        "zyntralium bs",
+        "zyntralium bm",
+        "zyntralium us",
+        "zyntralium um",
     ] {
         assert!(
             !stdout.contains(retired),
@@ -144,10 +144,10 @@ fn test_help_lists_every_command() {
 /// edit cannot pack the pairs back into separator-less columns.
 #[test]
 fn test_help_short_aliases_use_equals_pairing() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -195,10 +195,10 @@ fn test_help_groups_commands_by_verb() {
         "system — support",
     ];
 
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -219,10 +219,10 @@ fn test_help_groups_commands_by_verb() {
 /// advertise Ctrl+C (or ESC) as a quit path.
 #[test]
 fn test_help_monitor_quit_contract_is_q_only() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -249,17 +249,17 @@ fn test_help_monitor_quit_contract_is_q_only() {
 /// this ambiguity when the section named only two of the three forms.
 #[test]
 fn test_help_documents_every_target_form() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
     for needle in [
         "Target formats:",
         "  <process_name>  e.g., brave, firefox, curl",
-        "  <cgroup_id>     e.g., 73386 (use 'zelynic list-apps' to find)",
+        "  <cgroup_id>     e.g., 73386 (use 'zyntralium list-apps' to find)",
         "  cg:<cgroup_id>  the display prefix every surface prints (cg:73386) —",
         "                  paste it back: the same direct target as the bare ID",
         // NIGHT-improve-53: the masterclass list law rides the
@@ -289,10 +289,10 @@ fn test_help_documents_every_target_form() {
 /// an already-clean system).
 #[test]
 fn test_help_documents_status_ledger_and_no_match_contract() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -321,15 +321,15 @@ fn test_help_documents_status_ledger_and_no_match_contract() {
 /// help surface.
 #[test]
 fn test_bare_invocation_prints_reference() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .output()
-        .expect("Failed to execute bare zelynic");
+        .expect("Failed to execute bare zyntralium");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         stdout.contains("Commands:"),
-        "bare zelynic prints the end-to-end reference, got:\n{stdout}"
+        "bare zyntralium prints the end-to-end reference, got:\n{stdout}"
     );
 }
 
@@ -340,15 +340,15 @@ fn test_bare_invocation_prints_reference() {
 /// single-tier law's dead end; the local help is the way out.
 #[test]
 fn test_subcommand_help_renders_local_help() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["strict", "brave", "--help"])
         .output()
-        .expect("Failed to execute zelynic strict brave --help");
+        .expect("Failed to execute zyntralium strict brave --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("Usage: zelynic strict"),
+        stdout.contains("Usage: zyntralium strict"),
         "the local help must carry the subcommand's own usage, got:\n{stdout}"
     );
     assert!(
@@ -366,15 +366,15 @@ fn test_subcommand_help_renders_local_help() {
 /// exit 0, and the root reference stays untouched on the top level.
 #[test]
 fn test_subcommand_short_help_renders_local_help() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["status", "-h"])
         .output()
-        .expect("Failed to execute zelynic status -h");
+        .expect("Failed to execute zyntralium status -h");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("Usage: zelynic status"),
+        stdout.contains("Usage: zyntralium status"),
         "the local help must carry the subcommand's own usage, got:\n{stdout}"
     );
 }
@@ -411,10 +411,10 @@ fn test_help_pro_mode_documents_every_advanced_flag() {
         "--interval",
     ];
 
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0), "--help exits 0");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -462,14 +462,14 @@ fn test_help_pro_mode_documents_every_advanced_flag() {
         "the retired --no-probe flag line must not linger, got:\n{stdout}"
     );
     for example_line in [
-        "sudo zelynic s --all 500kb",
-        "sudo zelynic b --all",
-        "sudo zelynic u --all",
-        "sudo zelynic s brave 1mb --during 2h",
-        "sudo zelynic b brave::curl --during 30m",
-        "sudo zelynic s firefox 1mb --floor 100kb",
-        "sudo zelynic s curl 1mb --floor-download 50kb --ceil-upload 200kb",
-        "sudo zelynic s nginx 500kb --no-test",
+        "sudo zyntralium s --all 500kb",
+        "sudo zyntralium b --all",
+        "sudo zyntralium u --all",
+        "sudo zyntralium s brave 1mb --during 2h",
+        "sudo zyntralium b brave::curl --during 30m",
+        "sudo zyntralium s firefox 1mb --floor 100kb",
+        "sudo zyntralium s curl 1mb --floor-download 50kb --ceil-upload 200kb",
+        "sudo zyntralium s nginx 500kb --no-test",
     ] {
         assert!(
             stdout.contains(example_line),

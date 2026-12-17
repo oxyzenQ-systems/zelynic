@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # LOC_EXEMPT: like supermassive-test.py, one self-contained harness by design — v2 is a thin orchestrator over the v1 engine (imported whole via importlib, zero duplication of the fleet/server/worker machinery) plus the abuse-family stages it owns outright (NIGHT-refactor-2: the CLI guards, the SIGKILL batteries, the regression re-proof, and the crash-family teardown moved here from v1; over the 1000 scripts cap under NIGHT-lts-2 — tracked debt, the split is its own NIGHT task)
-"""zelynic supermassive test v2 — the survival battery (NIGHT-improve-23; scope refocused in NIGHT-refactor-2).
+"""zyntralium supermassive test v2 — the survival battery (NIGHT-improve-23; scope refocused in NIGHT-refactor-2).
 
 supermassive-test.py (v1) answers "does the limiter HOLD, locally and
 against the real internet?" — the full policy matrix, the rate-change
@@ -67,14 +67,14 @@ Design:
     lives in PINNED maps designed to survive process death.
   * LTS / cross-distro posture: python3 stdlib only, root required
     only for the root mode. --self-test verifies the engine with no
-    root, no zelynic, no BPF, and no network.
+    root, no zyntralium, no BPF, and no network.
 
 Usage:
   sudo ./scripts/supermassive/supermassive-test-v2.sh               # server phase + survival battery (4+ min)
   sudo ./scripts/supermassive/supermassive-test-v2.sh --server-only  # the headless guard phase alone
   sudo ./scripts/supermassive/supermassive-test-v2.sh --desktop-only # the four survival phases alone
   python3 scripts/supermassive/supermassive-test-v2.py --self-test  # engine smoke, no root
-  sudo ./scripts/supermassive/supermassive-test-v2.sh --binary ./zelynic
+  sudo ./scripts/supermassive/supermassive-test-v2.sh --binary ./zyntralium
   sudo ./scripts/supermassive/supermassive-test-v2.sh --json        # machine-readable
 
 What it verifies (verdicts PASS / FAIL / SKIP, exit 1 on any FAIL):
@@ -144,8 +144,8 @@ if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402
-from zelynic_harness_lib import (  # noqa: E402
+import zyntralium_harness_lib as lib  # noqa: E402
+from zyntralium_harness_lib import (  # noqa: E402
     PIN_DIR,
     RESULTS,
     limit_entry,
@@ -180,7 +180,7 @@ LOCAL_WINDOW = 4.0
 
 
 def refuse(row, argv, needle):
-    """One refusal probe: run zelynic with `argv`, expect a non-zero
+    """One refusal probe: run zyntralium with `argv`, expect a non-zero
     exit whose combined output contains `needle` (case-insensitive).
 
     Hoisted to module level by NIGHT-improve-21 inside v1, moved to v2
@@ -346,18 +346,18 @@ PANIC_MARKERS = ("panicked", "RUST_BACKTRACE", "stack overflow", "SIGABRT")
 #               (wordings the owner may retune without notice).
 CLI_DEPTH_CASES = [
     # ── info surfaces (exit 0) ─────────────────────────────────────────
-    ("bare invocation prints the reference", [], "zero", "zelynic"),
+    ("bare invocation prints the reference", [], "zero", "zyntralium"),
     ("--help prints the end-to-end reference", ["--help"], "zero", "strict"),
-    ("-h short help", ["-h"], "zero", "zelynic"),
-    ("--version banner", ["--version"], "zero", "zelynic"),
-    ("-V short version", ["-V"], "zero", "zelynic"),
-    ("-V stays global at subcommand level", ["status", "-V"], "zero", "zelynic"),
-    ("-v rides the help surface without breaking it", ["-v", "--help"], "zero", "zelynic"),
+    ("-h short help", ["-h"], "zero", "zyntralium"),
+    ("--version banner", ["--version"], "zero", "zyntralium"),
+    ("-V short version", ["-V"], "zero", "zyntralium"),
+    ("-V stays global at subcommand level", ["status", "-V"], "zero", "zyntralium"),
+    ("-v rides the help surface without breaking it", ["-v", "--help"], "zero", "zyntralium"),
     (
         "--color-mode 16 parses, help still answers",
         ["--color-mode", "16", "--help"],
         "zero",
-        "zelynic",
+        "zyntralium",
     ),
     (
         "--verbose rides a refusal without changing it",
@@ -371,7 +371,7 @@ CLI_DEPTH_CASES = [
         "nonzero",
         "no rate specified",
     ),
-    ("bare -- terminator falls back to the reference", ["--"], "zero", "zelynic"),
+    ("bare -- terminator falls back to the reference", ["--"], "zero", "zyntralium"),
     ("doctor --print-json emits a JSON document", ["doctor", "--print-json"], "zero", "{"),
     # ── the network surface refuses root (the harness IS root) ────────
     (
@@ -467,8 +467,8 @@ CLI_DEPTH_CASES = [
     # the verb's own door, and an unknown topic is the usage-class
     # block naming the vocabulary.
     ("help verb prints the reference", ["help"], "zero", "strict"),
-    ("help topic renders the verb's door", ["help", "strict"], "zero", "Usage: zelynic strict"),
-    ("help alias renders the same door", ["help", "s"], "zero", "Usage: zelynic strict"),
+    ("help topic renders the verb's door", ["help", "strict"], "zero", "Usage: zyntralium strict"),
+    ("help alias renders the same door", ["help", "s"], "zero", "Usage: zyntralium strict"),
     (
         "unknown help topic is the named block",
         ["help", "helpp"],
@@ -1159,7 +1159,7 @@ def test_cli_depth():
 # loads its BPF objects and attaches cgroup
 # programs but NEVER pins anything — the kernel releases those links
 # when the process dies — while the limiter's enforcement state lives
-# in PINNED maps under /sys/fs/bpf/zelynic that are designed to survive
+# in PINNED maps under /sys/fs/bpf/zyntralium that are designed to survive
 # process death (that is the whole pinned-map architecture). Killing the
 # monitor therefore stresses exactly the seam it should: a violent
 # reader death must not disturb the writer's enforcement state.
@@ -1185,7 +1185,7 @@ KILL_TUI_GUARD_SETTLE_S = 1.5
 
 
 def _spawn_tui_on_pty(argv):
-    """Spawn the zelynic TUI on a fresh pseudo-terminal.
+    """Spawn the zyntralium TUI on a fresh pseudo-terminal.
 
     The render engine needs a real terminal — a pipe gives it no
     geometry to draw on — so the kill stages run the TUI exactly the
@@ -1233,7 +1233,7 @@ def _drain_pty(master, seconds):
 
 
 def test_kill_tui():
-    """SIGKILL the live TUI (`zelynic eagle-eyes`, the NIGHT-boost-1
+    """SIGKILL the live TUI (`zyntralium eagle-eyes`, the NIGHT-boost-1
     merge of the former top/observe) mid-render, under active
     strict enforcement, five times over.
 
@@ -1891,11 +1891,11 @@ def test_dmesg():
     return lib.dmesg_scan()
 
 
-# ── engine self-test (no root, no zelynic, no BPF, no network) ─────────────
+# ── engine self-test (no root, no zyntralium, no BPF, no network) ─────────────
 
 
 def self_test():
-    out("zelynic supermassive test v2 — engine self-test (no root, no zelynic, no BPF)")
+    out("zyntralium supermassive test v2 — engine self-test (no root, no zyntralium, no BPF)")
     out()
     probe = os.path.join(_HERE, "supermassive-test.py")
     ok = record(
@@ -2087,12 +2087,12 @@ def run_survival(phases):
     everything that passed before still passing?), teardown (is the
     machine returned clean?). v1's stages carry the preflight; the
     batteries below are v2's own."""
-    out("zelynic supermassive test v2 (NIGHT-refactor-2 + NIGHT-blade-4, survival mode)")
+    out("zyntralium supermassive test v2 (NIGHT-refactor-2 + NIGHT-blade-4, survival mode)")
     out()
     env_ok = sm1.test_env()
     if not env_ok:
         out()
-        out("  environment not suitable for zelynic — stopping here.")
+        out("  environment not suitable for zyntralium — stopping here.")
         return False
 
     # preflight: the engine sanity the kill stages' traffic depends on.
@@ -2160,12 +2160,12 @@ def main():
     global MODE
     ap = argparse.ArgumentParser(
         prog="supermassive-test-v2",
-        description="zelynic survival battery (NIGHT-improve-23, refocused NIGHT-refactor-2)",
+        description="zyntralium survival battery (NIGHT-improve-23, refocused NIGHT-refactor-2)",
     )
     ap.add_argument(
         "--self-test",
         action="store_true",
-        help="verify the harness engine only — no root, no zelynic, no BPF, no network",
+        help="verify the harness engine only — no root, no zyntralium, no BPF, no network",
     )
     ap.add_argument(
         "--server-only",
@@ -2178,7 +2178,7 @@ def main():
         action="store_true",
         help="skip the server phase — run only the four survival phases (the pre-blade-4 battery)",
     )
-    ap.add_argument("--binary", help="path to the zelynic binary")
+    ap.add_argument("--binary", help="path to the zyntralium binary")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument(
         "--band",

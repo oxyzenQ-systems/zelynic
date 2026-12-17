@@ -246,7 +246,7 @@ pub(crate) fn validate_single_target(target_str: &str, example: &str) -> Result<
     {
         return Err(anyhow::anyhow!(
             "'{target_str}' is too large for a cgroup id — the kernel numbers them inside 32 bits\n  \
-             tip: 'zelynic list-apps' prints live ids as cg:<number>"
+             tip: 'zyntralium list-apps' prints live ids as cg:<number>"
         ));
     }
     // night-cafe-1 (F5): the grammar rung owns the shapes that can
@@ -266,7 +266,7 @@ pub(crate) fn validate_single_target(target_str: &str, example: &str) -> Result<
         return Err(anyhow::anyhow!(
             "'{target_str}' carries the cg: id prefix over a non-id — the prefix names a cgroup id, never a process name\n  \
              tip: a process name takes no prefix: {example}\n  \
-             tip: a cgroup id: cg:<number> ('zelynic list-apps' prints live ids)"
+             tip: a cgroup id: cg:<number> ('zyntralium list-apps' prints live ids)"
         ));
     }
     // A container URI the grammar refuses: the scheme prefix proves

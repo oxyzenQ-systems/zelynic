@@ -134,7 +134,7 @@ are green.
   catches — see the F9 audit's section 9) is itself part of the
   parity story: zejtron carries the same wholesale lane shape.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

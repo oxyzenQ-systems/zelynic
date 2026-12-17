@@ -3,12 +3,12 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic — Complete Usage Guide
+# zyntralium — Complete Usage Guide
 
-This is the flagship reference for using zelynic day to day: every
+This is the flagship reference for using zyntralium day to day: every
 command explained, real workflows, the exact mental model of how
-enforcement works, and — importantly — an honest list of what zelynic
-does **not** do. If you read one document before relying on zelynic,
+enforcement works, and — importantly — an honest list of what zyntralium
+does **not** do. If you read one document before relying on zyntralium,
 read this one. Build instructions live in the
 [README](../README.md); this guide starts after the binary works.
 New here and the wall of sections looks heavy: [GUIDE.md](GUIDE.md)
@@ -22,7 +22,7 @@ the complete reference.
 ## Table of contents
 
 1. [The 30-second version](#the-30-second-version)
-2. [How zelynic actually works](#how-zelynic-actually-works)
+2. [How zyntralium actually works](#how-zyntralium-actually-works)
 3. [Command reference](#command-reference)
 4. [Global options](#global-options)
 5. [Workflows and recipes](#workflows-and-recipes)
@@ -38,12 +38,12 @@ the complete reference.
 ## The 30-second version
 
 ```bash
-sudo zelynic list-apps            # find the app + its cgroup id
-sudo zelynic strict brave 100kb   # limit it (download AND upload)
-sudo zelynic status               # verify the limit is live
-sudo zelynic eagle-eyes           # watch traffic live, ranked (q to quit)
-sudo zelynic ee cg:1234 --depth   # who/what IS this cgroup? (one shot)
-sudo zelynic unstrict brave       # remove the limit
+sudo zyntralium list-apps            # find the app + its cgroup id
+sudo zyntralium strict brave 100kb   # limit it (download AND upload)
+sudo zyntralium status               # verify the limit is live
+sudo zyntralium eagle-eyes           # watch traffic live, ranked (q to quit)
+sudo zyntralium ee cg:1234 --depth   # who/what IS this cgroup? (one shot)
+sudo zyntralium unstrict brave       # remove the limit
 ```
 
 Limiting is **fire-and-forget**: the command writes rules into pinned
@@ -53,12 +53,12 @@ burning CPU or battery.
 
 ---
 
-## How zelynic actually works
+## How zyntralium actually works
 
 Understanding three facts prevents 90% of surprises:
 
-**1. zelynic limits cgroups, not processes.**
-The Linux kernel puts every app into a *control group* (cgroup). zelynic
+**1. zyntralium limits cgroups, not processes.**
+The Linux kernel puts every app into a *control group* (cgroup). zyntralium
 attaches two tiny eBPF programs at the cgroup-v2 root — one for ingress
 (download), one for egress (upload). Every packet that crosses any
 cgroup boundary is classified by its cgroup ID and checked against a
@@ -67,7 +67,7 @@ rate policy in a BPF map. Enforcement is pure kernel work: no proxy, no
 
 **2. A "target" is resolved once, at command time — and the limit
 follows the whole subtree.**
-When you type `zelynic strict brave 100kb`, zelynic walks
+When you type `zyntralium strict brave 100kb`, zyntralium walks
 `/proc`, finds every process whose name is `brave`, resolves the cgroup
 each one lives in, and writes one policy per cgroup (per direction).
 That resolution is a **snapshot** — see
@@ -90,9 +90,9 @@ No daemon, no config, no re-run. The one bound: a hierarchy deeper
 than 32 levels from the cgroup root resolves unlimited (see the
 honest limitations).
 
-**3. State lives in the kernel, pinned under `/sys/fs/bpf/zelynic/`.**
+**3. State lives in the kernel, pinned under `/sys/fs/bpf/zyntralium/`.**
 Programs, links, and policy maps are pinned there, which is why
-enforcement survives zelynic exiting. `status` simply reads the pinned
+enforcement survives zyntralium exiting. `status` simply reads the pinned
 maps back. `recover` removes orphaned pins left by a kill mid-operation.
 That directory lives on bpffs — a pseudo-filesystem — so **reboot wipes
 it** (and re-assigns cgroup IDs anyway): limits are not reboot-persistent.
@@ -125,15 +125,15 @@ verb + option spelling. The twelve retired masterclass spellings —
 strict-single, strict-multi, ss, sm, block-single, block-multi,
 bs, bm, unstrict-single, unstrict-multi, us, um — carry the same
 redirect contract, their tips naming the family verb — e.g.
-`zelynic s brave 100kb`,
-`zelynic s brave::curl::pacman 1mb`, or `zelynic ee brave
+`zyntralium s brave 100kb`,
+`zyntralium s brave::curl::pacman 1mb`, or `zyntralium ee brave
 --interval 1s`.
 
 ### strict — limit one app, or a group sharing one rate
 
 ```bash
-sudo zelynic strict <target> or <target::target::target> [rate] [-d <rate>] [-u <rate>] [options — documented below]
-sudo zelynic s brave::curl::pacman 1mb # the group lane: one shared rate
+sudo zyntralium strict <target> or <target::target::target> [rate] [-d <rate>] [-u <rate>] [options — documented below]
+sudo zyntralium s brave::curl::pacman 1mb # the group lane: one shared rate
 ```
 
 - `<target>`: a process name (`brave`), a cgroup ID (`18571`, from
@@ -155,7 +155,7 @@ sudo zelynic s brave::curl::pacman 1mb # the group lane: one shared rate
   targets resolve NEAREST-root-first: a strict on A (100kb) plus a
   strict on B under A (50kb) gives B's subtree the 50kb budget
   and A's remaining subtree the 100kb one. See
-  [How zelynic actually works](#how-zelynic-actually-works) and the
+  [How zyntralium actually works](#how-zyntralium-actually-works) and the
   [honest limitations](#honest-limitations--read-this) for the
   32-depth bound.
 - `--per-socket` changes WHAT the rate caps
@@ -441,7 +441,7 @@ longer falsely drops an affordable packet.
 
 The command answers with the affirmative epilogue (NIGHT-improve-28):
 a green `OK.` and the follow-up commands in the same green tier —
-`Run 'zelynic unstrict brave' to remove, or 'zelynic status' to
+`Run 'zyntralium unstrict brave' to remove, or 'zyntralium status' to
 check.` Since night-cafe-1 (F15) the single-target lanes book one
 grey fact line between the two — the cgroup rows the apply just
 wrote, in the identity walk's own label form (`limited cg:8981
@@ -450,7 +450,7 @@ to a shared cgroup (the `strict sleep` shape limiting a terminal's
 cgroup) names on screen what it limited. The enforced facts (rates,
 policy counts — one policy per
 direction per cgroup, so a name resolving to two cgroups counts four)
-live in `zelynic status`, not in the success echo.
+live in `zyntralium status`, not in the success echo.
 
 The SELF-PROVING ENFORCEMENT (NIGHT-upgrade-charger-core-1-b): after
 the apply lands, the strict family measures the limit it just wrote
@@ -556,11 +556,11 @@ and target the cgroup ID directly when you want surgical precision.
 Container targets (NIGHT-upgrade-charger-core-2, TIER A):
 
 ```bash
-sudo zelynic strict docker://nginx 100kb
-sudo zelynic s k8s://prod/web-abc 1mb
-sudo zelynic s netns://sandbox 500kb
-sudo zelynic s iface://red 2mb
-sudo zelynic unstrict docker://nginx
+sudo zyntralium strict docker://nginx 100kb
+sudo zyntralium s k8s://prod/web-abc 1mb
+sudo zyntralium s netns://sandbox 500kb
+sudo zyntralium s iface://red 2mb
+sudo zyntralium unstrict docker://nginx
 ```
 
 The reference resolves to the workload's cgroup id and everything
@@ -605,12 +605,12 @@ is refused as dead, the netns lane's empty verdict, the same law.
 The identity contract is verified, not assumed (night-frontier-Z3's
 drift alarm): at apply, the lane's identity is pinned — the netns
 handle's nsfs inode, the VRF device's ifindex — into
-`/run/zelynic/identity/`, and every `zelynic status` visit
+`/run/zyntralium/identity/`, and every `zyntralium status` visit
 re-verifies it with one stat(). A namespace deleted and recreated
 (or a VRF device redrawn) turns the next status into the STALE
 warning — `STALE: netns://sandbox was recreated (identity A -> B) —
 policy cg:N enforces against the OLD namespace` — naming the two
-honest doors: re-apply to follow the new workload, or `zelynic u
+honest doors: re-apply to follow the new workload, or `zyntralium u
 cg:N` to remove the ghost row. The re-apply that re-pins also warns
 it healed a drifted identity, and a pin whose namespace vanished
 whole reads `STALE: netns://sandbox is gone ... (the watch points
@@ -636,7 +636,7 @@ mutation-capable visit (night-hunt-43's zombie sweep — the
 two-signal walk: no identity entry, no ring traffic for the 8s
 horizon; a stale pin epoch where the rings cannot be read rides
 the cgroupfs death proof instead — the root's directory gone from
-a complete walk, 0c3ba04); `zelynic recover` remains the manual,
+a complete walk, 0c3ba04); `zyntralium recover` remains the manual,
 reported override for the shapes the automatic walk cannot
 conclude (a cgroupfs census past its bounds, a view that cannot
 see the root's branch). Container targets
@@ -654,8 +654,8 @@ container's cgroup by its `cg:<id>` from `list-apps`.
 ### strict — the group lane: one shared rate for several apps
 
 ```bash
-sudo zelynic strict brave::curl::pacman 1mb
-sudo zelynic s curl::pacman::aria2c 1mb
+sudo zyntralium strict brave::curl::pacman 1mb
+sudo zyntralium s curl::pacman::aria2c 1mb
 ```
 
 All listed targets share **one** rate collectively: if one app saturates
@@ -701,8 +701,8 @@ shared intent, never unlimited (schema v8).
 ### strict --all — cap every user app
 
 ```bash
-sudo zelynic s --all 500kb
-sudo zelynic s --all -d 1mb -u 500kb
+sudo zyntralium s --all 500kb
+sudo zyntralium s --all -d 1mb -u 500kb
 ```
 
 Snapshots the current app list (same resolution as above) and applies
@@ -729,7 +729,7 @@ lifts itself — `b shorts --during 8h` blocks for eight hours
 and stands down when they are over (no daemon, no cron; the same
 one-shape grammar the strict family takes: `<N><unit>`, units
 s m h d mn y, bounds 1s..5y). The KERNEL decides when the window
-is over; the ROW is collected by the next zelynic visit — every
+is over; the ROW is collected by the next zyntralium visit — every
 apply, and since NIGHT-hunt-30 the read visits too (`status`,
 `recover`: the commands the owner actually runs to check state),
 so an expired row never waits for a manual
@@ -738,9 +738,9 @@ unstrict (the hunt-30 session's core find: stale rows sat in
 to run).
 
 ```bash
-sudo zelynic block brave
-sudo zelynic b brave::curl::pacman
-sudo zelynic b --all [--force-this]
+sudo zyntralium block brave
+sudo zyntralium b brave::curl::pacman
+sudo zyntralium b --all [--force-this]
 ```
 
 Cut internet access entirely — packets are dropped at the cgroup
@@ -757,9 +757,9 @@ limits live in the same policy maps; a blocked cgroup shows a
 ### unstrict
 
 ```bash
-sudo zelynic unstrict brave            # one target
-sudo zelynic unstrict brave::curl::pacman  # the list lane, same verb
-sudo zelynic u --all                    # emergency reset: removes everything
+sudo zyntralium unstrict brave            # one target
+sudo zyntralium unstrict brave::curl::pacman  # the list lane, same verb
+sudo zyntralium u --all                    # emergency reset: removes everything
 ```
 
 Removes policies for the resolved cgroups and reports how many policies
@@ -774,10 +774,10 @@ removes the pin directory itself: after it, `status` reports a clean state.
 ### recover — crash cleanup
 
 ```bash
-sudo zelynic recover
+sudo zyntralium recover
 ```
 
-If zelynic was killed mid-operation (SIGKILL, OOM, power loss), pin
+If zyntralium was killed mid-operation (SIGKILL, OOM, power loss), pin
 files can be orphaned. `recover` detects and removes them, and
 reclaims the bucket/stats state of dead-cgroup orphans alongside
 their policies (the same LTS budget unstrict maintains). Safe to run
@@ -826,7 +826,7 @@ is VERIFIED. A failed policy-map read errors out (never a fabricated
 "Orphans: none"), the removed-file counts come from the teardown's
 own results, and an incomplete sweep — orphan policies that could not
 be deleted — prints its result line but EXITS 1 with a retry tip, so
-`zelynic recover && next-step` scripts retry instead of trusting a
+`zyntralium recover && next-step` scripts retry instead of trusting a
 success the filesystem did not grant. When the orphan sweep takes the
 last policies, the empty enforcement skeleton is unpinned too (the
 same no-residue ladder the unstrict family runs — a verified zero,
@@ -834,13 +834,13 @@ never an assumed one).
 
 NIGHT-lts-8 (the leftovers question, closed): hosts that ran the
 retired snapshot/restore pair may still carry its state file at
-`/var/lib/zelynic/limits.json`. It is inert — nothing in zelynic
+`/var/lib/zyntralium/limits.json`. It is inert — nothing in zyntralium
 reads it, writes it, or chokes on it — so the full-cleanup ladder
 sweeps it as old-install hygiene: `u --all`, `recover`, and the
 no-residue unpin (the ladder that runs when the last policy leaves)
 all remove it best-effort, with a one-time `[cleanup] legacy state
 swept` line naming what left. The sweep never touches anything else
-under `/var/lib/zelynic` — a directory with other content keeps the
+under `/var/lib/zyntralium` — a directory with other content keeps the
 directory.
 
 NIGHT-dinner-23 (the count-honesty and style hardening): the
@@ -861,7 +861,7 @@ text when piped, like every styled surface.
 ### status — what is limited right now
 
 ```bash
-sudo zelynic status [--print-json]
+sudo zyntralium status [--print-json]
 ```
 
 Reads the pinned maps and prints the active limits: how many dl/ul
@@ -873,7 +873,7 @@ the death-proof sweep still holds it — is labeled `cg:14696 (no
 live member)`, in the table and the JSON `label` field alike
 (night-frontier hardening); the marker names what the walk knows,
 never "gone": the cgroup directory can outlive its members (systemd
-scope cleanup is async), and `zelynic recover` owns the manual
+scope cleanup is async), and `zyntralium recover` owns the manual
 sweep.
 
 Status is a daemon visit (NIGHT-hunt-30, the hunt-30 session's core
@@ -1156,7 +1156,7 @@ test/ebpf/display_tests.rs holds the compact contract.
 ### list-apps — discovery
 
 ```bash
-zelynic list-apps [--print-json]
+zyntralium list-apps [--print-json]
 ```
 
 Lists every cgroup with live processes: process, procs, sockets,
@@ -1182,22 +1182,22 @@ exit code stays 0.
 ### eagle-eyes — the unified live monitor
 
 ```bash
-sudo zelynic eagle-eyes [targets] [options — documented below]
-sudo zelynic eagle-eyes <target> --depth [--print-json]
+sudo zyntralium eagle-eyes [targets] [options — documented below]
+sudo zyntralium eagle-eyes <target> --depth [--print-json]
 ```
 
 One surface for the former `observe` + `top` pair (NIGHT-boost-1;
 `ee` is the short alias, NIGHT-improve-25 — the singular `eagle-eye`
 alias is removed, and typing it lands on a redirect tip pointing
 here). It is an INTERACTIVE monitor and refuses non-terminal stdio
-(NIGHT-boost-28): piped or redirected output (`sudo zelynic ee |
+(NIGHT-boost-28): piped or redirected output (`sudo zyntralium ee |
 grep`) exits with a branded error before any terminal state or BPF
 load — the scripted-output surfaces are `status --print-json` and
 the `--depth` one-shot below; a redirected stdin refuses the same
 way, because the `q`/`t` keys would never arrive. Since
 NIGHT-dinner-18 the monitor also holds the launch-time existence
 gate (the eBPF-verifier lineage the strict family carries): a
-TARGETS spec that resolves to nothing — `sudo zelynic ee typo`,
+TARGETS spec that resolves to nothing — `sudo zyntralium ee typo`,
 or a cgroup ID whose processes are gone — exits 1 with the branded
 no-match error and the `list-apps` tip BEFORE the TUI opens,
 instead of entering a fullscreen session that only names the miss
@@ -1226,7 +1226,7 @@ endpoint lines — see the deep-family paragraph at
 **No BLOAT TUI — on purpose (NIGHT-dinner-29, re-cut by
 night-improve-58).** A bloat TUI is an interactive application:
 menus to walk, a cursor to steer, screens inside the screen,
-commands to memorize — an interface you operate. zelynic refuses
+commands to memorize — an interface you operate. zyntralium refuses
 the genre, not the keyboard: the live monitor is a REPORT that
 draws itself — one ranked frame, refreshed on the interval, honest
 at every refresh — with exactly six keys (night-improve-58): `q`
@@ -1281,7 +1281,7 @@ state, so a re-applied policy starts learning fresh instead of
 serving a frozen verdict for a dead policy. The practical flip
 side of the same contract: open `eagle-eyes` before applying any
 limit and the section is simply absent — no panel, not an empty
-one; apply a limit first (`sudo zelynic s brave 100kb`) and the
+one; apply a limit first (`sudo zyntralium s brave 100kb`) and the
 verdicts fill within the first eight-second horizon.
 
 The verdicts describe the POLICY's delivered aggregate (the ring is
@@ -1303,18 +1303,18 @@ pin the past forever.
 
 The `--depth` option turns the eagle into a report (the `--info`
 alias is retired in NIGHT-blade-4 — one spelling; typing the old
-option lands on the `--depth` tip): `sudo zelynic ee cg:1234 --depth`
-prints everything zelynic knows about one target and exits. No TUI
+option lands on the `--depth` tip): `sudo zyntralium ee cg:1234 --depth`
+prints everything zyntralium knows about one target and exits. No TUI
 and no interactive-stdio gate — piped stdout is legal here (that
 refusal belongs to the live view above), so
-`zelynic ee 12345 --depth | less` works. The same
+`zyntralium ee 12345 --depth | less` works. The same
 '/'-separated target grammar and autodetection apply
 (`ee 12345/brave` prints one report per resolved cgroup; a name
 targeting several cgroups reports each), and the report answers the
 question a bare `cg:1234` row leaves open — WHAT is this:
 
 ```text
-╭────────────────── zelynic eagle-eyes --depth ──────────────────╮
+╭────────────────── zyntralium eagle-eyes --depth ──────────────────╮
   cg:1234 — cat-test
   3 processes · 2 holders · 5 sockets
   ────────────────────────────────────────────────────────────────
@@ -1336,9 +1336,9 @@ question a bare `cg:1234` row leaves open — WHAT is this:
    curl (4242) → 142.250.185.78:443 tcp ESTABLISHED [dl 4.1 MB/s | ul 100.0 KB/s] [rtt 19ms ±9ms | retrans 1/712 segs (0.14%)]
    curl (4242) → [2607:f8b0:400a::]:443 tcp6 ESTABLISHED [rtt 21ms ±4ms | retrans 0/88 segs (0.00%)]
   ────────────────────────────────────────────────────────────────
-  act:  zelynic strict cg:1234 500kb
-        zelynic block cg:1234
-        zelynic ee cg:1234
+  act:  zyntralium strict cg:1234 500kb
+        zyntralium block cg:1234
+        zyntralium ee cg:1234
 ```
 
 The HISTOGRAM lines (night-frontier-2B; the Z1 depth pack, schema
@@ -1401,7 +1401,7 @@ lines. `--print-json` emits the whole report as one compact JSON
 document (see the JSON reference below):
 
 ```bash
-sudo zelynic ee 12345 --depth --print-json | jq '.targets[0].procs[0]'
+sudo zyntralium ee 12345 --depth --print-json | jq '.targets[0].procs[0]'
 ```
 
 NIGHT-blade-5 (the depth peak upgrade) sharpened the report three
@@ -1577,7 +1577,7 @@ absolute floor (1 MiB tx / 2 MiB rx per window, so quiet windows do
 not flag on rounding) — prints the full block: both sides' figures,
 the shadow's share, the likely paths (AF_XDP, RDMA/RoCE, AF_PACKET
 raw injection — traffic that never traverses the cgroup_skb hooks
-zelynic enforces through, which NO cgroup rate limit can see or
+zyntralium enforces through, which NO cgroup rate limit can see or
 shape), and the triage commands (`ss -etu` / `lsof -i` — find the
 mover with no ordinary socket). `--print-json` carries the same
 audit as the top-level `bypass_audit` object (`verdict` one of
@@ -1712,7 +1712,7 @@ scope as the grand — a filtered frame's pair describes the watched
 set, one paragraph one story — and a saturated 400G peer reads
 `40.0 GB/s` through the same EB-capped SI ladder every figure
 uses), the
-actionable line (`limit target with 'sudo zelynic s curl 100kb'` —
+actionable line (`limit target with 'sudo zyntralium s curl 100kb'` —
 the owner's engrave-4 wording: since NIGHT-engrave-7 the quoted
 command rides the ACTIVE theme's brand tier (purple under
 netrunner, each theme's own accent under itself — the owner's call),
@@ -1804,7 +1804,7 @@ cosmostrix cycle contract. A theme change repaints within the same
 relocated legend — and since NIGHT-engrave-3 the title bar's
 top-right hint is retired, so the status line is the legend's ONLY
 home); the theme lives
-ONLY inside the monitor — every other zelynic surface (help,
+ONLY inside the monitor — every other zyntralium surface (help,
 errors, status) keeps the default purple branding (see
 docs/BRANDING.md section 2.2 for the palette table).
 
@@ -1881,7 +1881,7 @@ never a wrapped figure).
 
 The zettabyte-and-beyond half of the ladder is real since
 NIGHT-lts-5 (the server long-endurance contract: "harden and robust
-for future when reach limit of zelynic like possible 1 zettabyte ZB
+for future when reach limit of zyntralium like possible 1 zettabyte ZB
 even quettabyte QB"), and it lives on exactly the surface that can
 honestly carry it — the SESSION accounting. The scale architecture,
 one paragraph: the kernel's per-cgroup counters are u64 by BPF-map
@@ -1936,7 +1936,7 @@ it (a full pipe blocks, it does not error). If the monitor is
 killed violently (`kill -9`, `pkill`), the violent-death guard
 (NIGHT-boost-33) restores the terminal itself — and for the state
 where even that is not enough (the guard could not arm, a foreign
-app's stuck modes, a screen that survived it all), `zelynic
+app's stuck modes, a screen that survived it all), `zyntralium
 --reset-terminal` (NIGHT-hunt-31) is the in-place rescue: five
 defense-in-depth layers (ANSI restore, ANSI clear, `stty sane`,
 `reset`, `tput reset`) plus the sudo-interposition lane
@@ -1968,7 +1968,7 @@ Color annotations follow the frame; the text layout is byte-exact
 with what the renderer draws.
 
 ```text
-╭───────────────────────────── zelynic eagle-eyes ─────────────────────────────╮
+╭───────────────────────────── zyntralium eagle-eyes ─────────────────────────────╮
 │                                                                              │
 │=> top process                                download     upload      total  │
 │──────────────────────────────────────────────────────────────────────────────│
@@ -1986,7 +1986,7 @@ with what the renderer draws.
 │  total usage internet in 1h:20s = 11.1 GB                                    │
 │  peak arrival dl | ul = 24.6 MB/s | 1.2 MB/s                                 │
 │  avg arrival dl | ul = 2.9 MB/s | 143.6 KB/s                                 │
-│  limit target with 'sudo zelynic s brave 100kb'                              │
+│  limit target with 'sudo zyntralium s brave 100kb'                              │
 │                                                                              │
 │  1s realtime - theme netrunner - q quit - t theme - ↑↓ scroll - ←→ section   │
 │                                                                              │
@@ -1998,7 +1998,7 @@ The header block:
 
 | Element | What it is |
 |---|---|
-| Title bar | The frame's own top border: bold brand purple, rounded corners, filled to the full width. Identity only — `zelynic eagle-eyes` unfiltered, `zelynic eagle-eyes — 2 targets` filtered, the focus view names the cgroup. No key hints live here (the footer's status line is the legend's only home). |
+| Title bar | The frame's own top border: bold brand purple, rounded corners, filled to the full width. Identity only — `zyntralium eagle-eyes` unfiltered, `zyntralium eagle-eyes — 2 targets` filtered, the focus view names the cgroup. No key hints live here (the footer's status line is the legend's only home). |
 | Breathing gap | One blank line under the title bar — the header never sits jammed against the brand. |
 | Column header | Lowercase `top process` spanning the whole identity region (rank cell + gap + label column), with `download` / `upload` / `total` right-aligned over their numeric columns — the figures below close under their titles, never flush against the right rail (two columns of air, the symmetric right gutter). |
 | Grid | Full-width brand-purple line under the header (and roofing the footer) — the dashes join the side rails edge to edge: `\|---`, never `\| ---`. |
@@ -2025,7 +2025,7 @@ order. Every figure names its horizon and scope:
 | `total usage internet in 1h:20s = 11.1 GB` | The story in one line: session uptime and the grand total ALONE (the per-frame rates retired at the owner's call — only totals consume bandwidth). The grand sums the whole leaderboard, every candidate. The uptime ladder reads `45s` / `12m:34s` / `3h:7m` / `2d:5h`. |
 | `peak arrival dl | ul = 24.6 MB/s \| 1.2 MB/s` | The session's PEAK per-direction ARRIVAL rate: running maxima of the per-frame watched-set rates, each peak divided by the span IT was measured over at fold time (NIGHT-hunt-38 — a historical peak renders at its own span forever; a later frame's span jitter can never restate it) — never reset, the session horizon. Arrival means pre-verdict: what REACHED the interface, including what a limit then dropped — a peak above the policy is the demand the limit absorbed, not a bypass (night-private-research-7 relabeled the line for exactly that read). Honest zeroes at rest (`0 B/s`). |
 | `avg arrival dl | ul = 2.9 MB/s \| 143.6 KB/s` | The session's average per-direction arrival rate: the same per-direction totals the grand sums, divided by the SAME uptime the total row renders — the three lines of the paragraph share their legs and their clock, so they can never disagree. |
-| `limit target with 'sudo zelynic s brave 100kb'` | The action: a ready-to-paste command for the consumer the headline just named — the `s` short alias, and the `100kb` engraved default (the one fixed suggestion value on a line whose every other fact is derived live). The command rides the ACTIVE theme's brand tier — the frame's two living accents, the thing to read and the thing to act on. |
+| `limit target with 'sudo zyntralium s brave 100kb'` | The action: a ready-to-paste command for the consumer the headline just named — the `s` short alias, and the `100kb` engraved default (the one fixed suggestion value on a line whose every other fact is derived live). The command rides the ACTIVE theme's brand tier — the frame's two living accents, the thing to read and the thing to act on. |
 | status line | The legend: `1s realtime - theme netrunner - q quit - t theme - ↑↓ scroll - ←→ section` — the poll interval, the active theme's name, and the whole six-key map (night-improve-58): quit, theme, the scroll arrows, the section arrows. Rides every compression tier. |
 | Build stamp | `v50.0.0-rc.1 (a1b2c3d) by oxyzenQ` — version, git hash, author, brand purple: the frame's quiet closing paragraph. |
 | `(identities unresolved — labels show raw cgroup IDs)` | The rare honesty note: the /proc walk found no identities this frame, so labels render raw IDs. It rides only when true. |
@@ -2058,11 +2058,11 @@ it, the limiter takes over from the observer.
 ### doctor — support check
 
 ```bash
-zelynic doctor [--print-json]
+zyntralium doctor [--print-json]
 ```
 
 Reports kernel version, cgroup v2 layout, BPF filesystem, pin state,
-and whether your machine can run zelynic. Run this first on a new
+and whether your machine can run zyntralium. Run this first on a new
 distro. The BPF-filesystem check verifies that `/sys/fs/bpf` is a
 real mounted bpf filesystem (statfs), not merely a directory that
 happens to exist (NIGHT-hunt-28) — the kernel creates that directory
@@ -2082,7 +2082,7 @@ contract). `--print-json` mirrors the same six facts under the
 ### sig — provenance signature report
 
 ```bash
-zelynic sig
+zyntralium sig
 ```
 
 Renders the six-depth provenance matrix over this binary's embedded
@@ -2110,13 +2110,13 @@ depth fails, so a script (or the
 release verification lane) can gate on the verdict:
 
 ```bash
-zelynic sig && echo authentic || echo tampered
+zyntralium sig && echo authentic || echo tampered
 ```
 
 Provenance policy for research commits (night-focus-1): the audit
 sandbox lands `Internal research:` commits WITHOUT a GPG signature —
 every build from such a HEAD stamps D5 `unsigned`, prints
-`commit-sig=unsigned` on the -V Depth-matrix line, and `zelynic sig`
+`commit-sig=unsigned` on the -V Depth-matrix line, and `zyntralium sig`
 exits 1 BY DESIGN (fail-closed). Between releases on main this is
 expected state, not a tamper signal on its own. The release chain
 binds to the pinned maintainer key: release artifacts build from
@@ -2129,8 +2129,8 @@ main at any time.
 line — one line a script can grep without running the full report:
 
 ```bash
-zelynic -V | grep Depth-matrix
-# Depth-matrix: fp=... status=verified anchor=b3:... layers=d0:masked-words,... (runtime depths; d4 rides zelynic sig) commit-sig=verified
+zyntralium -V | grep Depth-matrix
+# Depth-matrix: fp=... status=verified anchor=b3:... layers=d0:masked-words,... (runtime depths; d4 rides zyntralium sig) commit-sig=verified
 ```
 
 Two fields, two scopes — a script gating on FULL provenance checks
@@ -2141,26 +2141,26 @@ build-time commit-signature state (`verified`, `wrong-key`,
 the evidence fingerprint rides the `sig` report's D5 row). A build
 from an unsigned HEAD prints `status=verified commit-sig=unsigned`:
 the runtime depths hold, the commit binding does not, and
-`zelynic sig` exits 1 on that same binary by design.
+`zyntralium sig` exits 1 on that same binary by design.
 
 ### help — the reference door
 
 ```bash
-zelynic help
-zelynic help strict
-zelynic help s
+zyntralium help
+zyntralium help strict
+zyntralium help s
 ```
 
 The muscle memory every clap tool trains, shipped for real
 (night-focus-2, the cargo/docker/gh convention): bare, `help` prints
 the same end-to-end reference `--help` prints — the single-tier
 surface, exit 0, the broken-pipe law included. With a topic, it
-prints that verb's help door — the exact bytes `zelynic strict
+prints that verb's help door — the exact bytes `zyntralium strict
 --help` prints, the same render the error bridge's `-h` door runs
 (bin name, brand styles, the 16-rung palette mapping), exit 0. Short
 aliases ride (`help s` is `help strict`); the hidden vocabulary does
 not — an unknown or hidden topic is a usage-class error (exit 2)
-naming the verbs and the whole-reference door. `zelynic <verb> -h`
+naming the verbs and the whole-reference door. `zyntralium <verb> -h`
 and `--help` keep their own doors unchanged.
 
 ---
@@ -2169,9 +2169,9 @@ and `--help` keep their own doors unchanged.
 
 | Option | Effect |
 |------|--------|
-| `-h, --help` | The single end-to-end reference (commands, options, formats, examples). No separate man page exists — this is it. The `help` verb is the same door in command form: `zelynic help` prints the reference, `zelynic help <verb>` prints that verb's own help (night-focus-2). |
-| `-V, --version` | Version + build report (build label, hash, timestamp, lane-honest Signature). Parses at every level — after a subcommand's arguments too (NIGHT-boost-12), and the practice now matches the claim: a verbatim `-V`/`--version` typed where a verb still awaits its required positionals (`zelynic s -V`) is a version REQUEST — the report prints, exit 0, the command never runs (night-cafe-1, F7). |
-| `--check-update` | Checks the latest GitHub release. **Refuses to run as root** — it is a plain network fetch and must not ride sudo. Swarm-bounded (NIGHT-critical-infra-1): at most one completed network exchange per hour per user — a per-user runtime stamp (`$XDG_RUNTIME_DIR/zelynic-update.stamp`, `/tmp/.zelynic-update-<uid>` fallback) arms after a real exchange (success or HTTP error, never a DNS/timeout failure); an invocation inside the window prints the disclosed throttle verdict (remaining minutes, exit 0) instead of fetching. Remove the stamp to force a check. |
+| `-h, --help` | The single end-to-end reference (commands, options, formats, examples). No separate man page exists — this is it. The `help` verb is the same door in command form: `zyntralium help` prints the reference, `zyntralium help <verb>` prints that verb's own help (night-focus-2). |
+| `-V, --version` | Version + build report (build label, hash, timestamp, lane-honest Signature). Parses at every level — after a subcommand's arguments too (NIGHT-boost-12), and the practice now matches the claim: a verbatim `-V`/`--version` typed where a verb still awaits its required positionals (`zyntralium s -V`) is a version REQUEST — the report prints, exit 0, the command never runs (night-cafe-1, F7). |
+| `--check-update` | Checks the latest GitHub release. **Refuses to run as root** — it is a plain network fetch and must not ride sudo. Swarm-bounded (NIGHT-critical-infra-1): at most one completed network exchange per hour per user — a per-user runtime stamp (`$XDG_RUNTIME_DIR/zyntralium-update.stamp`, `/tmp/.zyntralium-update-<uid>` fallback) arms after a real exchange (success or HTTP error, never a DNS/timeout failure); an invocation inside the window prints the disclosed throttle verdict (remaining minutes, exit 0) instead of fetching. Remove the stamp to force a check. |
 | `-v, --verbose` | stderr diagnostic trace: target resolution (pids per cgroup), every policy write (rate + burst), BPF lifecycle (pin reuse, schema, link mode), plus loader-level eBPF debug — object size, kernel release, load/attach timings, and the loaded map inventory (id, type, key/value size, max_entries, the `bpftool` facts). The query lanes (`status`, `list-apps`) carry no trace trail — under `-v` they print one stderr line (`verbose: nothing to trace on this lane ...`) instead of output identical to a non-verbose run (night-focus-1). JSON output stays clean. |
 | `--print-json` | Machine-readable output — the surface set is `status`, `list-apps`, `eagle-eyes --depth`, `doctor`: one compact JSON line each, the stable v11 scripting API (see the JSON reference below). Every other surface renders text (enforcement verbs, the live `eagle-eyes` monitor, `-h`, `-V`, `--check-update`), and the option never silently no-ops (NIGHT-boost-24, the depth report joined the set at NIGHT-master-1): on a surface that ignores it, exactly one stderr line notes `--print-json arms the error door only (JSON reports: status, list-apps, eagle-eyes --depth, doctor)` — the error door itself always speaks JSON when it fires (usage errors and runtime refusals, the fatal lane below), and stdout and exit codes are untouched, so scripts stay clean. |
 | `--color-mode M` | Force the terminal color depth: `0` mono, `16` classic palette, `8`/`256` xterm cube, `24`/`32` truecolor (NIGHT-boost-23, the cosmostrix contract). The placeholder is the flag table's token (the wording watchlist's unification law — clap's errors say `--color-mode <M>`, the reference says `--color-mode M`, one token on both surfaces). Default is AUTO: the ladder falls back per terminal — truecolor where the environment reports it, the 256 cube, the 16 palette, mono under `NO_COLOR`/pipes. The option is the escape hatch for the environment that LIES (COLORTERM inherited over SSH into a terminal that is not truecolor, tmux passthrough without Tc): forcing the depth the terminal actually honors makes every surface — errors, help, the monitor frame and its gradient rails — render correctly what truecolor escapes would garble. Invalid values exit 2 with the allowed grammar. |
@@ -2190,66 +2190,66 @@ Full matrix: [docs/SAFETY_ANALYSIS.md](SAFETY_ANALYSIS.md).
 **Discover, limit, verify, remove** (the core loop):
 
 ```bash
-sudo zelynic eagle-eyes               # who is eating bandwidth? (q to quit)
-sudo zelynic list-apps                # confirm name + cgroup id
-sudo zelynic strict brave 100kb
-sudo zelynic status                   # see the policy + counters
+sudo zyntralium eagle-eyes               # who is eating bandwidth? (q to quit)
+sudo zyntralium list-apps                # confirm name + cgroup id
+sudo zyntralium strict brave 100kb
+sudo zyntralium status                   # see the policy + counters
 # ... browse with the limit active; check a speed test site:
 # 100kb means 100 KB/s = 0.8 Mbps on speed-test readouts (decimal SI)
-sudo zelynic unstrict brave
+sudo zyntralium unstrict brave
 ```
 
 **Cap a pool of download tools** (the group lane, `::`-separated):
 
 ```bash
-sudo zelynic s curl::pacman::aria2c 1mb
+sudo zyntralium s curl::pacman::aria2c 1mb
 ```
 
 **Asymmetric limits (e.g., slow uploads for a game):**
 
 ```bash
-sudo zelynic strict firefox -d 5mb -u 500kb
+sudo zyntralium strict firefox -d 5mb -u 500kb
 ```
 
 **Focus a noisy background updater:**
 
 ```bash
-sudo zelynic eagle-eyes               # ranked; ↑/↓ scrolls, ←/→ switches section
-sudo zelynic eagle-eyes 8066          # zoom in, see endpoints (q to quit)
-sudo zelynic ee 8066 --depth          # who runs it, from where, since when
-sudo zelynic strict 8066 50kb          # target the cgroup id directly
+sudo zyntralium eagle-eyes               # ranked; ↑/↓ scrolls, ←/→ switches section
+sudo zyntralium eagle-eyes 8066          # zoom in, see endpoints (q to quit)
+sudo zyntralium ee 8066 --depth          # who runs it, from where, since when
+sudo zyntralium strict 8066 50kb          # target the cgroup id directly
 ```
 
 **Scripted monitoring** (JSON is stable, jq-friendly):
 
 ```bash
-sudo zelynic status --print-json | jq '.limits[] | select(.bytes_dropped > 0)'
-sudo zelynic ee 8066 --depth --print-json | jq '.targets[0].procs[0].exe'
+sudo zyntralium status --print-json | jq '.limits[] | select(.bytes_dropped > 0)'
+sudo zyntralium ee 8066 --depth --print-json | jq '.targets[0].procs[0].exe'
 ```
 
 **After a crash or a weird state:**
 
 ```bash
-sudo zelynic status                   # "stale bpf pin files detected"?
-sudo zelynic recover
+sudo zyntralium status                   # "stale bpf pin files detected"?
+sudo zyntralium recover
 ```
 
 ---
 
 ## Honest limitations — read this
 
-zelynic is deliberately small and stateless. These are real behaviors,
+zyntralium is deliberately small and stateless. These are real behaviors,
 not bugs — knowing them makes the tool predictable.
 
-For the two most-asked questions — is zelynic hardware agnostic (any
+For the two most-asked questions — is zyntralium hardware agnostic (any
 interface type: WiFi, Ethernet, USB tethering, 4G dongle, Bluetooth
 tethering), and does it accelerate internet (no, it preserves quota
 and improves fairness within the same bandwidth) — see
 [docs/audits/NIGHT_SKILL_2_HARDWARE_AND_ACCELERATION_AUDIT_2026-11-08.md](audits/NIGHT_SKILL_2_HARDWARE_AND_ACCELERATION_AUDIT_2026-11-08.md).
 
 **1. Rules are a snapshot of TARGETS, not of subtrees.**
-When you run `zelynic strict A 100kb` or `s --all 100kb`,
-zelynic resolves the apps that exist **at that moment** and writes
+When you run `zyntralium strict A 100kb` or `s --all 100kb`,
+zyntralium resolves the apps that exist **at that moment** and writes
 their cgroup rules. What happens next splits in two:
 
 - **Processes that spawn UNDER a limited target are covered.**
@@ -2264,7 +2264,7 @@ their cgroup rules. What happens next splits in two:
   own sibling scope — that newcomer is unlimited until you re-run:
 
 ```bash
-sudo zelynic s --all 500kb             # run again to sweep in newcomers
+sudo zyntralium s --all 500kb             # run again to sweep in newcomers
 ```
 
 The precise rule: enforcement follows **cgroups**, not processes,
@@ -2322,11 +2322,11 @@ battery's 1.75x + one-quantum bound, which the simulation battery
 pins rootlessly alongside the decay it replaced.
 
 **2. Limits do not survive reboot.**
-Pins live on bpffs (`/sys/fs/bpf/zelynic/`), which is wiped at boot —
+Pins live on bpffs (`/sys/fs/bpf/zyntralium/`), which is wiped at boot —
 and cgroup IDs are re-assigned by the kernel anyway. After a reboot,
 re-apply your limits. There is no boot-time persistence layer by
 design; if you need one, a systemd unit or shell profile calling
-zelynic is a user-side decision. (The `snapshot`/`restore` pair that
+zyntralium is a user-side decision. (The `snapshot`/`restore` pair that
 briefly shipped a state-file lane is retired whole — NIGHT-improve-55:
 the owner's live-test verdict was that a dump you must remember to
 run is a workflow your own script already owns, and the state-file
@@ -2371,16 +2371,16 @@ asks you to own).
 policy choice.
 
 **7. Kernel 6.6.0+ with cgroup v2.**
-Old distributions booting cgroup v1 cannot host zelynic. Run `zelynic
+Old distributions booting cgroup v1 cannot host zyntralium. Run `zyntralium
 doctor` on a new machine; the full feature-dependency and distro
 matrix lives once in
 [docs/KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md).
 
 **8. One enforcement-changing operation at a time.**
-A non-blocking file lock (`flock` on `/run/zelynic/zelynic.lock`, inside a
+A non-blocking file lock (`flock` on `/run/zyntralium/zyntralium.lock`, inside a
 root-only directory) guards
 strict/block/unstrict/recover: a second concurrent operation exits
-immediately with "another zelynic operation is in progress — wait for
+immediately with "another zyntralium operation is in progress — wait for
 it to finish, then retry" rather than waiting silently or interleaving
 map writes. A teardown racing an apply is detected after the fact and
 reported with a `recover` tip.
@@ -2487,7 +2487,7 @@ shape the audit's 12-day `ee` find lived in is the one where the
 kernel never delivers the signal at all — a multiplexer's detached
 pane, a `disown`ed job, a terminal that dies without HUPing its
 group. No in-process handler can see a signal that is not sent:
-`pkill zelynic` cleans up, `zelynic u --all` is a no-op on the
+`pkill zyntralium` cleans up, `zyntralium u --all` is a no-op on the
 orphan (its pins are kernel-side and survive by design), and the
 terminal itself is restored by the guard child either way.
 
@@ -2529,8 +2529,8 @@ unusable and gets abandoned — the bytes it would have pulled are
 never requested. The budget is planable (limitation 5's decimal
 SI: 100kb for one hour admits at most 360 MB per direction). And
 fair-share keeps one app from saturating the link for everyone
-else. For hard per-byte savings on download, zelynic is the wrong
-tool — close the app or shape at the router; zelynic's contract is
+else. For hard per-byte savings on download, zyntralium is the wrong
+tool — close the app or shape at the router; zyntralium's contract is
 fair-share and predictable budgets. Reading the counters honestly
 (see `status --help`): `allowed` is what got through, retransmits
 included (limitation 9); `dropped` is not "quota saved" — on
@@ -2546,25 +2546,25 @@ one savings number.
 |---------|---------------|
 | `root required — eBPF operations need CAP_BPF` | Re-run with `sudo`. Only `list-apps`/`doctor`/`--help`/`-V`/`help` skip this. |
 | `--check-update` refuses to run as root | Re-run **without** sudo. It is a plain network fetch. |
-| `zelynic help` — what it answers | The help verb is the reference in command form (night-focus-2): bare, it prints the same bytes `--help` prints (exit 0); `zelynic help <verb>` prints that verb's own help door (short aliases ride: `help s`); an unknown topic is a usage-class exit-2 block naming the verbs. |
+| `zyntralium help` — what it answers | The help verb is the reference in command form (night-focus-2): bare, it prints the same bytes `--help` prints (exit 0); `zyntralium help <verb>` prints that verb's own help door (short aliases ride: `help s`); an unknown topic is a usage-class exit-2 block naming the verbs. |
 | Unknown option after a full command shows NO "use `--`" tip (e.g. `s brave 550kb -i`) | Honest silence: the escape-hatch tip prints only where following it actually parses (the NIGHT-boost-13 probe re-parses with the splice). No tip means the positional slots are full — the usage line under the error is the failing command's own grammar, and nothing more fits. |
-| `--json` (a habit from other tools) | The vocabulary rescue tips the zelynic spelling: `--print-json` (NIGHT-boost-13). |
-| `No cgroup found for '<name>'` | The app is not running (or the name is wrong). Start it, check `zelynic list-apps`, or target a cgroup ID. |
+| `--json` (a habit from other tools) | The vocabulary rescue tips the zyntralium spelling: `--print-json` (NIGHT-boost-13). |
+| `No cgroup found for '<name>'` | The app is not running (or the name is wrong). Start it, check `zyntralium list-apps`, or target a cgroup ID. |
 | `Invalid rate '1MB'` (with a tip) | Units are lowercase. The tip suggests the fix (`1mb`; fractional twins like `5.5MB` -> `5.5mb` work the same way). |
 | `Invalid interval '90s'` | Refresh interval must be 1s..60s. |
-| `Stale BPF pin files detected` / `stale bpf pin files detected` | A previous run was killed mid-operation (the wording lowercased with the NIGHT-engrave-5 restyle). Run `sudo zelynic recover`, then re-apply limits. |
+| `Stale BPF pin files detected` / `stale bpf pin files detected` | A previous run was killed mid-operation (the wording lowercased with the NIGHT-engrave-5 restyle). Run `sudo zyntralium recover`, then re-apply limits. |
 | `Failed to load BPF object` with `caused by:` lines under it | Every runtime error now prints its full cause chain (NIGHT-hunt-28) — read the `caused by:` lines: they name the exact map, syscall, and errno (e.g. `failed to create map 'X' with code -22`). If the chain ends in a pin/EINVAL shape instead, it is the mount below. |
 | `error parsing BPF object: error parsing ELF data` at startup (strict/limit) | Two distinct causes share this one error text, both fixed at the source. (1) Address misalignment (NIGHT-hunt-30, the 2026-09-20..21 occurrences): aya's ELF parser reads the embedded object straight out of the binary's `.rodata` and requires the buffer's address to be 8-byte aligned — the plain `include_bytes!` static had that only by linker luck, per host per build. Both objects are now embedded inside an `AlignedElf` wrapper, aligned by construction, with a load-path preflight that names any violation precisely ("address is N bytes past an 8-byte boundary"). (2) A bpfel object damaged on disk (NIGHT-hunt-29): cargo never re-verifies build outputs, so a truncated artifact stayed "fresh" and every rebuild re-embedded it; builds now structurally validate both objects and self-heal a damaged one, visible as a `cargo:warning` naming the exact violation (e.g. `truncated: section header table (10 x 64 at 4984) exceeds the 1000-byte file`) followed by one forced relink. A binary already showing this error only needs a rebuild from current source: `cargo pro-native-musl`. |
-| `/sys/fs/bpf is not a mounted bpf filesystem` | The limiter pins its maps under `/sys/fs/bpf/zelynic`, and pinning needs a real bpffs mount — a directory merely existing there is not enough (the kernel always creates it; some distros never mount bpffs on it). Fix: `sudo mount -t bpf bpf /sys/fs/bpf`, made permanent via fstab or a systemd mount unit. Note `eagle-eyes` needs no bpffs (its maps are unpinned) — if the monitor works but strict/limit fail, this is exactly it. |
+| `/sys/fs/bpf is not a mounted bpf filesystem` | The limiter pins its maps under `/sys/fs/bpf/zyntralium`, and pinning needs a real bpffs mount — a directory merely existing there is not enough (the kernel always creates it; some distros never mount bpffs on it). Fix: `sudo mount -t bpf bpf /sys/fs/bpf`, made permanent via fstab or a systemd mount unit. Note `eagle-eyes` needs no bpffs (its maps are unpinned) — if the monitor works but strict/limit fail, this is exactly it. |
 | `invalid CPU znver3` (or any CPU name) from bpf-linker during a pro-alias build (e.g. `cargo pro-native-musl`) | Fixed (NIGHT-hunt-28): the alias's `-C target-cpu=native` used to leak into the nested eBPF build and reach bpf-linker as `--cpu <host-cpu>`, which it rejects. build.rs now strips host-CPU and host-linker rustflags from the nested build's environment; the aliases work on any host CPU. |
 | `the pinned nightly toolchain ... is not installed` / `bpf-linker is not on PATH` (build time) | One command fixes both — and since NIGHT-improve-16 it finishes the whole host setup: `./scripts/dev/bootstrap-ebpf.sh` installs the pair, fixes its own PATH for the build, persists the `~/.local/bin` export to `~/.profile`, and builds the flagship binary (NIGHT-host-1). If bpf-linker already sits in `~/.local/bin`, put that directory on PATH. `the pure-Rust eBPF build failed with prerequisites present` is a real compile error — read the nested cargo output above it. The old "BPF object file not found" error class is gone (objects are embedded). |
-| `BINARY GATE: refusing to test a zelynic that is not this checkout's build` (supermassive-test / supermassive-test-v2 / limiter-depth-test startup) | Working as designed (NIGHT-improve-16): the harness resolves the checkout's own build first — repo target outputs, newest mtime wins — and hard-aborts when the resolved binary's `-V` version differs from the checkout's Cargo.toml. Before the gate, the 2026-09-21 debian13 run silently tested a stale `/usr/bin/zelynic` v4.0.0-alpha (repo build had never succeeded there) and filed 12 decoy failures: `unrecognized subcommand 'block-single'`, v4 rate guards rejecting v11 rungs, `no limit row ... in status JSON` (v4 schema). Fix: `./scripts/dev/bootstrap-ebpf.sh` (prerequisites + flagship build, one command), or `--binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic` for an existing matching build. |
+| `BINARY GATE: refusing to test a zyntralium that is not this checkout's build` (supermassive-test / supermassive-test-v2 / limiter-depth-test startup) | Working as designed (NIGHT-improve-16): the harness resolves the checkout's own build first — repo target outputs, newest mtime wins — and hard-aborts when the resolved binary's `-V` version differs from the checkout's Cargo.toml. Before the gate, the 2026-09-21 debian13 run silently tested a stale `/usr/bin/zyntralium` v4.0.0-alpha (repo build had never succeeded there) and filed 12 decoy failures: `unrecognized subcommand 'block-single'`, v4 rate guards rejecting v11 rungs, `no limit row ... in status JSON` (v4 schema). Fix: `./scripts/dev/bootstrap-ebpf.sh` (prerequisites + flagship build, one command), or `--binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium` for an existing matching build. |
 | `bootstrap-ebpf.sh` looks stuck on the bpf-linker download | It is the one big fetch (~30 MB) and can take minutes on slow links. On a terminal the script shows a live progress bar for exactly this step (NIGHT-hunt-24; NIGHT-hunt-32 corrected the old ~100 MB claim to the slimmer upstream artifacts); piped/logged runs stay quiet. Killing it mid-download is safe — re-running skips whatever already finished. |
 | `error: missing manifest in toolchain 'nightly-...'` from rustup, or a build dying inside rustup commands | The dated nightly install is damaged — an interrupted `rustup toolchain install` (Ctrl-C, power loss, full disk) leaves the toolchain listed while its manifests are gone, so every component operation fails even though `rustc` itself still runs (which is why it slips past naive checks). Fix: run `./scripts/dev/bootstrap-ebpf.sh` again — it detects the damaged state, removes the toolchain, and reinstalls it from scratch, no manual rustup commands (NIGHT-hunt-27); the build.rs preflight names this exact state with the same one-command repair. |
-| Monitor won't exit | Press `q` — the only quit key (NIGHT-hunt-16). ESC and Ctrl+C are deliberately drained, never treated as quit. If a wedged terminal swallows the `q` byte: `pkill zelynic` from another shell — the violent-death guard (NIGHT-boost-33) restores the terminal itself (termios, main screen, cursor). Closing the terminal window is also a clean exit now: the monitor takes the SIGHUP through q's own chain (night-peak-lts FIX-5, the `hup tui` battery rows) — exit 0, terminal restored. |
-| Screen broken after `kill -9` / terminal garbled | `zelynic --reset-terminal` (NIGHT-hunt-31) — the in-place five-layer rescue: ANSI restore + clear, `stty sane` (the kernel-side raw mode no escape byte reaches), `reset`, `tput reset` (when run as root, the three externals resolve through the pinned system PATH, `/usr/sbin:/usr/bin:/sbin:/bin` — the NIGHT-lts-1 defense-in-depth belt; the common no-sudo rescue is unchanged). Works with or without sudo, blind-typed: type it and press Enter even if the screen shows nothing. Under sudo the rescue additionally targets the REAL terminal (NIGHT-improve-31, the post-exit half re-shaped in NIGHT-improve-34): sudo 1.9.14+ interposes a pty by default, so the rescue's own fds are a throwaway pseudo-terminal — it discovers the user's terminal through the sudo monitor (`SUDO_PID`), repairs it directly, and redirects `stty sane`/`reset` onto it. After sudo exits, a bounded orphan re-applies ONLY what is still broken, and only the output lane: sudo's own exit-restore skips when the flags were changed under it (which the direct repair does on purpose), so the healthy case gets zero post-exit touches, and the monitor-raw-residue case gets exactly OPOST|ONLCR back — never the input flags a live shell line editor owns (the blanket re-apply it replaces double-echoed typing and ate the first typed character after a rescue on a HEALTHY terminal). The guard (NIGHT-boost-33) restores the terminal automatically on violent deaths; the option is the explicit recovery for the residual cases (guard could not arm, foreign app's stuck modes, SGR pen linger). |
-| Limit seems not enforced | Check `sudo zelynic status` — is the cgroup listed? Verify the app's traffic is actually flowing through the limited cgroup (`eagle-eyes <id>`). If the app was restarted after the limit was set, re-apply (see limitation #1). |
-| Two zelynic commands interfered | The lock is deliberately non-blocking: the second command exited with "another zelynic operation is in progress". Wait for the first to finish, re-run it. If pins ended up inconsistent: `recover`. |
+| Monitor won't exit | Press `q` — the only quit key (NIGHT-hunt-16). ESC and Ctrl+C are deliberately drained, never treated as quit. If a wedged terminal swallows the `q` byte: `pkill zyntralium` from another shell — the violent-death guard (NIGHT-boost-33) restores the terminal itself (termios, main screen, cursor). Closing the terminal window is also a clean exit now: the monitor takes the SIGHUP through q's own chain (night-peak-lts FIX-5, the `hup tui` battery rows) — exit 0, terminal restored. |
+| Screen broken after `kill -9` / terminal garbled | `zyntralium --reset-terminal` (NIGHT-hunt-31) — the in-place five-layer rescue: ANSI restore + clear, `stty sane` (the kernel-side raw mode no escape byte reaches), `reset`, `tput reset` (when run as root, the three externals resolve through the pinned system PATH, `/usr/sbin:/usr/bin:/sbin:/bin` — the NIGHT-lts-1 defense-in-depth belt; the common no-sudo rescue is unchanged). Works with or without sudo, blind-typed: type it and press Enter even if the screen shows nothing. Under sudo the rescue additionally targets the REAL terminal (NIGHT-improve-31, the post-exit half re-shaped in NIGHT-improve-34): sudo 1.9.14+ interposes a pty by default, so the rescue's own fds are a throwaway pseudo-terminal — it discovers the user's terminal through the sudo monitor (`SUDO_PID`), repairs it directly, and redirects `stty sane`/`reset` onto it. After sudo exits, a bounded orphan re-applies ONLY what is still broken, and only the output lane: sudo's own exit-restore skips when the flags were changed under it (which the direct repair does on purpose), so the healthy case gets zero post-exit touches, and the monitor-raw-residue case gets exactly OPOST|ONLCR back — never the input flags a live shell line editor owns (the blanket re-apply it replaces double-echoed typing and ate the first typed character after a rescue on a HEALTHY terminal). The guard (NIGHT-boost-33) restores the terminal automatically on violent deaths; the option is the explicit recovery for the residual cases (guard could not arm, foreign app's stuck modes, SGR pen linger). |
+| Limit seems not enforced | Check `sudo zyntralium status` — is the cgroup listed? Verify the app's traffic is actually flowing through the limited cgroup (`eagle-eyes <id>`). If the app was restarted after the limit was set, re-apply (see limitation #1). |
+| Two zyntralium commands interfered | The lock is deliberately non-blocking: the second command exited with "another zyntralium operation is in progress". Wait for the first to finish, re-run it. If pins ended up inconsistent: `recover`. |
 
 When diagnosing, add `-v`: the verbose trace shows the exact pid-to-
 cgroup resolution and every policy write, which answers most "what did
@@ -2621,7 +2621,7 @@ one table, script-facing):
 | `watchdog` | `"enforcing"` \| `"active"` \| `"expired"` | the BPF auto-expiry deadline's state: `enforcing` when no deadline is armed (limits without `--during` never expire), `active` while the deadline is in the future, `expired` once it passed |
 | `active_limits` | number | how many limit ROWS follow (one per policed cgroup — a cgroup with both directions policed is still one row) |
 | `limits[].cgroup_id` | number | the cgroup v2 id the policy is pinned to |
-| `limits[].label` | string | the resolved identity (`cg:89976 (brave)`): the name the apply confirmed (`sudo zelynic strict sleep 1mb` pins the word `sleep`, the policy-name ledger) when the row was born from a typed process name, otherwise the walk's majority vote over the live processes inside the cgroup — and the `(no live member)` marker when the walk vouches for nobody |
+| `limits[].label` | string | the resolved identity (`cg:89976 (brave)`): the name the apply confirmed (`sudo zyntralium strict sleep 1mb` pins the word `sleep`, the policy-name ledger) when the row was born from a typed process name, otherwise the walk's majority vote over the live processes inside the cgroup — and the `(no live member)` marker when the walk vouches for nobody |
 | `limits[].download_bytes_per_sec` / `upload_bytes_per_sec` | number \| `null` | the enforced rate per direction, in BYTES per second (the name spells the unit — a `_bps` reading, bits, would mislead by a factor of 8); `null` when that direction is unlimited (never a fabricated zero) |
 | `limits[].download_per_socket` / `upload_per_socket` | boolean | present only when the direction was applied `--per-socket`: the rate names a PER-CONNECTION budget, not the cgroup cap |
 | `limits[].floor_bytes_per_sec` / `ceil_bytes_per_sec` | number | the per-subprocess guarantee pair, present when both directions carry the SAME pair |
@@ -2670,20 +2670,20 @@ table prints, and the ring's average rate):
 
 ```bash
 # Seconds left on every windowed policy (the "(5h left)" line, scripted).
-sudo zelynic status --print-json | jq '
+sudo zyntralium status --print-json | jq '
   .limits[] | select(.window != null) |
   {label, kind: .window.kind, state: .window.state,
    seconds_left: ((.window.end_wall_ns / 1e9) - now | floor)}'
 
 # The same read through the rev 5 fields — no arithmetic, the
 # flag's own grammar and a parseable UTC instant.
-sudo zelynic status --print-json | jq '
+sudo zyntralium status --print-json | jq '
   .limits[] | select(.window.kind == "span") |
   {label, during: .window.during,
    expires: (.window.expires_at_utc | fromdateiso8601 | strftime("%Y-%m-%d %H:%M:%S UTC"))}'
 
 # Average delivered rate over the ring's own horizon, per direction.
-sudo zelynic status --print-json | jq '
+sudo zyntralium status --print-json | jq '
   .limits[] | select(.rate_ring != null) |
   {label,
    avg_dl_bps: ((.rate_ring.download.bytes // [] | add // 0) / .rate_ring.window_secs),
@@ -2801,7 +2801,7 @@ are churn, not drift.
 ```
 
 The `process` field carries the FULL name (night-cafe-1, F1): the
-kernel caps a comm at 15 bytes and zelynic enriches it from argv[0],
+kernel caps a comm at 15 bytes and zyntralium enriches it from argv[0],
 but the DISPLAY cap (24 columns) never leaks into the machine
 document — a >24-column name rides verbatim here (the display cell
 keeps the cap), and the name this field prints resolves verbatim as
@@ -3019,7 +3019,7 @@ verdicts (`build_flavor`: `"full-life"` / `"half-life"`;
 lattice's verdict under `pins`: `{"state":"clean"|"active"|"stale","files":N}`
 (the same verdict the human report's "Pins:" line renders —
 `active` means the four enforcement pins are all present, `stale`
-is the partial lattice the `zelynic recover` hint applies to).
+is the partial lattice the `zyntralium recover` hint applies to).
 night-frontier-Z5 adds the per-helper capability ladder's verdict
 under `ladder` (additive): `{"rungs":10,"met":10,"missed":[]}` —
 `rungs` is the ladder's total (every eBPF helper call and ISA/syscall
@@ -3118,14 +3118,14 @@ you limited — check `eagle-eyes`/`status` labels and target the cgroup ID;
 The dangerous-target blocklist guards `sshd` and friends by default;
 `--force-this` is the explicit override. If you do brick connectivity,
 recovery is a reboot away (limits do not survive it) or
-`sudo zelynic u --all` from any working session.
+`sudo zyntralium u --all` from any working session.
 
 **Where is the config file?**
 There is none — CLI options only, ever. State lives in pinned BPF maps,
 not in your home directory.
 
 **Does it work on macOS/BSD?**
-No. zelynic is Linux-only (cgroup v2 + eBPF). It is a Linux-native tool
+No. zyntralium is Linux-only (cgroup v2 + eBPF). It is a Linux-native tool
 by design.
 
 **How do I quit eagle-eyes?**
@@ -3140,7 +3140,7 @@ a quit key. One non-key exit exists (NIGHT-ultimate-2): a dead
 output sink — a piped reader that closed — ends the session quietly
 by itself; no key can trigger it and no live reader can. If a
 violent death (`kill -9`) or a foreign TUI ever leaves the screen
-broken: `zelynic --reset-terminal` (NIGHT-hunt-31) recovers it in
+broken: `zyntralium --reset-terminal` (NIGHT-hunt-31) recovers it in
 place — no re-opened terminal, no second shell, with or without
 sudo (NIGHT-improve-31 handles sudo's interposed pty).
 
@@ -3189,7 +3189,7 @@ Where things live when a command changes (update these together):
 | Rate/interval parsing | `src/ebpf/limiter/format.rs`, `src/cli/ux.rs` (typo tips) |
 | CLI error tips and usage lines | `src/cli/ux.rs` (the bridge: typo/vocabulary/authority rescues, redirects, usage regeneration), `src/cli/argv.rs` (escape-hatch honesty probe, failing-command walk), `test/cli/` (ux + argv pins), `test/integration/cli_ux.rs` (binary-level pins) |
 | Status/JSON shapes | `src/ebpf/display.rs` — JSON is stable API, treat changes as breaking |
-| Sandbox / root-VM testing | `scripts/sandbox/` (`zelynic-sandbox.sh` entrypoint, `rootfs-pack.py` provisioner, `sandbox-init.sh` PID 1) + [docs/SANDBOX.md](SANDBOX.md) — the local KVM micro-VM for root-requiring harnesses when the host has no sudo |
+| Sandbox / root-VM testing | `scripts/sandbox/` (`zyntralium-sandbox.sh` entrypoint, `rootfs-pack.py` provisioner, `sandbox-init.sh` PID 1) + [docs/SANDBOX.md](SANDBOX.md) — the local KVM micro-VM for root-requiring harnesses when the host has no sudo |
 | Docs after any behavioral change | This file + README + CHANGELOG; `docs/SAFETY_ANALYSIS.md` for privilege changes |
 | Security-relevant change | `SECURITY.md` posture table + `docs/SAFETY_ANALYSIS.md` audit section — move them together |
 
@@ -3207,7 +3207,7 @@ script header).
 Source of truth is always `src/**` — if any doc (including this one)
 disagrees with the code, the doc is wrong; open a PR.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

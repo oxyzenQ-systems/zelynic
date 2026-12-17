@@ -5,7 +5,7 @@
 //! iface half) — a VRF (Virtual Routing and Forwarding) domain
 //! resolves to the cgroup `ip vrf exec` groups its processes into.
 //!
-//! The physics, stated honestly: zelynic policies cgroups, and a
+//! The physics, stated honestly: zyntralium policies cgroups, and a
 //! plain interface (wg0, eth1) owns no cgroup — but a VRF DOES.
 //! iproute2's `ip vrf exec <name> <cmd>` creates the cgroup
 //! `<caller-path>/vrf/<name>` under the cgroup2 root (keyed by the
@@ -95,7 +95,7 @@ pub(super) fn resolve_iface(name: &str) -> Result<(Vec<u32>, super::ResolvedIden
              ('ip vrf exec' groups its processes into the vrf/{name} cgroup); a plain \
              interface carries no cgroup\n  \
              tip: target the namespace's workloads with netns://<name>, or the cgroup \
-             directly: zelynic list-apps, then cg:<id>"
+             directly: zyntralium list-apps, then cg:<id>"
         );
     };
 

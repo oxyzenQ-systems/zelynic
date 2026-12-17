@@ -40,7 +40,7 @@ pub(super) const ALT_EXIT: &[u8] = b"\x1b[0m\x1b[?1006l\x1b[?1002l\x1b[?1000l\x1
 /// branded error renderer) and from [`AltScreen::enter`] as the
 /// structural backstop, so the two can never drift apart.
 ///
-/// The hazard the owner hit live: `sudo zelynic ee | grep` — stdin
+/// The hazard the owner hit live: `sudo zyntralium ee | grep` — stdin
 /// stays the real terminal while stdout is the pipe, so the old
 /// tcgetattr-only path SUCCEEDED, raw-moded the real terminal (echo
 /// off, ISIG off — Ctrl+C dead) while every alt-screen byte and
@@ -56,7 +56,7 @@ pub(crate) fn require_interactive() -> Result<()> {
         anyhow::bail!(
             "eagle-eyes is an interactive monitor and stdout is not a terminal \
              (piped or redirected) — run it directly in a terminal; \
-             for scripts use 'zelynic status --print-json'"
+             for scripts use 'zyntralium status --print-json'"
         );
     }
     if !std::io::stdin().is_terminal() {
@@ -125,7 +125,7 @@ impl Drop for AltScreen {
 #[cfg(test)]
 // NIGHT-boost-28: the interactive-stdio guard pins — the monitor
 // refuses piped/redirected stdio before any terminal state is
-// taken (the `sudo zelynic ee | grep` fatal: raw mode on the real
+// taken (the `sudo zyntralium ee | grep` fatal: raw mode on the real
 // terminal + chrome bytes into the pipe + a forever root loop).
 #[path = "../../test/terminal/interactive_guard_tests.rs"]
 mod interactive_guard_tests;

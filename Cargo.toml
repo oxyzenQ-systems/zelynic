@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 [package]
-name = "zelynic"
+name = "zyntralium"
 version = "80.7.0-rc.1"
 # NIGHT-improve-67: edition 2024 across ALL packages — the root crate
 # joins ebpf/Cargo.toml (2024 since the aya-ebpf 0.2.1 pairing) so the
@@ -17,14 +17,14 @@ edition = "2024"
 description = "Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and silent."
 authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
-repository = "https://github.com/oxyzenQ-systems/zelynic"
+repository = "https://github.com/oxyzenQ-systems/zyntralium"
 # NIGHT-improve-77: the docs.rs rustdoc tree is hosted and green
 # (verified live against the registry lane at audit time). The
 # field is the version-less base URL so it always tracks the
 # newest hosted build. Peak-standard manifest completeness for a
 # published crate: crates.io renders it in the sidebar and the
 # API exposes it to every index consumer.
-documentation = "https://docs.rs/zelynic"
+documentation = "https://docs.rs/zyntralium"
 readme = "README.md"
 keywords = ["bandwidth", "network", "rate-limiter", "linux", "ebpf"]
 # NIGHT-improve-77: discoverability metadata, cosmostrix lineage
@@ -55,7 +55,7 @@ rust-version = "1.98"
 # binaries embed; provenance in ebpf-prebuilt/manifest.toml,
 # freshness pinned by scripts/gates/check-prebuilt-parity.sh), and
 # build.rs's registry lane stages them for the default `ebpf`
-# feature, so a plain `cargo install zelynic` lands the monitor and
+# feature, so a plain `cargo install zyntralium` lands the monitor and
 # the limiter on a stable toolchain with no nightly anywhere near
 # the user. The set keeps the one-command bootstrap pair (downstream
 # source builders), the top-level docs tree the README links into
@@ -287,7 +287,7 @@ optional = true
 # bans section).
 
 [features]
-# NIGHT-ask-2: `ebpf` is the DEFAULT — a plain `cargo install zelynic`
+# NIGHT-ask-2: `ebpf` is the DEFAULT — a plain `cargo install zyntralium`
 # must land the full-featured binary (monitor + limiter), not a
 # dormant one. On a registry tarball the feature compiles against the
 # maintainer-built objects staged from ebpf-prebuilt/ (build.rs's
@@ -358,7 +358,7 @@ incremental = false
 # the file's [target] block) — so the alias binary is bit-for-bit the
 # same optimization tier as release. The separate profile name lands
 # the binary in target/x86_64-unknown-linux-musl/pro-native-musl/ and
-# never clobbers target/release/zelynic (cosmostrix pro-native
+# never clobbers target/release/zyntralium (cosmostrix pro-native
 # contract).
 [profile.pro-native-musl]
 inherits = "release"
@@ -367,7 +367,7 @@ inherits = "release"
 # .cargo/config.toml [alias]): same contract, same inherits-release
 # optimization tier, separate name so the artifact lands in
 # target/aarch64-unknown-linux-musl/pro-native-arm64-musl/ and never
-# clobbers the x86 target tree or target/release/zelynic (the
+# clobbers the x86 target tree or target/release/zyntralium (the
 # cosmostrix pro-native contract, arm64 rung).
 [profile.pro-native-arm64-musl]
 inherits = "release"
@@ -383,7 +383,7 @@ inherits = "release"
 # optimization tier as the release packages they reproduce. Separate
 # profile names exist so the two artifacts land in
 # target/x86_64-unknown-linux-musl/<profile>/ and never clobber each
-# other or target/release/zelynic (cosmostrix pro-linux contract).
+# other or target/release/zyntralium (cosmostrix pro-linux contract).
 [profile.pro-linux-amd64-v3-musl]
 inherits = "release"
 

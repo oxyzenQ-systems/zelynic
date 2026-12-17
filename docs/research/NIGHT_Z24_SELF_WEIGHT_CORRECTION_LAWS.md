@@ -178,7 +178,7 @@ law refuses a mismatched population instead of correcting it,
 and the battery's anti-gimmick row fails the push that would
 quote the flattered figure.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

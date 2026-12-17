@@ -5,7 +5,7 @@
 //! refusal contract for `eagle-eyes` on a piped stdout.
 //!
 //! The subprocess runs piped (Command::output), exactly the owner's
-//! fatal shape (`sudo zelynic ee | grep`) minus the root: the guard
+//! fatal shape (`sudo zyntralium ee | grep`) minus the root: the guard
 //! sits AFTER the root guard by design (the unprivileged piped probe
 //! still teaches sudo first — the surface pin's contract), so the
 //! verdict branches on the effective uid:
@@ -24,17 +24,17 @@
 // error that reddened the CI test lane (local gates run without
 // `-D warnings` and never saw it).
 #[cfg(feature = "ebpf")]
-use crate::{euid_is_root, zelynic_cmd};
+use crate::{euid_is_root, zyntralium_cmd};
 
 /// `eagle-eyes` piped: refuses (root) or teaches sudo (non-root),
 /// and never leaks terminal chrome into the pipe.
 #[cfg(feature = "ebpf")]
 #[test]
 fn eagle_eyes_piped_refuses_without_leaking_chrome() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["eagle-eyes", "--interval", "1s"])
         .output()
-        .expect("Failed to execute zelynic eagle-eyes");
+        .expect("Failed to execute zyntralium eagle-eyes");
 
     assert_eq!(
         output.status.code(),

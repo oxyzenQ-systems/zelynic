@@ -141,7 +141,7 @@ f165710.
   dated-record discipline, never invention: every run id, timestamp
   and log line above is read back from the record, not projected.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

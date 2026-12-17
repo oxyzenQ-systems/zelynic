@@ -14,7 +14,7 @@
 //! 1. Terminal safety (the CWE-150 class): NO control character -
 //!    C0, DEL, C1 - survives into the output. An escape sequence
 //!    that reaches the terminal can forge the evidence stream
-//!    zelynic's rows are trusted for; a violation here is a fuzzer
+//!    zyntralium's rows are trusted for; a violation here is a fuzzer
 //!    crash, libFuzzer saves the input, and CI fails.
 //! 2. Bidi safety (the night-hunt-40 extension): no character of
 //!    the bidi embedding/override family (U+202A..=U+202E) or the

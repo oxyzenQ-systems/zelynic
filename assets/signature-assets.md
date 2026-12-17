@@ -29,7 +29,8 @@ the two `assets/gpg/` anchors joined the signed set on 2026-11-23 as
 the night-solid-defense-2 follow-up, same tool, same tracked-bytes
 rule; the logo row refreshed on 2026-11-28 when the final rounded
 artwork (the tools.md roundrectangle pass over the picked master)
-landed as `assets/zelynic-original-logo-2026.png` and the interim
+landed as `assets/zelynic-original-logo-2026.png` (the pre-rebrand
+path — the row below carries the current name) and the interim
 `z.png` name left the tracked set; and the SHA-512 plus SHAKE256
 lanes joined on 2026-11-29 as the night-art-master-1 evidence
 standard, same signed set, each lane generated over the identical
@@ -44,7 +45,14 @@ tracked-bytes rule; and the two eagle-eyes demo rows refreshed on
 2026-12-17 for night-art-1 — the owner-host capture session replaced
 the README demo pair with fresh captures (the v80.7.0-rc.1 era,
 1100x736 RGBA, both under the same alacritty recipe tools.md holds),
-same tool, same tracked-bytes rule. The
+same tool, same tracked-bytes rule; and the logo row moved paths on
+2026-12-17 for the night-masterclass-rebrand-1 rebrand — the tracked
+asset `assets/zelynic-original-logo-2026.png` became
+`assets/zyntralium-original-logo-2026.png` (the whole-tree brand
+migration, zelynic to zyntralium), the PNG bytes untouched: same
+three digests, same byte count, the detached `.asc` riding the
+rename beside it (an OpenPGP signature covers the PNG bytes, not
+the path). The
 machine-readable sidecars are
 [signature.b3sum](signature.b3sum),
 [signature.sha512sum](signature.sha512sum), and
@@ -59,7 +67,7 @@ format so the checks below are the whole protocol.
 | assets/eagle-eyes.png | 122,567 | `72340b9f168c31b3be48afb144623da796432094c5e0871ef2ee1e40ffb9dc55` |
 | assets/gpg/maintainer-9877FF11433117A3.asc | 2,528 | `a7920f4822537ea11e83c034e52c48b7f176f34533df988911f4de7f26575e09` |
 | assets/gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
-| assets/zelynic-original-logo-2026.png | 1,311,465 | `98545ef7a973f4a7b01cb17b6bdb41fdad473dbe15d0ef177172a0dbdbedb63b` |
+| assets/zyntralium-original-logo-2026.png | 1,311,465 | `98545ef7a973f4a7b01cb17b6bdb41fdad473dbe15d0ef177172a0dbdbedb63b` |
 
 `assets/tools.md` and this file are documentation, not artifacts, so
 they stay outside the signed set — and the sidecar can never cover
@@ -72,7 +80,7 @@ or a pushed-out expiry changes the armored bytes and moves the
 `.asc` digest — a legitimate change, but the commit message must say
 so, same as a re-encoded logo.
 
-## the logo's detached signature (assets/zelynic-original-logo-2026.png.asc)
+## the logo's detached signature (assets/zyntralium-original-logo-2026.png.asc)
 
 The master logo carries a fourth evidence lane the sidecar set does
 not and cannot own: a detached OpenPGP signature made by the
@@ -84,8 +92,8 @@ lanes). The signature binds the exact tracked PNG bytes at commit
 time, and its verification needs only the repo-pinned key:
 
     gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
-    gpg --verify assets/zelynic-original-logo-2026.png.asc \
-                 assets/zelynic-original-logo-2026.png
+    gpg --verify assets/zyntralium-original-logo-2026.png.asc \
+                 assets/zyntralium-original-logo-2026.png
 
 A `Good signature from "rezky_nightky (oxyzenQ)"` line with the
 primary fingerprint
@@ -180,7 +188,7 @@ way; everything under `assets/gpg/` rides along as trust anchors):
    without an explanation is the duplicate the signed set exists to
    catch.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

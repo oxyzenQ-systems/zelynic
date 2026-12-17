@@ -143,7 +143,7 @@ the owner's two decisions above. When both land (or are declined with
 a pinned rationale), the CLI UX estate has nothing left queued — the
 surface would then be watched, not worked, until the tree moves again.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

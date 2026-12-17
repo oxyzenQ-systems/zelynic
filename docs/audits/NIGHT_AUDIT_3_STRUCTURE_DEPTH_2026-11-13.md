@@ -184,7 +184,7 @@ the audits promised: every file owned, every binary deliberate,
 every permission lawful, every doc on the map, and the map itself
 unable to drift without the push failing loud.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -234,7 +234,7 @@ the source. They are recorded here so the next audit does not re-litigate:
 - Cargo.toml — overflow-checks = true, commented.
 - docs/SAFETY_ANALYSIS.md — the clamp family's rate member.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

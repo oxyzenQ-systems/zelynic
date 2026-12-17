@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # Race condition test — verifies file lock prevents concurrent corruption.
 #
@@ -44,7 +44,7 @@ TARGET_PID=$!
 TARGET_COMM="$(cat /proc/$TARGET_PID/comm 2>/dev/null || echo "sleep")"
 trap 'kill "${TARGET_PID:-0}" 2>/dev/null || true; cleanup' EXIT
 
-echo "━━━ zelynic Race Condition Test Suite ━━━"
+echo "━━━ zyntralium Race Condition Test Suite ━━━"
 echo "Binary: $BINARY"
 
 check_root
@@ -161,7 +161,7 @@ cleanup
 log_test "Final state verification"
 "$BINARY" strict "$TARGET_COMM" 100kb 2>/dev/null || true
 "$BINARY" u --all 2>/dev/null
-if [ ! -d "/sys/fs/bpf/zelynic" ] || [ -z "$(ls -A /sys/fs/bpf/zelynic 2>/dev/null)" ]; then
+if [ ! -d "/sys/fs/bpf/zyntralium" ] || [ -z "$(ls -A /sys/fs/bpf/zyntralium 2>/dev/null)" ]; then
 	log_pass "Final state is clean"
 else
 	log_fail "Residual pins remain"

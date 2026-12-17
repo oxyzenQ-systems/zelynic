@@ -281,7 +281,7 @@ instead. Three things, all measured:
   has no version fix, so the verdict's refusal is the contract
   working, not the fixture failing.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

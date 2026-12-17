@@ -160,7 +160,7 @@ verdicts, the serde ban holds, and this audit plus its index row
 close the record gap. CI on the shipped head is the final proof
 seat; the session that shipped this record watched it green.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

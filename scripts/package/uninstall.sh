@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# Uninstall zelynic: kernel enforcement first, then every on-disk artifact.
+# Uninstall zyntralium: kernel enforcement first, then every on-disk artifact.
 #
 # The order is the contract (NIGHT-improve-15): removing the binary while
-# limits are live leaves BPF programs pinned in /sys/fs/bpf/zelynic —
+# limits are live leaves BPF programs pinned in /sys/fs/bpf/zyntralium —
 # enforcement keeps running with NO tool left to remove it. So before any
 # file is deleted, the script checks the pin directory; when pins exist
-# and a zelynic binary is still available, it runs `zelynic u --all`
+# and a zyntralium binary is still available, it runs `zyntralium u --all`
 # (escalating only in the sudo-sanctioned modes) and verifies the pins
 # are gone. When no binary is available, it says exactly what is still
 # enforcing and how to clear it by hand. Never silent, never a trap.
@@ -18,13 +18,13 @@
 #   binary:       /usr/bin/, ~/.local/bin/
 #   proof pack:   /usr/bin/proof-pack/ (night-sig-pack-1: the install
 #   lane stages the release layout beside the binary — the D4
-#   evidence `zelynic sig` re-verifies; uninstall removes it with
+#   evidence `zyntralium sig` re-verifies; uninstall removes it with
 #   the binary it belongs to).
 #   legacy BPF object dirs (pre-phase-3 installs shipped loose
-#   .o files): /usr/lib/zelynic/, ~/.local/lib/zelynic/ — still
+#   .o files): /usr/lib/zyntralium/, ~/.local/lib/zyntralium/ — still
 #   removed so upgrades from old installs leave nothing behind.
 #   The phase-3 binary is self-contained (objects embedded).
-#   legacy pid file: /tmp/zelynic.pid (old installations only).
+#   legacy pid file: /tmp/zyntralium.pid (old installations only).
 #
 # Postconditions are verified (NIGHT-improve-15): every path this script
 # removed is checked to be gone afterwards, and any failed removal is
@@ -41,8 +41,8 @@
 
 set -uo pipefail
 
-PROJECT_NAME="zelynic"
-REPO_URL="https://github.com/oxyzenQ-systems/zelynic"
+PROJECT_NAME="zyntralium"
+REPO_URL="https://github.com/oxyzenQ-systems/zyntralium"
 PIN_DIR="/sys/fs/bpf/${PROJECT_NAME}"
 LEGACY_PID_FILE="/tmp/${PROJECT_NAME}.pid"
 SUDO_MODES="--system --all"
@@ -99,7 +99,7 @@ sudo_capable() {
 }
 
 # Escalation prefix (NIGHT-blade-8): a root shell without a sudo
-# binary on PATH — containers, minimal VMs, the zelynic sandbox,
+# binary on PATH — containers, minimal VMs, the zyntralium sandbox,
 # hardened servers — already IS the privilege the removal needs;
 # asking for sudo there failed uninstalls that had every right to
 # succeed. Non-root without sudo keeps the plain command (and the
@@ -171,10 +171,10 @@ remove_at() {
 }
 
 # ── 1. Kernel enforcement guard — BEFORE any file removal ──────────────────
-# Pins under /sys/fs/bpf/zelynic mean limits (or block policies) are live in
+# Pins under /sys/fs/bpf/zyntralium mean limits (or block policies) are live in
 # the kernel. Deleting the binary first would strand them: enforcement
 # continues with no command left to remove it. The guard clears them while a
-# zelynic binary still exists on this machine, and says exactly what to do
+# zyntralium binary still exists on this machine, and says exactly what to do
 # when it cannot.
 clear_enforcement() {
 	local bin bin_candidates candidate version_line
@@ -227,7 +227,7 @@ clear_enforcement() {
 }
 
 running_instances() {
-	# A running zelynic (eagle-eyes) survives binary deletion — the
+	# A running zyntralium (eagle-eyes) survives binary deletion — the
 	# process keeps its deleted inode. Informational only: it exits when
 	# its terminal closes; enforcement never depended on it.
 	local comm_path pid
@@ -265,7 +265,7 @@ case "${MODE}" in
 	;;
 esac
 
-# Legacy pid file from old installations (modern zelynic writes none).
+# Legacy pid file from old installations (modern zyntralium writes none).
 if [[ -e "${LEGACY_PID_FILE}" ]]; then
 	if rm -f "${LEGACY_PID_FILE}" 2>/dev/null; then
 		echo "   removed: ${LEGACY_PID_FILE} (legacy pid file)"

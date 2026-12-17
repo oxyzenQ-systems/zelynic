@@ -145,7 +145,7 @@ carries the fix.
 | The owner's flow is otherwise unchanged | git diff of the script: the Cargo/lock/README/ebpf/prebuilt/--commit sections are byte-identical | in tree |
 | The tree carrying the fix passes the estate's own gates | gate-keepers 27/27 on the changed tree | PASS |
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

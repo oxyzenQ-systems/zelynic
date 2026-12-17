@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # The fuzz lane (night-dragon-maintenance-5, the zejtron estate's
-# fuzz architecture ported to zelynic's own hostile surfaces): the
+# fuzz architecture ported to zyntralium's own hostile surfaces): the
 # owner-lazy insurance that keeps the parsers honest without a local
-# fuzz session. zelynic reads bytes a hostile party controls - the
+# fuzz session. zyntralium reads bytes a hostile party controls - the
 # /proc/net socket tables a compromised host or container netns
 # fills, the process labels prctl(PR_SET_NAME) lets any unprivileged
 # process forge, the --during string any CLI caller types - and the
@@ -60,7 +60,7 @@
 # asset; a dispatched run and a push on the same ref share the
 # concurrency group, the newer run wins (the estate shape).
 
-name: zelynic - Fuzz
+name: zyntralium - Fuzz
 
 "on":
   push:

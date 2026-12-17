@@ -428,7 +428,7 @@ fn peaks_respect_the_admission_bound() {
 }
 
 /// The zettabyte pin (NIGHT-lts-5, the server long-endurance ask:
-/// "harden and robust for future when reach limit of zelynic like
+/// "harden and robust for future when reach limit of zyntralium like
 /// possible 1 zettabyte ZB even quettabyte QB"): the kernel's
 /// per-cgroup counters are u64 and wrap at 18.4 EB, but the wrap
 /// deltas they hand the monitor are COHERENT (loader's modulo

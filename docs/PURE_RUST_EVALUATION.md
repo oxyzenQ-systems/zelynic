@@ -5,7 +5,7 @@
 
 # Pure Rust eBPF Evaluation (NIGHT-improve-1, stage 1 + phase 2 + phase 3)
 
-> The full record of zelynic's C-to-Rust BPF migration. Stage 1
+> The full record of zyntralium's C-to-Rust BPF migration. Stage 1
 > (the observer port) and phase 2 (the limiter port) ran as research
 > on the `pure-rust-prototype` branch, merged into `main` as a pure
 > fast-forward (392ee80 -> ca74cdb). Phase 3 — the owner's explicit
@@ -21,7 +21,7 @@
 
 ## Why this document exists
 
-zelynic's BPF side is C (`bpf/observer.bpf.c`, `bpf/limiter.bpf.c`)
+zyntralium's BPF side is C (`bpf/observer.bpf.c`, `bpf/limiter.bpf.c`)
 compiled with `clang -target bpf`, while the userspace is already pure
 Rust on `aya`. "Pure Rust" therefore means migrating the BPF programs
 themselves to Rust via `aya-ebpf` — dropping the clang/libbpf C
@@ -66,9 +66,9 @@ hold-the-dated-pin recommendation live in
 
 | Crate | Version | Notes |
 |---|---|---|
-| `aya` (userspace) | 0.16.0 (2026-10-28) | zelynic pins 0.16 since night-enhance-1 (NIGHT-depthtest rode the 0.14 wave) — see compatibility section |
+| `aya` (userspace) | 0.16.0 (2026-10-28) | zyntralium pins 0.16 since night-enhance-1 (NIGHT-depthtest rode the 0.14 wave) — see compatibility section |
 | `aya-ebpf` (BPF side) | 0.3.0 (2026-10-31) | edition 2024, MSRV 1.98.0; night-enhance-1's kernel half (2026-11-12) completed the 0.16 pairing (the port landed on 0.2.1, whose MSRV was 1.87) |
-| `aya-obj` (ELF parser) | 0.6.0 | the parser inside aya 0.16.0 (zelynic's dev-dep mirrors it) |
+| `aya-obj` (ELF parser) | 0.6.0 | the parser inside aya 0.16.0 (zyntralium's dev-dep mirrors it) |
 | `aya-build` | 0.2.1 | build.rs helper driving the nightly cross-build (the table said 0.2.0; the lockfile has ridden 0.2.1 since the night-zen-1 maintenance wave — drift corrected at the kernel half) |
 | `bpf-linker` | 0.11.1 (2026-09-07) | static musl prebuilts on GitHub releases |
 
@@ -113,7 +113,7 @@ Key upstream facts, verified against sources (not from memory):
    `default-members` excluding the ebpf crate, a `*-common` shared
    types crate, and the userspace crate's build.rs (aya-build)
    driving the nightly cross-build. The old xtask layout is gone.
-   zelynic's prototype deliberately does NOT adopt the workspace
+   zyntralium's prototype deliberately does NOT adopt the workspace
    conversion (see the setup section for the blast-radius rationale).
 5. **`#[cgroup_skb(egress)]` / `#[cgroup_skb(ingress)]` emit exactly
    the sections `cgroup_skb/egress` / `cgroup_skb/ingress`** —
@@ -122,9 +122,9 @@ Key upstream facts, verified against sources (not from memory):
    parsing the built object (the parse re-proves on every lane
    refresh, the 0.3.0 wave included).
 
-## Compatibility with zelynic's pinned userspace (the critical question)
+## Compatibility with zyntralium's pinned userspace (the critical question)
 
-The make-or-break question for stage 1 was: **can zelynic's existing
+The make-or-break question for stage 1 was: **can zyntralium's existing
 aya 0.13.1 userspace load an object built with aya-ebpf 0.2.1?** The
 upstream pairing is aya 0.14 + aya-ebpf 0.2, so this had to be
 verified, not assumed.
@@ -148,7 +148,7 @@ section):
   (required: `bpf_skb_cgroup_id` is a GPL-only helper).
 
 So the Rust-built object is a **drop-in replacement at the ELF
-contract level** for the loader zelynic ships today. One structural
+contract level** for the loader zyntralium ships today. One structural
 divergence exists and is documented in the measurements section: the
 `#[map]` macro emits legacy 28-byte `bpf_map_def` entries in a
 `maps` section, while the C twin uses BTF-style `.maps` definitions.
@@ -236,7 +236,7 @@ NIGHT-improve-8, all documented for the decision section:
    the new `cgroup_current_func_proto`, so the old shape failed
    program load with EINVAL on every 6.8 host (an LTS inside the
    promised span, then 5.13+; 6.17 restored the helpers, but the
-   span must hold). The event payload fed a ringbuf no zelynic code
+   span must hold). The event payload fed a ringbuf no zyntralium code
    ever read — the hunt finding directly below — so the kernel
    forced the phase-2 decision this doc left open. The egress
    program is now the ingress shape: cgroup counters + per-socket
@@ -265,7 +265,7 @@ NIGHT-improve-8, all documented for the decision section:
 
 A hunt finding recorded while porting, independent of Rust vs C: the
 `events` ringbuf is **written by the BPF side but never read by
-zelynic's userspace** — `src/ebpf/loader.rs` reads only the two hash
+zyntralium's userspace** — `src/ebpf/loader.rs` reads only the two hash
 maps. The C object has been paying one `bpf_ringbuf_reserve` per 100
 packets per cgroup for output nobody consumes since the "no ring
 buffer" simplification. Phase 2 should decide whether BOTH objects
@@ -322,7 +322,7 @@ core, bpf-linker 0.11.1 from PATH — and the object passes the
 verification harness: parse OK, license `GPL`, section classified as
 `CgroupSkbEgress`. Cold build cost of the whole toolchain path
 (build-std core + aya-ebpf + crate): ~22 s; warm rebuild: ~0.4 s.
-The shipped zelynic binary and both C objects are untouched by this
+The shipped zyntralium binary and both C objects are untouched by this
 stage, so no benchmark was run (docs-and-skeleton only).
 
 ## Stage 3: the observer port
@@ -340,7 +340,7 @@ emit precisely the sections the C `SEC(...)` annotations produce.
 Verification output of the built object (3864 bytes lean; 128,136
 bytes with `-Cdebuginfo=2 -Clink-arg=--btf`) through the harness
 that uses aya-obj 0.2.1 + aya 0.13.1 — the exact userspace stack
-zelynic pins:
+zyntralium pins:
 
 ```
 PARSE OK
@@ -411,7 +411,7 @@ edit is the 0.31 s warm rebuild.
 | Program sections | `cgroup_skb/egress`, `cgroup_skb/ingress` | identical (macro-emitted) |
 | License section | `GPL` | `GPL` |
 
-The map-format divergence is cosmetic for zelynic: aya 0.13.1 parses
+The map-format divergence is cosmetic for zyntralium: aya 0.13.1 parses
 both formats into the same map metadata, and the loader only ever
 sees names and geometry (verified in the stage-3 output).
 
@@ -461,7 +461,7 @@ fn main() {
 }
 ```
 
-Run it against `ebpf/target/bpfel-unknown-none/release/zelynic-observer`.
+Run it against `ebpf/target/bpfel-unknown-none/release/zyntralium-observer`.
 On an unprivileged host the final line reports the ringbuf EPERM; on
 a privileged host (root, or CAP_BPF + CAP_SYS_ADMIN) it prints LOAD
 OK and Phase 2 can go one step further: run the real observe loop
@@ -493,7 +493,7 @@ so here is the full picture.
 ### What worked better than expected
 
 - **Drop-in compatibility with the pinned userspace.** The object
-  loads and classifies through aya 0.13.1 — the version zelynic
+  loads and classifies through aya 0.13.1 — the version zyntralium
   ships today — with identical names, sections, and map geometry.
   Phase 2/3 would need ZERO userspace changes for the observer.
 - **The toolchain story.** No clang, no system LLVM, no sudo, no
@@ -590,7 +590,7 @@ made it non-trivial, the verification output, and the measurements.
 `ebpf/src/bin/limiter.rs` (396 lines at port time — 328 today) is the
 line-for-line port of
 `bpf/limiter.bpf.c` (364 lines), built as a second detached binary
-(`zelynic-limiter`) in the same crate. Both programs carry over:
+(`zyntralium-limiter`) in the same crate. Both programs carry over:
 `enforce_dl` on `cgroup_skb/ingress` and `enforce_ul` on
 `cgroup_skb/egress`. The token-bucket core ports verbatim — the
 fractional remainder accumulation (schema v2) and the
@@ -613,7 +613,7 @@ both programs).
 
 The stage-1 observer maps are anonymous (no pinning); the limiter's
 nine maps are the opposite — every one declares
-`LIBBPF_PIN_BY_NAME`, and the entire persistence design of zelynic
+`LIBBPF_PIN_BY_NAME`, and the entire persistence design of zyntralium
 (policies surviving process exit) rests on that field. So phase 2's
 make-or-break question was: does the pinning flag survive the round
 trip through a `#[map]`-emitted legacy `bpf_map_def`, aya-obj's
@@ -634,8 +634,8 @@ Verified from the pinned sources, not from memory:
 A detail discovered while verifying point 3, recorded so nobody
 trips on it later: with no `map_pin_path` configured, aya pins
 ByName maps to `/sys/fs/bpf` (the libbpf default root), NOT to
-`/sys/fs/bpf/zelynic`. The production loader always sets
-`map_pin_path(PIN_DIR)`, so zelynic is unaffected — but anyone
+`/sys/fs/bpf/zyntralium`. The production loader always sets
+`map_pin_path(PIN_DIR)`, so zyntralium is unaffected — but anyone
 hand-loading the object with `aya::Ebpf::load` on a privileged host
 will scatter nine pins into the bpffs root. The harness therefore
 treats the load step as environment-limited by default.
@@ -670,7 +670,7 @@ report `pinned=false`, which proves the harness genuinely reads the
 pinning field rather than defaulting to true.
 
 ```
-PARSE OK (zelynic-limiter)
+PARSE OK (zyntralium-limiter)
 OK   program enforce_dl (section matches CgroupSkbIngress)
 OK   program enforce_ul (section matches CgroupSkbEgress)
 OK   map cgroup_policy_dl:      HASH  key=4 value=24 max=1024 pinned=true
@@ -805,7 +805,7 @@ Phase 3 decision has everything it needs.
 ## Phase 3: executed on main (NIGHT-improve-1, phase 3)
 
 The owner read the phase-2 record and gave the explicit directive:
-delete the C/legacy code, make zelynic totally pure Rust — the
+delete the C/legacy code, make zyntralium totally pure Rust — the
 nightly cost accepted. The HOLD was overridden by its own owner;
 the design below keeps the HOLD's real concern (the dormant-mode
 stable pin) intact. Three stages, one commit each, all green:
@@ -925,7 +925,7 @@ header.
 
 ## Phase-2 task map (one commit each)
 
-1. The port: `ebpf/src/bin/limiter.rs` plus the `zelynic-limiter`
+1. The port: `ebpf/src/bin/limiter.rs` plus the `zyntralium-limiter`
    binary declaration — both programs, all nine pinned maps, the
    token-bucket core, harness-verified before commit.
 2. Measurements and decision: this document's Phase 2 section (LOC
@@ -957,7 +957,7 @@ header.
    DRAGON_ARCHITECTURE in NIGHT-improve-17), CROSS_DISTRO historical
    note, USAGE, the disclaimer source-of-truth paths).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -203,7 +203,7 @@ tree; here it is six theorems deep with three refuted negative
 controls behind them and a ledger gate holding the record in
 lockstep with the tree on every push.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

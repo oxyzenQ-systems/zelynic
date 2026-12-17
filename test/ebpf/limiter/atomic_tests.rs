@@ -82,7 +82,7 @@ fn multi_no_match_line_single_miss() {
         "the resolvable remainder and the zero-applied verdict must ride, got: {line}"
     );
     assert!(
-        line.contains("tip: try 'zelynic list-apps' to see live targets"),
+        line.contains("tip: try 'zyntralium list-apps' to see live targets"),
         "the discovery tip must ride, got: {line}"
     );
 }

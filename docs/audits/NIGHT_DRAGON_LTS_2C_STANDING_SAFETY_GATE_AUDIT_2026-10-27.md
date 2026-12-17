@@ -147,7 +147,7 @@ The three design points the tables encode:
   contract. That is the gate working as wired, and the fix is the
   comment the LTS-14 basis already asks for.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

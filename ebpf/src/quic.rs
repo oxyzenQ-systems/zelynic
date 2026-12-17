@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
-// The zelynic QUIC-aware attribution core (NIGHT-private-research-4
+// The zyntralium QUIC-aware attribution core (NIGHT-private-research-4
 // candidate, schema v22): the pure header arithmetic behind
 // per-CONNECTION keys for QUIC traffic, extracted the math.rs/ecn.rs
 // way — zero aya/eBPF dependencies so the SAME file compiles into

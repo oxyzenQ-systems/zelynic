@@ -436,9 +436,9 @@
 //!     before it.
 //! v25 (night-spark-2, RECWN — Receive Window Control, Layer 1 of
 //!     the quota saver): the object grows its first sock_ops
-//!     program, zelynic_recwn (attached at the cgroup root beside
+//!     program, zyntralium_recwn (attached at the cgroup root beside
 //!     the two cgroup_skb hooks — the loader's THIRD program/link
-//!     pin pair, /sys/fs/bpf/zelynic/zelynic_recwn[+_link]), plus
+//!     pin pair, /sys/fs/bpf/zyntralium/zyntralium_recwn[+_link]), plus
 //!     ONE new pinned LRU map, recwn_socket_hint (socket cookie ->
 //!     the derived receive window). The lane: the ingress hook
 //!     primes the hint on the policed path, and the sock_ops
@@ -471,10 +471,10 @@
 //!     before it.
 //! v27 (night-spark-5, egress socket pacing — Layer 3 of the quota
 //!     saver): the object grows its second sock_ops program,
-//!     zelynic_pace (attached at the cgroup root beside the two
+//!     zyntralium_pace (attached at the cgroup root beside the two
 //!     cgroup_skb hooks and the RECWN twin — the loader's FOURTH
 //!     program/link pin pair,
-//!     /sys/fs/bpf/zelynic/zelynic_pace[+_link]), plus ONE new
+//!     /sys/fs/bpf/zyntralium/zyntralium_pace[+_link]), plus ONE new
 //!     pinned LRU map, pace_socket_hint (socket cookie -> the
 //!     upload rate in bytes per second). The lane: the egress hook
 //!     primes the hint on the policed path, and the sock_ops

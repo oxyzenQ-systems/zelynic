@@ -8,8 +8,8 @@
 # splitting the proof across modules would scatter the told-once
 # claim narrative the harness exists to carry (the engine helpers it
 # truly shares with the depth/supermassive twins already live in
-# zelynic_harness_lib.py, NIGHT-improve-11; over the 1000 scripts cap under NIGHT-lts-2 — tracked debt, the split is its own NIGHT task)
-"""zelynic claims proof harness (NIGHT-boost-8) — honesty, enforced.
+# zyntralium_harness_lib.py, NIGHT-improve-11; over the 1000 scripts cap under NIGHT-lts-2 — tracked debt, the split is its own NIGHT task)
+"""zyntralium claims proof harness (NIGHT-boost-8) — honesty, enforced.
 
 The README makes four headline claims. This harness proves every one
 of them LIVE on the machine it runs on — same loopback engine, same
@@ -17,14 +17,14 @@ cgroup discipline, and the same verdict discipline as the depth and
 supermassive twins (stdlib-only python3, no external test server,
 root required for the live run, --self-test for CI without root):
 
-  claim 1 — no daemon. zelynic is a one-shot CLI: attach and exit.
-    Proven by snapshotting every zelynic-named process BEFORE the
+  claim 1 — no daemon. zyntralium is a one-shot CLI: attach and exit.
+    Proven by snapshotting every zyntralium-named process BEFORE the
     first invocation, attaching a limit, then scanning /proc again:
-    the set must not have grown (a pre-existing interactive zelynic —
+    the set must not have grown (a pre-existing interactive zyntralium —
     an eagle-eyes in another terminal — is the operator's, not a
     daemon of this attach; a spawn would appear as a NEW pid),
     asserting no pid file exists, and then measuring a download that
-    is STILL policed. Enforcement alive with no new zelynic process
+    is STILL policed. Enforcement alive with no new zyntralium process
     IS the claim: the pinned bpf_links carry it in the kernel.
 
   claim 2 — pure eBPF. No tc qdisc, no nftables rule, no LD_PRELOAD
@@ -34,7 +34,7 @@ root required for the live run, --self-test for CI without root):
     maintained runtime state (rule byte/packet counters, set element
     expiries) is normalized away first, because any traffic through
     a rule that predates the proof advances its counters without
-    zelynic touching netfilter at all (the owner's live Arch run
+    zyntralium touching netfilter at all (the owner's live Arch run
     tripped exactly that). A tool that is not even installed also
     cannot be shaping anything — that is a SKIP with the reason
     spelled out. LD_PRELOAD asserted unset, the kernel's own verdict
@@ -98,7 +98,7 @@ Usage:
   sudo ./scripts/bench/proof-claims.sh --quick        # faster windows (~30s)
   ./scripts/bench/proof-claims.sh --self-test         # engine smoke, no root
   sudo ./scripts/bench/proof-claims.sh --json         # machine-readable
-  sudo ./scripts/bench/proof-claims.sh --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic
+  sudo ./scripts/bench/proof-claims.sh --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium
 
 Exit code: 0 = every verdict PASS or SKIP, 1 = any FAIL, 2 = usage
 or environment not suitable.
@@ -123,11 +123,11 @@ if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
+import zyntralium_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
 
-CGROUP_A = os.path.join(lib.CGROUP_ROOT, "zelynic-proof-a")
-CGROUP_B = os.path.join(lib.CGROUP_ROOT, "zelynic-proof-b")
-PID_FILE = "/tmp/zelynic.pid"
+CGROUP_A = os.path.join(lib.CGROUP_ROOT, "zyntralium-proof-a")
+CGROUP_B = os.path.join(lib.CGROUP_ROOT, "zyntralium-proof-b")
+PID_FILE = "/tmp/zyntralium.pid"
 # The kernel only collects per-program run_time_ns / run_cnt while
 # this sysctl is ON (bpftool-prog(8): "the kernel does not collect
 # them by default"; activation is the knob). Boot default is 0 on
@@ -309,9 +309,9 @@ FOOTPRINT_KRUN_MAX_NS = 20_000  # avg ns per attached-prog run (bpftool)
 
 SERVER = None
 CG = None
-# zelynic-named processes alive when the proof started (the no-daemon
+# zyntralium-named processes alive when the proof started (the no-daemon
 # DELTA baseline, NIGHT-boost-12 hunt): the owner's live run flagged
-# a pre-existing interactive zelynic as a "resident daemon" — an
+# a pre-existing interactive zyntralium as a "resident daemon" — an
 # absolute count cannot tell the operator's eagle-eyes in another
 # terminal from a spawn of THIS attach. Only growth of the set is a
 # daemon; the delta sees exactly that.
@@ -331,7 +331,7 @@ CLAIM_STAGES = (
 
 
 def bps_to_rate_str(bps):
-    """Inverse of zelynic's rate parser (decimal SI: kb=1000, mb=1e6)."""
+    """Inverse of zyntralium's rate parser (decimal SI: kb=1000, mb=1e6)."""
     if bps >= 1e9:
         return f"{round(bps / 1e9)}gb"
     if bps >= 1e6:
@@ -349,7 +349,7 @@ def accounting_error(admitted, expected):
 # Kernel-maintained runtime state inside `nft list ruleset` output:
 # rule byte/packet counters advance with any matching traffic, and
 # set elements carry expiry timestamps that tick on their own. Both
-# are state, not structure — zelynic installing a netfilter PATH
+# are state, not structure — zyntralium installing a netfilter PATH
 # would add or change tables/chains/rules, which these patterns
 # preserve verbatim.
 NFT_VOLATILE = (
@@ -407,11 +407,11 @@ def nft_normalize(text):
     """Strip volatile kernel state from an `nft list ruleset` snapshot.
 
     NIGHT-boost-12 hunt: the owner's live Arch run flagged "ruleset
-    changed" while zelynic provably touched no netfilter path —
+    changed" while zyntralium provably touched no netfilter path —
     traffic through rules that predate the proof had advanced their
     counter bytes between the two snapshots. The comparison must be
     structure vs structure; a raw string compare sees the host's own
-    traffic as a zelynic change.
+    traffic as a zyntralium change.
     """
     for pattern, repl in NFT_VOLATILE:
         text = pattern.sub(repl, text)
@@ -715,7 +715,7 @@ class PairCgroups:
     @staticmethod
     def _read_id(path):
         # The kernfs inode IS the cgroup ID (NIGHT-hunt-31), truncated
-        # to the BPF map's u32 key — mirrors zelynic's own resolution.
+        # to the BPF map's u32 key — mirrors zyntralium's own resolution.
         try:
             return os.stat(path).st_ino & 0xFFFFFFFF
         except OSError:
@@ -742,8 +742,8 @@ def witness_worker(cgroup_path, window):
 # ── evidence helpers ───────────────────────────────────────────────────────
 
 
-def zelynic_processes():
-    """Every live process whose comm is the zelynic binary's basename.
+def zyntralium_processes():
+    """Every live process whose comm is the zyntralium binary's basename.
     A daemon would live here; a one-shot CLI leaves nothing behind.
     The no-daemon verdict is the DELTA against PROCS_AT_START (see
     the stage-1 call site): processes that predate the proof are the
@@ -873,19 +873,19 @@ def stage_no_daemon(quick):
         "PASS",
         f"strict {bps_to_rate_str(NO_DAEMON_RATE)} -d on cgroup A",
     )
-    # Every zelynic invocation above has returned. A daemon spawned by
-    # this attach would appear as a NEW zelynic-named pid against the
+    # Every zyntralium invocation above has returned. A daemon spawned by
+    # this attach would appear as a NEW zyntralium-named pid against the
     # PROCS_AT_START baseline; processes that predate the proof are the
     # operator's (an interactive eagle-eyes in another terminal is the
     # owner's own live case that tripped the old absolute count).
     time.sleep(0.3)
-    procs = zelynic_processes()
+    procs = zyntralium_processes()
     new_residents = [p for p in procs if p not in PROCS_AT_START]
     if not new_residents:
-        note = "one-shot CLI: no new zelynic process since the proof started"
+        note = "one-shot CLI: no new zyntralium process since the proof started"
         if len(procs) > len(new_residents):
             note += (
-                f" ({len(procs) - len(new_residents)} pre-existing zelynic"
+                f" ({len(procs) - len(new_residents)} pre-existing zyntralium"
                 " process(es) on this machine predate the proof —"
                 " interactive use, not a daemon)"
             )
@@ -893,7 +893,7 @@ def stage_no_daemon(quick):
         note = f"new resident processes since attach: {', '.join(new_residents[:5])}"
     ok_all = (
         lib.record(
-            "no-daemon: zero zelynic processes after attach",
+            "no-daemon: zero zyntralium processes after attach",
             "PASS" if not new_residents else "FAIL",
             note,
         )
@@ -923,7 +923,7 @@ def stage_no_daemon(quick):
         # The cold-start transient is attach physics, not the row's
         # claim: settle past it (unmeasured), then measure the steady
         # state the row actually claims — enforcement alive with zero
-        # zelynic processes. The full-mode 8s window amortizes the
+        # zyntralium processes. The full-mode 8s window amortizes the
         # transient on its own; quick needs the explicit settle, and
         # the fleet pays the fresh bucket's cushion several times
         # faster than one flow can (the settle lands warm on the
@@ -970,7 +970,7 @@ def stage_no_daemon(quick):
         )
         return False
     verdict = lib.band_check(
-        "no-daemon: enforcement alive with zero zelynic processes",
+        "no-daemon: enforcement alive with zero zyntralium processes",
         samples[-1],
         NO_DAEMON_RATE,
         # The ceiling law (NIGHT-mitigate-3, the hunt-Z5 doctrine at
@@ -1032,7 +1032,7 @@ def stage_pure_ebpf():
         _, nft_during = tool_snapshot(["nft", "list", "ruleset"])
         # NIGHT-boost-12 hunt: structure vs structure. The raw string
         # compare saw the host's own traffic churn (counter bytes on
-        # rules that predate the proof) as a zelynic change — the
+        # rules that predate the proof) as a zyntralium change — the
         # owner's live Arch run failed exactly there.
         norm_before = nft_normalize(nft_before)
         norm_during = nft_normalize(nft_during)
@@ -1077,7 +1077,7 @@ def stage_pure_ebpf():
             "pure-eBPF: no LD_PRELOAD wrapper",
             "PASS" if not ld else "FAIL",
             "unset — and claim 1 already proved enforcement outlives every "
-            "zelynic process, which no preload wrapper can do"
+            "zyntralium process, which no preload wrapper can do"
             if not ld
             else f"LD_PRELOAD={ld}",
         )
@@ -1097,7 +1097,7 @@ def stage_pure_ebpf():
         and ok_all
     )
     # NIGHT-boost-12 hunt: `bpftool cgroup show` walks only the
-    # LEGACY attach list, and zelynic's schema-v6 attaches ride
+    # LEGACY attach list, and zyntralium's schema-v6 attaches ride
     # pinned BPF links — that subcommand does not list them (the
     # owner's live Arch run flagged exactly this false negative
     # while enforcement was provably alive). The program inventory
@@ -1828,7 +1828,7 @@ def stage_cleanup():
 
 def self_test():
     out = lib.out
-    out("zelynic proof-claims engine self-test (NIGHT-boost-8)")
+    out("zyntralium proof-claims engine self-test (NIGHT-boost-8)")
     ok = True
     for bps, want in ((100_000, "100kb"), (5_000_000, "5mb"), (2_000_000_000, "2gb")):
         got = bps_to_rate_str(bps)
@@ -2357,9 +2357,9 @@ def main():
     global SERVER, CG, PROCS_AT_START
     ap = argparse.ArgumentParser(
         prog="proof-claims",
-        description="zelynic claims proof harness (NIGHT-boost-8)",
+        description="zyntralium claims proof harness (NIGHT-boost-8)",
     )
-    ap.add_argument("--binary", help="path to the zelynic binary")
+    ap.add_argument("--binary", help="path to the zyntralium binary")
     ap.add_argument("--quick", action="store_true", help="shorter windows (~30s)")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--self-test", action="store_true", help="engine smoke, no root")
@@ -2382,12 +2382,12 @@ def main():
         return 2
     if not lib.resolve_binary(args.binary, "sudo ./scripts/bench/proof-claims.sh"):
         return 2
-    # The no-daemon DELTA baseline (claim 1): every zelynic-named
+    # The no-daemon DELTA baseline (claim 1): every zyntralium-named
     # process alive RIGHT NOW predates the proof. The gate's own -V
     # probe above has returned; anything still running is the
     # operator's (an interactive eagle-eyes in another terminal),
     # not something this proof spawned.
-    PROCS_AT_START = zelynic_processes()
+    PROCS_AT_START = zyntralium_processes()
 
     quick = args.quick
     if quick:
@@ -2402,7 +2402,7 @@ def main():
     try:
         CG.setup()
         SERVER = TrafficServer()
-        lib.out("zelynic claims proof harness (NIGHT-boost-8)")
+        lib.out("zyntralium claims proof harness (NIGHT-boost-8)")
         lib.out(f"  proving: {'; '.join(f'{n} ({d})' for n, d in CLAIM_STAGES)}")
         lib.out()
         env_ok = stage_env()
@@ -2426,7 +2426,7 @@ def main():
         ok = lib.final_report(
             start,
             "quick" if quick else "full",
-            "zelynic's five headline claims: proven on this machine, live.",
+            "zyntralium's five headline claims: proven on this machine, live.",
         )
         exit_code = 0 if ok else 1
     except Exception as e:  # noqa: BLE001 - report, then still clean up

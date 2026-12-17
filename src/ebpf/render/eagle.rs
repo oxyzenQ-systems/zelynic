@@ -202,11 +202,11 @@ pub(super) fn render_eagle_eyes_at(
     {
         use std::fmt::Write as _;
         if tokens.is_empty() {
-            let _ = write!(title_core, "zelynic eagle-eyes");
+            let _ = write!(title_core, "zyntralium eagle-eyes");
         } else {
             let n = ids.len();
             let plural = if n == 1 { "" } else { "s" };
-            let _ = write!(title_core, "zelynic eagle-eyes — {n} target{plural}");
+            let _ = write!(title_core, "zyntralium eagle-eyes — {n} target{plural}");
         }
     }
     // NIGHT-engrave-8: the bar composes at the FRAME's width —
@@ -232,7 +232,7 @@ pub(super) fn render_eagle_eyes_at(
     for name in unresolved {
         super::push_pooled(
             lines,
-            format_args!("   no app named '{name}' — see 'zelynic list-apps'"),
+            format_args!("   no app named '{name}' — see 'zyntralium list-apps'"),
         );
     }
 

@@ -246,7 +246,7 @@ this audit's passes contradicted any of them.
   the drift was three links in one research doc in the entire
   history the tree carries.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -7,7 +7,7 @@
 # live in the header the .sh wrapper points at; splitting the probe
 # across modules would scatter the told-once recipe (the
 # proof-claims.py precedent).
-"""zelynic RECWN live probe (night-spark-2 — Receive Window Control,
+"""zyntralium RECWN live probe (night-spark-2 — Receive Window Control,
 the quota saver's Layer 1), measured on the running kernel with the
 owner's own verification recipe.
 
@@ -29,7 +29,7 @@ cgroup, a real curl child, and the real internet:
     harness here carries.
 
   row 2 — the lane plants with the owner's schema (live): a real
-    cgroup, `zelynic strict cg:<id> -d 100kb --no-test`, and
+    cgroup, `zyntralium strict cg:<id> -d 100kb --no-test`, and
     `status --print-json` carrying EXACTLY
     recwn_limits {"enabled":true,"window_bytes":5000,
     "rtt_estimate_us":50000} — the task brief's own numbers.
@@ -149,7 +149,7 @@ _LIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
 sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402
+import zyntralium_harness_lib as lib  # noqa: E402
 
 # The task brief's own geometry, carried through the estimate the
 # live E2E evidence set: 100 kb/s download-only, the 200 ms
@@ -221,7 +221,7 @@ def curl_max_time_s(byte_cap):
 
 
 CG_ROOT = "/sys/fs/cgroup"
-CG_NAME = "zelynic-recwn-probe"
+CG_NAME = "zyntralium-recwn-probe"
 
 
 # ── The abort contract (the 2026-11-03 owner run's lesson) ───────
@@ -1293,7 +1293,9 @@ def ladder_check():
 
 
 def main():
-    ap = argparse.ArgumentParser(description="zelynic RECWN live probe (the quota saver's Layer 1)")
+    ap = argparse.ArgumentParser(
+        description="zyntralium RECWN live probe (the quota saver's Layer 1)"
+    )
     ap.add_argument("--self-test", action="store_true", help="instrument lane only, no root")
     ap.add_argument(
         "--ladder-check",
@@ -1301,7 +1303,7 @@ def main():
         help="rootless: walk the mirror ladder with bounded curl legs (reachability only)",
     )
     ap.add_argument("--json", action="store_true", help="machine-readable output")
-    ap.add_argument("--binary", default=None, help="zelynic binary to drive")
+    ap.add_argument("--binary", default=None, help="zyntralium binary to drive")
     ap.add_argument(
         "--bytes",
         type=int,

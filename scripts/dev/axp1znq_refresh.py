@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# PLATFORM: UNIX-only (Linux). zelynic is a Linux-only tool.
+# PLATFORM: UNIX-only (Linux). zyntralium is a Linux-only tool.
 #
-# ZELYNIC AXP1-ZnQ REFRESHER - the Sunday repos-for-ci catalog pass
+# ZYNTRALIUM AXP1-ZnQ REFRESHER - the Sunday repos-for-ci catalog pass
 # (Architect's eXecution Protocol 1)
 #
 """The catalog half of AXP1-ZnQ (Architect's eXecution Protocol 1,

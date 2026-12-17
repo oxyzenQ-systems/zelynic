@@ -273,7 +273,7 @@ build.rs:107-113), and the `pins` shape stays documented in the
 prose while the sample now demonstrates the absence rule live. The
 book stays closed.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

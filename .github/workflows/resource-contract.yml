@@ -35,7 +35,7 @@
 #
 # The shape reuses the Container E2E lane's proven runner pattern
 # (the same toolchain pins, the same release-tier v3 payload, the
-# same sudo-native eBPF proof: `zelynic doctor` green on the hosted
+# same sudo-native eBPF proof: `zyntralium doctor` green on the hosted
 # kernel) split into the supermassive stage/shard law: the build
 # runs once, the measurement downloads the artifact — each job's
 # wall clock stays inside the CI runtime caps law (docs/RULES.md,
@@ -131,13 +131,13 @@ jobs:
         run: |
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
       - name: Upload the payload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
         with:
           name: resource-contract-payload
-          path: target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic
+          path: target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium
           retention-days: 3
 
   # ── the measurement shard: cold start / warmup / high operational ───
@@ -159,18 +159,18 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8, NIGHT-hunt-20 SHA pin
         with:
           name: resource-contract-payload
-          path: /opt/zelynic
+          path: /opt/zyntralium
 
       - name: Stage the payload
         run: |
-          chmod 755 /opt/zelynic/zelynic
-          /opt/zelynic/zelynic -V
+          chmod 755 /opt/zyntralium/zyntralium
+          /opt/zyntralium/zyntralium -V
 
       # The live eBPF proof on the runner kernel, the Container E2E
       # lane's own gate: if the host cannot carry the observer, every
       # row below would measure nothing - fail here, by name.
-      - name: zelynic doctor (eBPF on the runner kernel)
-        run: sudo /opt/zelynic/zelynic doctor
+      - name: zyntralium doctor (eBPF on the runner kernel)
+        run: sudo /opt/zyntralium/zyntralium doctor
 
       # The five-minute measurement itself: cold start, warmup, high
       # operational, the strict lifecycle, the post-state, and the
@@ -179,7 +179,7 @@ jobs:
         run: |
           mkdir -p /tmp/rrc
           sudo python3 scripts/bench/resource-contract.py \
-            --binary /opt/zelynic/zelynic \
+            --binary /opt/zyntralium/zyntralium \
             --json /tmp/rrc/report.json \
             | tee /tmp/rrc/measure.log
 

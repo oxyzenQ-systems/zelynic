@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
-// zelynic eBPF observer, the pure-Rust BPF source (NIGHT-improve-1,
+// zyntralium eBPF observer, the pure-Rust BPF source (NIGHT-improve-1,
 // stage 3 port of the former bpf/observer.bpf.c; phase 3 deleted
 // the C side — the port is now the production source).
 //
@@ -38,7 +38,7 @@
 // old 1-in-100 event branch's helper calls failed program load with
 // EINVAL on every 6.8 host (an LTS inside the promised 5.13+ span;
 // 6.17 quietly restored the helpers, but the span must hold). The
-// event payload fed a ringbuf no zelynic code ever read — the
+// event payload fed a ringbuf no zyntralium code ever read — the
 // phase-2 hunt finding recorded in docs/PURE_RUST_EVALUATION.md
 // ("phase 2 should decide whether both objects drop the dead ringbuf
 // or a consumer arrives"); no consumer ever arrived, and kernel 6.8

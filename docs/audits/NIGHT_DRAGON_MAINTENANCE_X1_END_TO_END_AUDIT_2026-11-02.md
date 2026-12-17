@@ -175,7 +175,7 @@ fixes the audit did find landed in the same session (commits with
 the lane-1 and lane-2 subjects). LTS-ready from this seat, with the
 full-life lane CI-owned as always.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -28,8 +28,16 @@ fn mono_lane_render_carries_zero_escape_bytes() {
     // is the labeled renderer's Mono lane, covered by the plain-text
     // pins in the labeled and color modules.
     for argv in [
-        vec!["zelynic", "-v", "--color-mode", "0", "ss", "brave", "100kb"],
-        vec!["zelynic", "-v", "--color-mode=0", "ss", "brave", "100kb"],
+        vec![
+            "zyntralium",
+            "-v",
+            "--color-mode",
+            "0",
+            "ss",
+            "brave",
+            "100kb",
+        ],
+        vec!["zyntralium", "-v", "--color-mode=0", "ss", "brave", "100kb"],
     ] {
         let rendered = render_via_bridge(&argv);
         assert!(

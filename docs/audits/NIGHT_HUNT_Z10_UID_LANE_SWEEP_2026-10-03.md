@@ -170,7 +170,7 @@ main gate. The doctrine is diversity-honest: each instrument owns
 the uid shape it can actually hold, and the sweep verified each one
 against the leg that exercises it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

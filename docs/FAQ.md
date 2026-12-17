@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic FAQ — Q/A
+# zyntralium FAQ — Q/A
 
 Answers to recurring setup and behavior questions, written once so the
 answer never drifts. Each entry names the doc or source file that
@@ -23,12 +23,12 @@ Index:
 
 ## Root & privileges
 
-### Q: Why does zelynic need root?
+### Q: Why does zyntralium need root?
 
 A: Loading and attaching BPF programs requires `CAP_BPF` or root —
-that is the kernel's requirement, not zelynic's choice
+that is the kernel's requirement, not zyntralium's choice
 (docs/KERNEL_COMPATIBILITY.md; the loader lives in `src/ebpf/`).
-zelynic does not ask for any privilege beyond that: no setuid install,
+zyntralium does not ask for any privilege beyond that: no setuid install,
 no daemon holding root between invocations, and `--check-update`
 refuses to run under root at all (`src/cli/mod.rs`). To experiment
 without touching a real host, use the sandbox
@@ -45,7 +45,7 @@ recommended; cgroup v2 is required (the hooks are `cgroup_skb/egress`
 
 - `ingress`) and BPF fs must be mounted at `/sys/fs/bpf` for pinning
 (docs/KERNEL_COMPATIBILITY.md). The tested distro/kernel matrix lives
-in docs/CROSS_DISTRO_RESULTS.md, and `zelynic doctor` probes the
+in docs/CROSS_DISTRO_RESULTS.md, and `zyntralium doctor` probes the
 running kernel and reports what it actually found rather than assuming
 support.
 
@@ -63,17 +63,17 @@ exactly what you want to be told.
 
 ## Where the eBPF objects come from
 
-### Q: Does zelynic compile eBPF at install time? Do I need nightly?
+### Q: Does zyntralium compile eBPF at install time? Do I need nightly?
 
 A: It depends on the lane, and the binary tells you which one you got:
 a source build compiles the objects with the dated nightly pin;
-`cargo install zelynic` ships the maintainer-built objects from
+`cargo install zyntralium` ships the maintainer-built objects from
 `ebpf-prebuilt/` and compiles only the userspace on stable
 (NIGHT-ask-2); GitHub Release binaries embed those same tracked bytes.
 The registry and release lanes are byte-identical by construction and
 validated against `ebpf-prebuilt/manifest.toml`. A git checkout builds
 from its local sources; matching bytes across that fresh build and the
-prebuilt lane are not guaranteed. `zelynic doctor` names the lane and
+prebuilt lane are not guaranteed. `zyntralium doctor` names the lane and
 the build flavor — no guessing from release notes.
 
 ## full-life vs half-life
@@ -90,11 +90,11 @@ machine that should enforce, reinstall from the default lane.
 
 ## Privacy & telemetry
 
-### Q: Does zelynic phone home or send my traffic data anywhere?
+### Q: Does zyntralium phone home or send my traffic data anywhere?
 
 A: No. Observation is local-first: rates are answered from local BPF
 maps and printed to your terminal or JSON; there is no analytics path
-and no beacon. The only network gesture zelynic makes on its own
+and no beacon. The only network gesture zyntralium makes on its own
 behalf is `--check-update`, which is explicit, user-invoked, and
 refuses to run under root. Anything beyond that is you piping output
 somewhere — your business, not the tool's.
@@ -123,7 +123,7 @@ embedded object bytes, so verifying one lane verifies the objects.
 
 ## Deployment shapes: desktop, server, ultra scale
 
-### Q: Is zelynic a desktop tool or a server tool?
+### Q: Is zyntralium a desktop tool or a server tool?
 
 A: Both, with different surfaces earning their keep on each shape. On
 a desktop, the interactive lane is the point: `eagle-eyes` renders the
@@ -152,7 +152,7 @@ consume-retry). The honest ceiling to plan around: the eBPF maps carry
 1024-entry class limits (docs/COSMIC_DRAGON_ARCHITECTURE.md, "known
 limits, documented not hidden"), so a host with more concurrently
 tracked identities than the map ceilings allow is outside the
-supported envelope — check `zelynic doctor` and the architecture doc
+supported envelope — check `zyntralium doctor` and the architecture doc
 before sizing a deployment beyond it.
 
 ### Q: Which build shape should I deploy where?
@@ -172,7 +172,7 @@ it bakes in makes it the WRONG artifact to copy around a fleet
 (docs/USAGE.md, README build recipes). A plain `cargo build --release`
 is the development lane, not a deployment lane.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

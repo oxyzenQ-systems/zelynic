@@ -250,7 +250,7 @@ closed.
   `src/ebpf/host_caps.rs` (the floor law), docs/QUOTA_SAVER_PHYSICS.md
   (the eight losses, section 4), docs/INNOVATIONS.md (the Z7 landing).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

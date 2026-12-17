@@ -61,7 +61,7 @@ fn build_flavor_matches_the_compiled_feature_set() {
             crate::info::ebpf_lane(),
             "source-built" | "registry-prebuilt" | "release-prebuilt" | "dormant (not compiled)"
         ),
-        "unexpected ZELYNIC_EBPF_LANE stamp: {}",
+        "unexpected ZYNTRALIUM_EBPF_LANE stamp: {}",
         crate::info::ebpf_lane()
     );
 }

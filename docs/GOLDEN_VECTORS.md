@@ -19,7 +19,7 @@ the behavior the release notes describe.
 
 ## What the pure IP layer is
 
-The pure layer is the side-effect-free parsing surface of the zelynic
+The pure layer is the side-effect-free parsing surface of the zyntralium
 engine: frozen `/proc/net/{tcp,tcp6,udp,udp6,raw,raw6}` row text in,
 a structured verdict out — no clock, no filesystem, no environment,
 no map iteration. The home is
@@ -310,7 +310,7 @@ records. The appendix ships inside the release package as the
 ratification page: artifact (signature), behavior (vectors),
 kernel (matrix) — three legs, one attestation.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

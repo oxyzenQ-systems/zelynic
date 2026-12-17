@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # NIGHT-hunt-35 (the owner's approved CI-budget call, the hunt-33 open
 # item): the three root rig suites — reload-test.sh, crash-recovery-
@@ -13,7 +13,7 @@
 # leg, per libc. The one VM detail that shape needs: everything in this guest
 # is a child of PID 1, which sits in the cgroupfs ROOT — and the
 # resolver rightly refuses a root-catch-all target — so each rig
-# moves itself into a dedicated zelynic-rig-suite child cgroup first
+# moves itself into a dedicated zyntralium-rig-suite child cgroup first
 # (the engines' own worker-move shape, verbatim), which is also
 # exactly the sibling-cgroup contract those suites were designed
 # around (NIGHT-hunt-32's loopback blob-server heal).
@@ -36,7 +36,7 @@
 # renames the small envelope low): low specs = a quarter of the
 # cores floored at 1 + an eighth of the RAM floored at 1024 MB;
 # best specs = every core + three quarters of the RAM — the two
-# ends of the machines zelynic promises to run on, scaling
+# ends of the machines zyntralium promises to run on, scaling
 # with the runner era instead of pinning one). The kernel is the
 # pair's other variable: the low leg boots the documented floor
 # (Alpine linux-lts 6.6, the floor since night-before-newyear-1 retired
@@ -48,8 +48,8 @@
 # libc ({low, best} x {gnu, musl}); night-dragon-maintenance-6
 # collapsed the dimension to musl (the gnu packaging retired), so
 # this init runs once per leg with the static payload at
-# /opt/zelynic/zelynic. The rootfs assembly still writes
-# /opt/zelynic/PAYLOAD-FLAVOR ("musl") beside the binary, and the
+# /opt/zyntralium/zyntralium. The rootfs assembly still writes
+# /opt/zyntralium/PAYLOAD-FLAVOR ("musl") beside the binary, and the
 # probe rows below name it, so the serial log always says which
 # libc it proved (the frozen ubuntu:22.04 userland). A missing
 # marker is a rootfs assembly bug and shows as "unknown" — visible
@@ -81,7 +81,7 @@
 #
 # The battery selector (night-T-1): the workflow builds ONE initramfs
 # per kernel envelope and every CI shard boots it, naming its battery
-# set on the kernel cmdline (zelynic-batteries=engine|legacy|
+# set on the kernel cmdline (zyntralium-batteries=engine|legacy|
 # survival|rigs|desktop|verifier) — the wall clock of the lane belongs to the
 # slowest SINGLE battery, never to the sum. The prelude below (kernel
 # floor, surfaces, egress, payload probes) runs on EVERY boot, selector
@@ -138,7 +138,7 @@ guest_exit() {
 	while true; do sleep 60; done
 }
 
-Z=/opt/zelynic
+Z=/opt/zyntralium
 if ! cd "$Z"; then
 	# A PID 1 must never plain-exit (the guest would panic-wedge):
 	# exit through the port device with the verdict already naming
@@ -171,7 +171,7 @@ else
 fi
 
 # Everything the batteries need (PID 1 owns them all): tmpfs scratch
-# (the engines' work dirs AND the /run/zelynic lock), cgroup v2 (the
+# (the engines' work dirs AND the /run/zyntralium lock), cgroup v2 (the
 # limiter's cgroup mkdirs need no controllers), bpffs (the pin
 # surface), devpts (the v2 pty batteries), loopback (the v1 loopback
 # traffic lane — the realnet lane rides the egress block below).
@@ -229,7 +229,7 @@ fi
 
 # ── the lean prelude: the binary runs, the bpf syscall answers ───────
 # The payload flavor names itself in the probe rows (NIGHT-blade-12):
-# the rootfs assembly wrote /opt/zelynic/PAYLOAD-FLAVOR beside the
+# the rootfs assembly wrote /opt/zyntralium/PAYLOAD-FLAVOR beside the
 # binary this init is about to exercise. "unknown" means the marker
 # never landed — a rootfs assembly bug, visible in the log, never
 # silent; the probe's PASS/FAIL verdict rides the binary, not the
@@ -239,12 +239,12 @@ if [ -r "$Z/PAYLOAD-FLAVOR" ]; then
 	FLAVOR=$(tr -d '[:space:]' <"$Z/PAYLOAD-FLAVOR")
 fi
 echo "MASS: payload flavor: $FLAVOR"
-if ./zelynic -V >/dev/null 2>&1; then
-	note "zelynic -V ($FLAVOR payload + CPU match)" PASS
+if ./zyntralium -V >/dev/null 2>&1; then
+	note "zyntralium -V ($FLAVOR payload + CPU match)" PASS
 else
-	note "zelynic -V ($FLAVOR payload + CPU match)" FAIL
+	note "zyntralium -V ($FLAVOR payload + CPU match)" FAIL
 fi
-if ./zelynic doctor; then
+if ./zyntralium doctor; then
 	note "doctor (bpf syscall on the floor)" PASS
 else
 	note "doctor (bpf syscall on the floor)" FAIL
@@ -253,7 +253,7 @@ fi
 # ── the battery selector (night-T-1's shard relay) ───────────────────
 # The workflow's stage job builds ONE initramfs per kernel envelope;
 # each CI shard boots the SAME initrd and names its battery set on
-# the kernel cmdline (zelynic-batteries=), read here from
+# the kernel cmdline (zyntralium-batteries=), read here from
 # /proc/cmdline — the selector rides the boot, never the image. No
 # parameter (the local /init shape) means every battery, the
 # canonical order, byte-for-byte the pre-split behavior. An unknown
@@ -269,7 +269,7 @@ CMDLINE=$(cat /proc/cmdline)
 # shellcheck disable=SC2086
 for word in $CMDLINE; do
 	case "$word" in
-	zelynic-batteries=*) BATTERIES=${word#zelynic-batteries=} ;;
+	zyntralium-batteries=*) BATTERIES=${word#zyntralium-batteries=} ;;
 	esac
 done
 case "$BATTERIES" in
@@ -314,10 +314,10 @@ engine | all)
 	# is no interposer and no parent, so this proves the classic path's
 	# exit shape, not the sudo lane (whose proof is the pin family plus
 	# the live harness, recorded in SAFETY_ANALYSIS).
-	if ./zelynic --reset-terminal; then
-		note "zelynic --reset-terminal (exit 0 on the floor)" PASS
+	if ./zyntralium --reset-terminal; then
+		note "zyntralium --reset-terminal (exit 0 on the floor)" PASS
 	else
-		note "zelynic --reset-terminal (exit 0 on the floor)" FAIL
+		note "zyntralium --reset-terminal (exit 0 on the floor)" FAIL
 	fi
 	;;
 esac
@@ -345,7 +345,7 @@ esac
 case "$BATTERIES" in
 engine)
 	if python3 scripts/supermassive/supermassive-test.py \
-		--binary /opt/zelynic/zelynic --server-only; then
+		--binary /opt/zyntralium/zyntralium --server-only; then
 		note "supermassive v1 - server depth phase (full, server-first)" PASS
 	else
 		note "supermassive v1 - server depth phase (full, server-first)" FAIL
@@ -353,7 +353,7 @@ engine)
 	;;
 desktop)
 	if python3 scripts/supermassive/supermassive-test.py \
-		--binary /opt/zelynic/zelynic --desktop-only; then
+		--binary /opt/zyntralium/zyntralium --desktop-only; then
 		note "supermassive v1 - desktop matrix (full, loopback + realnet)" PASS
 	else
 		note "supermassive v1 - desktop matrix (full, loopback + realnet)" FAIL
@@ -361,7 +361,7 @@ desktop)
 	;;
 all)
 	if python3 scripts/supermassive/supermassive-test.py \
-		--binary /opt/zelynic/zelynic; then
+		--binary /opt/zyntralium/zyntralium; then
 		note "supermassive v1 - limiter matrix (full, server-first)" PASS
 	else
 		note "supermassive v1 - limiter matrix (full, server-first)" FAIL
@@ -372,7 +372,7 @@ esac
 # ── the MMSPA-vs-legacy DELTA (NIGHT-perf-1, the owner's ask: "verify
 # and proof the MMSPA works 99% or not"): the identical subtree battery
 # against THIS build and the pre-MMSPA v11.0.0 stable the rootfs
-# assembly staged at /opt/zelynic/legacy — seven child leaves (a depth
+# assembly staged at /opt/zyntralium/legacy — seven child leaves (a depth
 # chain, siblings, a late-born child), a pre-poisoned memo, the shared
 # budget, and the nested root, per side, with the >= 99% child-coverage
 # DELTA as the verdict. The counterfactual — what the same machine,
@@ -384,10 +384,10 @@ esac
 # on the supermassive lanes.
 case "$BATTERIES" in
 legacy | all)
-	if [ -x /opt/zelynic/legacy/zelynic ]; then
+	if [ -x /opt/zyntralium/legacy/zelynic ]; then
 		if python3 scripts/supermassive/mmspa-vs-legacy-test.py \
-			--binary /opt/zelynic/zelynic \
-			--legacy-binary /opt/zelynic/legacy/zelynic; then
+			--binary /opt/zyntralium/zyntralium \
+			--legacy-binary /opt/zyntralium/legacy/zelynic; then
 			note "MMSPA vs legacy v11.0.0 - subtree coverage delta (>= 99%)" PASS
 		else
 			note "MMSPA vs legacy v11.0.0 - subtree coverage delta (>= 99%)" FAIL
@@ -412,7 +412,7 @@ esac
 case "$BATTERIES" in
 survival | all)
 	if python3 scripts/supermassive/supermassive-test-v2.py \
-		--binary /opt/zelynic/zelynic; then
+		--binary /opt/zyntralium/zyntralium; then
 		note "supermassive v2 - survival battery (full, server-first)" PASS
 	else
 		note "supermassive v2 - survival battery (full, server-first)" FAIL
@@ -438,7 +438,7 @@ survival | all)
 	# exactly as it refuses a real one, the refusal needle asserts for
 	# real on every leg.
 	if python3 scripts/supermassive/supermassive-test-v3.py \
-		--binary /opt/zelynic/zelynic; then
+		--binary /opt/zyntralium/zyntralium; then
 		note "supermassive v3 - container depth battery (full, user rows via the real-user drop)" PASS
 	else
 		note "supermassive v3 - container depth battery (full, user rows via the real-user drop)" FAIL
@@ -470,7 +470,7 @@ survival | all)
 	# paths-filtered — NIGHT-hunt-32 corrected the unqualified "every
 	# push").
 	if python3 scripts/supermassive/supermassive-test-v4.py \
-		--binary /opt/zelynic/zelynic; then
+		--binary /opt/zyntralium/zyntralium; then
 		note "supermassive v4 - CLI depth battery (full, user rows via the real-user drop)" PASS
 	else
 		note "supermassive v4 - CLI depth battery (full, user rows via the real-user drop)" FAIL
@@ -492,24 +492,24 @@ esac
 # exec replaces it with the rig, and every process the rig spawns
 # inherits the lane — the same sibling shape a systemd session
 # slice gives the owner's local runs.
-RIG_MOVE='echo $$ > "/sys/fs/cgroup/zelynic-rig-suite/cgroup.procs"; exec "$@"'
+RIG_MOVE='echo $$ > "/sys/fs/cgroup/zyntralium-rig-suite/cgroup.procs"; exec "$@"'
 case "$BATTERIES" in
 rigs | all)
-	mkdir -p /sys/fs/cgroup/zelynic-rig-suite
+	mkdir -p /sys/fs/cgroup/zyntralium-rig-suite
 	if bash -c "$RIG_MOVE" rig \
-		./scripts/depth/reload-test.sh --binary /opt/zelynic/zelynic; then
+		./scripts/depth/reload-test.sh --binary /opt/zyntralium/zyntralium; then
 		note "rig suite - reload (rate changes under live traffic)" PASS
 	else
 		note "rig suite - reload (rate changes under live traffic)" FAIL
 	fi
 	if bash -c "$RIG_MOVE" rig \
-		./scripts/depth/crash-recovery-test.sh --binary /opt/zelynic/zelynic; then
+		./scripts/depth/crash-recovery-test.sh --binary /opt/zyntralium/zyntralium; then
 		note "rig suite - crash recovery (pin death, recover, auto-heal)" PASS
 	else
 		note "rig suite - crash recovery (pin death, recover, auto-heal)" FAIL
 	fi
 	if bash -c "$RIG_MOVE" rig \
-		./scripts/depth/race-condition-test.sh --binary /opt/zelynic/zelynic; then
+		./scripts/depth/race-condition-test.sh --binary /opt/zyntralium/zyntralium; then
 		note "rig suite - race condition (the lock under concurrency)" PASS
 	else
 		note "rig suite - race condition (the lock under concurrency)" FAIL
@@ -517,7 +517,7 @@ rigs | all)
 	# The lane empties itself (each rig kills its own sleeps and curls in
 	# cleanup; a straggler zombie can hold the directory a moment) — the
 	# removal is best-effort hygiene, never a verdict.
-	rmdir /sys/fs/cgroup/zelynic-rig-suite 2>/dev/null || true
+	rmdir /sys/fs/cgroup/zyntralium-rig-suite 2>/dev/null || true
 	;;
 esac
 
@@ -538,7 +538,7 @@ esac
 case "$BATTERIES" in
 verifier | all)
 	if python3 scripts/supermassive/verifier-budget-test.py \
-		--binary /opt/zelynic/zelynic; then
+		--binary /opt/zyntralium/zyntralium; then
 		note "verifier budget ledger - census + gate (verified_insns)" PASS
 	else
 		note "verifier budget ledger - census + gate (verified_insns)" FAIL
@@ -729,7 +729,7 @@ verifier | all)
 		note "dual-build ledger - lockstep with the tree (night-frontier-Z28)" FAIL
 	fi
 	# night-frontier-Z21: the proof-carrying release's live probe -
-	# the REAL binary this lane installed has its `zelynic sig` D4
+	# the REAL binary this lane installed has its `zyntralium sig` D4
 	# row re-verify the proof pack (the five census/budget/theorem
 	# JSONs) against the seal its build stamped. Three phases, the
 	# anti-gimmick shape: GREEN (the pristine pack re-verifies AND
@@ -741,7 +741,7 @@ verifier | all)
 	# a pristine one; this probe proves the seal is real, live, on
 	# the binary the VM runs - not just on the bench that built it.
 	if python3 scripts/supermassive/verifier-proof-pack-test.py \
-		--binary /opt/zelynic/zelynic; then
+		--binary /opt/zyntralium/zyntralium; then
 		note "proof pack - the release carries its evidence (night-frontier-Z21)" PASS
 	else
 		note "proof pack - the release carries its evidence (night-frontier-Z21)" FAIL
@@ -767,7 +767,7 @@ esac
 case "$BATTERIES" in
 survival | all)
 	if python3 scripts/bench/proof-claims.py \
-		--quick --binary /opt/zelynic/zelynic; then
+		--quick --binary /opt/zyntralium/zyntralium; then
 		note "claims proof (live, quick)" PASS
 	else
 		note "claims proof (live, quick)" FAIL

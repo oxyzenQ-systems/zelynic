@@ -97,10 +97,12 @@ fn eagle_frame_builds_lines() {
     );
     assert_eq!(lines.len(), 24, "the frame is pinned to the height");
     // NIGHT-engrave-12: the title rides the bar's middle — the
-    // frame composes at 78 cols, 28 flank dashes a side around the
-    // core (inset column first, NIGHT-boost-20 + engrave-8).
+    // frame composes at 78 cols, the 21-col rebrand-era core
+    // carrying 26 dashes left, 27 right (floor left, remainder
+    // right; night-masterclass-rebrand-1: the 18-col zelynic-era
+    // core carried 28 a side), inset column first.
     assert!(
-        lines[0].starts_with(&format!(" ╭{} zelynic eagle-eyes ", "─".repeat(28))),
+        lines[0].starts_with(&format!(" ╭{} zyntralium eagle-eyes ", "─".repeat(26))),
         "the centered title: {}",
         lines[0]
     );
@@ -308,7 +310,7 @@ fn footer_layout_pins_to_the_bottom() {
     );
     assert_eq!(
         lines[limit_idx],
-        flanked("  limit target with 'sudo zelynic s cg:7001 100kb'"),
+        flanked("  limit target with 'sudo zyntralium s cg:7001 100kb'"),
         "the owner's exact wording: quoted command, the s short alias, the engraved default rate: {}",
         lines[limit_idx]
     );
@@ -428,7 +430,7 @@ fn footer_discovery_pair_renders_with_the_autodetect_name() {
         "the autodetect names the busiest process INSIDE the champion cgroup (NIGHT-hunt-8 lineage): {joined}"
     );
     assert!(
-        joined.contains("limit target with 'sudo zelynic s curl 100kb'"),
+        joined.contains("limit target with 'sudo zyntralium s curl 100kb'"),
         "the suggestion follows the owner's engrave-4 wording — the quoted command and the ss alias: {joined}"
     );
     assert!(

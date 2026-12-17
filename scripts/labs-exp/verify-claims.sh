@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # night-focus-2 — the claims verifier: every strong claim the docs make
 # gets a byte-level check against the tree and the capture logs. A claim
@@ -9,7 +9,7 @@
 # (soften the wording or land the missing capture). Run from the repo
 # root; the binary lane skips itself when the flagship build is absent.
 set -u
-BIN="${BIN:-target/x86_64-unknown-linux-musl/pro-native-musl/zelynic}"
+BIN="${BIN:-target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium}"
 PASS=0
 FAIL=0
 OPEN=0

@@ -217,7 +217,7 @@ innovations touch, updated in the same landing.
   are print paths, not the monitor loop); the CI's TUI lanes pin
   them.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

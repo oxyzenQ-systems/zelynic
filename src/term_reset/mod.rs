@@ -16,7 +16,7 @@
 //! leaves behind outlives the alt-screen switch — so the residual
 //! holes (guard arm failed, guard child killed, pen linger, a foreign
 //! app's modes) need ONE explicit recovery path that works from inside
-//! the broken terminal: blind-type `zelynic --reset-terminal`, no
+//! the broken terminal: blind-type `zyntralium --reset-terminal`, no
 //! re-opening the terminal, no new window.
 //!
 //! The recovery is defense-in-depth, five layers (the cosmostrix
@@ -394,7 +394,7 @@ fn spawn_rescue_util(name: &str, arg: Option<&str>, stdin_tty: Option<&std::path
 }
 
 /// Emergency terminal reset — the five-layer recovery behind
-/// `zelynic --reset-terminal` (NIGHT-hunt-31; the layer-1 termios
+/// `zyntralium --reset-terminal` (NIGHT-hunt-31; the layer-1 termios
 /// restore and the non-blocking write hardening are NIGHT-improve-30,
 /// the maturity debt the first port owed the cosmostrix reference;
 /// the root-context PATH pin on the external layers is NIGHT-lts-1).

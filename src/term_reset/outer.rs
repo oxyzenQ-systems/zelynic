@@ -6,7 +6,7 @@
 //! under sudo's interposed pseudo-terminal, every termios operation
 //! the five layers perform lands on the WRONG terminal.
 //!
-//! The anatomy (the owner's live case: `sudo zelynic
+//! The anatomy (the owner's live case: `sudo zyntralium
 //! --reset-terminal` leaves the screen staircased and misplaced
 //! while the same command without sudo recovers it perfectly, and
 //! cosmostrix's identical five layers pass only because that run
@@ -81,7 +81,7 @@
 //!      The improve-31 orphan re-applied the full cooked state
 //!      (ICANON|ECHO on, TCSAFLUSH) under that live reader: the
 //!      kernel's echo doubled every typed character and the flush
-//!      ate queued input — the owner's fresh report (`sudo zelynic
+//!      ate queued input — the owner's fresh report (`sudo zyntralium
 //!      --reset-terminal` on a HEALTHY terminal left typing
 //!      garbled: the typed line rendered twice, the prompt
 //!      redrawed over it, the right-side prompt arrived without
@@ -93,13 +93,13 @@
 //!      owns. The one residue, documented: a NON-line-editor
 //!      reader on a terminal whose input flags a dead monitor left
 //!      raw gets the output cure but keeps blind typing — the
-//!      plain `zelynic --reset-terminal` (no sudo: no monitor, no
+//!      plain `zyntralium --reset-terminal` (no sudo: no monitor, no
 //!      orphan, the classic five layers own the whole terminal)
 //!      finishes that job.
 //!
 //! The orphan is the guard's discipline transplanted (boost-33):
-//! forked after every other layer, renamed away from "zelynic" so
-//! the owner's `pkill zelynic` reflex cannot kill the one process
+//! forked after every other layer, renamed away from "zyntralium" so
+//! the owner's `pkill zyntralium` reflex cannot kill the one process
 //! that exists to finish the repair, parked in a bounded poll (no
 //! spin: 5 ms slices, a hard 10 s budget), nothing but syscalls
 //! after the fork (async-signal-safe — the helpers are the same
@@ -335,7 +335,7 @@ const POLL_BUDGET_MS: libc::c_long = 10_000;
 const SETTLE_MS: libc::c_long = 300;
 
 /// The orphan's process name (prctl `PR_SET_NAME`): contains no
-/// "zelynic", so `pkill zelynic` — the owner's own reflex — cannot
+/// "zyntralium", so `pkill zyntralium` — the owner's own reflex — cannot
 /// kill the one process finishing the repair (the guard child's
 /// rule, boost-33, worn by its rescue twin). Fits the 15-char cap.
 const ORPHAN_NAME: &[u8; 11] = b"zny-tresc\0\0";

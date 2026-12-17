@@ -9,24 +9,24 @@ use std::process::Command;
 use std::thread;
 use std::time::Duration;
 
-use crate::zelynic_cmd;
+use crate::zyntralium_cmd;
 
 /// Test that doctor works
 #[test]
 fn test_doctor() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("doctor")
         .output()
-        .expect("Failed to execute zelynic doctor");
+        .expect("Failed to execute zyntralium doctor");
 
     assert!(
         output.status.success(),
-        "zelynic doctor failed: {}",
+        "zyntralium doctor failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
 
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(!stdout.is_empty(), "zelynic doctor produced no output");
+    assert!(!stdout.is_empty(), "zyntralium doctor produced no output");
     // NIGHT-dinner-3: the build flavor leads the report — a downloaded
     // binary answers full-life vs half-life before any host fact.
     assert!(
@@ -47,14 +47,14 @@ fn test_doctor() {
 /// intact.
 #[test]
 fn test_doctor_print_json_is_one_compact_line() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["doctor", "--print-json"])
         .output()
-        .expect("Failed to execute zelynic doctor --print-json");
+        .expect("Failed to execute zyntralium doctor --print-json");
 
     assert!(
         output.status.success(),
-        "zelynic doctor --print-json failed: {}",
+        "zyntralium doctor --print-json failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -69,7 +69,7 @@ fn test_doctor_print_json_is_one_compact_line() {
         !doc.contains("  "),
         "no pretty-print indentation, got: {doc}"
     );
-    let parsed = crate::zelynic_json::Value::parse_str(doc)
+    let parsed = crate::zyntralium_json::Value::parse_str(doc)
         .expect("the line must parse as one JSON document");
     assert!(
         parsed.get("system").is_some() && parsed.get("ebpf_supported").is_some(),
@@ -136,10 +136,10 @@ fn test_doctor_print_json_is_one_compact_line() {
 /// two.
 #[test]
 fn test_print_json_scope_note_rides_stderr_on_version() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["--print-json", "--version"])
         .output()
-        .expect("Failed to execute zelynic --print-json --version");
+        .expect("Failed to execute zyntralium --print-json --version");
 
     assert!(
         output.status.success(),
@@ -161,7 +161,7 @@ fn test_print_json_scope_note_rides_stderr_on_version() {
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("zelynic: v"),
+        stdout.contains("zyntralium: v"),
         "the version report itself is unchanged, got: {stdout}"
     );
 }
@@ -170,29 +170,32 @@ fn test_print_json_scope_note_rides_stderr_on_version() {
 #[test]
 #[ignore = "requires root + eBPF feature"]
 fn test_list_apps() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("list-apps")
         .output()
-        .expect("Failed to execute zelynic list-apps");
+        .expect("Failed to execute zyntralium list-apps");
 
     assert!(
         output.status.success(),
-        "zelynic list-apps failed: {}",
+        "zyntralium list-apps failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
 
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(!stdout.is_empty(), "zelynic list-apps produced no output");
+    assert!(
+        !stdout.is_empty(),
+        "zyntralium list-apps produced no output"
+    );
 }
 
 /// Test that invalid rate produces error
 #[test]
 #[ignore = "requires root + eBPF feature"]
 fn test_rate_parse() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["strict", "sleep", "-d", "invalid"])
         .output()
-        .expect("Failed to execute zelynic strict");
+        .expect("Failed to execute zyntralium strict");
 
     assert!(!output.status.success(), "Invalid rate should fail");
 }
@@ -213,7 +216,7 @@ fn test_strict_unstrict_cycle() {
     thread::sleep(Duration::from_millis(100));
 
     // Apply limit (lowercase rate units; per-direction flag)
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["strict", "sleep", "-d", "1mb"])
         .output()
         .expect("Failed to apply limit");
@@ -225,7 +228,7 @@ fn test_strict_unstrict_cycle() {
     );
 
     // Remove limit
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["unstrict", "sleep"])
         .output()
         .expect("Failed to remove limit");
@@ -242,7 +245,7 @@ fn test_strict_unstrict_cycle() {
 /// Test version output (-V report: brand header + build facts)
 #[test]
 fn test_version() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--version")
         .output()
         .expect("Failed to get version");
@@ -279,7 +282,7 @@ fn test_version() {
             && depth.contains(
                 "layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor"
             )
-            && depth.contains("(runtime depths; d4 rides zelynic sig)"),
+            && depth.contains("(runtime depths; d4 rides zyntralium sig)"),
         "Depth-matrix line must carry the verified shape, got: {depth}"
     );
     // night-focus-1: the d5 commit-signature state rides the same
@@ -294,10 +297,10 @@ fn test_version() {
         "commit-sig carries one bare state word, got: {commit_sig}"
     );
     assert!(
-        stdout.contains("zelynic: v")
+        stdout.contains("zyntralium: v")
             && stdout.contains("Build: ")
             && stdout.contains("License: AGPL-3.0-only OR Commercial")
-            && stdout.contains("Source: https://github.com/oxyzenQ-systems/zelynic"),
-        "Version report must contain the full zelynic metadata, got:\n{stdout}"
+            && stdout.contains("Source: https://github.com/oxyzenQ-systems/zyntralium"),
+        "Version report must contain the full zyntralium metadata, got:\n{stdout}"
     );
 }

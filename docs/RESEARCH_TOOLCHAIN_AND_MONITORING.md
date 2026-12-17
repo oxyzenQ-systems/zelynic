@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic Toolchain & Monitoring-Coverage Research
+# zyntralium Toolchain & Monitoring-Coverage Research
 
 This document answers two owner research questions, asked as a
 no-coding session ("docs for repo only research"). Every external
@@ -11,7 +11,7 @@ fact below was re-verified against live upstream sources on
 **2026-09-23** (the rustc platform-support tables on the current
 nightly docs, the local rustup target list, the aya-rs/bpf-linker
 and rust-lang/rust trackers, and the aya repository state); the
-zelynic-side facts were verified against the source tree at commit
+zyntralium-side facts were verified against the source tree at commit
 `da58c7c` (aya 0.13.1 userspace, dated nightly pin 2026-09-18,
 bpf-linker 0.11.1).
 
@@ -21,9 +21,9 @@ bpf-linker 0.11.1).
 
 **Short answer: the split already exists, and it is the best split
 available today. The userspace half of aya has been stable-Rust for
-zelynic's whole v11 life; the eBPF program half cannot move to
+zyntralium's whole v11 life; the eBPF program half cannot move to
 stable today, the blocker is upstream at the rustc target tier —
-not in zelynic, not even in aya — and there is no visible upstream
+not in zyntralium, not even in aya — and there is no visible upstream
 roadmap that changes this. The correct strategy is exactly what the
 repo already does: a dated nightly pin scoped to the eBPF sidecar
 directory, and stable everywhere else.**
@@ -35,14 +35,14 @@ requirements, and separating them is the whole answer:
 
 | Half | Crate | Target | Toolchain today |
 |---|---|---|---|
-| Userspace loader/library | `aya` 0.14.0 (zelynic's root `Cargo.toml`, the NIGHT-depthtest wave) | `x86_64-unknown-linux-gnu` / `-musl` | **stable 1.98.1** — has been stable all along |
+| Userspace loader/library | `aya` 0.14.0 (zyntralium's root `Cargo.toml`, the NIGHT-depthtest wave) | `x86_64-unknown-linux-gnu` / `-musl` | **stable 1.98.1** — has been stable all along |
 | eBPF programs | `aya-ebpf` (the `ebpf/` sidecar crate) | `bpfel-unknown-none` | **nightly, required** — see 1.2 |
 
 Everything a user or operator runs — the CLI, the monitor, the
 limiter, the map reads, the JSON output — is the userspace half and
 compiles, tests, and ships on the root toolchain pin
 (`rust-toolchain.toml`: `1.98.1`, stable). This is why the default
-`cargo build` of zelynic never touches nightly and why the
+`cargo build` of zyntralium never touches nightly and why the
 featureless (dormant-mode) build is a stable-only contract.
 
 ### 1.2 The exact blocker chain for the eBPF half
@@ -66,7 +66,7 @@ verified today:
 3. **bpf-linker must match rustc's LLVM.** The linker consumes the
    LLVM bitcode rustc emits; a nightly that bumps LLVM past what the
    pinned bpf-linker accepts breaks the link. This is why the pin
-   must be a DATED nightly (zelynic: `nightly-2026-09-18` +
+   must be a DATED nightly (zyntralium: `nightly-2026-09-18` +
    bpf-linker 0.11.1) rather than a floating channel — the exact
    drift risk the ebpf toolchain comments document.
 
@@ -82,7 +82,7 @@ verified today:
   nightly requirement for the eBPF program crate. The userspace
   crate carries none.
 
-### 1.4 What zelynic already does right (no action needed)
+### 1.4 What zyntralium already does right (no action needed)
 
 The architecture already isolates the nightly dependency to the
 smallest possible surface, and this is worth stating as the
@@ -125,11 +125,11 @@ over-engineering against the owner's rule.
 
 ---
 
-## Part 2 — Is zelynic peak masterclass for network-consumption monitoring?
+## Part 2 — Is zyntralium peak masterclass for network-consumption monitoring?
 
 **Short answer: within its declared class — kernel-accurate
 per-cgroup / per-process network CONSUMPTION attribution on Linux,
-one-shot, no daemon — zelynic is at the front of the class today,
+one-shot, no daemon — zyntralium is at the front of the class today,
 and most of what the class's other tools show is either already
 done better here or deliberately out of scope. There is exactly ONE
 genuine coverage gap left on the consumption frontier: per-socket
@@ -182,9 +182,9 @@ What the observer stack measures today, from the BPF layer up:
   rates plus accumulated totals in one frame, focus deep-dive, JSON
   output mode for scripting.
 
-### 2.3 Class comparison — where zelynic leads
+### 2.3 Class comparison — where zyntralium leads
 
-| Capability | nethogs | bandwhich | iftop | **zelynic** |
+| Capability | nethogs | bandwhich | iftop | **zyntralium** |
 |---|---|---|---|---|
 | Attribution accuracy | pcap match, miss-prone at load | eBPF, per-process | pcap, per-connection | **eBPF kernel-named cgroup — exact** |
 | Direction split | sent/recv | up/down | two columns | **ingress+egress independently, rates + lifetime** |
@@ -193,7 +193,7 @@ What the observer stack measures today, from the BPF layer up:
 | Enforcement tie-in | none | none | none | **same observer feeds the limiter** |
 | Daemon requirement | foreground process | foreground | foreground | **one-shot, no daemon, fail-safe detach** |
 
-The last two rows are the class frontier zelynic already owns: no
+The last two rows are the class frontier zyntralium already owns: no
 other tool in the set can say "the counter that names the consumer
 is the same counter that enforces the cap" (the observer IS the
 limiter's data source — the cosmic dragon architecture's
@@ -210,7 +210,7 @@ counters were not broken down per socket, so a process holding five
 connections showed five endpoint rows and one aggregate number, and
 the eye could not tell which of the five was the eater. bandwhich and
 iftop both answered this (their attribution unit IS the connection),
-so on that single axis zelynic was behind the leaders, not ahead.
+so on that single axis zyntralium was behind the leaders, not ahead.
 
 **How it closed (owner-approved at NIGHT-ask-1, 2026-09-24; shipped
 as NIGHT-boost-26, same day):** the observer's two existing cgroup_skb
@@ -235,7 +235,7 @@ privileges, map sizing bounded (two 4096-entry LRU hashes,
 session-scoped, freed at detach); the honest bounds — cookie-less
 rows on hosts that refuse pidfd_getfd, and LRU eviction under
 4096+ warm-socket churn — are documented in USAGE.md. The gap is
-closed: on every axis of the declared class, zelynic is now at or
+closed: on every axis of the declared class, zyntralium is now at or
 ahead of the reference set.
 
 ### 2.5 Improvements considered and rejected (scope discipline)
@@ -302,13 +302,13 @@ future widening needs a new owner task, by design.
   <https://github.com/aya-rs/bpf-linker/issues/6>
 - aya repository (aya-rs/aya, main): userspace crate carries no
   nightly requirement; nightly is an eBPF-program-crate concern.
-- zelynic source tree at `da58c7c`: `ebpf/rust-toolchain.toml`
+- zyntralium source tree at `da58c7c`: `ebpf/rust-toolchain.toml`
   (dated nightly pin + rationale), `build.rs` (nested sidecar
   build), `src/ebpf/loader.rs` (root-cgroup attach),
   `src/ebpf/connections.rs` (socket-table + fd-inode join),
   `ebpf/src/main.rs` (ingress+egress observers and maps).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

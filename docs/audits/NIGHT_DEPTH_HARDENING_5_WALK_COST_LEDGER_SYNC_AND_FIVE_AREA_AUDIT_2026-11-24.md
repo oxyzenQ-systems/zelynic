@@ -107,7 +107,7 @@ walk-cost numbers now agree at every tier (the ledger canonical, the
 comment and the docs naming the events). The next ratchet, if any,
 belongs to a future measured run — the ratchet law's own shape.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

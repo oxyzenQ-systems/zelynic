@@ -185,7 +185,7 @@ fn ce_marked_line_renders_only_when_traffic_was_marked() {
 }
 
 // ── NIGHT-engrave-5: the eagle-eyes style match pins ──────────────────
-// The owner's audit: `sudo zelynic status` did not match the
+// The owner's audit: `sudo zyntralium status` did not match the
 // eagle-eyes style — uppercase headers, a plain separator, bare
 // prose lines. These pins hold the corrected contract through the
 // extracted pure builders (mono in the piped test environment — the
@@ -312,9 +312,11 @@ fn status_branch_frames_carry_the_flagship_chrome() {
         );
         // NIGHT-engrave-12: the centered title — the status bar
         // composes at the raw width (no frame_width inset here),
-        // (60 - 4 - 14) / 2 = 21 flank dashes a side.
+        // (60 - 4 - 17) = 39 flank columns, the floor left and the
+        // remainder right (night-masterclass-rebrand-1: the 17-col
+        // rebrand-era core against the 14-col zelynic-era 21/21 pin).
         assert!(
-            lines[0].starts_with(&format!("╭{} zelynic status ", "─".repeat(21))),
+            lines[0].starts_with(&format!("╭{} zyntralium status ", "─".repeat(19))),
             "{name}: the centered eagle title bar opens the frame, got: {}",
             lines[0]
         );
@@ -348,7 +350,7 @@ fn status_branch_frames_carry_the_flagship_chrome() {
         stale[1]
     );
     assert!(
-        stale[2].contains("'zelynic recover'"),
+        stale[2].contains("'zyntralium recover'"),
         "the recovery command, got: {}",
         stale[2]
     );

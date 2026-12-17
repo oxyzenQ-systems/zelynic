@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# Pre-commit gatekeeper script for zelynic.
+# Pre-commit gatekeeper script for zyntralium.
 # Runs all non-code linters/checks before allowing a commit.
 #
 # Usage:
@@ -84,7 +84,7 @@
 #       a one-file edit can no longer silently break that contract)
 #  18.  Prebuilt eBPF parity (NIGHT-ask-2 —
 #       scripts/gates/check-prebuilt-parity.sh: the ebpf-prebuilt/
-#       objects that make `cargo install zelynic` full-featured stay
+#       objects that make `cargo install zyntralium` full-featured stay
 #       sane ELFs, match their manifest.toml rows (blake3 + size,
 #       night-dragon-maintenance-0), and pin the live ebpf/ tree
 #       hash — any change under ebpf/
@@ -94,10 +94,10 @@
 #       carry)
 #  19.  Name-case rule (owner mandate, NIGHT-dinner-22 —
 #       scripts/gates/check-name-case.py: the project name is
-#       lowercase zelynic in every context, paths included; the one
+#       lowercase zyntralium in every context, paths included; the one
 #       uppercase survivor is the identifier family BRANDING 3.1
-#       codified (ZELYNIC_* environment variables, the
-#       ZELYNIC-DISCLAIMER marker, the banner titles heading the
+#       codified (ZYNTRALIUM_* environment variables, the
+#       ZYNTRALIUM-DISCLAIMER marker, the banner titles heading the
 #       scripts/ gate files). Every tracked file is scanned —
 #       nothing excluded — and any other casing fails the push)
 #
@@ -888,7 +888,7 @@ else
 fi
 
 # ── 18. Prebuilt eBPF Parity ─────────────────────────────────────────────────
-# The ebpf-prebuilt/ lane is what a plain `cargo install zelynic`
+# The ebpf-prebuilt/ lane is what a plain `cargo install zyntralium`
 # embeds (the full-featured registry build). The gate holds its three
 # contracts: sane ELF objects, manifest rows that match the disk, and
 # the ebpf/ tree-hash pin — the staleness guard that forces a
@@ -906,13 +906,13 @@ else
 fi
 
 # ── 19. Name-Case Rule (owner mandate, NIGHT-dinner-22) ─────────────
-# The project name is lowercase zelynic in every context — the
+# The project name is lowercase zyntralium in every context — the
 # nginx/curl convention BRANDING 3.1 codified in NIGHT-dinner-21.
 # check-name-case.py scans EVERY tracked file and every tracked
 # path (git ls-files — the .cargo/ and .github/ hidden trees
 # included), classifies each name token case by case, and fails on
 # any casing outside the two legal families: lowercase, and the
-# identifier family (ZELYNIC_* env vars, the ZELYNIC-DISCLAIMER
+# identifier family (ZYNTRALIUM_* env vars, the ZYNTRALIUM-DISCLAIMER
 # marker, the banner titles heading the scripts/ gate files). No
 # file is excluded from the scan — a wrong-case name anywhere
 # fails the push.

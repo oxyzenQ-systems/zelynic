@@ -1,9 +1,9 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# Crash recovery test suite — verifies zelynic survives crash scenarios.
+# Crash recovery test suite — verifies zyntralium survives crash scenarios.
 #
 # Tests:
 #   1. Clean state baseline
@@ -12,7 +12,7 @@
 #   4. Run 'recover' → verify cleanup
 #   5. Apply limit, simulate partial pin state
 #   6. Run 'strict' → verify auto-recovery
-#   7. Apply limit, kill -9 (if zelynic were running), verify 'recover' cleans
+#   7. Apply limit, kill -9 (if zyntralium were running), verify 'recover' cleans
 #   8. Multiple crash-recover cycles
 #   9. Final state verification
 #
@@ -52,7 +52,7 @@ trap 'kill "${TARGET_PID:-0}" 2>/dev/null || true; cleanup' EXIT
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-echo "━━━ zelynic Crash Recovery Test Suite ━━━"
+echo "━━━ zyntralium Crash Recovery Test Suite ━━━"
 echo "Binary: $BINARY"
 echo ""
 
@@ -65,7 +65,7 @@ log_test "Clean state baseline — no pins should exist"
 if [ ! -d "$PIN_DIR" ] || [ -z "$(ls -A "$PIN_DIR" 2>/dev/null)" ]; then
 	log_pass "Pin directory is clean"
 else
-	log_fail "Pin directory has files (run 'zelynic u --all' first)"
+	log_fail "Pin directory has files (run 'zyntralium u --all' first)"
 fi
 
 # Test 2: Apply limit, verify active

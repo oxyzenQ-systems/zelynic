@@ -5,29 +5,29 @@
 
 # Safety Analysis
 
-> Is zelynic safe? Is it malware? What happens when it crashes?
+> Is zyntralium safe? Is it malware? What happens when it crashes?
 
 ## Short Answer
 
-**zelynic is safe. It is not malware.** It is a pure eBPF bandwidth limiter
+**zyntralium is safe. It is not malware.** It is a pure eBPF bandwidth limiter
 that:
 
 - Does NOT collect, transmit, or store user data
 - Does NOT make network connections (except `--check-update` which is opt-in
   and refuses to run as root)
-- Does NOT modify system files (except `/sys/fs/bpf/zelynic/` pin files)
+- Does NOT modify system files (except `/sys/fs/bpf/zyntralium/` pin files)
 - Does NOT install services, cron jobs, or daemons
 - Does NOT require internet access to function
 - Fails SAFE: on any error, BPF allows all traffic (no blocking on failure)
 
-## What zelynic Does
+## What zyntralium Does
 
 ### BPF Programs (kernel)
 
 - Six programs across two objects: the limiter object carries the
   `cgroup_skb/egress` + `cgroup_skb/ingress` enforce pair (the
   token-bucket rate limits per cgroup) plus the `sock_ops` pair
-  (`zelynic_recwn`, schema v25, and `zelynic_pace`, schema v27) that
+  (`zyntralium_recwn`, schema v25, and `zyntralium_pace`, schema v27) that
   writes the rate-shaped receive windows and pacing hints onto the
   sockets; the observer object carries the `observe_egress` /
   `observe_ingress` pair that counts packets per cgroup and per socket
@@ -38,10 +38,10 @@ that:
 - Loads BPF programs via aya
 - Reads/writes BPF maps (policies, stats, watchdog)
 - Walks `/proc` to resolve process names → cgroup IDs
-- Pins programs + links + maps to `/sys/fs/bpf/zelynic/` for
+- Pins programs + links + maps to `/sys/fs/bpf/zyntralium/` for
   fire-and-forget enforcement (no process needs to stay alive)
 
-### What zelynic Does NOT Do
+### What zyntralium Does NOT Do
 
 - No telemetry, analytics, or phone-home
 - No automatic network connections (except opt-in `--check-update`)
@@ -61,16 +61,16 @@ that:
 | `/proc/*/status` | Read | UID for identity display |
 | `/sys/fs/cgroup/*` | Read | `stat(2)` inode for cgroup ID resolution |
 | `/sys/fs/cgroup` | Read | Attach BPF programs |
-| `/sys/fs/bpf/zelynic/*` | Read/Write | Pinned BPF programs, links, maps |
-| `/tmp/zelynic.pid` | Remove-only | Hygiene: never written by the current line; removed if left by an old install |
-| `/run/zelynic/zelynic.lock` | Read/Write | flock-based operation guard inside the root-owned 0700 `/run/zelynic/` dir (NIGHT-hunt-14); the legacy `/tmp/zelynic.lock` is remove-only hygiene |
+| `/sys/fs/bpf/zyntralium/*` | Read/Write | Pinned BPF programs, links, maps |
+| `/tmp/zyntralium.pid` | Remove-only | Hygiene: never written by the current line; removed if left by an old install |
+| `/run/zyntralium/zyntralium.lock` | Read/Write | flock-based operation guard inside the root-owned 0700 `/run/zyntralium/` dir (NIGHT-hunt-14); the legacy `/tmp/zyntralium.lock` is remove-only hygiene |
 
 **No other file system access.** No reading of user documents, browser data,
 network config, or system passwords.
 
 ## Network Access
 
-zelynic makes **zero outbound network connections** during normal operation.
+zyntralium makes **zero outbound network connections** during normal operation.
 
 The only network-related activity:
 
@@ -102,22 +102,22 @@ guard: there root is the requirement, here root is the hazard.
 
 ## Crash Safety
 
-### If zelynic crashes mid-operation:
+### If zyntralium crashes mid-operation:
 
 1. Enforcement is unaffected — it lives in pinned BPF programs + links,
-   not in any zelynic process
+   not in any zyntralium process
 2. A crash between "pin" and "write policy" can leave orphaned pin files;
-   `zelynic recover` detects and removes them
-3. The flock guard (`/run/zelynic/zelynic.lock`) releases automatically when the
+   `zyntralium recover` detects and removes them
+3. The flock guard (`/run/zyntralium/zyntralium.lock`) releases automatically when the
    crashed process dies — no stuck lock
 
 ### If user runs the `u --all` reset:
 
-1. All pin files removed (`/sys/fs/bpf/zelynic/*`)
+1. All pin files removed (`/sys/fs/bpf/zyntralium/*`)
 2. Pin directory removed
 3. BPF programs + links unloaded (kernel cleans up when the last
    reference closes)
-4. **Zero residue** — system returns to pre-zelynic state
+4. **Zero residue** — system returns to pre-zyntralium state
 
 ### If user reboots:
 
@@ -159,7 +159,7 @@ guard: there root is the requirement, here root is the hazard.
   enforcing. Every policy-writing command runs this ladder
   unconditionally (NIGHT-hunt-21) — no handler pre-checks its way
   past the schema-version migration
-- If anything unexpected happens to the pins, `zelynic recover` repairs
+- If anything unexpected happens to the pins, `zyntralium recover` repairs
   state and `u --all` removes everything
 
 ## Overflow & Long-Endurance Audit (NIGHT-improve-10 / security-3, 2026-09)
@@ -253,7 +253,7 @@ breaking the promotion contract (never a thousands digit) at its own
 terminal tier. The extended ladder bounds every display at 8 columns
 ("999.9 PB"), and the EB tier is the honest terminal: zettabytes
 (1e21) need 71 bits, so no eighth tier exists to lie about. The
-min/max answer for zelynic data: minimum the byte, maximum the
+min/max answer for zyntralium data: minimum the byte, maximum the
 exabyte.
 
 Two overflow surfaces were audited and hardened with it:
@@ -310,7 +310,7 @@ member's removal.
 
 ## Memory Safety (Rust)
 
-zelynic is written in Rust, which provides:
+zyntralium is written in Rust, which provides:
 
 - **Memory safety**: no buffer overflows, no use-after-free, no null dereferences
 - **Thread safety**: no data races (Rust ownership model)
@@ -368,7 +368,7 @@ zelynic is written in Rust, which provides:
 ### Concurrent CLI invocations:
 
 - The flock guard (`lock.rs`) serializes mutating operations — two
-  zelynic processes never write policy maps at the same time
+  zyntralium processes never write policy maps at the same time
 - Kernel BPF map operations are atomic per-entry
 - No torn reads/writes possible
 
@@ -485,7 +485,7 @@ watchdog wordings, the one honest zero state).
   the loop.
 - **Clean-state JSON:** `{"watchdog": "clean", ...}` from the
   no-pin-files branch is a third wording by design — it reports "no
-  zelynic state at all", distinct from "enforcing" (pins up, nothing
+  zyntralium state at all", distinct from "enforcing" (pins up, nothing
   limited) and the stale-pins error report.
 
 ## Security Audit (NIGHT-hunt-14 / security-1, 2026-09)
@@ -496,19 +496,19 @@ findings fixed; the rest of the surface verified clean and pinned.
 
 ### Finding 1 (fixed): world-writable lock file
 
-The flock guard lived at `/tmp/zelynic.lock`, giving any local
+The flock guard lived at `/tmp/zyntralium.lock`, giving any local
 unprivileged user two primitives against the root-running tool:
 
 - **Lock squatting (local DoS):** create the file and hold `flock`
-  forever — every enforcement command then fails with "another zelynic
+  forever — every enforcement command then fails with "another zyntralium
   operation is in progress" until an admin deletes the file, and the
   attacker can re-plant it at will.
 - **Symlink following:** root's `open(O_WRONLY)` on a `/tmp` path
   follows attacker-planted symlinks (no write/truncate happens in the
   current code, but the open itself must never follow untrusted links).
 
-Fix: the lock now lives at `/run/zelynic/zelynic.lock` inside a
-root-owned `0700` directory zelynic creates on first use (`/run` is a
+Fix: the lock now lives at `/run/zyntralium/zyntralium.lock` inside a
+root-owned `0700` directory zyntralium creates on first use (`/run` is a
 root-owned tmpfs — same trust class as `/sys/fs/bpf`; only root can
 create entries inside). A unit test pins the path so it cannot silently
 move back into a world-writable location. The legacy `/tmp` file is
@@ -553,7 +553,7 @@ no secrets).
   creations on one boot — accepted as unreachable for the tool's
   lifetime; revisit only if the kernel ever recycles IDs aggressively.
 - **Dangerous-target blocklist:** string matching on `comm` is a UX
-  guard, not a security boundary — the operator invoking zelynic is
+  guard, not a security boundary — the operator invoking zyntralium is
   already root and owns the system. Renaming a binary to dodge the
   blocklist is out of scope by design.
 
@@ -566,7 +566,7 @@ real findings fixed; the rest of the sweep verified clean.
 
 `prctl(PR_SET_NAME)` lets ANY unprivileged process set its own
 `/proc/<pid>/comm` to 15 bytes of near-arbitrary content — including
-ANSI/OSC escape sequences and newlines. zelynic printed those labels
+ANSI/OSC escape sequences and newlines. zyntralium printed those labels
 raw on every display surface that runs as root in the admin's
 terminal: the list-apps table, the eagle-eyes monitor tables, the
 eagle-eyes per-process detail lines, and the verbose resolution
@@ -575,7 +575,7 @@ unprivileged attacker:
 
 - **OSC 52** (`ESC ] 5 2 ; ... BEL`) can rewrite the admin's
   clipboard in terminals that honor it (exfiltration and poisoning).
-- **Newlines** forge lines that look like zelynic's own output — a
+- **Newlines** forge lines that look like zyntralium's own output — a
   fake table row with a wrong cgroup ID nudges an admin toward
   unstricting/blocking the wrong target.
 - **Escape sequences** corrupt the alt-screen monitor mid-render.
@@ -692,7 +692,7 @@ complaint). One real terminal-safety hazard found and removed:
   refresh. On VTE-based terminals a 2J inside the alt screen can set
   an internal flag that wipes the MAIN screen's scrollback when the
   alt screen is later left — the same hazard cosmostrix's dragon
-  engine documented and designed around. zelynic now never emits 2J
+  engine documented and designed around. zyntralium now never emits 2J
   at all: frame resets use ESC[H + ESC[J (cursor-anchored erase —
   same visual result, no scrollback side effect), and per-frame
   wipes are gone entirely because only changed rows are written.
@@ -813,7 +813,7 @@ they describe. Verdict per surface:
   command where root is the hazard, not the requirement
   (`--check-update`), refuses euid 0 before any network I/O
   (hunt-11). No new gap found.
-- **Operation lock — peak.** `/run/zelynic` (root-only 0700,
+- **Operation lock — peak.** `/run/zyntralium` (root-only 0700,
   defensively re-tightened), non-blocking flock, legacy /tmp lock
   unlinked opportunistically, symlink-squatting both structurally
   impossible (hunt-14, re-verified: `/run` is root-owned tmpfs).
@@ -887,7 +887,7 @@ resolved through the inherited PATH
 `--reset-terminal` spawns `stty` / `reset` / `tput` through PATH
 lookup (`Command::new("stty")`). The rescue is designed to need no
 privileges — but the broken-terminal moment is exactly when an admin
-runs it as root (`sudo zelynic --reset-terminal` over a wedged TUI
+runs it as root (`sudo zyntralium --reset-terminal` over a wedged TUI
 session), and sudo's `secure_path` is the ONLY thing standing between
 that spawn and a user-controlled PATH entry (`sudo -E`,
 `env_keep+=PATH`, legacy sudoers configs): a planted `stty` higher in
@@ -941,7 +941,7 @@ width).
 - **Unsafe blocks**: every production `unsafe` carries its SAFETY
   comment; the guard child's fork path is async-signal-safe by
   construction (syscalls only after fork, the hunt-31 discipline).
-- **The lock** (/run/zelynic, root-owned 0700), the /proc comm
+- **The lock** (/run/zyntralium, root-owned 0700), the /proc comm
   boundary, the burst/frac/tokens clamp family, the SMP atomics
   (boost-38/improve-29), the saturating display math (boost-16), the
   update check's argv-array curl, and the CI env-var isolation all
@@ -952,7 +952,7 @@ width).
 ## re-shaped in NIGHT-improve-34, 2026-09-25)
 
 The owner's live report: after a root TUI session died violently,
-`sudo zelynic --reset-terminal` left the screen staircased (the
+`sudo zyntralium --reset-terminal` left the screen staircased (the
 `%` marker at the wrong column, the prompt drawn mid-line), while
 the same command WITHOUT sudo recovered it perfectly and
 cosmostrix's identical five layers also passed. The gap was never
@@ -1002,7 +1002,7 @@ Three moves, all best-effort, none requiring any new privilege:
    redirected onto it.
 3. **Re-apply after sudo, DISCRIMINATED** (NIGHT-improve-34): a
    bounded orphan child (the guard's boost-33 discipline: renamed
-   away from "zelynic" so `pkill zelynic` cannot kill it,
+   away from "zyntralium" so `pkill zyntralium` cannot kill it,
    syscalls only after fork, 5 ms poll slices, a hard 10 s budget)
    waits for the monitor to exit, then READS the real terminal
    before touching it. The output lane decides: OPOST|ONLCR not
@@ -1017,7 +1017,7 @@ Three moves, all best-effort, none requiring any new privilege:
    raw mode. THE WHY: the improve-31 blanket re-apply (full cooked
    - TCSAFLUSH) landed under that live line editor — the kernel's
    echo doubled every typed character and the flush ate queued
-   keystrokes (the owner's fresh report: `sudo zelynic
+   keystrokes (the owner's fresh report: `sudo zyntralium
    --reset-terminal` on a HEALTHY terminal left typing garbled,
    the typed line rendered twice, the prompt redrawn over it, the
    right-side prompt arriving without its left half — and the
@@ -1025,7 +1025,7 @@ Three moves, all best-effort, none requiring any new privilege:
    TYPED CHARACTER in every scenario). The one residue,
    documented: a NON-line-editor reader on a terminal whose input
    flags a dead monitor left raw gets the output cure but keeps
-   blind typing — the plain `zelynic --reset-terminal` (no sudo:
+   blind typing — the plain `zyntralium --reset-terminal` (no sudo:
    no monitor, no orphan, the classic five layers own the whole
    terminal) finishes that job.
 
@@ -1072,25 +1072,25 @@ Three moves, all best-effort, none requiring any new privilege:
 
 The scenario, as the owner framed it: an attacker — a human group
 or a prompt-injected agent fleet — marshals autonomous AI agents
-against a host where zelynic is installed (or against the project
+against a host where zyntralium is installed (or against the project
 itself). Today's fleets run around ten thousand agents; the
 forecast this section answers for is a million and, extrapolating,
-billions. The question is not whether one agent can misuse zelynic
+billions. The question is not whether one agent can misuse zyntralium
 (a user with a shell needs no tooling to harm their own session)
 but where AGENT SCALE changes the harm class — and it does, in
 exactly one place, which this audit found and fixed.
 
 ### The structural answer first
 
-zelynic has no listening socket, no daemon, no auth surface, and
+zyntralium has no listening socket, no daemon, no auth surface, and
 no secrets. There is nothing for a remote swarm to CONNECT to:
 every attack must already run locally as some user, which puts it
 inside the trust model SECURITY.md scopes ("the operator running
-zelynic owns the machine"). An agent that can already execute
-arbitrary commands as the user does not need zelynic for anything
+zyntralium owns the machine"). An agent that can already execute
+arbitrary commands as the user does not need zyntralium for anything
 — except in one deployment shape that changes the calculus: the
 permission-gated agent sandbox (allowlisted binaries, no raw
-shell), where `zelynic --check-update` may be the only
+shell), where `zyntralium --check-update` may be the only
 network-capable binary the agent may invoke. That shape is why the
 outbound fetch below got a bound it never had.
 
@@ -1098,9 +1098,9 @@ outbound fetch below got a bound it never had.
 
 | Swarm target | Verdict | Why scale does not change it |
 |---|---|---|
-| Mutating verbs (`strict*`, `block*`, `unstrict*`, `recover`) | Bounded | The `/run/zelynic` flock (0700, root-only, non-blocking) serializes every mutation: N agents collapse to a sequential queue of fail-fast attempts, never a race. Map caps (1024 policy slots, 256 group slots) bound the state; `write_policy` propagates the insert failure, so a full map is a clean command error, never corruption. Root-only: the operator's trust class. |
+| Mutating verbs (`strict*`, `block*`, `unstrict*`, `recover`) | Bounded | The `/run/zyntralium` flock (0700, root-only, non-blocking) serializes every mutation: N agents collapse to a sequential queue of fail-fast attempts, never a race. Map caps (1024 policy slots, 256 group slots) bound the state; `write_policy` propagates the insert failure, so a full map is a clean command error, never corruption. Root-only: the operator's trust class. |
 | Kernel datapath | Bounded | The verifier bounds-checks every access; internal errors take the allow-and-skip contract (the packet itself is never dropped by a bookkeeping failure); traffic volume does not cross into policy logic — a swarm generating packets is just traffic. |
-| Read surfaces (`list-apps`, `status`, `doctor`) | Bounded | One `/proc` walk per invocation, no recursion, no amplification: a swarm looping them costs the same CPU class as any fork bomb the same privileges could run directly. zelynic adds no leverage. |
+| Read surfaces (`list-apps`, `status`, `doctor`) | Bounded | One `/proc` walk per invocation, no recursion, no amplification: a swarm looping them costs the same CPU class as any fork bomb the same privileges could run directly. zyntralium adds no leverage. |
 | Terminal injection | Dead | Both trust boundaries (`/proc` comm labels, the update-check release tag) sanitize control bytes before rendering (NIGHT-cybersecurity-1/2, pinned by tests). A million attackers cannot inject what one cannot. |
 | Brute force of secrets | Empty class | There are no credentials, tokens, keys, or auth prompts anywhere in the binary to brute-force. `--check-update` sends no authentication at all. |
 | Supply chain (AI-authored malicious PRs) | CI-gated | CodeQL, `cargo audit` + `cargo deny`, and the full 22-arm gatekeeper suite run on every push; actionlint on workflow changes; the maintainer reviews what merges. An agent swarm cannot merge what CI refuses. |
@@ -1181,23 +1181,23 @@ monitoring, and every other surface never read the stamp.
   (test_acquire_lock_cycle, the /run path pin) — no change was
   needed, so no new pin was added; the endurance battery for the
   map-cap class is the supermassive harness
-  (`scripts/sandbox/zelynic-sandbox.sh --endurance`).
+  (`scripts/sandbox/zyntralium-sandbox.sh --endurance`).
 
 ## Verifying Safety Yourself
 
 ### Check network connections:
 
 ```bash
-# While zelynic is running, check for any network connections
-sudo ss -tunp | grep zelynic
+# While zyntralium is running, check for any network connections
+sudo ss -tunp | grep zyntralium
 # Should show nothing (except --check-update if running)
 ```
 
 ### Check file access:
 
 ```bash
-# Trace file access by zelynic
-sudo strace -f -e trace=openat zelynic strict brave 100kb 2>&1 | head -50
+# Trace file access by zyntralium
+sudo strace -f -e trace=openat zyntralium strict brave 100kb 2>&1 | head -50
 ```
 
 ### Check BPF programs:
@@ -1211,15 +1211,15 @@ sudo bpftool prog show | grep -A2 enforce
 
 ```bash
 # See what BPF maps are pinned
-ls -la /sys/fs/bpf/zelynic/
+ls -la /sys/fs/bpf/zyntralium/
 ```
 
 ### Check for residue after the u --all reset:
 
 ```bash
-sudo zelynic u --all
-ls /sys/fs/bpf/zelynic/ 2>&1           # should not exist
-ls /tmp/zelynic.pid 2>&1               # should not exist
+sudo zyntralium u --all
+ls /sys/fs/bpf/zyntralium/ 2>&1           # should not exist
+ls /tmp/zyntralium.pid 2>&1               # should not exist
 sudo bpftool prog show | grep enforce  # should be empty
 ```
 
@@ -1242,7 +1242,7 @@ enrichment (NIGHT-engrave-7) restores the FULL names
 comms feed the `s --all` and `b --all` sweeps. Two live
 consequences on every current distro:
 
-- A copy-pasted `zelynic ss systemd-resolved 100kb` (the name
+- A copy-pasted `zyntralium ss systemd-resolved 100kb` (the name
   list-apps itself displays) sailed past the guard with no
   `--force-this`.
 - `s --all 500kb` — whose ONLY system-app filter is this
@@ -1309,7 +1309,7 @@ check for `Target::CgroupId` arms. Every numeric door was unguarded:
 
 - eagle-eyes prints `cg:<id>` for EVERY cgroup with traffic —
   including system daemons — and its footer suggests exactly
-  `sudo zelynic ss cg:<id>`; the suggestion routed AROUND the
+  `sudo zyntralium ss cg:<id>`; the suggestion routed AROUND the
   blocklist the name door enforces. The numeric form of
   "limit myself out of SSH" needed no `--force-this` at all.
 - `cg:1` (the root cgroup, home of every kthread) and any daemon
@@ -1623,7 +1623,7 @@ classes it knew: /proc comm labels and the `--check-update` release
 tag. The CLI's OWN echo paths carried a third class neither
 covered: user-supplied target, rate, and duration strings embedded
 in the error and warn messages the tool prints while refusing
-them. Confirmed live with od: `zelynic ss $'sshd\x1b]52;c;aGVsbG8=\x07'
+them. Confirmed live with od: `zyntralium ss $'sshd\x1b]52;c;aGVsbG8=\x07'
 1mb` printed the full OSC-52 clipboard-write payload raw inside the
 blocklist refusal (the exact vector sanitize_comm's own test
 documents), and the same byte survived through the multi-segment
@@ -1655,7 +1655,7 @@ the contexts it renders).
 
 `resolve_rates`' documented priority (`-d`/`-u` options over the
 positional rate) dropped the positional WITHOUT A WORD and WITHOUT
-PARSING it: `zelynic ss brave not-a-rate -d 100kb` sailed past the
+PARSING it: `zyntralium ss brave not-a-rate -d 100kb` sailed past the
 input boundary with its typo unexamined straight to the root ask —
 the parse-before-execute ladder every strict handler documents (a
 typo'd rate must surface its did-you-mean tip before privileges
@@ -1678,7 +1678,7 @@ call site.
 
 clap's did-you-mean engine scores candidates from
 `all_subcommand_names()` — hidden ones included — so
-`zelynic __probe-serve` answered "some similar subcommands exist:
+`zyntralium __probe-serve` answered "some similar subcommands exist:
 '__probe-client', '__probe-server'": the vocabulary the help hides
 surfaced as a tip, teaching the operator to run the internal probe
 server (an unauthenticated loopback data blast) by hand. The
@@ -1868,14 +1868,14 @@ verification layer.
 The v4 CLI depth battery (the 121-row surface-completeness
 verdict CI leans on) picked its binary with a local if-chain
 that knew none of the shared resolver's rules: no repo-local
-candidates, no `ZELYNIC_BINARY`, no version gate — and an
-`/opt/zelynic/zelynic` preference that outranked fresh repo
+candidates, no `ZYNTRALIUM_BINARY`, no version gate — and an
+`/opt/zyntralium/zyntralium` preference that outranked fresh repo
 builds. Two reachable failure shapes: a fresh clone without an
-install fell back to the bare name `zelynic` and produced 75
+install fell back to the bare name `zyntralium` and produced 75
 false-red rows (every output assertion reading "missing"
 against a binary that never ran) instead of the clean
 not-found verdict with the one-command fix; and a stale
-`zelynic` on PATH or /opt was tested silently with no check
+`zyntralium` on PATH or /opt was tested silently with no check
 that it matched this checkout — the exact hole
 NIGHT-improve-11 and the 2026-09-21 debian13 incident (12 of 23
 rows lost to a stale v4.0.0-alpha) closed for every other
@@ -1883,15 +1883,15 @@ battery.
 
 The close is the doctrine: the local block is deleted and the
 real-run path calls the shared `resolve_binary` (explicit
-`--binary`, then `ZELYNIC_BINARY`, then repo-local builds
+`--binary`, then `ZYNTRALIUM_BINARY`, then repo-local builds
 newest-first, then PATH — every candidate passing the version
 gate), while the `--self-test` engine smoke keeps its
 resolution-free path. All four call shapes verified: the bare
 local invocation resolves the repo-local pro-native-musl build
-and runs 121/0/0; `--binary target/debug/zelynic` passes the
+and runs 121/0/0; `--binary target/debug/zyntralium` passes the
 gate and runs 121/0/0; `--self-test` passes untouched; both CI
 call sites (the workflow's two legs and the supermassive
-container's explicit `/opt/zelynic/zelynic`) ride the explicit
+container's explicit `/opt/zyntralium/zyntralium`) ride the explicit
 path — the container leg gaining the version gate it never
 had. ruff clean.
 
@@ -1926,12 +1926,12 @@ verify every line of code.
 
 ## Conclusion
 
-zelynic is safe, non-malicious, and fails in the safe direction (allow all
+zyntralium is safe, non-malicious, and fails in the safe direction (allow all
 traffic on any error). It does not collect data, make network connections,
 or modify system files beyond BPF pin files. The source code is open for
 full audit under AGPL-3.0-only.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 ---
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 # =============================================================================
 #
-# zelynic - NETRUNNER NIGHT C77 (night-total-hardening-1, the owner's
+# zyntralium - NETRUNNER NIGHT C77 (night-total-hardening-1, the owner's
 # ask: "after all passed create a CI for special critical simulate
 # same as above. with name netrunner-night-C77").
 #
@@ -143,7 +143,7 @@ jobs:
           set -euo pipefail
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V \
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V \
             | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
       # The latest-kernel envelope (the e2e lane's own resolver,
@@ -287,7 +287,7 @@ jobs:
         run: |
           set -euo pipefail
           SUITE=ubuntu:24.04
-          PAYLOAD="$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic"
+          PAYLOAD="$GITHUB_WORKSPACE/target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium"
           echo "rootfs suite: $SUITE (payload: pro-linux-amd64-v3-musl, static)"
           docker pull -q "$SUITE"
           docker rm -f c77-rootfs >/dev/null 2>&1 || true
@@ -324,23 +324,23 @@ jobs:
           cd /tmp/stage/best
           mkdir -p rootfs
           tar -xf /tmp/stage/rootfs.tar -C rootfs
-          mkdir -p rootfs/opt/zelynic
-          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C rootfs/opt/zelynic
-          cp "$PAYLOAD" rootfs/opt/zelynic/zelynic
-          printf '%s\n' 'pro-linux-amd64-v3-musl' > rootfs/opt/zelynic/PAYLOAD-SHAPE
+          mkdir -p rootfs/opt/zyntralium
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C rootfs/opt/zyntralium
+          cp "$PAYLOAD" rootfs/opt/zyntralium/zyntralium
+          printf '%s\n' 'pro-linux-amd64-v3-musl' > rootfs/opt/zyntralium/PAYLOAD-SHAPE
           cp "$GITHUB_WORKSPACE/scripts/sandbox/sandbox-init.sh" rootfs/init
           chmod +x rootfs/init
-          mkdir -p rootfs/opt/zelynic/.sandbox
-          cat > rootfs/opt/zelynic/.sandbox/payload.sh <<'PAYLOAD_EOF'
+          mkdir -p rootfs/opt/zyntralium/.sandbox
+          cat > rootfs/opt/zyntralium/.sandbox/payload.sh <<'PAYLOAD_EOF'
           #!/usr/bin/env bash
           # night-total-hardening-1: the critical-usage forensic
           # simulation as the C77 payload (the session's verified rig,
           # the same script the local micro-VM ran green).
           set -u
-          cd /opt/zelynic
-          bash scripts/sandbox/forensic-critical-sim.sh --binary /opt/zelynic/zelynic
+          cd /opt/zyntralium
+          bash scripts/sandbox/forensic-critical-sim.sh --binary /opt/zyntralium/zyntralium
           PAYLOAD_EOF
-          chmod +x rootfs/opt/zelynic/.sandbox/payload.sh
+          chmod +x rootfs/opt/zyntralium/.sandbox/payload.sh
           if [ -d virtio-mods ]; then
             if [ -L rootfs/lib ]; then
               mkdir -p rootfs/usr/lib

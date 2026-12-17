@@ -212,7 +212,7 @@ and a benchmark over an unchanged binary is wasted energy.
   scripting reference; the field name and the document shape are
   unchanged.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

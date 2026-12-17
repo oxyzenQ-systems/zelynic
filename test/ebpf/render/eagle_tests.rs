@@ -441,7 +441,7 @@ fn single_resolved_target_takes_focus_view() {
     );
     let joined = lines.join("\n");
     assert!(
-        joined.contains("zelynic eagle-eyes — cg:7001 (brave)"),
+        joined.contains("zyntralium eagle-eyes — cg:7001 (brave)"),
         "focus title names the target: {joined}"
     );
     assert!(

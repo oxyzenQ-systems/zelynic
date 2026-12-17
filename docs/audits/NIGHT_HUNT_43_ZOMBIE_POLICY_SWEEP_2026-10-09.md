@@ -177,7 +177,7 @@ all (the hunt-34 precedent).
    The next `u`/`recover`/apply-era unpins or reuses it — the
    pre-existing behavior of every status-side sweep, unchanged.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

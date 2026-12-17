@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # shellcheck shell=bash
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC GITHUB TOKEN RESOLUTION (NIGHT-improve-69)
+# ZYNTRALIUM GITHUB TOKEN RESOLUTION (NIGHT-improve-69)
 #
 # One implementation of "find a GitHub API token on this machine,
 # without ever creating a new standing secret" — the gap the owner's

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # night-dragon-fly-1: the end-to-end CLI UX capture battery.
 #
 # Every command, flag, alias, retired spelling, error lane, and JSON
-# contract the `zelynic --help` reference names, run against the real
+# contract the `zyntralium --help` reference names, run against the real
 # binary with stdout, stderr, and the exit code captured separately.
 # The log this battery produces is the audit input: send the WHOLE
 # file back, the analyzer diffs reality against the source-code
@@ -14,15 +14,15 @@
 # the case catalog with the expected verdict per case ID).
 #
 # Usage:
-#   bash scripts/labs-exp/capture-cli-ux-e2e.sh > zelynic-ndf1-e2e.log 2>&1
+#   bash scripts/labs-exp/capture-cli-ux-e2e.sh > zyntralium-ndf1-e2e.log 2>&1
 #
 # Root lane (full enforcement smoke: doctor, sig, status, list-apps,
 # recover, a self-contained strict/status/eagle-eyes/unstrict cycle
 # against a spawned `sleep` process — nothing else is touched):
-#   RUN_ROOT=1 bash scripts/labs-exp/capture-cli-ux-e2e.sh > zelynic-ndf1-e2e.log 2>&1
+#   RUN_ROOT=1 bash scripts/labs-exp/capture-cli-ux-e2e.sh > zyntralium-ndf1-e2e.log 2>&1
 #
-# Binary under test defaults to `zelynic` on PATH; override it:
-#   ZELYNIC_BIN=/path/to/zelynic bash scripts/labs-exp/capture-cli-ux-e2e.sh
+# Binary under test defaults to `zyntralium` on PATH; override it:
+#   ZYNTRALIUM_BIN=/path/to/zyntralium bash scripts/labs-exp/capture-cli-ux-e2e.sh
 #
 # Safety contract (default run): zero privilege, zero enforcement
 # state touched, zero network except the one `--check-update` case
@@ -49,11 +49,11 @@
 set -u
 export PYTHONDONTWRITEBYTECODE=1
 
-BIN="${ZELYNIC_BIN:-zelynic}"
+BIN="${ZYNTRALIUM_BIN:-zyntralium}"
 RUN_ROOT="${RUN_ROOT:-0}"
 
 if ! command -v "$BIN" >/dev/null 2>&1; then
-	echo "battery: binary '$BIN' not found on PATH; set ZELYNIC_BIN=/path/to/zelynic"
+	echo "battery: binary '$BIN' not found on PATH; set ZYNTRALIUM_BIN=/path/to/zyntralium"
 	exit 1
 fi
 BIN_ABS="$(command -v "$BIN")"
@@ -174,14 +174,14 @@ run_case A01 "$BIN" --help
 run_case A02 "$BIN" -h
 run_case A03 "$BIN"
 run_case A04 "$BIN" help
-run_sh A05 '"$BIN" --help | head -3; printf "zelynic exit through the pipe: %s (broken-pipe law: no panic, no SIGPIPE kill)\n" "${PIPESTATUS[0]}"'
+run_sh A05 '"$BIN" --help | head -3; printf "zyntralium exit through the pipe: %s (broken-pipe law: no panic, no SIGPIPE kill)\n" "${PIPESTATUS[0]}"'
 run_case A06 "$BIN" --print-json --help
 run_case A07 "$BIN" --print-json -h
 run_case A08 "$BIN" --print-json -V
 run_case A09 "$BIN" --print-json
 run_case A10 "$BIN" s -V
 run_case A11 "$BIN" doctor -V
-byhand 'A12: zelynic --reset-terminal — the emergency terminal rescue is silent by design and clears the screen; run it by hand only when you actually want the reset.'
+byhand 'A12: zyntralium --reset-terminal — the emergency terminal rescue is silent by design and clears the screen; run it by hand only when you actually want the reset.'
 
 banner "SECTION B — the per-verb help doors (clap local help, exit 0)"
 
@@ -373,8 +373,8 @@ else
 		run_case R19 sudo "$BIN_ABS" u sleep
 		run_case R20 sudo "$BIN_ABS" u sleep
 		run_sh R21 'sudo "$BIN_ABS" ee --focus 5s </dev/null'
-		byhand 'R22: sudo zelynic ee cg:<ID> --depth --focus 5s — pick <ID> from R06 output; the battery stays static, IDs move.'
-		byhand 'R23: sudo zelynic s --all 500kb then sudo zelynic u --all — the fleet sweep is destructive by definition; run only when you accept it.'
+		byhand 'R22: sudo zyntralium ee cg:<ID> --depth --focus 5s — pick <ID> from R06 output; the battery stays static, IDs move.'
+		byhand 'R23: sudo zyntralium s --all 500kb then sudo zyntralium u --all — the fleet sweep is destructive by definition; run only when you accept it.'
 	else
 		printf 'RUN_ROOT=1 but sudo could not authenticate — the root lane is SKIPPED.\n'
 	fi

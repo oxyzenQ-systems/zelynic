@@ -338,7 +338,7 @@ fn resolve_k8s(namespace: &str, pod: &str) -> Result<Vec<u32>> {
         many => {
             bail!(
                 "pod '{namespace}/{pod}' matches {} live uids ({}) — target the \
-                 cgroup directly: zelynic list-apps",
+                 cgroup directly: zyntralium list-apps",
                 many.len(),
                 many.join(", ")
             )

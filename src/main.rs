@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-//! zelynic — per-app network rate limiter for Linux
+//! zyntralium — per-app network rate limiter for Linux
 //!
 //! Rate-limit and monitor any app's network speed. Pure eBPF, no
 //! daemon.
@@ -113,7 +113,7 @@ fn try_main() -> Result<()> {
     // case-insensitive typo rescue, the real usage line, clap's brand
     // styles, and the canonical help footer — all with exit 2. The
     // top-level --help request goes to stdout with exit 0 through the
-    // broken-pipe-safe writer (`zelynic --help | head` truncates
+    // broken-pipe-safe writer (`zyntralium --help | head` truncates
     // instead of panicking). clap generates no help flag of its own
     // (single-tier help surface, NIGHT-improve-3): subcommand-level
     // `--help` is an unknown argument and exits 2 with a suggestion.
@@ -165,7 +165,7 @@ fn try_main() -> Result<()> {
 
     // NIGHT-boost-24: the early-return surfaces (help, version,
     // check-update, reset-terminal) never render JSON — the flag's
-    // honesty note rides stderr BEFORE them, so `zelynic --print-json
+    // honesty note rides stderr BEFORE them, so `zyntralium --print-json
     // -V` says why the output is text. stdout and the exit code are
     // untouched.
     if cli.print_json && (cli.help || cli.version || cli.check_update || cli.reset_terminal) {
@@ -173,7 +173,7 @@ fn try_main() -> Result<()> {
     }
 
     // --help: print the end-to-end reference and exit 0. Checked
-    // before every other early return so `zelynic --help` works no
+    // before every other early return so `zyntralium --help` works no
     // matter what follows it (parse errors still fire first — clap
     // must finish parsing before this field can be read).
     if cli.help {

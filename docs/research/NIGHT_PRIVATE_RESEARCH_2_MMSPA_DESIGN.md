@@ -30,7 +30,7 @@ The verified mechanics (ebpf/src/bin/limiter.rs, pre-MMSPA):
 - The datapath keys its policy lookup by `bpf_skb_cgroup_id(skb)` —
   the cgroup id of the SOCKET, which is the socket's own (leaf)
   cgroup, set at socket creation from the creating process's cgroup.
-- `zelynic strict-single A 100kb` writes the policy at A's cgroup id
+- `zyntralium strict-single A 100kb` writes the policy at A's cgroup id
   — and at nothing else. No descendant is enumerated; nothing
   watches for new ones.
 - A socket born in a child cgroup `A/sub/a` carries THAT cgroup's
@@ -102,7 +102,7 @@ include/linux/cgroup.h) — not assumed:
 ### Option C — re-attach per descendant
 
 Userspace re-attaches programs to each new cgroup. Requires a
-watching process = a daemon. Violates zelynic's no-daemon rule. Rejected
+watching process = a daemon. Violates zyntralium's no-daemon rule. Rejected
 outright.
 
 ### Option D — cgroup local storage
@@ -242,7 +242,7 @@ USAGE.md.
 - No per-leaf mode flag: the directive's "no exception" and the
   no-config rule together mean default-on is the only shape.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

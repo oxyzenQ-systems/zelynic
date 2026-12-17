@@ -33,9 +33,9 @@ The chain, closed end to end:
 ```
 CI verifies the theorems (proofs lane + supermassive verifier battery)
   -> the certified pack is committed (scripts/supermassive/, 5 JSONs)
-  -> the build seals the pack's bytes (ZELYNIC_PROOF_PACK, blake3)
+  -> the build seals the pack's bytes (ZYNTRALIUM_PROOF_PACK, blake3)
   -> the release tarball carries proof-pack/ (5 members + tripwires)
-  -> AT RUNTIME `zelynic sig` D4 re-verifies the pack against the seal
+  -> AT RUNTIME `zyntralium sig` D4 re-verifies the pack against the seal
 ```
 
 ## The canonical digest law (one law, three homes)
@@ -54,7 +54,7 @@ the lookalike input). The law lives in three trees, all recomputing
 the same bytes:
 
 - [build/proof_pack.rs](../../build/proof_pack.rs) — the stamp side
-  (`ZELYNIC_PROOF_PACK` via `cargo:rustc-env`, std-only blake3,
+  (`ZYNTRALIUM_PROOF_PACK` via `cargo:rustc-env`, std-only blake3,
   `rerun-if-changed` on every member: a census row edit is a rebuild,
   never a stale stamp);
 - [src/info/proof_pack.rs](../../src/info/proof_pack.rs) — the runtime
@@ -88,7 +88,7 @@ dormant build carries the same proofs a source-built one does.
 ## The release lane (the tarball amendment)
 
 The flat-3 tarball invariant (the 2026-09-22 owner directive: the
-zelynic binary, LICENSE, and README.md) is amended, deliberately, in
+zyntralium binary, LICENSE, and README.md) is amended, deliberately, in
 the same commit as the D4 row that verifies this directory: the
 fourth entry is `proof-pack/`, the five members. The tripwire now records the full
 sorted listing (verified against real `tar -tzf` output, the directory
@@ -134,7 +134,7 @@ recomputed identically by all three homes — a future member added to
 the pack is a review event on all three trees plus the release
 tripwire, never a silent drift.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

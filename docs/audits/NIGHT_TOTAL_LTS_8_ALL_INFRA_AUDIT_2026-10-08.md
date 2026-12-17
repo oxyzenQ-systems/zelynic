@@ -183,7 +183,7 @@ own arithmetic.
   gatekeeper battery is an owner-scope decision (the gate inventory
   is a frozen surface), noted here as the honest next step.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

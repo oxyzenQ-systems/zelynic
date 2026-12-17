@@ -262,7 +262,7 @@ fn the_failed_error_carries_the_numbers_and_the_path() {
         "the kernel row rides with both counters, got: {msg}"
     );
     assert!(
-        msg.contains("zelynic recover") && msg.contains("re-apply"),
+        msg.contains("zyntralium recover") && msg.contains("re-apply"),
         "the recovery path is named, got: {msg}"
     );
     assert!(
@@ -415,7 +415,7 @@ fn the_teardown_error_names_its_lane() {
         "the numbers ride either lane, got: {msg}"
     );
     assert!(
-        msg.contains("zelynic recover") && msg.contains("re-apply"),
+        msg.contains("zyntralium recover") && msg.contains("re-apply"),
         "the recovery path is named on the teardown lane too, got: {msg}"
     );
 }

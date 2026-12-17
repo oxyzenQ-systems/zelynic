@@ -12,7 +12,7 @@
 # The one place parallelism IS capped on purpose is scripts/build.sh:
 # its local heat cap (75% of cores, max 8) governs script-driven flows
 # via the CARGO_BUILD_JOBS env var (env beats config), and CI lifts
-# that cap with ZELYNIC_JOBS="$(nproc)" — the check job's boost-7
+# that cap with ZYNTRALIUM_JOBS="$(nproc)" — the check job's boost-7
 # invocation. Direct cargo invocations (dev builds, the CI build
 # matrix, release builds) ride the machine-detected default above.
 [build]
@@ -44,12 +44,12 @@ rustflags = ["-C", "target-feature=+crt-static", "-D", "warnings"]
 # shape). It carries `--features ebpf` so the result is the full
 # flagship binary (same feature set as the CI release build), not the
 # ebpf-less dev shell. The separate profile name lands the binary in
-# target/x86_64-unknown-linux-musl/pro-native-musl/zelynic so a native
-# build never clobbers target/release/zelynic.
+# target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium so a native
+# build never clobbers target/release/zyntralium.
 #
 # night-dragon-maintenance-T1 (the owner's estate-wide build-label
 # contract): every local alias build stamps the ALIAS NAME under the
-# `local-` marker ("local-pro-native-musl"), so `zelynic -V` names
+# `local-` marker ("local-pro-native-musl"), so `zyntralium -V` names
 # the exact alias that produced the binary. The `pro-` prefix inside
 # the label is the estate branding rule ("every build shape starts
 # with pro-") applied to the label itself, not a second marker.
@@ -82,7 +82,7 @@ pro-native-musl = [
   "--features",
   "ebpf",
   "--config",
-  "env.ZELYNIC_BUILD=\"local-pro-native-musl\"",
+  "env.ZYNTRALIUM_BUILD=\"local-pro-native-musl\"",
   "--config",
   "target.x86_64-unknown-linux-musl.rustflags=[\"-C\",\"target-cpu=native\",\"-C\",\"target-feature=+crt-static\",\"-D\",\"warnings\"]",
   "--target",
@@ -95,10 +95,10 @@ pro-native-musl = [
 # arm64 mirror — host-CPU native codegen (-C target-cpu=native), fully
 # static musl (night-dragon-maintenance-6: the only libc shape), the
 # full flagship feature set (--features ebpf), and the T1 build-label
-# contract (`zelynic -V` names "local-pro-native-arm64-musl"). The
+# contract (`zyntralium -V` names "local-pro-native-arm64-musl"). The
 # artifact lands in target/aarch64-unknown-linux-musl/
 # pro-native-arm64-musl/ so an arm build never clobbers the x86 target
-# tree or target/release/zelynic.
+# tree or target/release/zyntralium.
 #
 # arm notes the x86 twins never need:
 # - No x86-64-v3 equivalent: armv8-a IS the universal arm64 baseline,
@@ -122,7 +122,7 @@ pro-native-arm64-musl = [
   "--features",
   "ebpf",
   "--config",
-  "env.ZELYNIC_BUILD=\"local-pro-native-arm64-musl\"",
+  "env.ZYNTRALIUM_BUILD=\"local-pro-native-arm64-musl\"",
   "--config",
   "target.aarch64-unknown-linux-musl.rustflags=[\"-C\",\"target-cpu=native\",\"-C\",\"target-feature=+crt-static\",\"-D\",\"warnings\"]",
   "--target",
@@ -140,7 +140,7 @@ pro-native-arm64-musl = [
 # gnu pair is retired outright, night-dragon-maintenance-6). Each
 # alias carries `--features ebpf` (full flagship binary), its own
 # profile so the two artifacts land in separate target dirs and never
-# clobber each other or target/release/zelynic, and a ZELYNIC_BUILD
+# clobber each other or target/release/zyntralium, and a ZYNTRALIUM_BUILD
 # label that is the ALIAS NAME under the `local-` marker
 # ("local-pro-linux-amd64-v3-musl" etc.), so `-V` names the shape the
 # same way the release Build: line does, arch included — the
@@ -173,9 +173,9 @@ pro-linux-amd64-v3-musl = [
   "--features",
   "ebpf",
   "--config",
-  "env.ZELYNIC_BUILD=\"local-pro-linux-amd64-v3-musl\"",
+  "env.ZYNTRALIUM_BUILD=\"local-pro-linux-amd64-v3-musl\"",
   "--config",
-  "env.ZELYNIC_USE_PREBUILT_EBPF=\"1\"",
+  "env.ZYNTRALIUM_USE_PREBUILT_EBPF=\"1\"",
   "--config",
   "target.x86_64-unknown-linux-musl.rustflags=[\"-C\",\"target-cpu=x86-64-v3\",\"-C\",\"target-feature=+crt-static\",\"-D\",\"warnings\"]",
   "--target",
@@ -188,9 +188,9 @@ pro-linux-amd64-v4-musl = [
   "--features",
   "ebpf",
   "--config",
-  "env.ZELYNIC_BUILD=\"local-pro-linux-amd64-v4-musl\"",
+  "env.ZYNTRALIUM_BUILD=\"local-pro-linux-amd64-v4-musl\"",
   "--config",
-  "env.ZELYNIC_USE_PREBUILT_EBPF=\"1\"",
+  "env.ZYNTRALIUM_USE_PREBUILT_EBPF=\"1\"",
   "--config",
   "target.x86_64-unknown-linux-musl.rustflags=[\"-C\",\"target-cpu=x86-64-v4\",\"-C\",\"target-feature=+crt-static\",\"-D\",\"warnings\"]",
   "--target",

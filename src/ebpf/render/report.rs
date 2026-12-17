@@ -215,7 +215,7 @@ pub(super) const SOCKET_LINES_CAP: usize = 12;
 #[must_use]
 pub fn depth_report_lines(reports: &[DepthReport], width: usize) -> Vec<String> {
     let mut lines = Vec::new();
-    lines.push(title_bar("zelynic eagle-eyes --depth", width));
+    lines.push(title_bar("zyntralium eagle-eyes --depth", width));
 
     for (idx, report) in reports.iter().enumerate() {
         if idx > 0 {
@@ -468,14 +468,17 @@ pub fn depth_report_lines(reports: &[DepthReport], width: usize) -> Vec<String> 
         // spends its lines on commands, not furniture.
         lines.push(grid_line(width));
         lines.push(grey(&format!(
-            "  act:  zelynic strict cg:{} 500kb",
+            "  act:  zyntralium strict cg:{} 500kb",
             report.cgroup_id
         )));
         lines.push(grey(&format!(
-            "        zelynic block cg:{}",
+            "        zyntralium block cg:{}",
             report.cgroup_id
         )));
-        lines.push(grey(&format!("        zelynic ee cg:{}", report.cgroup_id)));
+        lines.push(grey(&format!(
+            "        zyntralium ee cg:{}",
+            report.cgroup_id
+        )));
     }
     // night-focus-2 (the box-close pass): one report frame for the
     // whole surface — the rail closes after the last act tail, the

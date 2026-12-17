@@ -127,7 +127,7 @@ pub fn render_eagle_focus(
     let mut title_core = pooled_line();
     {
         use std::fmt::Write as _;
-        let _ = write!(title_core, "zelynic eagle-eyes — ");
+        let _ = write!(title_core, "zyntralium eagle-eyes — ");
     }
     identity.write_label(cgroup_id, &mut title_core);
     // NIGHT-boost-20: the frame wears gradient rails with rounded
@@ -371,11 +371,13 @@ mod tests {
             "lifetime sums both lifetime counters: {joined}"
         );
         // NIGHT-engrave-12: the centered title — the frame composes
-        // at 78 cols, the 36-col core flanked by 19 dashes a side.
+        // at 78 cols, the 39-col rebrand-era core flanked by 17
+        // dashes a side (night-masterclass-rebrand-1: the 36-col
+        // zelynic-era core carried 19 a side).
         assert!(
             joined.starts_with(&format!(
-                " \u{256d}{} zelynic eagle-eyes — cg:7001 (brave) ",
-                "─".repeat(19)
+                " \u{256d}{} zyntralium eagle-eyes — cg:7001 (brave) ",
+                "─".repeat(17)
             )),
             "the rounded top border names the focused target, inset \
              column first, core centered (NIGHT-engrave-8 + engrave-12): {joined}"
@@ -524,12 +526,13 @@ mod tests {
             false,
         );
         assert_eq!(lines.len(), 24, "pinned frame spans the terminal height");
-        // NIGHT-engrave-12: the centered title — the 29-col core
-        // flanked by 22 dashes left, 23 right (floor left, remainder
-        // right, the `{:^}` convention), inset column first.
+        // NIGHT-engrave-12: the centered title — the 32-col
+        // rebrand-era core flanked by 21 dashes a side, dead center
+        // and balanced (night-masterclass-rebrand-1: the 29-col
+        // zelynic-era core carried 22 left, 23 right).
         assert!(lines[0].starts_with(&format!(
-            " \u{256d}{} zelynic eagle-eyes — cg:73386 ",
-            "─".repeat(22)
+            " \u{256d}{} zyntralium eagle-eyes — cg:73386 ",
+            "─".repeat(21)
         )));
         assert!(
             !lines[0].contains("t theme"),

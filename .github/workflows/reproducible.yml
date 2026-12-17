@@ -124,21 +124,21 @@ jobs:
 
       # The release build recipe, VERBATIM from release.yml's
       # linux-amd64-v3-musl leg: the platform id's exact RUSTFLAGS,
-      # the same ZELYNIC_BUILD label, --locked, the musl target. A
+      # the same ZYNTRALIUM_BUILD label, --locked, the musl target. A
       # leg that drifted from the recipe would prove nothing about the
       # published artifact — sameness of recipe is what makes the cmp
       # verdict transferable.
       - name: Build release binary (release recipe, verbatim)
         env:
-          ZELYNIC_BUILD: pro-linux-amd64-v3-musl
-          ZELYNIC_USE_PREBUILT_EBPF: "1"
+          ZYNTRALIUM_BUILD: pro-linux-amd64-v3-musl
+          ZYNTRALIUM_USE_PREBUILT_EBPF: "1"
           RUSTFLAGS: "-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static"
         run: cargo build --release --locked --target x86_64-unknown-linux-musl --features ebpf
 
       - name: Record provenance
         run: |
           set -euo pipefail
-          BIN="target/x86_64-unknown-linux-musl/release/zelynic"
+          BIN="target/x86_64-unknown-linux-musl/release/zyntralium"
           {
             echo "source_date_epoch=${SOURCE_DATE_EPOCH}"
             echo "commit_short=${COMMIT_SHORT}"
@@ -148,7 +148,7 @@ jobs:
           cat provenance.txt
 
       - name: Verify pinned eBPF lane
-        run: grep -aFq "release-prebuilt" target/x86_64-unknown-linux-musl/release/zelynic
+        run: grep -aFq "release-prebuilt" target/x86_64-unknown-linux-musl/release/zyntralium
 
       # The artifact layout is EXPLICIT, not the uploader's
       # least-common-ancestor heuristic: run 45207799656's verdict job
@@ -156,8 +156,8 @@ jobs:
       # paths (the target-tree binary beside a root-level
       # provenance.txt) roots the artifact at the WORKSPACE, so the
       # download extracted alpha/target/x86_64-unknown-linux-musl/
-      # release/zelynic and the cmp step's alpha/zelynic never existed
-      # ("chmod: cannot access 'alpha/zelynic'"). D4 has never reached
+      # release/zyntralium and the cmp step's alpha/zyntralium never existed
+      # ("chmod: cannot access 'alpha/zyntralium'"). D4 has never reached
       # its cmp - every failure so far was structural, one layer per
       # run. Staging the two files into one directory makes the
       # artifact's contents exactly the two files the verdict reads,
@@ -166,7 +166,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p leg-artifact
-          cp target/x86_64-unknown-linux-musl/release/zelynic leg-artifact/zelynic
+          cp target/x86_64-unknown-linux-musl/release/zyntralium leg-artifact/zyntralium
           cp provenance.txt leg-artifact/provenance.txt
           ls -la leg-artifact/
 
@@ -216,18 +216,18 @@ jobs:
       - name: Compare the two hosts' bytes
         run: |
           set -euo pipefail
-          chmod +x alpha/zelynic beta/zelynic
+          chmod +x alpha/zyntralium beta/zyntralium
           # upload-artifact does not preserve the executable bit; the
           # chmod above restores it for the execution checks below.
           cmp alpha/provenance.txt beta/provenance.txt \
             || { echo "::error::provenance differs between legs"; exit 1; }
           echo "provenance records identical:"
           cat alpha/provenance.txt
-          SHA_A="$(sha256sum alpha/zelynic | awk '{print $1}')"
-          SHA_B="$(sha256sum beta/zelynic | awk '{print $1}')"
+          SHA_A="$(sha256sum alpha/zyntralium | awk '{print $1}')"
+          SHA_B="$(sha256sum beta/zyntralium | awk '{print $1}')"
           echo "leg alpha sha256: ${SHA_A}"
           echo "leg beta  sha256: ${SHA_B}"
-          if cmp -s alpha/zelynic beta/zelynic; then
+          if cmp -s alpha/zyntralium beta/zyntralium; then
             echo "::notice::D4 VERDICT: byte-identical. Two independent hosts, one commit, one hash: ${SHA_A}"
           else
             echo "::error::D4 VERDICT: the two host builds DIFFER — the published hash is not rebuildable."
@@ -244,16 +244,16 @@ jobs:
           # own v3 verify does exactly this).
           EPOCH="$(sed -n 's/^source_date_epoch=//p' alpha/provenance.txt)"
           EXPECTED_STAMP="$(date -u -d "@${EPOCH}" '+%Y-%m-%d %H:%MZ')"
-          alpha/zelynic -V
-          alpha/zelynic -V | grep -F "Build: pro-linux-amd64-v3-musl" \
+          alpha/zyntralium -V
+          alpha/zyntralium -V | grep -F "Build: pro-linux-amd64-v3-musl" \
             || { echo "::error::Expected the release build label in -V"; exit 1; }
-          alpha/zelynic -V | grep -F "Build-time: ${EXPECTED_STAMP}" \
+          alpha/zyntralium -V | grep -F "Build-time: ${EXPECTED_STAMP}" \
             || {
               echo "::error::Build-time stamp does not match the SOURCE_DATE_EPOCH pin (expected ${EXPECTED_STAMP})"
               echo "::error::build.rs fell back to the wall clock, which poisons reproducibility"
               exit 1
             }
-          LDD_OUT="$(ldd alpha/zelynic 2>&1 || true)"
+          LDD_OUT="$(ldd alpha/zyntralium 2>&1 || true)"
           grep -Eq "not a dynamic executable|statically linked" <<<"${LDD_OUT}" \
             || { echo "::error::rebuilt binary is not static: ${LDD_OUT}"; exit 1; }
           echo "rebuild verified: label, commit-derived stamp, static musl"

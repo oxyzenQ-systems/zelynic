@@ -11,7 +11,7 @@
 >
 > **Why shelved:**
 >
-> - zelynic entered maintenance mode at v80.0.0. New policy
+> - zyntralium entered maintenance mode at v80.0.0. New policy
 >   primitives (a host-wide envelope, a tenant registry, a new
 >   grammar verb) are out of scope for maintenance mode's
 >   "stability, compatibility, performance, bug fixes" contract.
@@ -111,7 +111,7 @@ What exists, one law each:
   `write_policies_for_cgroup` builds the `PolicyRaw` row, writes it
   direction-scoped, and records the transactional rollback snapshot
   (`PolicyMutation`) plus the superseded-group capture. Persistence
-  IS the pin: every map is PIN_BY_NAME under `/sys/fs/bpf/zelynic`
+  IS the pin: every map is PIN_BY_NAME under `/sys/fs/bpf/zyntralium`
   and survives process exit — there is no second state store.
 - **The grammar** (`src/commands/target_grammar.rs`): the target
   prefixes are `cg:`, `docker://`, `k8s://`, `netns://`, `iface://`
@@ -183,13 +183,13 @@ The grammar pick: **the `--tenant <name>` flag on the strict verb**,
 per the owner's first candidate form:
 
 ```text
-zelynic strict --tenant web cg:1234 50mb
-zelynic strict --tenant web docker://nginx 50mb        # container targets compose
-zelynic strict --tenant web brave::curl::steam 50mb    # the :: list lane composes
-zelynic tenant web --floor 20mb --ceil 400mb           # the class brackets (optional)
-zelynic tenant envelope 1gbit                          # the parent budget (--download/--upload spellings; bare = both)
-zelynic tenant remove web                              # strip membership transactionally, delete the class
-zelynic tenant list                                    # the census
+zyntralium strict --tenant web cg:1234 50mb
+zyntralium strict --tenant web docker://nginx 50mb        # container targets compose
+zyntralium strict --tenant web brave::curl::steam 50mb    # the :: list lane composes
+zyntralium tenant web --floor 20mb --ceil 400mb           # the class brackets (optional)
+zyntralium tenant envelope 1gbit                          # the parent budget (--download/--upload spellings; bare = both)
+zyntralium tenant remove web                              # strip membership transactionally, delete the class
+zyntralium tenant list                                    # the census
 ```
 
 Why the flag and not the `tenant://<name>::<target>` URI form:
@@ -695,7 +695,7 @@ Three things the design cannot decide alone:
    read relative shares only — the design picks relative shares
    either way, absolute numbers only as color.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

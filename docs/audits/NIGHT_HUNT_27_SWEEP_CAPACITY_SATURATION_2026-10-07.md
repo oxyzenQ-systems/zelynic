@@ -139,7 +139,7 @@ anywhere in src/ or ebpf/src/.
    the owner's call: the composition (pinned admission + pinned
    write loop + thin handler) carries the risk.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

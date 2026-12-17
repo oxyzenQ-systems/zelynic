@@ -6,7 +6,7 @@
 # vanishing rows) and the corrected kernel-span ladder grew the file
 # past 999 by real content, not bloat; the same one-harness-by-design
 # argument its proof-claims/supermassive siblings carry.
-"""zelynic limiter depth test — flagship cross-distro stress harness.
+"""zyntralium limiter depth test — flagship cross-distro stress harness.
 
 Design (NIGHT-master-1): the owner needs ONE script to depth-stress the
 limiter on any machine — own hardware, a VirtualBox, or a friend's
@@ -21,17 +21,17 @@ How it stays self-contained and honest:
     (chunked GET stream for downloads, PUT-discard for uploads). No
     external network, no disk writes, no third-party tools.
   * The whole test process is moved into a dedicated cgroup
-    (/sys/fs/cgroup/zelynic-depth), so ONLY test traffic is policed —
+    (/sys/fs/cgroup/zyntralium-depth), so ONLY test traffic is policed —
     the owner's session keeps full speed and the measurements stay
     clean. If a dedicated cgroup cannot be created, the harness falls
     back to the current session cgroup and says so (measurements then
     include any other session traffic; rate verdicts are still taken
     from client-side byte counters, which only the test controls).
   * Limits are applied by cgroup ID (the exact Target::CgroupId path
-    zelynic itself exposes), so target resolution is deterministic —
+    zyntralium itself exposes), so target resolution is deterministic —
     no comm-majority ambiguity, no /proc walk luck.
   * Every rate verdict is MEASURED (bytes over time at the client or
-    server socket), then cross-checked against zelynic's own BPF
+    server socket), then cross-checked against zyntralium's own BPF
     counters from `status --print-json` (bytes_allowed / packets
     dropped) — proving the enforcement actually ran in the kernel,
     not just that a policy row exists. Download stages apply -d-only
@@ -42,8 +42,8 @@ Usage:
   sudo ./scripts/depth/limiter-depth-test.sh               # full run (~2 min)
   sudo ./scripts/depth/limiter-depth-test.sh --quick       # fast pass (~45s)
   sudo ./scripts/depth/limiter-depth-test.sh --json        # machine-readable
-  sudo ./scripts/depth/limiter-depth-test.sh --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic
-  ZELYNIC_BINARY=./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic sudo -E ./scripts/depth/limiter-depth-test.sh
+  sudo ./scripts/depth/limiter-depth-test.sh --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium
+  ZYNTRALIUM_BINARY=./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium sudo -E ./scripts/depth/limiter-depth-test.sh
 
 What it verifies (verdicts PASS / FAIL / SKIP, exit 1 on any FAIL):
   env      cgroup v2, cgroup ID resolution, BPF fs, binary, doctor eBPF support
@@ -81,7 +81,7 @@ if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
+import zyntralium_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
 
 # NIGHT-improve-11 / security-4: the engine helpers this harness used to
 # duplicate with supermassive-test.py live in the shared lib — one fix
@@ -89,7 +89,7 @@ import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap 
 # same day. BINARY is accessed as lib.BINARY because resolve_binary
 # REBINDS it inside the lib module (a from-import would go stale);
 # RESULTS is mutation-only and safe to bind directly.
-from zelynic_harness_lib import (  # noqa: E402 - needs the lib/ path bootstrap above
+from zyntralium_harness_lib import (  # noqa: E402 - needs the lib/ path bootstrap above
     BAND_HI,
     BAND_LO,
     CGROUP_ROOT,
@@ -113,8 +113,8 @@ from zelynic_harness_lib import (  # noqa: E402 - needs the lib/ path bootstrap 
     status_json,
 )
 
-TEST_CGROUP = os.path.join(CGROUP_ROOT, "zelynic-depth")
-PID_FILE = "/tmp/zelynic.pid"
+TEST_CGROUP = os.path.join(CGROUP_ROOT, "zyntralium-depth")
+PID_FILE = "/tmp/zyntralium.pid"
 DOWNLOAD_WINDOW = 12.0  # seconds, full mode
 UPLOAD_WINDOW = 10.0
 MULTI_WINDOW = 8.0
@@ -149,7 +149,7 @@ MODE = ""
 
 
 def bps_to_rate_str(bps):
-    """Inverse of zelynic's rate parser (decimal SI: kb=1000, mb=1e6)."""
+    """Inverse of zyntralium's rate parser (decimal SI: kb=1000, mb=1e6)."""
     if bps >= 1e9:
         return f"{round(bps / 1e9)}gb"
     if bps >= 1e6:
@@ -163,7 +163,7 @@ def bps_to_rate_str(bps):
 class TestCgroup:
     """Move the whole test process into an isolated cgroup.
 
-    zelynic attaches its cgroup_skb programs at the cgroup v2 root and
+    zyntralium attaches its cgroup_skb programs at the cgroup v2 root and
     keys policy by cgroup ID, so a child cgroup's traffic is policed
     without touching anything else on the machine. If mkdir is not
     permitted, fall back to the current cgroup (measurements then
@@ -251,7 +251,7 @@ class TestCgroup:
     def _read_id(path):
         # The kernfs inode IS the cgroup ID (bpf_skb_cgroup_id returns
         # kn->id, published as st_ino) — no cgroup.id file exists in any
-        # mainline kernel (NIGHT-hunt-31). Mirrors zelynic's
+        # mainline kernel (NIGHT-hunt-31). Mirrors zyntralium's
         # cgroup_id_from_path, truncated to the BPF map's u32 key.
         try:
             return os.stat(path).st_ino & 0xFFFFFFFF
@@ -494,7 +494,7 @@ def _kernel_version(release):
 
 
 # The kernel-span ladder (docs/KERNEL_COMPATIBILITY.md is the owner):
-# the verified floor and the feature rungs zelynic's own attach path
+# the verified floor and the feature rungs zyntralium's own attach path
 # rides on. The LTS lines are the enterprise kernels the release page
 # implicitly promises to survive.
 KERNEL_FLOOR = (6, 6)  # the documented floor (night-before-newyear-1)
@@ -535,7 +535,7 @@ def kernel_span_verdicts(release, ok):
         record(
             "kernel span: floor gate (6.6+)",
             "PASS" if ver >= KERNEL_FLOOR else "FAIL",
-            f"{release} - {'meets the documented minimum' if ver >= KERNEL_FLOOR else 'BELOW the verified matrix floor; zelynic is unsupported here'}",
+            f"{release} - {'meets the documented minimum' if ver >= KERNEL_FLOOR else 'BELOW the verified matrix floor; zyntralium is unsupported here'}",
         )
         == "PASS"
         and ok
@@ -602,7 +602,7 @@ def test_env():
         and ok
     )
     # NIGHT-improve-11 fix (shared lib): gate on the bpf filesystem
-    # MOUNT, not the zelynic pin directory — a fresh host has no pins
+    # MOUNT, not the zyntralium pin directory — a fresh host has no pins
     # until first attach, and isdir(PIN_DIR) failed it at this gate.
     bpffs_ok = bpffs_mounted_at("/sys/fs/bpf")
     ok = (
@@ -821,13 +821,13 @@ def test_upload(rate_bps, window, baseline):
     # and its max-of-two rode 42.6% while the SAME leg's download rows rode
     # 101-102% and the same day's x86 guest legs read 89.0% and 57.3% — the
     # estimator's environment coverage again, not an enforcement miss (the
-    # drops row and the ledger kept their verdicts). ZELYNIC_UPLOAD_WINDOWS
+    # drops row and the ledger kept their verdicts). ZYNTRALIUM_UPLOAD_WINDOWS
     # widens the max's sample count for hosts whose physics sit outside the
     # guest envelope: the default stays 2 (the guest envelope's own law),
     # more windows only ADD samples of the same honest max, and a persistent
     # deficit still fails the floor exactly as documented above.
     floor = lib.loopback_rate_floor(rate_bps, window)
-    windows = max(1, int(os.environ.get("ZELYNIC_UPLOAD_WINDOWS", "2")))
+    windows = max(1, int(os.environ.get("ZYNTRALIUM_UPLOAD_WINDOWS", "2")))
     runs = [upload(window, SERVER.port) for _ in range(windows)]
     client_bytes, server_bytes, elapsed = max(
         runs, key=lambda r: (r[1] if r[1] is not None else r[0]) / r[2]
@@ -1273,9 +1273,9 @@ def main():
     global SERVER, CG, MODE
     ap = argparse.ArgumentParser(
         prog="limiter-depth-test",
-        description="zelynic limiter depth stress test (NIGHT-master-1)",
+        description="zyntralium limiter depth stress test (NIGHT-master-1)",
     )
-    ap.add_argument("--binary", help="path to the zelynic binary")
+    ap.add_argument("--binary", help="path to the zyntralium binary")
     ap.add_argument("--quick", action="store_true", help="shorter windows, fewer cycles")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument(
@@ -1317,14 +1317,14 @@ def main():
         SERVER = TrafficServer()
         # NIGHT-hunt-21: "via {MODE}" duplicated the env block's
         # "cgroup:" row — the ID is this banner's unique fact.
-        out("zelynic limiter depth test (NIGHT-master-1)")
+        out("zyntralium limiter depth test (NIGHT-master-1)")
         out(f"  target cgroup: {CG.id}")
         out()
 
         env_ok = test_env()
         if not env_ok:
             out()
-            out("  environment not suitable for zelynic — stopping here.")
+            out("  environment not suitable for zyntralium — stopping here.")
         else:
             test_doctor()
             baseline = test_baseline(BASELINE_WINDOW)
@@ -1341,7 +1341,9 @@ def main():
             test_dmesg()
         CG.cleanup()
         ok = final_report(
-            start, "depth", "zelynic limiter: depth-verified on this machine (peak, stable, clean)."
+            start,
+            "depth",
+            "zyntralium limiter: depth-verified on this machine (peak, stable, clean).",
         )
         exit_code = 0 if ok else 1
     except Exception as e:  # noqa: BLE001 - report, then still clean up
@@ -1352,7 +1354,9 @@ def main():
         except Exception:
             pass
         final_report(
-            start, "depth", "zelynic limiter: depth-verified on this machine (peak, stable, clean)."
+            start,
+            "depth",
+            "zyntralium limiter: depth-verified on this machine (peak, stable, clean).",
         )
         exit_code = 1
     finally:

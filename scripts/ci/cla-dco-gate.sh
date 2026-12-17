@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC CLA/DCO ACCEPTANCE GATE (night-master-hardening-1)
+# ZYNTRALIUM CLA/DCO ACCEPTANCE GATE (night-master-hardening-1)
 #
 # The legal foundation the dual-license offer stands on is the CLA
 # (CLA.md) — and "philosophy that is not enforced by a gate is a

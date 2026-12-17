@@ -18,7 +18,7 @@
 #
 # THE LAW (the space axis). The objects are now a function of the tree
 # and the pins ALONE: build/flags.rs's canonical remap trio
-# (/zelynic/ebpf, /zelynic/cargo-home, /zelynic/rustc-sysroot) rides the
+# (/zyntralium/ebpf, /zyntralium/cargo-home, /zyntralium/rustc-sysroot) rides the
 # validated pipeline's nested build and every direct crate build that
 # matters, so no builder's local layout leaks into the kernel bytes —
 # the same discipline SOURCE_DATE_EPOCH (D4's lineage) holds for the
@@ -142,16 +142,16 @@ jobs:
           echo "rustc: $(rustc --version)"
           echo "bpf-linker: $(bpf-linker --version)"
           cargo build --release --locked --features ebpf
-          test -f ebpf/target/bpfel-unknown-none/release/zelynic-limiter
-          test -f ebpf/target/bpfel-unknown-none/release/zelynic-observer
+          test -f ebpf/target/bpfel-unknown-none/release/zyntralium-limiter
+          test -f ebpf/target/bpfel-unknown-none/release/zyntralium-observer
 
       - name: Stage the leg's payload
         run: |
           set -euo pipefail
           export PATH="${HOME}/.local/bin:${PATH}"
           mkdir -p leg
-          cp ebpf/target/bpfel-unknown-none/release/zelynic-limiter leg/zelynic-limiter
-          cp ebpf/target/bpfel-unknown-none/release/zelynic-observer leg/zelynic-observer
+          cp ebpf/target/bpfel-unknown-none/release/zyntralium-limiter leg/zyntralium-limiter
+          cp ebpf/target/bpfel-unknown-none/release/zyntralium-observer leg/zyntralium-observer
           {
             echo "seat=$(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")"
             echo "rustc=$(rustc --version)"
@@ -239,16 +239,16 @@ jobs:
           echo "rustc: $(rustc --version)"
           echo "bpf-linker: $(bpf-linker --version)"
           cargo build --release --locked --features ebpf
-          test -f ebpf/target/bpfel-unknown-none/release/zelynic-limiter
-          test -f ebpf/target/bpfel-unknown-none/release/zelynic-observer
+          test -f ebpf/target/bpfel-unknown-none/release/zyntralium-limiter
+          test -f ebpf/target/bpfel-unknown-none/release/zyntralium-observer
 
       - name: Stage the leg's payload
         run: |
           set -euo pipefail
           export PATH="${HOME}/.local/bin:${PATH}"
           mkdir -p leg
-          cp ebpf/target/bpfel-unknown-none/release/zelynic-limiter leg/zelynic-limiter
-          cp ebpf/target/bpfel-unknown-none/release/zelynic-observer leg/zelynic-observer
+          cp ebpf/target/bpfel-unknown-none/release/zyntralium-limiter leg/zyntralium-limiter
+          cp ebpf/target/bpfel-unknown-none/release/zyntralium-observer leg/zyntralium-observer
           {
             echo "seat=$(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")"
             echo "rustc=$(rustc --version)"
@@ -314,7 +314,7 @@ jobs:
           echo "leg A seat: $(sed -n 's/^seat=//p' leg-a/provenance.txt)"
           echo "leg B seat: $(sed -n 's/^seat=//p' leg-b/provenance.txt)"
           fail=0
-          for name in zelynic-limiter zelynic-observer; do
+          for name in zyntralium-limiter zyntralium-observer; do
             if cmp -s "leg-a/${name}" "leg-b/${name}"; then
               echo "  ${name}: byte-identical across the two builders"
               echo "    sha256 $(sha256sum leg-a/${name} | awk '{print $1}')"
@@ -335,7 +335,7 @@ jobs:
               name == want && /^blake3 = / { print $2; exit }
             ' ebpf-prebuilt/manifest.toml
           }
-          for name in zelynic-limiter zelynic-observer; do
+          for name in zyntralium-limiter zyntralium-observer; do
             got="$(b3sum "leg-a/${name}" | awk '{print $1}')"
             want="$(pin_for "${name}")"
             if [ "${got}" = "${want}" ]; then
@@ -373,7 +373,7 @@ jobs:
             echo "    \"rustc\": \"$(sed -n 's/^rustc=//p' leg-a/provenance.txt)\"},"
             echo "  \"builder_b\": {\"seat\": \"$(sed -n 's/^seat=//p' leg-b/provenance.txt)\","
             echo "    \"rustc\": \"$(sed -n 's/^rustc=//p' leg-b/provenance.txt)\"},"
-            for name in zelynic-limiter zelynic-observer; do
+            for name in zyntralium-limiter zyntralium-observer; do
               echo "  \"${name}\": {\"sha256\": \"$(sha256sum leg-a/${name} | awk '{print $1}')\","
               echo "    \"blake3\": \"$(b3sum leg-a/${name} | awk '{print $1}')\","
               echo "    \"builders_byte_identical\": true, \"equals_committed_lane\": true},"

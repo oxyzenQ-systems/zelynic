@@ -145,7 +145,7 @@ curl -s https://api.github.com/repos/oxyzenQ/zelynic/releases \
 ./scripts/release/generate-release-notes.sh --self-test
 ```
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

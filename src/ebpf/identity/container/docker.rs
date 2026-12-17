@@ -85,12 +85,12 @@ pub(super) fn docker_state_parse(state: &Value) -> Option<DockerState> {
 /// a false claim (the layout is fine; the workload is gone). The
 /// honest verdict names the daemon's own status word and points
 /// at the tool for the one thing left to do: a policy against the
-/// dead cgroup is an orphan, and `zelynic recover` sweeps those.
+/// dead cgroup is an orphan, and `zyntralium recover` sweeps those.
 pub(super) fn stopped_container_line(name: &str, status: &str) -> String {
     format!(
         "container '{name}' is not running (docker status: {status}) — the container's \
          cgroup is torn down at exit, so there is no live workload to target\n  \
-         tip: if a policy against its dead cgroup lingers, 'zelynic recover' removes it"
+         tip: if a policy against its dead cgroup lingers, 'zyntralium recover' removes it"
     )
 }
 

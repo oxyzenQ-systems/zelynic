@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# The zelynic Innovation Ledger
+# The zyntralium Innovation Ledger
 
-This page records the research and innovations that define zelynic's
+This page records the research and innovations that define zyntralium's
 enforcement core. It is the result of the owner's own thinking and
 design research, conducted together with AI, in October 2026 —
 written simple on purpose, so a new maintainer (or a curious
@@ -25,7 +25,7 @@ pinned by rootless unit tests, not by hope.
 ## The engine, named
 
 The core these fourteen compose has a name (NIGHT-improve-68):
-**the cosmic dragon engine** — the zelynic enforcement core, the
+**the cosmic dragon engine** — the zyntralium enforcement core, the
 heart of the cosmic dragon architecture. The architecture is the
 body (pure eBPF, one hooking layer, no daemon); the engine is the
 heart (the verdict path that body exists to run). The naming keeps
@@ -35,7 +35,7 @@ engine** (its `cosmic_dragon_engine` module path, whose discipline
 `src/terminal/diff.rs` ports), and this engine, the family's
 default, is the one that counts bytes. The canonical definition:
 
-> **the cosmic dragon engine** — the zelynic enforcement core: the
+> **the cosmic dragon engine** — the zyntralium enforcement core: the
 > six-layer verdict path that turns a binary allow/drop hook into a
 > smooth shaper. MMSPA resolves which budget owns a packet (subtree
 > truth); the token pool refills with sub-byte precision, SMP-safe,
@@ -63,7 +63,7 @@ eyes that watch (the lazy camera and bypass detection), and the
 claws that grip the kernel (the eBPF objects and their loaders)
 compose one whole with its own name (the arc consolidation,
 2026-11-03): **the cosmic dragon arc** — the official umbrella for
-zelynic's entire architectural stack. Where this page is the
+zyntralium's entire architectural stack. Where this page is the
 per-scale ledger and the architecture doc is the body, the arc is
 the whole animal: the canonical index, the estate map (Scales,
 Heart, Eyes, Claws), and the owner's quota-saver roadmap all
@@ -203,7 +203,7 @@ sender holds its in-flight bytes down BEFORE the ingress link
 bills them — the one knob that answers README limitation #15's
 physics (a dropped download saves no quota; a slowed sender does).
 The lane rides the limiter object's first sock_ops program
-(`zelynic_recwn`, attached at the cgroup root beside the two
+(`zyntralium_recwn`, attached at the cgroup root beside the two
 enforcement hooks) and one pinned socket-local hint map. Two
 kernel truths shaped the build, both verified against v5.15
 source: the `BPF_SOCK_OPS_RWND_INIT` return value is an MSS
@@ -285,7 +285,7 @@ gone (a systemd scope can outlive its members for seconds, and a
 held row still enforces, the "enforcement preserved over
 bookkeeping" law). A row that outlived its members renders marked —
 `cg:14696 (no live member)` in the table and the JSON label alike,
-never a bare cg: id that reads like a healthy limit — and `zelynic
+never a bare cg: id that reads like a healthy limit — and `zyntralium
 recover` owns the manual sweep. The claim was always true for the
 rows it described; this note names the boundary so a reader cannot
 stretch it over the rows it never described.
@@ -295,7 +295,7 @@ quota saver's Layer 3). The egress twin of the receive-window
 lane: a policed cgroup's UPLOAD policy is pinned onto its TCP
 sockets as `SO_MAX_PACING_RATE` (SOL_SOCKET option 47, the rate
 in bytes per second) by the object's second sock_ops program
-(`zelynic_pace`, the loader's fourth program/link pair beside the
+(`zyntralium_pace`, the loader's fourth program/link pair beside the
 two enforcement hooks and the RECWN twin) plus one pinned
 socket-local hint map (`pace_socket_hint`, the
 `recwn_socket_hint` posture — sk-storage since night-T-4's
@@ -352,7 +352,7 @@ across reboots; resolution reads live state at apply time, the
 same contract the process-name lane owns, and the resolved
 cgroup id is the durable handle. Rootless pins: `netns_tests.rs`
 (the grammar arm, the ns-link parser, the verdict reduction);
-live proof: `sudo zelynic -v s netns://sandbox 500kb` (the
+live proof: `sudo zyntralium -v s netns://sandbox 500kb` (the
 verbose trace names the handle, the member count, the cgroup).
 The fourth URI (`src/ebpf/identity/container/iface.rs`,
 `iface://red`) targets a VRF domain: `ip vrf exec` groups its
@@ -365,7 +365,7 @@ resolver reads that cgroup's own `cgroup.procs` for liveness. The physics is sta
 a plain interface does not — the plain-interface shape refuses
 with `netns://` and `cg:<id>` named as the honest doors. Rootless
 pins: `iface_tests.rs` (the grammar arm, the parent-vrf law); live
-proof: `sudo zelynic -v s iface://red 2mb`; CI proof: the
+proof: `sudo zyntralium -v s iface://red 2mb`; CI proof: the
 Supermassive Container E2E netns/iface legs (a real namespace and
 a real VRF domain resolving and enforcing on a real runner
 kernel).
@@ -543,13 +543,13 @@ resolution already paid, zero extra syscalls), the iface VRF
 device's ifindex (a recreated VRF draws a fresh index from the
 kernel's monotonic counter; a domain with no device at attach
 records the 0 sentinel, the honest absence) — into
-`/run/zelynic/identity/` (tmpfs, one line-format file per URI; the
+`/run/zyntralium/identity/` (tmpfs, one line-format file per URI; the
 volatility class the nsfs inode itself owns, the same class the BPF
 pins ride) and re-verifies with ONE stat() per read. Three mouths,
 all best-effort (a warning lane never fails the visit that carries
 it): ATTACH re-pins beside the writes and warns when the same
 URI's identity drifted since the last apply — the re-apply that
-heals the ghost also names it; READ (`zelynic status`) prints the
+heals the ghost also names it; READ (`zyntralium status`) prints the
 STALE warning — handle gone: "STALE: netns://x is gone — policy
 cg:N still enforces against the dead namespace (the watch points
 at a corpse)"; changed word: "STALE: netns://x was recreated
@@ -561,7 +561,7 @@ BLIND: "BLIND: netns://x cannot be verified (Permission denied
 see the namespace" — the blind watch never claims a corpse; only
 the VERIFIED absence (every probe answering ENOENT) reads is-gone —
 each naming the two honest doors (re-apply to follow
-the new identity, or `zelynic u cg:N` to remove the ghost row),
+the new identity, or `zyntralium u cg:N` to remove the ghost row),
 the warnings riding stderr so the status frame and the JSON
 contract on stdout stay byte-stable; TEARDOWN drops the pin with
 the policy it describes — by URI (the recreated-identity case,
@@ -962,7 +962,7 @@ must equal the bpftool-confirmed program id.
 come through their pinned files (`prog show pinned <file>` — the pin
 name IS the loader's program name), and the observer's pair through
 the kernel's own link table (`link show` — the surface NIGHT-boost-12's
-hunt proved carries zelynic's links, since `cgroup show` walks only the
+hunt proved carries zyntralium's links, since `cgroup show` walks only the
 legacy attach list) joined on attach direction. The kernel-side program
 NAME is not an identity the census leans on: aya stamps prog_name only
 when its BpfName feature probe passes, and the live reads saw empty
@@ -1007,7 +1007,7 @@ made the first gate refuse a CORRECT program info with type-7).
 
 **The armed numbers** (the supermassive census run 44595619920,
 kernel 7.3.0-11-generic, the calibrated (13,15) channel, fill 232):
-enforce_dl 664129, enforce_ul 703842, zelynic_recwn 139, zelynic_pace
+enforce_dl 664129, enforce_ul 703842, zyntralium_recwn 139, zyntralium_pace
 63, observe_egress 70, observe_ingress 70 — carried verbatim into the
 ledger's head rows as budgets, with the floor rows null forever (an
 inventory envelope cannot price). The mirror's reopen condition "a
@@ -1353,14 +1353,14 @@ kernel needed; the objects are the parity-gated bytes both lanes embed
 The measured population (the v80.4.0 objects, the night-frontier-Z12
 build):
 
-- `zelynic-limiter.o`: 10 BTF_FUNC kinds — the four estate programs
+- `zyntralium-limiter.o`: 10 BTF_FUNC kinds — the four estate programs
   (enforce_dl cgroup_skb/ingress, enforce_ul cgroup_skb/egress,
-  zelynic_pace and zelynic_recwn sockops) plus ONE user subprogram:
+  zyntralium_pace and zyntralium_recwn sockops) plus ONE user subprogram:
   `hist_record` (static linkage, .text+0, 292 insns), and the five
   compiler builtins (memcpy, memmove, memset, bcmp, memcmp). 30 b2b call
   sites, all in the two enforcers: 1 x hist_record + 14 x memset per
   enforcer, every one reloc-backed.
-- `zelynic-observer.o`: 7 BTF_FUNC kinds — observe_egress and
+- `zyntralium-observer.o`: 7 BTF_FUNC kinds — observe_egress and
   observe_ingress plus the same five builtins; ZERO b2b call sites and
   zero relocs (the dead rung by measurement on the observer side).
 
@@ -1514,8 +1514,8 @@ confirmed, then the factored objects):
 |---|---:|---:|---:|
 | enforce_dl | 666635 | 141893 | -79% |
 | enforce_ul | 706129 | 133020 | -81% |
-| zelynic_recwn | 139 | 139 | at pin |
-| zelynic_pace | 63 | 63 | at pin |
+| zyntralium_recwn | 139 | 139 | at pin |
+| zyntralium_pace | 63 | 63 | at pin |
 | observe_egress | 70 | 70 | at pin |
 | observe_ingress | 70 | 70 | at pin |
 
@@ -2300,11 +2300,11 @@ user's machine carried no evidence, and a pack shipped beside it (if
 it shipped at all) carried no seal. This rung closes the chain end to
 end: CI verifies the theorems -> the certified pack is committed
 (five JSONs under scripts/supermassive/) -> the build seals the pack's
-bytes (`ZELYNIC_PROOF_PACK`, one blake3 over a canonical length-framed
+bytes (`ZYNTRALIUM_PROOF_PACK`, one blake3 over a canonical length-framed
 concatenation — [build/proof_pack.rs](../build/proof_pack.rs)) -> the
 release tarball carries `proof-pack/` (the flat-3 invariant amended
 deliberately, in the same commit as the row that verifies it) -> AT
-RUNTIME `zelynic sig` D4 re-verifies the pack it finds against the
+RUNTIME `zyntralium sig` D4 re-verifies the pack it finds against the
 seal ([src/info/proof_pack.rs](../src/info/proof_pack.rs), the release
 layout `proof-pack/` beside the binary first, the checkout
 `scripts/supermassive` second, every failure naming its path —
@@ -2332,7 +2332,7 @@ its verification evidence as a sealed, tamper-evident artifact the
 BINARY itself re-verifies at runtime — "open source bisa dipelajari,
 license untuk jadi produk" becomes "bukti ikut kirim sama binary", the
 exact claim an enterprise buyer's due diligence can check on the
-installed artifact, offline, with `zelynic sig` alone. **The honest
+installed artifact, offline, with `zyntralium sig` alone. **The honest
 boundary**: the seal proves the pack's BYTES are the ones the build
 sealed — it does not re-run the theorems; the solver verdicts stay the
 CI lanes' own, and this is the release-side binding of "the evidence
@@ -3016,8 +3016,8 @@ canonical remap trio onto every nested build of the validated
 pipeline — `--remap-path-prefix=<actual root>=<canonical twin>`
 for the three leak roots (the workspace ebpf dir, the cargo home,
 the nightly rustc sysroot resolved live through rustup, never
-guessed): `/zelynic/ebpf`, `/zelynic/cargo-home`,
-`/zelynic/rustc-sysroot`. The canonical twins are a fake root
+guessed): `/zyntralium/ebpf`, `/zyntralium/cargo-home`,
+`/zyntralium/rustc-sysroot`. The canonical twins are a fake root
 namespace no real path collides with, mutually non-prefixing,
 identical for every builder — the space axis of reproducibility
 the way SOURCE_DATE_EPOCH (D4's lineage) is the time axis. The
@@ -3277,7 +3277,7 @@ that already exist, a minor bump, never a major.
 
 - **LSM-BPF enforcement hooks.** The ask: block socket creation by
   policy, enforcement stricter than policing. Deferred, leaning
-  permanently: zelynic is read-only by design — it taxes traffic,
+  permanently: zyntralium is read-only by design — it taxes traffic,
   it never refuses to create it, and bypass detection answers in
   shadow, never with a kill. An LSM hook would let the tool deny
   syscalls: a different trust contract, a different threat model, a
@@ -3320,7 +3320,7 @@ that already exist, a minor bump, never a major.
   report is a real surface.
 
 - **Resolution transparency (`--resolve`, Dive 4's -4000m rung).**
-  The ask: `zelynic targets netns://x` printing the resolution
+  The ask: `zyntralium targets netns://x` printing the resolution
   CHAIN — URI → netns inode → cgroup path → pinned programs — the
   target not just answered but explained. Deferred by verdict: the
   substance already exists (every resolver failure names its
@@ -3364,7 +3364,7 @@ that already exist, a minor bump, never a major.
   condition is judged against the log's accumulated entries when a
   graduation is proposed, and the reopen stays the owner's call.)
 
-- **The mirror — zelynic publishing its own per-packet tax
+- **The mirror — zyntralium publishing its own per-packet tax
   (night-frontier-Z6) — LANDED at night-frontier-Z22.** The deferred
   rung above closed every condition by measurement and then landed on
   the owner's call: the walk room Z14 measured open, the b2b shape
@@ -3410,7 +3410,7 @@ that already exist, a minor bump, never a major.
 (the verdict path) → `src/cli/surface.rs` (the frozen grammar) →
 `docs/PHILOSOPHY.md` (why it is shaped this way at all).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

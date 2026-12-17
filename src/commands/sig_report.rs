@@ -6,8 +6,8 @@
 //! D5 by night-solid-defense-2).
 //!
 //! The owner runs sibling tools across the fleet (zejtron and
-//! cosmostrix print the same depth-ladder shape), so `zelynic sig`
-//! renders the same verdict ladder over zelynic's own provenance
+//! cosmostrix print the same depth-ladder shape), so `zyntralium sig`
+//! renders the same verdict ladder over zyntralium's own provenance
 //! layers:
 //!
 //!   D0  runtime-identity — the lane-honest masked manifest
@@ -39,7 +39,7 @@
 //!
 //! Numbering note (the cosmostrix contract, kept verbatim): the
 //! D0-D3 depth rows are the VERIFICATION depths the sibling tools
-//! share; D4 is zelynic's own fifth row (the eBPF estate has no
+//! share; D4 is zyntralium's own fifth row (the eBPF estate has no
 //! sibling counterpart to verify) and D5 its sixth (the commit
 //! binding, the supply-chain layer no sibling carries yet). The
 //! `-V` Depth-matrix line's d0:-d3: tokens are the four STORAGE
@@ -182,14 +182,14 @@ fn object_matches_digest(name: &str, bytes: &[u8], pinned: &str) -> Result<Strin
 fn object_integrity() -> (bool, String) {
     let checks: [(&str, &[u8], Option<&str>); 2] = [
         (
-            "zelynic-observer",
+            "zyntralium-observer",
             crate::ebpf::loader::OBSERVER_ELF,
-            option_env!("ZELYNIC_EBPF_OBJ_DIGEST_OBSERVER"),
+            option_env!("ZYNTRALIUM_EBPF_OBJ_DIGEST_OBSERVER"),
         ),
         (
-            "zelynic-limiter",
+            "zyntralium-limiter",
             crate::ebpf::limiter::types::LIMITER_ELF,
-            option_env!("ZELYNIC_EBPF_OBJ_DIGEST_LIMITER"),
+            option_env!("ZYNTRALIUM_EBPF_OBJ_DIGEST_LIMITER"),
         ),
     ];
     let mut all_ok = true;
@@ -214,7 +214,7 @@ fn object_integrity() -> (bool, String) {
     }
     // night-frontier-Z21 (the proof-carrying release): the D4 row's
     // second half — the proof pack (the census/budget/theorem JSONs)
-    // re-verified against the build's `ZELYNIC_PROOF_PACK` seal. The
+    // re-verified against the build's `ZYNTRALIUM_PROOF_PACK` seal. The
     // pack is repo evidence, not eBPF evidence, so this half rides no
     // feature gate; a pack edited after the build answers by name.
     let (pack_ok, pack_detail) = proof_pack_integrity();
@@ -264,7 +264,7 @@ fn proof_pack_integrity() -> (bool, String) {
 /// doctor/update banner tier (the owner's purple mark: the signature
 /// IS the brand mark, NIGHT-hunt-5's engraving law) — and the depth
 /// rows stay plain so the text greps cleanly
-/// (`zelynic sig | grep "D5 commit-signature"`). The text is stable by
+/// (`zyntralium sig | grep "D5 commit-signature"`). The text is stable by
 /// contract (tests pin its shape, like the `-V` report): boxed header,
 /// six depth rows, an identity field block, then the verdict.
 /// Computing the verdict is separated from printing so tests can hold
@@ -363,7 +363,7 @@ pub(crate) fn sig_report() -> (String, SigVerdict) {
     };
 
     let mut text = String::new();
-    text.push_str(&brand_bold("━━━ zelynic signature — depth matrix ━━━"));
+    text.push_str(&brand_bold("━━━ zyntralium signature — depth matrix ━━━"));
     text.push('\n');
     for (i, row) in rows.iter().enumerate() {
         let status = if row.passed { "pass" } else { "FAIL" };

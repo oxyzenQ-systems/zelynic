@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC RUST SOURCE FILE LOC CHECK
+# ZYNTRALIUM RUST SOURCE FILE LOC CHECK
 #
 # Ensures every Rust source file in the tree stays under the hard LOC
 # cap. Owner rule (NIGHT-improve-44, the no-mercy era): the cap is

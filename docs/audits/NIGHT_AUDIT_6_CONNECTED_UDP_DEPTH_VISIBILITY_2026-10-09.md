@@ -111,7 +111,7 @@ intent.
   difference that displayable UDP endpoints now render even when
   byteless, instead of being invisible at any traffic level.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

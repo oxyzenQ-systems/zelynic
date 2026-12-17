@@ -165,7 +165,7 @@ battery row.
 - The witness, live: the `dualbuilder.yml` run on any push — the
   D28 VERDICT line with both seats' provenance and every digest.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

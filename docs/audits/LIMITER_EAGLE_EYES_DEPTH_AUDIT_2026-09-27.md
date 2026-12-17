@@ -290,7 +290,7 @@ architecture-peak: every userspace dimension is at its ceiling
 closed by the E1 rider on 2026-09-28, the first thaw of the ebpf/
 tree. Nothing remains.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

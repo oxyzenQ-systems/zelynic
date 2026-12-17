@@ -360,7 +360,7 @@ mod tests {
         old_kernel.kernel_floor_met = false;
         old_kernel.kernel_release = "6.5.0-13-amd64".to_string();
         let msg = old_kernel.observer_refusal().expect("floor miss refuses");
-        assert!(msg.contains("below zelynic's minimum 6.6"), "{msg}");
+        assert!(msg.contains("below zyntralium's minimum 6.6"), "{msg}");
         // The limiter ladder stops at the same first miss.
         assert_eq!(
             old_kernel.observer_refusal(),

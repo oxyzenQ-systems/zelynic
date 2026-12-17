@@ -89,7 +89,7 @@ dispatch).
 - zylaxium still carries the 11-case-only self-test without the
   rehearsal (the F9 fleet note; that repo's next session owns it).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

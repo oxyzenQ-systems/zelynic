@@ -128,7 +128,7 @@ deliberate matrix-first upgrade, not a calendar-triggered surprise."
 | 2 | All 35 sites on the 26.04 family | the phase-2 census | DONE — night-runner-2's census: 30 plain pins + 2 arm pins + the ternary + 2 arrays on the 26.04 family, zero non-26.04 hosted labels, zero `ubuntu-latest` (see NIGHT_RUNNER_2_UBUNTU_26_CUTOVER_2026-11-18.md §1) |
 | 2 | Fleet green on 26.04 end to end | the cutover push's check runs | GREEN — 40/40 check runs success on the cutover push (0c234712), both 26.04 legs success, read from the API in the runner-3 seat (2026-11-18) |
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

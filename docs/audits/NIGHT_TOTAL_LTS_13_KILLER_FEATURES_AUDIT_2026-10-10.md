@@ -127,7 +127,7 @@ class of evidence this repo owns.
   A/B would measure a tree this round did not touch — skipped by
   the docs-only rule.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

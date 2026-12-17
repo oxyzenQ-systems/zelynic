@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# scripts/package/install-on-my-machine.sh — install zelynic on THIS
+# scripts/package/install-on-my-machine.sh — install zyntralium on THIS
 # machine: the install twin of uninstall.sh (the sibling zejtron
 # package shape), now carrying the zejtron install-path law
 # (night-dragon-maintenance-7): /usr/bin is the ONE install path, by
 # default, with no flags — the old auto-detect/--system/--user surface
-# is retired. A stale ~/.local/bin/zelynic is removed first so nothing
+# is retired. A stale ~/.local/bin/zyntralium is removed first so nothing
 # shadows /usr/bin (the zylaxion rule; the shadow class the owner hit
 # in the wild).
 #
 # The contract:
-#   1. Linux only, amd64 only (the only shapes zelynic ships).
+#   1. Linux only, amd64 only (the only shapes zyntralium ships).
 #   2. CPU detect: x86-64-v4 if the core carries the AVX-512 baseline,
 #      else x86-64-v3 if it carries the AVX2 baseline, else refuse —
 #      v3/v4 are the only shapes the release matrix builds
@@ -29,11 +29,11 @@
 #      user (a root build corrupts target/ ownership). The musl
 #      rust-std target is added on demand; no nightly or bpf-linker is
 #      needed for this production lane.
-#   4. Install: /usr/bin/zelynic. ONE path, the default, no
+#   4. Install: /usr/bin/zyntralium. ONE path, the default, no
 #      --system/--user option to choose — the script escalates sudo
 #      for the install step ONLY. Postconditions are verified (the
 #      uninstall law, install side): the destination must exist, be
-#      executable, and answer -V with "zelynic: v*" before this
+#      executable, and answer -V with "zyntralium: v*" before this
 #      script claims success — a wrong-arch or truncated binary
 #      cannot pass silently. Since night-sig-pack-1 the proof pack
 #      rides the binary (the release layout the D4 row verifies:
@@ -41,7 +41,7 @@
 #      members the release tarball ships, staged from this
 #      checkout's scripts/supermassive/ — the exact tree the build
 #      sealed its digest from, build/proof_pack.rs), because a
-#      binary shipped beside no pack answers `zelynic sig` TAMPERED
+#      binary shipped beside no pack answers `zyntralium sig` TAMPERED
 #      by law (src/info/proof_pack.rs: fail-closed, never a pass on
 #      absence). The verify step then gates this lane's own row in
 #      the signature ladder: D4 must show the pack re-verifying
@@ -54,7 +54,7 @@
 #      the failing rows named, never silently summarized away.
 #   5. Kernel state is never touched: an upgrade while limits are live
 #      is safe (enforcement continues from the pinned maps; the new
-#      binary manages them, `zelynic u --all` clears on demand); the
+#      binary manages them, `zyntralium u --all` clears on demand); the
 #      dangerous direction is uninstall.sh's guard, and this script
 #      only says what it sees.
 #
@@ -63,8 +63,8 @@
 
 set -euo pipefail
 
-PROJECT_NAME="zelynic"
-REPO_URL="https://github.com/oxyzenQ-systems/zelynic"
+PROJECT_NAME="zyntralium"
+REPO_URL="https://github.com/oxyzenQ-systems/zyntralium"
 PIN_DIR="/sys/fs/bpf/${PROJECT_NAME}"
 USER_BIN="${HOME}/.local/bin"
 
@@ -105,7 +105,7 @@ done
 
 # 1. Platform gates: Linux, x86-64, repo root.
 if [[ "$(uname -s)" != "Linux" ]]; then
-	echo "error: $(uname -s) is not Linux - zelynic is a Linux tool." >&2
+	echo "error: $(uname -s) is not Linux - zyntralium is a Linux tool." >&2
 	exit 1
 fi
 if [[ "$(uname -m)" != "x86_64" ]]; then
@@ -116,7 +116,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 if [[ ! -f "${REPO_ROOT}/Cargo.toml" || ! -f "${REPO_ROOT}/.cargo/config.toml" ]]; then
-	echo "error: run this script from the zelynic repo root (${SCRIPT_DIR} moved?)." >&2
+	echo "error: run this script from the zyntralium repo root (${SCRIPT_DIR} moved?)." >&2
 	exit 1
 fi
 
@@ -187,7 +187,7 @@ fi
 echo "   built: ${BINARY}"
 
 # The -V verdict contract uninstall.sh checks before using a binary:
-# first line must answer "zelynic: v*". Anything else (a cross-built
+# first line must answer "zyntralium: v*". Anything else (a cross-built
 # binary this host cannot exec, a truncated copy) reads as a failure
 # here, with the arch explanation named once.
 binary_verdict() {
@@ -199,7 +199,7 @@ binary_verdict() {
 }
 
 # Informational only (the mirror of uninstall.sh's guard, install
-# side): pins under /sys/fs/bpf/zelynic mean limits are live in the
+# side): pins under /sys/fs/bpf/zyntralium mean limits are live in the
 # kernel right now. Installing/overwriting the binary changes
 # nothing about them — enforcement continues from the pinned maps,
 # and the freshly installed binary manages them (or clears them with
@@ -221,9 +221,9 @@ kernel_state_note() {
 }
 
 # The stale user-local shadow, removed before /usr/bin lands (the
-# zylaxion rule): a ~/.local/bin/zelynic left behind by the retired
+# zylaxion rule): a ~/.local/bin/zyntralium left behind by the retired
 # auto-detect law would shadow /usr/bin on every PATH where
-# ~/.local/bin comes first — the exact state `zejtron path zelynic`
+# ~/.local/bin comes first — the exact state `zejtron path zyntralium`
 # reported in the field.
 if [[ -e "${USER_BIN}/${PROJECT_NAME}" ]]; then
 	echo ">> Removing the stale user-local binary: ${USER_BIN}/${PROJECT_NAME} (nothing shadows /usr/bin)"
@@ -244,7 +244,7 @@ echo "   installed: /usr/bin/${PROJECT_NAME}"
 # answers TAMPERED, never a silent pass). Staged from this
 # checkout's scripts/supermassive/, the exact tree the build
 # sealed its digest from, so D4 re-verifies by construction — and
-# without it the binary answers `zelynic sig` TAMPERED (the
+# without it the binary answers `zyntralium sig` TAMPERED (the
 # fail-closed absence law: the release lane ships the pack, the
 # local install lane must too).
 PACK_MEMBERS=(
@@ -278,7 +278,7 @@ echo "   proof pack: /usr/bin/proof-pack/ (${#PACK_MEMBERS[@]} members — the D
 # always seen, never summarized away.
 echo ">> [4/4] Verify"
 if ! binary_verdict "/usr/bin/${PROJECT_NAME}"; then
-	echo "error: /usr/bin/${PROJECT_NAME} is installed but does not answer -V with a zelynic verdict." >&2
+	echo "error: /usr/bin/${PROJECT_NAME} is installed but does not answer -V with a zyntralium verdict." >&2
 	exit 1
 fi
 sig_report="$(/usr/bin/${PROJECT_NAME} sig 2>&1)" || true

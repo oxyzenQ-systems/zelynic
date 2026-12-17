@@ -102,7 +102,7 @@ L4 filtering exists to split); the remote formatting (Rust's
 since the parser's first day); the version (the owner's call
 alone).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

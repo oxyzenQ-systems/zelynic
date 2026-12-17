@@ -179,7 +179,7 @@ build with `ZELYNIC_BIN=<path> ./scripts/labs-exp/verify-cli-ux.sh`.)
 The vendored binary ships v80.2.0 — the manifest version is the owner's
 call and was not touched.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -316,7 +316,7 @@ fleet stays — it is still the honest cgroup-level instrument
 (mitigate-3's section 4) — but the verdict law it feeds is the
 ceiling, and that law is what makes the rows weather-proof.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

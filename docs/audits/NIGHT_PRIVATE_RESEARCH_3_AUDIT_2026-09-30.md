@@ -162,7 +162,7 @@ both the new positives and the retired-duplicate negatives.
   sample block and the pin family — is the source of truth, and
   the screenshot follows at the next owner-host capture session.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

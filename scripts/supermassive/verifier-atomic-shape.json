@@ -1,6 +1,6 @@
 {
  "objects": {
-  "zelynic-limiter.o": {
+  "zyntralium-limiter.o": {
    "sections": {
     ".text": {
      "atomic_add": 13,
@@ -20,7 +20,7 @@
     }
    }
   },
-  "zelynic-observer.o": {
+  "zyntralium-observer.o": {
    "sections": {
     "cgroup_skb/egress": {
      "atomic_add": 3

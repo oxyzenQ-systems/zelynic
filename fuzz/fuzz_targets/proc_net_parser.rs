@@ -3,7 +3,7 @@
 
 //! Fuzz target: the /proc/net socket-table row grammar (the fuzz
 //! lane, night-dragon-maintenance-5, the zejtron estate's
-//! proc-parser shape aimed at zelynic's own hostile surface).
+//! proc-parser shape aimed at zyntralium's own hostile surface).
 //!
 //! [`parse_proc_net_line`] reads the rows `/proc/net/{tcp,tcp6,udp,
 //! udp6,raw,raw6}` expose - bytes a malicious or corrupted host

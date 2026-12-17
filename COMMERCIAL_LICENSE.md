@@ -3,28 +3,28 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic Commercial License
+# zyntralium Commercial License
 
-zelynic is dual-licensed:
+zyntralium is dual-licensed:
 
 - **AGPL-3.0-only** for open-source use (see [LICENSE](LICENSE)).
 - **Commercial License** for proprietary and commercial use (this document).
 
-If your use of zelynic can satisfy the copyleft obligations of the
+If your use of zyntralium can satisfy the copyleft obligations of the
 AGPL-3.0-only — including releasing your modifications, integrations, and
 the corresponding source code to anyone you distribute to — you do not
 need to pay anything. The GPL path is complete, free, and first-class;
 it is not a trial. The Commercial License exists for the uses GPL
 cannot honestly cover: keeping your modifications proprietary,
-embedding zelynic in a closed product, or redistributing it under
+embedding zyntralium in a closed product, or redistributing it under
 different terms.
 
 ## The capability a license buys
 
-zelynic saves up to 87% of download quota and 93% of upload quota on
+zyntralium saves up to 87% of download quota and 93% of upload quota on
 eager workloads when you set a rate limit below your network's actual
 speed. Measured on the wire (2026-11-07, 100kb limit on a ~1 MB/s
-link): a 30-second eager session consumed 4.3 MB with zelynic vs
+link): a 30-second eager session consumed 4.3 MB with zyntralium vs
 33.8 MB without, for download; 2.6 MB vs 39.0 MB for upload. The
 savings is the rate limit itself — below network speed, the limit
 binds and the app cannot push more bytes than you allow. Above
@@ -38,17 +38,17 @@ derivation live in the README's quota-saver section.
 
 You need a Commercial License if any of the following describe your use:
 
-- **Production use at a company** — running zelynic to shape, limit, or
+- **Production use at a company** — running zyntralium to shape, limit, or
   monitor traffic on commercial infrastructure, where the AGPL's
   copyleft obligations (open-sourcing your modifications and
   integrations) cannot or will not be met.
 - **SaaS offerings** — providing a hosted service whose value depends on
-  zelynic, where you would otherwise be obligated to release your
-  service's zelynic-related source code.
-- **Internal business tools** — shipping zelynic inside a closed
+  zyntralium, where you would otherwise be obligated to release your
+  service's zyntralium-related source code.
+- **Internal business tools** — shipping zyntralium inside a closed
   internal tool, appliance, or image beyond what the AGPL permits
   without disclosure.
-- **Redistribution under different terms** — distributing zelynic (or a
+- **Redistribution under different terms** — distributing zyntralium (or a
   derivative) under terms other than AGPL-3.0-only.
 - **Any use that cannot meet AGPL-3.0 copyleft obligations** — when in
   doubt about whether your use complies, that doubt is the signal to
@@ -88,9 +88,9 @@ license terms.
 | Enterprise Internal  | $49,999/year   | Enterprise (>$10M/year), unlimited nodes, internal use only, NO redistribution |
 | OEM / Redistribution | $149,999/year (annual) OR $249,999 one-time + 20%/year maintenance (perpetual) | Embedding or reselling in a shipped product; redistribution rights |
 
-### Why zelynic starts at $1,899, not $99.
+### Why zyntralium starts at $1,899, not $99.
 
-zelynic is not a hobbyist tool. It ships five audit documents
+zyntralium is not a hobbyist tool. It ships five audit documents
 (skill, LTS, hardware, container, perf), a quota-saver physics
 whitepaper with a formal peak declaration, container-native support
 (docker://, k8s://), and a real Ubuntu Server 24.04 CI leg — and
@@ -109,7 +109,7 @@ The anchor matches the owner's forensic tool
 tier is Professional at $1,899/year: the two tools are the same
 rigour class — audit trails, measured claims, frozen contracts —
 and they price it identically. The $99 Individual tier is retired
-as of this revision, the revision that made zelynic's claims
+as of this revision, the revision that made zyntralium's claims
 auditable per byte.
 
 The standing grandfather pattern covers the retirement: any
@@ -133,7 +133,7 @@ comparison over multi-year horizons (annual figures undiscounted):
 Notes:
 
 - **Revenue thresholds** refer to your total annual revenue (company or
-  individual, whichever applies), not your zelynic-specific revenue.
+  individual, whichever applies), not your zyntralium-specific revenue.
 - **Multi-year discount** (owner discretion): 20% off a 2-year term,
   30% off a 3-year term. The OEM perpetual path is a single payment
   plus maintenance — the discount does not stack on it.
@@ -161,7 +161,7 @@ Notes:
   first release tag after that date): Business $2,199 →
   $5,199/year, Company $20,199 → $110,199/year; Individual holds
   at $99/year. The rationale is the owner's, unchanged and
-  compounding: zelynic's value increases
+  compounding: zyntralium's value increases
   year by year, and the business end of the ladder keeps climbing
   with it. Grandfathering unchanged: buyers who paid before the
   move keep the price they paid, for the term they bought.
@@ -169,7 +169,7 @@ Notes:
   first release tag after that date): Business $1,990 →
   $2,199/year, Company $14,990 → $20,199/year; Individual holds
   at $99/year. The rationale is the owner's, not the
-  comparables': zelynic's value
+  comparables': zyntralium's value
   increases year by year — the price follows the value, and the
   business end of the ladder will keep rising as the work
   compounds. Grandfathering unchanged: buyers who paid before
@@ -191,7 +191,7 @@ Notes:
 
 Companies that buy the Enterprise Internal or OEM / Redistribution
 tiers are not just getting a bandwidth limiter binary. They are
-licensing the **cosmic dragon arc** — zelynic's enforcement core,
+licensing the **cosmic dragon arc** — zyntralium's enforcement core,
 the fourteen kernel scales and the engines, eyes, and claws around
 them (see docs/COSMIC_DRAGON_ARC.md) — summarized by the patterns
 below:
@@ -206,7 +206,7 @@ below:
 4. **The floor/ceil pool math** — HTB-level fairness in pure eBPF.
 5. **The schema migration contract** — BPF struct changes
    auto-detected and auto-cleaned on upgrade.
-6. **The crash recovery contract** — `zelynic recover` as orphan
+6. **The crash recovery contract** — `zyntralium recover` as orphan
    sweeper.
 7. **The container-native grammar** — `docker://` / `k8s://` /
    `netns://` / `iface://` resolve to cgroup IDs.
@@ -228,7 +228,7 @@ verifiable by a stranger, not asserted by the seller.
 
 ### Why "just a rate limiter" is the wrong comparison
 
-A buyer who sees `sudo zelynic s brave 100kb` and thinks "just a
+A buyer who sees `sudo zyntralium s brave 100kb` and thinks "just a
 limiter" is comparing the wrong thing. That one line hides the
 **cosmic dragon arc** — fourteen kernel-level scales composing one
 enforcement core: MMSPA subtree law, DRR fair-share, CAKE-shaped
@@ -252,7 +252,7 @@ Building this yourself means:
 - **Schema versioning and crash recovery** that take another 6
   months to get right (same estimate).
 
-zelynic licenses the arc — those fourteen scales and the
+zyntralium licenses the arc — those fourteen scales and the
 production discipline around them — at a fraction of what an
 enterprise would spend to rebuild it with the same rigor.
 
@@ -263,7 +263,7 @@ type one line. The kernel does the rest. You sleep well.
 — *the honest framing: if you only need to slow down one app on
 your laptop, buy NetLimiter for $30. If you need to enforce per-app
 policy on a fleet without a daemon, without a config file, and
-without trusting userspace, you are licensing zelynic's patterns —
+without trusting userspace, you are licensing zyntralium's patterns —
 not a rate limiter.*
 
 ### Why the Ladder Splits at Enterprise
@@ -272,7 +272,7 @@ The Company tier split into two because the two buyers it used to
 bundle have different economics:
 
 - **Enterprise Internal** ($49,999/year): a $50M–$10B company that
-  runs zelynic on its own infrastructure (servers, containers,
+  runs zyntralium on its own infrastructure (servers, containers,
   multi-tenant SaaS internal to the company). No redistribution.
   Priced against the enterprise IT budget for QoS/compliance tooling,
   not against the cost of replicating MMSPA in-house (an
@@ -300,7 +300,7 @@ $9,999.
 
 ### Unauthorized Use
 
-zelynic's code is open to read, learn from, and build on — under
+zyntralium's code is open to read, learn from, and build on — under
 AGPL-3.0-only's honest terms, or under a paid Commercial License.
 What is NOT open is taking it: stealing the code, forking it
 illegally, stripping or ignoring the license, or shipping it
@@ -322,7 +322,7 @@ leaves you clean.
 Every paid tier grants, for the license term:
 
 - **Use without GPL copyleft** — the right to use, modify, and integrate
-  zelynic in your products and infrastructure without the obligation to
+  zyntralium in your products and infrastructure without the obligation to
   open-source your modifications.
 - **Priority support** — your licensing and integration questions are
   answered ahead of the free queue.
@@ -331,7 +331,7 @@ Every paid tier grants, for the license term:
 
 The **OEM / Redistribution** tier additionally grants:
 
-- **Redistribution rights** — the right to distribute zelynic (or your
+- **Redistribution rights** — the right to distribute zyntralium (or your
   derivative of it) as part of your own offering, under your own terms,
   to your customers. This is the only tier that carries it.
 - Rebranding and redistribution of the Marks still requires separate
@@ -362,7 +362,7 @@ for that conversation, never published in this repository.
 
 1. **Send a licensing inquiry** to [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)
    (or open a GitHub issue in the project repository at
-   [oxyzenQ-systems/zelynic](https://github.com/oxyzenQ-systems/zelynic/issues))
+   [oxyzenQ-systems/zyntralium](https://github.com/oxyzenQ-systems/zyntralium/issues))
    naming your chosen tier and term.
 2. **Pay** the USD-pegged amount through the channel agreed in the
    inquiry thread (Open Collective by default; crypto only by direct
@@ -387,7 +387,7 @@ For frequently asked questions, see
 see [TRADEMARK.md](TRADEMARK.md) — commercial licensing and trademark
 licensing are separate.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

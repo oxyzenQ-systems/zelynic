@@ -464,7 +464,7 @@ until the owner called each one; the same law that protected
 against premature engineering now protects against premature
 closure (the audit does not call residuals, the owner does).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

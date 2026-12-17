@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# PLATFORM: UNIX-only (Linux). zelynic is a Linux-only tool.
+# PLATFORM: UNIX-only (Linux). zyntralium is a Linux-only tool.
 #
-# ZELYNIC NAME-CASE CHECK (NIGHT-dinner-22)
+# ZYNTRALIUM NAME-CASE CHECK (NIGHT-dinner-22)
 #
 """Check the lowercase project-name rule (docs/BRANDING.md 3.1).
 
-The project name is lowercase `zelynic` in every context — prose,
+The project name is lowercase `zyntralium` in every context — prose,
 titles, headings, code, CLI output, comments, commit subjects, and
 file paths — the nginx/curl convention the owner mandated in
 NIGHT-dinner-21. This gate scans EVERY tracked file and EVERY
@@ -16,8 +16,8 @@ included — nothing excluded) and fails on any casing outside the
 two legal families BRANDING 3.1 codified:
 
   1. lowercase — the name itself, always;
-  2. the identifier family — the `ZELYNIC_*` environment variables
-     and the `ZELYNIC-DISCLAIMER` marker (attached with `_` or `-`),
+  2. the identifier family — the `ZYNTRALIUM_*` environment variables
+     and the `ZYNTRALIUM-DISCLAIMER` marker (attached with `_` or `-`),
      plus the all-caps banner comment titles heading the scripts/
      gate files (a comment line opening with the all-caps name).
 
@@ -34,8 +34,8 @@ the space-separated two-word phrase, so the identifier families
 (`COSMIC_DRAGON_*` underscored, `cosmic-dragon-engine` hyphenated)
 never match it by construction. Two verbatim literal families are
 recorded exceptions (BRANDING 3.3): cosmostrix's own quoted
-artifacts and the retired zelynic `-V` output literal — byte-exact
-history and foreign names, never re-cased. Like the zelynic half,
+artifacts and the retired zyntralium `-V` output literal — byte-exact
+history and foreign names, never re-cased. Like the zyntralium half,
 the checker is self-clean: the literal exceptions are built at
 runtime from the lowercase phrase via .title(), so this file
 carries no literal it would flag itself on.
@@ -49,7 +49,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "zelynic"
+NAME = "zyntralium"
 UPPER = NAME.upper()
 IDENTIFIER_CHARS = ("_", "-")
 BANNER_SUFFIXES = {".sh", ".py"}
@@ -60,12 +60,12 @@ MAX_REPORTED = 50
 # two-word phrase, lowercase; every other casing of the phrase is a
 # violation outside the recorded literal families. Self-clean: the
 # title-case literals are BUILT at runtime from this lowercase form
-# (the zelynic half's own trick), so this file flags nothing of its
+# (the zyntralium half's own trick), so this file flags nothing of its
 # own.
 DRAGON = "cosmic dragon"
 DRAGON_TITLE = DRAGON.title()
 # The verbatim literals BRANDING 3.3 records: cosmostrix's own
-# workflow artifact quoted verbatim, and the retired zelynic -V
+# workflow artifact quoted verbatim, and the retired zyntralium -V
 # output line (byte-exact history).
 DRAGON_LITERALS = (
     f"{DRAGON_TITLE} Guard",
@@ -94,7 +94,7 @@ def tracked_paths() -> list[str]:
             capture_output=True,
         ).stdout
     except subprocess.CalledProcessError as exc:
-        print("zelynic name-case check: FAIL")
+        print("zyntralium name-case check: FAIL")
         print(f"git ls-files failed (exit {exc.returncode}) — run from a repo checkout")
         raise SystemExit(1) from exc
     return sorted(p.decode("utf-8", "surrogateescape") for p in out.split(b"\0") if p)
@@ -170,7 +170,7 @@ def main() -> int:
                 pos = lowered.find(NAME, end)
 
             # NIGHT-audit-2: the engine-name casing law (BRANDING 3.3)
-            # on the same line discipline as the zelynic half.
+            # on the same line discipline as the zyntralium half.
             literal_spans = dragon_literal_spans(line)
             pos = lowered.find(DRAGON)
             while pos != -1:
@@ -189,7 +189,7 @@ def main() -> int:
                     )
                 pos = lowered.find(DRAGON, end)
 
-    print("zelynic name-case check: " + ("FAIL" if failures else "PASS"))
+    print("zyntralium name-case check: " + ("FAIL" if failures else "PASS"))
     for failure in failures[:MAX_REPORTED]:
         print(failure)
     if len(failures) > MAX_REPORTED:
@@ -202,7 +202,7 @@ def main() -> int:
     )
     if failures:
         print("The rules (docs/BRANDING.md 3.1 and 3.3): the name is lowercase in")
-        print("every context; the ZELYNIC_* / ZELYNIC-DISCLAIMER identifiers and the")
+        print("every context; the ZYNTRALIUM_* / ZYNTRALIUM-DISCLAIMER identifiers and the")
         print("scripts/ banner titles are the only uppercase survivors; the engine")
         print("name cosmic dragon is lowercase the same way, the verbatim literal")
         print("families BRANDING 3.3 records excepted.")

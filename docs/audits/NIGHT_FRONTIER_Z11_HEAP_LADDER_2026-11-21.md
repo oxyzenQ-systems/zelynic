@@ -93,7 +93,7 @@ after a3387d2: bytes/frame 1919.0 both sides; emit bytes/frame
   Both finds are recorded here because a red lane that names a
   real race is the battery working, not the battery failing.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

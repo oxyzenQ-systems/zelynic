@@ -156,7 +156,7 @@ this round changed no binary, no ebpf object, and no harness code;
 the prebuilt-parity pin proves the object bytes unchanged, so the
 binary's visual and performance metrics cannot move.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# The zelynic Glossary
+# The zyntralium Glossary
 
 One line per coined term — the vocabulary the docs, the commit
 history, and the source comments speak in. A term that is already a
@@ -205,7 +205,7 @@ first-time reader, and this page pays it once, up front.
 
 ## The surfaces (what the operator sees)
 
-- **Eagle eyes**: the fullscreen live monitor (`zelynic ee`) —
+- **Eagle eyes**: the fullscreen live monitor (`zyntralium ee`) —
   session leaderboard, baseline panel, and grip footer in one
   bordered frame.
 - **The session leaderboard**: the ranked table of per-cgroup bytes
@@ -256,8 +256,8 @@ first-time reader, and this page pays it once, up front.
   silently enforcing against the old cgroup; a probe that cannot
   determine reads BLIND (the cause named, never a corpse claim —
   night-frontier-Z4's errno taxonomy); the pin lives under
-  `/run/zelynic/identity/` and dies with the policy it describes.
-- **Doctor**: `zelynic doctor` — the kernel/dist capability check;
+  `/run/zyntralium/identity/` and dies with the policy it describes.
+- **Doctor**: `zyntralium doctor` — the kernel/dist capability check;
   reports the build flavor (full-life / half-life, see
   [FAQ.md](FAQ.md)).
 - **The scroll note**: `(-N above · )+M more — ↑↓ scroll` — the
@@ -307,7 +307,7 @@ first-time reader, and this page pays it once, up front.
 
 ## The state model (how the no-daemon design holds state)
 
-- **The pin dir**: `/sys/fs/bpf/zelynic` — the pinned eBPF maps
+- **The pin dir**: `/sys/fs/bpf/zyntralium` — the pinned eBPF maps
   that outlive each CLI invocation. bpffs dies at reboot, so
   pinned state is per-boot by construction.
 - **Pin epoch**: one lifetime of the pin dir — a fresh load unpins
@@ -340,7 +340,7 @@ first-time reader, and this page pays it once, up front.
   night-hunt-43 the zombie sweep collects them automatically at
   the next mutation-capable visit (the two-signal walk: no
   identity entry, no ring traffic for the 8s horizon);
-  `zelynic recover` remains the manual, reported override.
+  `zyntralium recover` remains the manual, reported override.
 - **Reclaim**: the family that returns dead per-root state
   (buckets, rings, stats, windows) to the maps on removal — and,
   since NIGHT-hunt-34, the orphan-census sweep that collects the
@@ -407,7 +407,7 @@ first-time reader, and this page pays it once, up front.
   [CLAIMS_VERIFICATION.md](CLAIMS_VERIFICATION.md)'s booking-law
   section.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

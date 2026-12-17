@@ -151,7 +151,7 @@ where it counts (bytes/frame +0.0%, emit/dirty/gini/entropy within
 host noise) — the changes reorder what a cap selects, never how a
 row renders.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -48,7 +48,7 @@ fn resolver_never_panics_on_absent_id() {
 /// The live lane (the one the fleet beds ride): the mount root
 /// resolves by inode with NO member process — stat the mount,
 /// resolve that id, and the walk must name it "/" even though no
-/// /proc line ever could. zelynic is Linux-only with cgroup v2 as
+/// /proc line ever could. zyntralium is Linux-only with cgroup v2 as
 /// a hard prerequisite (the limiter bails without the mount), so
 /// the assert stands loud on every supported host.
 #[test]
@@ -70,7 +70,7 @@ struct ScratchTree(PathBuf);
 impl ScratchTree {
     fn new(name: &str) -> Self {
         let dir =
-            std::env::temp_dir().join(format!("zelynic-pathwalk-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zyntralium-pathwalk-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("scratch tree root");
         ScratchTree(dir)

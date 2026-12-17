@@ -9,7 +9,7 @@
 /// deliberately narrower than aya-build 0.2.0 upstream, which
 /// replaces the variable wholesale with its own fixed flag set
 /// (`--cfg=bpf_target_arch`, `-Cdebuginfo=2`, `-Clink-arg=--btf`) and
-/// thereby discards any inherited contract — zelynic's nested build
+/// thereby discards any inherited contract — zyntralium's nested build
 /// instead keeps the inheritance minus the poison.
 ///
 /// night-frontier-Z28 (the dual-builder bit-identity witness, D28):
@@ -61,9 +61,9 @@ pub(crate) fn strip_host_poison_rustflags(cmd: &mut std::process::Command) {
 /// the runner image, the Debian container, the owner's seat. They are
 /// the space axis of reproducibility the way SOURCE_DATE_EPOCH (the
 /// root build.rs's stamp, D4's lineage) is the time axis.
-const CANONICAL_EBPF_DIR: &str = "/zelynic/ebpf";
-const CANONICAL_CARGO_HOME: &str = "/zelynic/cargo-home";
-const CANONICAL_RUSTC_SYSROOT: &str = "/zelynic/rustc-sysroot";
+const CANONICAL_EBPF_DIR: &str = "/zyntralium/ebpf";
+const CANONICAL_CARGO_HOME: &str = "/zyntralium/cargo-home";
+const CANONICAL_RUSTC_SYSROOT: &str = "/zyntralium/rustc-sysroot";
 
 /// One remap pair: (the actual root on THIS builder, the canonical
 /// root every builder agrees on).
@@ -397,7 +397,7 @@ mod tests {
     #[test]
     fn canonical_remap_roots_compose_the_pinned_pairs() {
         let roots = canonical_remap_roots(
-            std::path::Path::new("/home/rezky/Desktop/labs-coding/freeze-lts/zelynic/ebpf"),
+            std::path::Path::new("/home/rezky/Desktop/labs-coding/freeze-lts/zyntralium/ebpf"),
             "/home/rezky/.rustup/toolchains/nightly-2026-09-18-x86_64-unknown-linux-gnu",
         );
         assert_eq!(roots.len(), 3);
@@ -429,8 +429,11 @@ mod tests {
     #[test]
     fn remap_flag_is_the_top_level_actual_equals_canonical_form() {
         assert_eq!(
-            remap_flag("/home/runner/work/zelynic/zelynic/ebpf", CANONICAL_EBPF_DIR),
-            "--remap-path-prefix=/home/runner/work/zelynic/zelynic/ebpf=/zelynic/ebpf"
+            remap_flag(
+                "/home/runner/work/zyntralium/zyntralium/ebpf",
+                CANONICAL_EBPF_DIR
+            ),
+            "--remap-path-prefix=/home/runner/work/zyntralium/zyntralium/ebpf=/zyntralium/ebpf"
         );
         assert!(!remap_flag("/ws/ebpf", CANONICAL_EBPF_DIR).starts_with("-C"));
     }

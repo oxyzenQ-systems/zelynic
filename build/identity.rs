@@ -9,7 +9,7 @@
 /// Stamp the compile-time identity env vars the doctor's BUILD block
 /// reads (night-improve-66):
 ///
-/// - `ZELYNIC_RUSTC_VERSION` — cosmostrix doctor parity: the exact
+/// - `ZYNTRALIUM_RUSTC_VERSION` — cosmostrix doctor parity: the exact
 ///   compiler that produced this binary. `RUSTC` is the path cargo
 ///   itself drives (the rust-toolchain.toml pin for root builds), so
 ///   `--version` is the toolchain truth, not a PATH guess; the first
@@ -17,7 +17,7 @@
 ///   fallback "unknown" only fires on a compiler that cannot answer
 ///   `--version` — which cannot produce a binary either, so the
 ///   doctor never lies.
-/// - `ZELYNIC_PROFILE` + `ZELYNIC_OPT_LEVEL` — the profile mode
+/// - `ZYNTRALIUM_PROFILE` + `ZYNTRALIUM_OPT_LEVEL` — the profile mode
 ///   ("release"/"debug") and the actual optimization level cargo
 ///   used, handed to build scripts by cargo itself, so the doctor
 ///   states the real mode instead of guessing from a release-only
@@ -37,12 +37,12 @@ pub(crate) fn stamp_identity() {
         .and_then(|out| String::from_utf8(out.stdout).ok())
         .and_then(|stdout| stdout.lines().next().map(str::to_string))
         .unwrap_or_else(|| "unknown".to_string());
-    println!("cargo:rustc-env=ZELYNIC_RUSTC_VERSION={rustc_version}");
+    println!("cargo:rustc-env=ZYNTRALIUM_RUSTC_VERSION={rustc_version}");
 
     println!("cargo:rerun-if-env-changed=PROFILE");
     println!("cargo:rerun-if-env-changed=OPT_LEVEL");
     let profile = std::env::var("PROFILE").unwrap_or_else(|_| "unknown".to_string());
     let opt_level = std::env::var("OPT_LEVEL").unwrap_or_else(|_| "?".to_string());
-    println!("cargo:rustc-env=ZELYNIC_PROFILE={profile}");
-    println!("cargo:rustc-env=ZELYNIC_OPT_LEVEL={opt_level}");
+    println!("cargo:rustc-env=ZYNTRALIUM_PROFILE={profile}");
+    println!("cargo:rustc-env=ZYNTRALIUM_OPT_LEVEL={opt_level}");
 }

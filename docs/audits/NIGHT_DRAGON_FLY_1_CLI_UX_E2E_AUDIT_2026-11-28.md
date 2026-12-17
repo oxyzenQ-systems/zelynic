@@ -254,7 +254,7 @@ pair (the capture battery has never yet caught a windowed row at
 status time; that hole is the one blind spot the next run closes).**
 The manual's D59 cell and H3 hypothesis ride the new law.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

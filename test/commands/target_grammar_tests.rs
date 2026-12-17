@@ -50,7 +50,7 @@ fn target_is_list_is_the_double_colon_test() {
 /// semantics belong to the id guard, not the grammar.
 #[test]
 fn multi_list_grammar_refuses_the_mistake_shapes() {
-    let ex = "zelynic strict brave::curl::pacman 1mb";
+    let ex = "zyntralium strict brave::curl::pacman 1mb";
     // The fine shapes.
     assert!(
         validate_multi_targets("a::b::c", ex).is_ok(),
@@ -129,7 +129,7 @@ fn multi_list_grammar_refuses_the_mistake_shapes() {
 /// one bucket. The refusal names the fix, not the '/' fragment.
 #[test]
 fn container_targets_do_not_ride_lists() {
-    let ex = "zelynic strict brave::curl::pacman 1mb";
+    let ex = "zyntralium strict brave::curl::pacman 1mb";
     for list in [
         "docker://nginx::brave",
         "brave::docker://nginx",
@@ -160,7 +160,7 @@ fn container_targets_do_not_ride_lists() {
 /// process name that can never exist.
 #[test]
 fn a_single_colon_member_is_the_old_grammar_refused() {
-    let ex = "zelynic strict brave::curl::pacman 1mb";
+    let ex = "zyntralium strict brave::curl::pacman 1mb";
     for list in ["brave:curl::steam", "steam::brave:curl", ":steam::curl"] {
         let err =
             validate_multi_targets(list, ex).expect_err("a single-':' member must be refused");
@@ -192,7 +192,7 @@ fn a_single_colon_member_is_the_old_grammar_refused() {
 /// through the example param.
 #[test]
 fn multi_list_single_target_needs_no_separator() {
-    let ex = "zelynic strict brave::curl::pacman 1mb";
+    let ex = "zyntralium strict brave::curl::pacman 1mb";
     for one_target in ["brave", " brave ", "brave::brave", "brave :: brave"] {
         let msg = validate_multi_targets(one_target, ex)
             .expect_err("a one-target list must be refused")
@@ -202,20 +202,20 @@ fn multi_list_single_target_needs_no_separator() {
             "the refusal names the verb and the requirement, got: {msg}"
         );
         assert!(
-            msg.contains("a single target needs no separator — 'zelynic strict brave'"),
+            msg.contains("a single target needs no separator — 'zyntralium strict brave'"),
             "the tip names the separator-free exit, got: {msg}"
         );
     }
     // The sibling verbs name themselves (the example param is the
     // verb's source), so each family's refusal reads its own lane.
-    let block = validate_multi_targets("brave", "zelynic block brave::curl::pacman")
+    let block = validate_multi_targets("brave", "zyntralium block brave::curl::pacman")
         .expect_err("block with one target must be refused")
         .to_string();
     assert!(
         block.contains("block lists need 2 or more distinct targets"),
         "block's refusal names its own verb, got: {block}"
     );
-    let unstrict = validate_multi_targets("brave", "zelynic unstrict brave::curl::pacman")
+    let unstrict = validate_multi_targets("brave", "zyntralium unstrict brave::curl::pacman")
         .expect_err("unstrict with one target must be refused")
         .to_string();
     assert!(
@@ -238,7 +238,7 @@ fn multi_list_single_target_needs_no_separator() {
 /// instead of letting the apply die as a late no-match.
 #[test]
 fn numeric_member_past_u32_is_refused_with_the_bound() {
-    let ex = "zelynic strict brave::curl::pacman 1mb";
+    let ex = "zyntralium strict brave::curl::pacman 1mb";
     for bad in [
         "brave::100000000000000000",
         "brave::cg:99999999999",
@@ -269,7 +269,7 @@ fn numeric_member_past_u32_is_refused_with_the_bound() {
 #[test]
 fn list_grammar_refuses_non_id_cg_members() {
     for bad in ["brave::cg:abc", "cg:abc::curl", "brave::cg:"] {
-        let err = validate_multi_targets(bad, "zelynic strict brave::curl::pacman 1mb")
+        let err = validate_multi_targets(bad, "zyntralium strict brave::curl::pacman 1mb")
             .expect_err("a non-resolvable member must refuse");
         let msg = format!("{err}");
         assert!(
@@ -280,7 +280,7 @@ fn list_grammar_refuses_non_id_cg_members() {
     // Container URIs keep their own earlier refusals (they do not ride
     // lists; a '/'-carrying member is refused as a name) — untouched.
     for good in ["brave::curl", "cg:123::456"] {
-        validate_multi_targets(good, "zelynic strict brave::curl::pacman 1mb")
+        validate_multi_targets(good, "zyntralium strict brave::curl::pacman 1mb")
             .unwrap_or_else(|e| panic!("'{good}' must pass: {e}"));
     }
 }

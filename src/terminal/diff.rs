@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Diff-based render engine for the alt-screen monitors
-//! (NIGHT-improve-2) — zelynic's line-granularity adaptation of the
+//! (NIGHT-improve-2) — zyntralium's line-granularity adaptation of the
 //! cosmic dragon engine (cosmostrix,
 //! github.com/oxyzenQ-systems/cosmostrix —
 //! src/engine/cosmic_dragon_engine/terminal/{mod,draw,last_frame}.rs).
@@ -25,7 +25,7 @@
 //!   split the buffer at embedded newlines).
 //! - **Crossover between sparse and sequential emission**: they used
 //!   a fixed 12.5% dirty-cell ratio because a cell is 1 char, so the
-//!   MoveTo-vs-rewrite math collapses to a ratio. zelynic rows are
+//!   MoveTo-vs-rewrite math collapses to a ratio. zyntralium rows are
 //!   ~50-80 chars, so the crossover is computed BYTE-EXACTLY from
 //!   the actual line lengths every frame — no magic number.
 //! - **Never ESC[2J**: a 2J inside the alternate screen can set an
@@ -80,7 +80,7 @@
 //!   change) keep their erase — an unknown screen needs it.
 //!
 //! Line granularity (vs their cell grid) is the honest adaptation:
-//! zelynic's monitors are styled text tables, not per-cell scenes. A
+//! zyntralium's monitors are styled text tables, not per-cell scenes. A
 //! row diff is unicode-width-safe by construction — whole lines are
 //! written and the cursor is only ever positioned at row starts, so
 //! double-width glyphs never desync the column math. Embedded ANSI

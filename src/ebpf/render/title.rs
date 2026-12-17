@@ -349,17 +349,19 @@ mod tests {
     /// itself retired — the corners belong to the fill alone.
     #[test]
     fn title_bar_fills_width() {
-        let bar = title_bar("zelynic eagle-eyes", 80);
+        let bar = title_bar("zyntralium eagle-eyes", 80);
         // Mono mode (tests run piped): plain text, exact width. The
-        // centered title at 80: (80 - 4 - 18) / 2 = 29 flank dashes
-        // a side around one gutter each side.
+        // centered title at 80: (80 - 4 - 21) = 55 flank columns, the
+        // floor left and the remainder right (the `{:^}` convention,
+        // night-masterclass-rebrand-1: the 21-char rebrand-era core
+        // against the 18-char zelynic-era one the 29/29 pin carried).
         assert_eq!(bar.chars().count(), 80);
         assert_eq!(
             bar,
             format!(
-                "\u{256d}{} zelynic eagle-eyes {}\u{256e}",
-                "─".repeat(29),
-                "─".repeat(29)
+                "\u{256d}{} zyntralium eagle-eyes {}\u{256e}",
+                "─".repeat(27),
+                "─".repeat(28)
             ),
             "engrave-12: the title sits dead center, flanks balanced"
         );
@@ -373,18 +375,18 @@ mod tests {
         // no overflow, no wrap, no alignment shift on the narrowest
         // terminals. The centered form keeps one flank dash a side
         // even under the tightest fit (10 - 4 - 4 = 2).
-        let tiny = title_bar("zelynic eagle-eyes", 10);
+        let tiny = title_bar("zyntralium eagle-eyes", 10);
         assert_eq!(tiny.chars().count(), 10);
-        assert_eq!(tiny, "╭─ zel… ─╮");
+        assert_eq!(tiny, "╭─ zyn… ─╮");
 
         // Medium: the flanks carry to both corners, no hint.
-        let mid = title_bar("zelynic eagle-eyes", 40);
+        let mid = title_bar("zyntralium eagle-eyes", 40);
         assert_eq!(
             mid,
             format!(
-                "\u{256d}{} zelynic eagle-eyes {}\u{256e}",
-                "─".repeat(9),
-                "─".repeat(9)
+                "\u{256d}{} zyntralium eagle-eyes {}\u{256e}",
+                "─".repeat(7),
+                "─".repeat(8)
             )
         );
         assert!(!mid.contains("t theme"));
@@ -402,7 +404,7 @@ mod tests {
     /// terminals. This pin walks the ladder end to end.
     #[test]
     fn title_bar_narrow_never_overflows() {
-        let core = "zelynic eagle-eyes";
+        let core = "zyntralium eagle-eyes";
         // Every width from 0 to 80: the bar is exactly `width` cols
         // (chars().count() == display_width here — ASCII core + box
         // drawing, every glyph one column).
@@ -417,21 +419,23 @@ mod tests {
         }
 
         // The identity holds while the budget carries the full core:
-        // at width 24 (corners 2 + gutters 2 + core 18 + flanks 2)
+        // at width 27 (corners 2 + gutters 2 + core 21 + flanks 2)
         // the full core is intact and cornered, the flanks one dash
         // a side (NIGHT-engrave-12: the centered form carries the
         // full core one column lower than the old left-hugging
-        // prefix — no fixed five-column rent on the identity).
-        let just_fits = title_bar(core, 24);
-        assert_eq!(just_fits.chars().count(), 24);
-        assert_eq!(just_fits, "╭─ zelynic eagle-eyes ─╮");
+        // prefix — no fixed five-column rent on the identity; the
+        // rebrand-era 21-char core fits three columns later than
+        // the zelynic-era 18-char one the width-24 pin carried).
+        let just_fits = title_bar(core, 27);
+        assert_eq!(just_fits.chars().count(), 27);
+        assert_eq!(just_fits, "╭─ zyntralium eagle-eyes ─╮");
 
         // One col narrower: the ellipsis takes the first downgrade
-        // (the budget drops to 17, the core yields to 16 cols + the
+        // (the budget drops to 20, the core yields to 19 cols + the
         // ellipsis; the flanks keep one dash a side).
-        let ellipsis_floor = title_bar(core, 23);
-        assert_eq!(ellipsis_floor.chars().count(), 23);
-        assert_eq!(ellipsis_floor, "╭─ zelynic eagle-ey… ─╮");
+        let ellipsis_floor = title_bar(core, 26);
+        assert_eq!(ellipsis_floor.chars().count(), 26);
+        assert_eq!(ellipsis_floor, "╭─ zyntralium eagle-ey… ─╮");
         assert!(ellipsis_floor.contains('…'));
 
         // Width six: the core cannot carry one glyph — the plain

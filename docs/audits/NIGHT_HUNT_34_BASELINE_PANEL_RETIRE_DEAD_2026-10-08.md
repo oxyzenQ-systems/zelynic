@@ -149,7 +149,7 @@ class and the render tree's no-I/O, no-panic contract:
    the risk meanwhile. Named here so the day a leaked-ring report
    arrives, the diagnosis is one grep away.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

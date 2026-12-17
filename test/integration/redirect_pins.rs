@@ -9,18 +9,18 @@
 //! -all sweeps, and the singular eagle-eye alias — must land on its
 //! successor's tip, never a dead end.
 
-use super::zelynic_cmd;
+use super::zyntralium_cmd;
 
 /// NIGHT-hunt-12: the `man` subcommand is removed totally — it must
 /// be an unrecognized subcommand (exit 2), not a silent success. The
-/// release tarballs no longer ship man/zelynic.1; `--help` is the one
+/// release tarballs no longer ship man/zyntralium.1; `--help` is the one
 /// reference surface.
 #[test]
 fn test_removed_man_command_is_rejected() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("man")
         .output()
-        .expect("Failed to execute zelynic man");
+        .expect("Failed to execute zyntralium man");
 
     assert_eq!(
         output.status.code(),
@@ -44,10 +44,10 @@ fn test_removed_monitor_timer_flags_are_rejected() {
         vec!["eagle-eyes", "--live", "3m"],
         vec!["eagle-eyes", "--duration", "30s"],
     ] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(&argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -69,10 +69,10 @@ fn test_removed_monitor_timer_flags_are_rejected() {
 #[test]
 fn test_removed_observe_and_top_redirect_to_eagle_eyes() {
     for gone in ["observe", "top"] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .arg(gone)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {gone}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {gone}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -101,10 +101,10 @@ fn test_removed_monitor_filter_flags_are_rejected() {
         vec!["eagle-eyes", "--cgroup", "8066"],
         vec!["eagle-eyes", "--limit", "20"],
     ] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(&argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -142,10 +142,10 @@ fn test_removed_masterclass_spellings_redirect_to_their_verb() {
         ("us", "unstrict"),
         ("um", "unstrict"),
     ] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .arg(gone)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {gone}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {gone}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -183,10 +183,10 @@ fn test_removed_sweep_spellings_redirect_to_the_all_lanes() {
         ("unstrict-all", "unstrict --all"),
         ("ua", "unstrict --all"),
     ] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .arg(gone)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {gone}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {gone}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -211,10 +211,10 @@ fn test_removed_sweep_spellings_redirect_to_the_all_lanes() {
 /// exact contract observe/top carry.
 #[test]
 fn test_removed_eagle_eye_alias_redirects_to_eagle_eyes() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("eagle-eye")
         .output()
-        .expect("Failed to execute zelynic eagle-eye");
+        .expect("Failed to execute zyntralium eagle-eye");
 
     assert_eq!(
         output.status.code(),

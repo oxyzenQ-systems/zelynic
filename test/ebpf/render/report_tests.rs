@@ -176,7 +176,7 @@ fn report_lines_carry_the_owner_field_spine() {
     // column block, so a label+value single string would pin the
     // padding by accident.
     for label in [
-        "zelynic eagle-eyes --depth",
+        "zyntralium eagle-eyes --depth",
         "cg:1234 — cat-test",
         "run from:",
         "cgroup:",
@@ -528,9 +528,9 @@ fn report_ends_with_the_act_tail() {
     let text = depth_report_lines(&[report], 100).join("\n");
     for tip in [
         "act:",
-        "zelynic strict cg:1234 500kb",
-        "zelynic block cg:1234",
-        "zelynic ee cg:1234",
+        "zyntralium strict cg:1234 500kb",
+        "zyntralium block cg:1234",
+        "zyntralium ee cg:1234",
     ] {
         assert!(
             text.contains(tip),

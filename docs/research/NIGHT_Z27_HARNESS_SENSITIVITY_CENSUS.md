@@ -98,7 +98,7 @@ is `9 of 9`.
 | L2-theorem-census-row-dropped | one of the six verdict layers deleted from the census (valid JSON, five rows) | `verifier-theorem-ledger.json` | `verifier-theorem-gate.py --assert` — the schema census (D20): "part_b.layers must carry exactly 6 rows … got 5" |
 | L3-atomic-population-drifted | a pinned BPF_ATOMIC population bumped by one site | `verifier-atomic-shape.json` | `verifier-atomic-census.py --assert` — the ratchet (D18): "atomic_add sites 13 != pinned 14" |
 | L4-subprogram-sites-drifted | a pinned b2b call-site count bumped by one site | `verifier-subprogram-shape.json` | `verifier-subprogram-census.py --assert` — the callee ratchet (D11): "b2b call sites 15 != pinned 16" |
-| L5-canonical-root-drifted (the Z28 row) | a canonical remap root renamed behind the tree's back | `verifier-dualbuild-ledger.json` | `verifier-dualbuild-gate.py --assert` — the D28 lockstep: "FAIL: dual-build gate: remap-home — CANONICAL_CARGO_HOME does not define the ledger's \"/zelynic/registry\"" |
+| L5-canonical-root-drifted (the Z28 row) | a canonical remap root renamed behind the tree's back | `verifier-dualbuild-ledger.json` | `verifier-dualbuild-gate.py --assert` — the D28 lockstep: "FAIL: dual-build gate: remap-home — CANONICAL_CARGO_HOME does not define the ledger's \"/zyntralium/registry\"" |
 
 ### Tier battery — the engine law layer (cargo, the musl lane's own battery shape)
 
@@ -196,7 +196,7 @@ line is proof depth, and "our verification is itself verified"
 is the only sentence that makes every other sentence in
 INNOVATIONS.md worth a buyer's diligence time.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

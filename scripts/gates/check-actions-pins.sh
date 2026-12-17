@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC COMMIT-TIME ACTIONS-PIN HEALTH CHECK (NIGHT-improve-40)
+# ZYNTRALIUM COMMIT-TIME ACTIONS-PIN HEALTH CHECK (NIGHT-improve-40)
 #
 # The actions-pin health contract's one automatic seat (the owner's
 # NIGHT-improve-39 final form: the weekly server-side lane is
@@ -34,13 +34,13 @@
 # contributor's commit on facts it cannot reach would be a
 # dishonest gate (the sweep's own precedent: a push the platform
 # provably refuses is never attempted). Strict contributors opt in
-# with git config zelynic.actionsHealthCheck strict — that blocks
+# with git config zyntralium.actionsHealthCheck strict — that blocks
 # on a KNOWN-stale verdict, and only on a known one; every skip
 # reason (offline, quota low, missing tool, overrun budget,
 # indeterminate sweep) stays a skip, never a block.
 #
 # Speed contract: a commit must not wait on the network. The
-# verdict is cached under $GIT_DIR/zelynic/ keyed on the workflows'
+# verdict is cached under $GIT_DIR/zyntralium/ keyed on the workflows'
 # content hash (any workflow edit re-checks) with a TTL (upstream
 # releases re-check even without edits). A cold check runs the
 # sweep under a timeout budget; a check that overruns the budget
@@ -55,8 +55,8 @@
 # skip, never a fake "current" — format drift fails safe.
 #
 # Modes (off | warn | strict | auto; default warn):
-#   ZELYNIC_ACTIONS_HEALTH           one-shot, beats the git config
-#   git config zelynic.actionsHealthCheck   repo-local, persistent
+#   ZYNTRALIUM_ACTIONS_HEALTH           one-shot, beats the git config
+#   git config zyntralium.actionsHealthCheck   repo-local, persistent
 #
 # Auto mode (NIGHT-improve-40 fixup 1) is skip-if-latest plus a
 # contributor-carried auto-heal: a current verdict exits 0 with ZERO
@@ -83,9 +83,9 @@
 # sweep's own writes provably stayed inside .github/workflows/.
 #
 # Tunables (env, optional):
-#   ZELYNIC_ACTIONS_HEALTH_TTL       cache seconds (default 21600 = 6h)
-#   ZELYNIC_ACTIONS_HEALTH_TIMEOUT   cold-sweep budget seconds (default 30)
-#   ZELYNIC_ACTIONS_HEAL_TIMEOUT     auto-mode apply budget seconds (default 60)
+#   ZYNTRALIUM_ACTIONS_HEALTH_TTL       cache seconds (default 21600 = 6h)
+#   ZYNTRALIUM_ACTIONS_HEALTH_TIMEOUT   cold-sweep budget seconds (default 30)
+#   ZYNTRALIUM_ACTIONS_HEAL_TIMEOUT     auto-mode apply budget seconds (default 60)
 #   GITHUB_TOKEN                     authenticated API reads (the sweep
 #                                    picks it up too) — in practice the
 #                                    only route to a cold verdict: the
@@ -150,8 +150,8 @@ health check (NIGHT-improve-40; the contract story lives in this
 file's header and in scripts/gates/check-commit-gate.sh).
 
 modes (off | warn | strict | auto, default warn):
-  ZELYNIC_ACTIONS_HEALTH=strict git commit ...        one-shot
-  git config zelynic.actionsHealthCheck strict        repo-local
+  ZYNTRALIUM_ACTIONS_HEALTH=strict git commit ...        one-shot
+  git config zyntralium.actionsHealthCheck strict        repo-local
 
 auto: current exits 0 silent; a clean-behind verdict re-verifies
   cold, heals via the sweep's --apply, stages .github/workflows/,
@@ -167,9 +167,9 @@ seats:
                     unchanged
 
 tunables (env):
-  ZELYNIC_ACTIONS_HEALTH_TTL       cache seconds (default 21600)
-  ZELYNIC_ACTIONS_HEALTH_TIMEOUT   cold-sweep budget (default 30s)
-  ZELYNIC_ACTIONS_HEAL_TIMEOUT     auto-apply budget (default 60s)
+  ZYNTRALIUM_ACTIONS_HEALTH_TTL       cache seconds (default 21600)
+  ZYNTRALIUM_ACTIONS_HEALTH_TIMEOUT   cold-sweep budget (default 30s)
+  ZYNTRALIUM_ACTIONS_HEAL_TIMEOUT     auto-apply budget (default 60s)
   GITHUB_TOKEN                     a PAT (auto-resolved from gh or the
                                    git credential helper when unset) —
                                    the anonymous 60/h tier can never
@@ -181,10 +181,10 @@ EOF
 
 resolve_mode() {
 	local mode
-	if [ -n "${ZELYNIC_ACTIONS_HEALTH:-}" ]; then
-		mode="$ZELYNIC_ACTIONS_HEALTH"
+	if [ -n "${ZYNTRALIUM_ACTIONS_HEALTH:-}" ]; then
+		mode="$ZYNTRALIUM_ACTIONS_HEALTH"
 	else
-		mode="$(git config --get zelynic.actionsHealthCheck 2>/dev/null || true)"
+		mode="$(git config --get zyntralium.actionsHealthCheck 2>/dev/null || true)"
 	fi
 	case "$mode" in
 	off | warn | strict | auto) printf '%s' "$mode" ;;
@@ -203,19 +203,19 @@ resolve_mode() {
 }
 
 ttl_seconds() {
-	local t="${ZELYNIC_ACTIONS_HEALTH_TTL:-$DEFAULT_TTL}"
+	local t="${ZYNTRALIUM_ACTIONS_HEALTH_TTL:-$DEFAULT_TTL}"
 	[[ $t =~ ^[0-9]+$ ]] || t="$DEFAULT_TTL"
 	printf '%s' "$t"
 }
 
 timeout_seconds() {
-	local t="${ZELYNIC_ACTIONS_HEALTH_TIMEOUT:-$DEFAULT_TIMEOUT}"
+	local t="${ZYNTRALIUM_ACTIONS_HEALTH_TIMEOUT:-$DEFAULT_TIMEOUT}"
 	[[ $t =~ ^[0-9]+$ ]] || t="$DEFAULT_TIMEOUT"
 	printf '%s' "$t"
 }
 
 cache_file() {
-	printf '%s/zelynic/actions-pins.cache' "$(git rev-parse --git-dir)"
+	printf '%s/zyntralium/actions-pins.cache' "$(git rev-parse --git-dir)"
 }
 
 workflows_hash() {
@@ -363,14 +363,14 @@ render_verdict() {
 		echo ""
 		echo "    heal and re-commit:  scripts/ci/actions-version-sweep.sh --apply"
 		echo "    or update first:     git pull (a contributor may have healed them on origin)"
-		echo "    one-shot advisory:   ZELYNIC_ACTIONS_HEALTH=warn git commit ..."
+		echo "    one-shot advisory:   ZYNTRALIUM_ACTIONS_HEALTH=warn git commit ..."
 		echo "    skip every hook:     git commit --no-verify"
 	else
 		echo ""
 		echo "    heal locally:        scripts/ci/actions-version-sweep.sh --apply"
 		echo "    or update first:     git pull (a contributor may have healed them on origin)"
-		echo "    make it blocking:    git config zelynic.actionsHealthCheck strict"
-		echo "    silence for once:    ZELYNIC_ACTIONS_HEALTH=off git commit ..."
+		echo "    make it blocking:    git config zyntralium.actionsHealthCheck strict"
+		echo "    silence for once:    ZYNTRALIUM_ACTIONS_HEALTH=off git commit ..."
 	fi
 	return 1
 }
@@ -386,7 +386,7 @@ render_verdict() {
 # writes provably stayed inside .github/workflows/, auto_heal).
 
 heal_timeout_seconds() {
-	local t="${ZELYNIC_ACTIONS_HEAL_TIMEOUT:-$DEFAULT_HEAL_TIMEOUT}"
+	local t="${ZYNTRALIUM_ACTIONS_HEAL_TIMEOUT:-$DEFAULT_HEAL_TIMEOUT}"
 	[[ $t =~ ^[0-9]+$ ]] || t="$DEFAULT_HEAL_TIMEOUT"
 	printf '%s' "$t"
 }
@@ -417,7 +417,7 @@ cold_check() {
 		fi
 		return 3
 	fi
-	payload="$(mktemp /tmp/zelynic-health-reverify.XXXXXX)"
+	payload="$(mktemp /tmp/zyntralium-health-reverify.XXXXXX)"
 	if timeout "$(timeout_seconds)" bash "$SWEEP_SCRIPT" --dry-run >"$payload" 2>&1; then
 		rc=0
 		render_verdict "$payload" "checked just now" warn || rc=$?
@@ -493,7 +493,7 @@ auto_cold_verdict() {
 
 # auto_heal <warn-shape output for the fallback> — the write seat.
 #
-# Applies the sweep under its own budget (ZELYNIC_ACTIONS_HEAL_TIMEOUT,
+# Applies the sweep under its own budget (ZYNTRALIUM_ACTIONS_HEAL_TIMEOUT,
 # default 60s), stages .github/workflows/ into the index, and fails
 # the commit ONCE: the contributor reviews `git diff --cached` and
 # re-commits; the re-commit reads the healed pins as current and
@@ -522,11 +522,11 @@ auto_heal() {
 	local rc heals
 	local delta offenders nonwf_pre nonwf_post applied
 
-	backup="$(mktemp -d /tmp/zelynic-heal-backup.XXXXXX)"
+	backup="$(mktemp -d /tmp/zyntralium-heal-backup.XXXXXX)"
 	cp .github/workflows/*.yml "$backup/"
-	pre_list="$(mktemp /tmp/zelynic-heal-pre.XXXXXX)"
-	post_list="$(mktemp /tmp/zelynic-heal-post.XXXXXX)"
-	heal_out="$(mktemp /tmp/zelynic-heal-apply.XXXXXX)"
+	pre_list="$(mktemp /tmp/zyntralium-heal-pre.XXXXXX)"
+	post_list="$(mktemp /tmp/zyntralium-heal-post.XXXXXX)"
+	heal_out="$(mktemp /tmp/zyntralium-heal-apply.XXXXXX)"
 
 	# Nested helpers (bash dynamic scope: they read this frame's
 	# locals — the backup, the delta, the fallback table).
@@ -566,7 +566,7 @@ auto_heal() {
 		heal_cleanup
 		health "auto-heal: ${heals} pin(s) healed into the index — this commit was stopped ONCE on purpose"
 		health "review git diff --cached, then re-commit; the re-commit reads the healed pins as current and stays silent"
-		health "prefer the manual lane instead: ZELYNIC_ACTIONS_HEALTH=warn, then scripts/ci/actions-version-sweep.sh --apply"
+		health "prefer the manual lane instead: ZYNTRALIUM_ACTIONS_HEALTH=warn, then scripts/ci/actions-version-sweep.sh --apply"
 		exit 1
 	}
 
@@ -641,9 +641,9 @@ apply_seat() {
 		health "skipped — GitHub API quota below the ${QUOTA_FLOOR}-call sweep floor; nothing healed (retry after the quota resets)"
 		exit 0
 	fi
-	backup="$(mktemp -d /tmp/zelynic-apply-seat-backup.XXXXXX)"
+	backup="$(mktemp -d /tmp/zyntralium-apply-seat-backup.XXXXXX)"
 	cp .github/workflows/*.yml "$backup/"
-	out="$(mktemp /tmp/zelynic-apply-seat.XXXXXX)"
+	out="$(mktemp /tmp/zyntralium-apply-seat.XXXXXX)"
 	rc=0
 	timeout "$(heal_timeout_seconds)" bash "$SWEEP_SCRIPT" --apply >"$out" 2>&1 || rc=$?
 	if [ "$rc" -ne 0 ]; then
@@ -755,7 +755,7 @@ write_cache() {
 
 refresh_cache() {
 	local payload rc
-	payload="$(mktemp /tmp/zelynic-health-refresh.XXXXXX)"
+	payload="$(mktemp /tmp/zyntralium-health-refresh.XXXXXX)"
 	trap 'rm -f "$payload"' EXIT
 	preflight || exit 0
 	rc=0
@@ -814,7 +814,7 @@ main() {
 		if [[ $epoch =~ ^[0-9]+$ ]] && [ "$c_hash" = "$hash" ]; then
 			age=$(($(date +%s) - epoch))
 			if [ "$age" -lt "$(ttl_seconds)" ]; then
-				payload="$(mktemp /tmp/zelynic-health-hit.XXXXXX)"
+				payload="$(mktemp /tmp/zyntralium-health-hit.XXXXXX)"
 				trap 'rm -f "$payload"' EXIT
 				tail -n +2 "$(cache_file)" >"$payload"
 				if [ "$mode" = "auto" ]; then
@@ -846,7 +846,7 @@ main() {
 		skip_check "GitHub API quota below ${QUOTA_FLOOR} calls; pins unchecked (retry after the quota resets${GITHUB_TOKEN:+ under the resolved token})"
 	fi
 
-	payload="$(mktemp /tmp/zelynic-health-cold.XXXXXX)"
+	payload="$(mktemp /tmp/zyntralium-health-cold.XXXXXX)"
 	trap 'rm -f "$payload"' EXIT
 	if timeout "$(timeout_seconds)" bash "$SWEEP_SCRIPT" --dry-run >"$payload" 2>&1; then
 		rc=0

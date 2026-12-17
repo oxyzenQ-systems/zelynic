@@ -237,7 +237,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zelynic-proofs"
+name = "zyntralium-proofs"
 version = "80.7.0-rc.1"
 dependencies = [
  "proptest",

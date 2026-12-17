@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # Wrapper for verifier-budget-test.py (night-frontier-Z9) — the verifier
 # budget ledger's census and gate: the enforcement estate's programs are
@@ -16,7 +16,7 @@
 #
 # Usage:
 #   sudo ./scripts/supermassive/verifier-budget-test.sh \
-#        --binary /opt/zelynic/zelynic          # the census + gate (root)
+#        --binary /opt/zyntralium/zyntralium          # the census + gate (root)
 #   ./scripts/supermassive/verifier-budget-test.sh --self-test
 #        # the ledger audit, no kernel (the schema and the history chain)
 #

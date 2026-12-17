@@ -4,8 +4,8 @@
 # Pure-Rust eBPF crate (NIGHT-improve-1, stage 2 + phase 2 + phase 3).
 #
 # Two binaries, one per production object:
-#   zelynic-observer  — port of the former bpf/observer.bpf.c (stage 3)
-#   zelynic-limiter   — port of the former bpf/limiter.bpf.c (phase 2)
+#   zyntralium-observer  — port of the former bpf/observer.bpf.c (stage 3)
+#   zyntralium-limiter   — port of the former bpf/limiter.bpf.c (phase 2)
 #
 # Phase 3 promoted this crate from research artifact to the production
 # BPF source: the root build.rs drives a nested cargo build of this
@@ -49,7 +49,7 @@
 # repo".
 
 [package]
-name = "zelynic-ebpf"
+name = "zyntralium-ebpf"
 version = "80.7.0-rc.1"
 edition = "2024"
 publish = false
@@ -60,8 +60,8 @@ publish = false
 # consumers) deserve the same completeness the files' own SPDX
 # headers already state: AGPL-3.0-only, same repository.
 license = "AGPL-3.0-only"
-repository = "https://github.com/oxyzenQ-systems/zelynic"
-description = "Pure-Rust eBPF programs (observer, limiter) for zelynic, cross-compiled with aya-ebpf and embedded by the userspace loader."
+repository = "https://github.com/oxyzenQ-systems/zyntralium"
+description = "Pure-Rust eBPF programs (observer, limiter) for zyntralium, cross-compiled with aya-ebpf and embedded by the userspace loader."
 
 [dependencies]
 # night-enhance-1 (the kernel half of the aya 0.16 wave, 2026-11-12):
@@ -73,7 +73,7 @@ description = "Pure-Rust eBPF programs (observer, limiter) for zelynic, cross-co
 aya-ebpf = "0.3"
 
 [[bin]]
-name = "zelynic-observer"
+name = "zyntralium-observer"
 path = "src/main.rs"
 
 # The limiter twin (NIGHT-improve-1, phase 2): port of
@@ -83,7 +83,7 @@ path = "src/main.rs"
 # limiter: policy/bucket/limiter_stats), so a shared types crate
 # would buy nothing (see the stage-2 blast-radius rationale).
 [[bin]]
-name = "zelynic-limiter"
+name = "zyntralium-limiter"
 path = "src/bin/limiter.rs"
 
 # night-dragon-lts-2c: the standing SAFETY gate, the kernel half of

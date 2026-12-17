@@ -5,7 +5,7 @@
 
 # Performance Metrics
 
-> Deep benchmark results for zelynic — measured on real hardware.
+> Deep benchmark results for zyntralium — measured on real hardware.
 
 ## Measurement Methodology
 
@@ -65,7 +65,7 @@ sudo ./scripts/bench/benchmarking.sh --stress 1000  # 1000s sustained enforcemen
 | CPU (userspace) | < 0.1% | **0%** | Yes |
 | Pin files | stable | 11 files (no growth) | Yes |
 
-> Fire-and-forget architecture: zelynic exits after applying limits.
+> Fire-and-forget architecture: zyntralium exits after applying limits.
 > BPF enforces in kernel. Zero userspace process = zero CPU + zero RSS.
 
 ### Rate Accuracy
@@ -119,7 +119,7 @@ applied to every candidate. Findings, fixed and held:
 for a 1-in-100 event.** The C-twin port computed `ctx.tgid()` and
 `ctx.uid()` at the top of `try_observe_egress`, but their only
 consumer is the ring-buffer Event the throttle emits once per
-hundred packets (and which zelynic userspace never reads — the
+hundred packets (and which zyntralium userspace never reads — the
 documented dead-ringbuf parity). The calls moved into the event
 branch (NIGHT-perf-1, behavioral delta #5 in the observer's file
 header): same current task, same invocation, byte-identical events;
@@ -173,7 +173,7 @@ verbatim through the Rust port) ran the watchdog array read AND a
 `bpf_ktime_get_ns` timestamp before ever consulting the policy map —
 but both hooks attach at the cgroup root and see every packet the
 machine moves, while the policy maps hold only the handful of cgroups
-zelynic polices. For the unlimited majority, two of the four
+zyntralium polices. For the unlimited majority, two of the four
 operations could never change the verdict: no policy means allow
 under every possible watchdog state (unset, active, expired), and no
 userspace writer arms the watchdog today (display-only state, the
@@ -1030,12 +1030,12 @@ observers; rootless runs exit 2 with the honest reason):
 
 ```bash
 sudo ./scripts/bench/resource-contract.sh \
-    --binary /opt/zelynic/zelynic --json /tmp/rrc/report.json
+    --binary /opt/zyntralium/zyntralium --json /tmp/rrc/report.json
 ```
 
 The CI lane (`Dragon Guard - realtime resource contract test`) rides
 the Container E2E runner pattern — the same toolchain pins, the same
-release-tier v3 payload, `zelynic doctor` green on the runner kernel
+release-tier v3 payload, `zyntralium doctor` green on the runner kernel
 before anything is measured — split into the supermassive
 stage/shard shape (the build once, the measurement downloads the
 artifact), each job inside the CI runtime caps law. The JSON report
@@ -2002,7 +2002,7 @@ correctness surface is the border pins: the orientation-symmetry
 law, the exact-bytes composer wave, the flat-rung bytes, and the
 hoisted-vs-walked equality.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

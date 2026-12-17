@@ -246,7 +246,7 @@ fn docker_state_parse_shapes() {
 /// The stopped-container refusal line: names the container, carries
 /// the daemon's own status word verbatim, and points at the one
 /// tool for the leftover (a policy against the dead cgroup is an
-/// orphan for 'zelynic recover'). The line must NOT blame the
+/// orphan for 'zyntralium recover'). The line must NOT blame the
 /// cgroup driver layout — the layout is fine, the workload is gone
 /// (the charger-core-2d close: the k8s lane's "pod is not running"
 /// distinction, mirrored onto the docker lane).
@@ -262,7 +262,7 @@ fn stopped_container_line_names_the_real_cause() {
         "the daemon's status word rides verbatim: {line}"
     );
     assert!(
-        line.contains("'zelynic recover' removes it"),
+        line.contains("'zyntralium recover' removes it"),
         "the orphan tip rides: {line}"
     );
     assert!(
@@ -433,7 +433,7 @@ fn docker_cgroup_matches_both_drivers() {
 // ── the bounded walk, docker lane (tempdir tree) ━━━━━━━━━━━━━━━━━
 
 fn temp_tree(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("zelynic-dt-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("zyntralium-dt-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir

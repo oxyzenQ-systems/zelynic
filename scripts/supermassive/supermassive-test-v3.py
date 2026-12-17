@@ -3,12 +3,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # LOC_EXEMPT: like supermassive-test.py and supermassive-test-v2.py, one
 # self-contained harness by design — v3 is a thin orchestrator over the
-# shared engine lib (scripts/lib/zelynic_harness_lib.py) plus the
+# shared engine lib (scripts/lib/zyntralium_harness_lib.py) plus the
 # container-depth stages it owns outright (the URI grammar table, the
 # resolution error paths, the resolve-only contract, and the docker E2E
 # lane); over the 1000 scripts cap under NIGHT-lts-2 — tracked debt, the
 # split is its own NIGHT task
-"""zelynic supermassive test v3 — the container depth battery
+"""zyntralium supermassive test v3 — the container depth battery
 (NIGHT-improve-34).
 
 v1 (supermassive-test.py) answers "does the limiter HOLD, locally and
@@ -39,7 +39,7 @@ can produce — never a hang, never a panic, never a silent success.
 Design:
 
   * Zero engine duplication: the shared lib (scripts/lib/
-    zelynic_harness_lib.py) carries BINARY, RESULTS, record, out,
+    zyntralium_harness_lib.py) carries BINARY, RESULTS, record, out,
     run_zel, status_json — v3 imports them, never redefines them. v1's
     engine is imported whole (importlib, the dash in its filename
     defeats a plain import) for the self-test's importability pin; v3's
@@ -131,8 +131,8 @@ if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402
-from zelynic_harness_lib import (  # noqa: E402
+import zyntralium_harness_lib as lib  # noqa: E402
+from zyntralium_harness_lib import (  # noqa: E402
     RESULTS,
     out,
     record,
@@ -190,8 +190,8 @@ WELL_FORMED_URIS = [
     ("docker://a1b2c3d4", "docker", "id-prefix"),
     ("k8s://prod/web-abc", "k8s", "namespace/pod"),
     ("k8s://kube-system/coredns-xyz", "k8s", "nested-namespace"),
-    ("netns://zelynic-v3-probe", "netns", "named-namespace"),
-    ("iface://zelynic-v3-probe", "iface", "vrf-domain"),
+    ("netns://zyntralium-v3-probe", "netns", "named-namespace"),
+    ("iface://zyntralium-v3-probe", "iface", "vrf-domain"),
 ]
 
 # The malformed container URI shapes parse_container rejects (every
@@ -414,7 +414,7 @@ def _resolution_failed(output):
     one of these markers means the resolver failed to find the running
     target — a real bug. A non-zero exit WITHOUT any marker means the
     resolver found the target and the failure is downstream (enforcement
-    on the runner kernel) — honest, not a zelynic bug. The markers are
+    on the runner kernel) — honest, not a zyntralium bug. The markers are
     the resolver's own error wording (RESOLUTION_FAILURE_MARKERS),
     matched case-insensitively.
     """
@@ -776,7 +776,7 @@ def test_docker_e2e(force=False):
     # rides docker run + the binary's own resolve path. A failure at
     # any step fails the lane; the teardown is best-effort (the
     # container is removed even if enforcement failed).
-    container_name = "zelynic-v3-probe"
+    container_name = "zyntralium-v3-probe"
     try:
         # Spawn the pause container (best-effort; if the image is
         # absent, docker pulls it — the lane's first cost).
@@ -994,8 +994,8 @@ def test_k8s_e2e(force=False):
         "PASS",
         f"kubeconfig={kubeconfig or 'env KUBECONFIG'}",
     )
-    namespace = "zelynic-v3"
-    pod_name = "zelynic-v3-probe"
+    namespace = "zyntralium-v3"
+    pod_name = "zyntralium-v3-probe"
     # The env for every kubectl call in this lane carries the resolved
     # KUBECONFIG, so the lane is robust to sudo's home-directory shift
     # (the same env the reachability probe just proved).
@@ -1121,7 +1121,7 @@ def test_k8s_e2e(force=False):
         record(
             "k8s-e2e: deploy/resolve",
             "FAIL",
-            "kubectl or zelynic timed out",
+            "kubectl or zyntralium timed out",
         )
         return False
     finally:
@@ -1147,7 +1147,7 @@ def test_k8s_e2e(force=False):
 
 
 def self_test():
-    out("zelynic supermassive test v3 — engine self-test (no root, no zelynic, no BPF)")
+    out("zyntralium supermassive test v3 — engine self-test (no root, no zyntralium, no BPF)")
     out()
     ok = record(
         "engine: v1 harness importable",
@@ -1162,7 +1162,7 @@ def self_test():
             "PASS"
             if all(hasattr(lib, attr) for attr in ("BINARY", "RESULTS", "record", "out"))
             else "FAIL",
-            "zelynic_harness_lib carries BINARY, RESULTS, record, out",
+            "zyntralium_harness_lib carries BINARY, RESULTS, record, out",
         )
         and ok
     )
@@ -1240,8 +1240,8 @@ def test_netns_e2e(force=False):
             "no ip tool — the resolver error depth (stage 4) is the CI-verifiable core",
         )
         return True
-    ns_name = "zelynic-v3-netns"
-    wl_cgroup = "/sys/fs/cgroup/zelynic-v3-netns-wl"
+    ns_name = "zyntralium-v3-netns"
+    wl_cgroup = "/sys/fs/cgroup/zyntralium-v3-netns-wl"
     workload = None
     try:
         # Stage the namespace. `ip netns add` creates /run/netns and
@@ -1476,7 +1476,7 @@ def test_iface_e2e(force=False):
             "no ip tool — the resolver error depth (stage 4) is the CI-verifiable core",
         )
         return True
-    vrf_name = "zelynic-v3-vrf"
+    vrf_name = "zyntralium-v3-vrf"
     domain_cgroup = None
     workload = None
     try:
@@ -1699,7 +1699,7 @@ def run_container_depth(
 
     out()
     out("================================================================")
-    out("  zelynic supermassive test v3 — the container depth battery")
+    out("  zyntralium supermassive test v3 — the container depth battery")
     out("================================================================")
     out(f"  binary: {lib.BINARY or '(not bound — pass --binary)'}")
     out(f"  root:   {'yes' if _is_root() else 'no'}")
@@ -1740,12 +1740,12 @@ def run_container_depth(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="zelynic supermassive test v3 — the container depth battery",
+        description="zyntralium supermassive test v3 — the container depth battery",
     )
     parser.add_argument(
         "--binary",
         default="",
-        help="path to the zelynic binary (default: auto-detect or zelynic on PATH)",
+        help="path to the zyntralium binary (default: auto-detect or zyntralium on PATH)",
     )
     parser.add_argument(
         "--self-test",
@@ -1785,7 +1785,7 @@ def main():
     args = parser.parse_args()
 
     # Bind the binary: the --binary flag wins, then the CI init's
-    # default (/opt/zelynic/zelynic), then repo builds / PATH — all
+    # default (/opt/zyntralium/zyntralium), then repo builds / PATH — all
     # through the shared resolver's VERSION GATE (NIGHT-hunt-32: the
     # total-lts-4 heal that closed the stale-decoy hole for v4 never
     # reached this sibling — v3 kept ranking /opt above fresh repo
@@ -1794,8 +1794,8 @@ def main():
     # run: --self-test stays runnable on a binary-less host (the CI
     # smoke lane runs it with no repo build and no /opt staging).
     explicit = args.binary
-    if not explicit and os.path.isfile("/opt/zelynic/zelynic"):
-        explicit = "/opt/zelynic/zelynic"
+    if not explicit and os.path.isfile("/opt/zyntralium/zyntralium"):
+        explicit = "/opt/zyntralium/zyntralium"
     resolved = lib.resolve_binary(explicit, "./scripts/supermassive/supermassive-test-v3.sh")
 
     if args.self_test:

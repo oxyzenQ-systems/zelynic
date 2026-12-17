@@ -185,7 +185,7 @@ claims rows — a live N-HTTP/3-connections row would need a QUIC
 client in the VM rootfs, an owner-scope call recorded here, not
 silently skipped.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

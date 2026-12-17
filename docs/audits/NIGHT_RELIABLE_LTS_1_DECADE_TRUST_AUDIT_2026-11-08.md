@@ -263,7 +263,7 @@ defect in this record.
   host, so the live-eBPF legs (supermassive, endurance, VM matrix)
   remain CI-owned — the standing boundary of the whole audit series.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -206,7 +206,7 @@ rather than the pre-root boundary refusal the strict family owns —
 a purely lexical pre-root check would buy cross-verb consistency if
 the owner ever wants it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

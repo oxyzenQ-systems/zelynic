@@ -37,7 +37,7 @@ Rows outside the phases:
                  wall clock and RSS peak (the documented userspace
                  contract: fire-and-forget, under 5 MB, the process
                  is gone after apply)
-    post-state   no zelynic process remains, the monitor exited 0,
+    post-state   no zyntralium process remains, the monitor exited 0,
                  the traffic worker is gone, the scratch cgroup is
                  removed
 
@@ -96,7 +96,7 @@ Contract sources (docs/PERFORMANCE.md is the authority):
 Usage (root required — the monitor attaches eBPF observers):
 
     sudo ./scripts/bench/resource-contract.sh
-    sudo ./scripts/bench/resource-contract.sh --binary /opt/zelynic/zelynic
+    sudo ./scripts/bench/resource-contract.sh --binary /opt/zyntralium/zyntralium
     sudo ./scripts/bench/resource-contract.sh --json /tmp/rrc/report.json
 
 Rootless behavior: exits 2 with the honest reason (every row would be
@@ -119,7 +119,7 @@ import time
 
 CLK_TCK = os.sysconf("SC_CLK_TCK")
 CG_ROOT = "/sys/fs/cgroup"
-SCRATCH_CG = CG_ROOT + "/zelynic-rrc"
+SCRATCH_CG = CG_ROOT + "/zyntralium-rrc"
 LOAD_RATE = "20mb"
 LOAD_PACKET = 1400
 
@@ -313,7 +313,7 @@ def drain_sink(sink, stop_flag):
             return
 
 
-def current_cgroup_ids(prefix="zelynic-rrc"):
+def current_cgroup_ids(prefix="zyntralium-rrc"):
     """Ids of every cgroup v2 controller path under the scratch root."""
     ids = {}
     if not os.path.isdir(SCRATCH_CG):
@@ -513,12 +513,12 @@ def run_contract(args):
             continue
         try:
             with open(f"/proc/{pid}/comm") as f:
-                if f.read().strip() == "zelynic":
+                if f.read().strip() == "zyntralium":
                     alive.append(int(pid))
         except OSError:
             continue
-    report["post_state"] = {"resident_zelynic_processes": alive}
-    print(f"RRC-RESULT: post-state resident_zelynic={len(alive)}")
+    report["post_state"] = {"resident_zyntralium_processes": alive}
+    print(f"RRC-RESULT: post-state resident_zyntralium={len(alive)}")
 
     # ── the contract verdicts ──────────────────────────────────────────
     def row(name, value, op, limit, unit, hard=True):
@@ -573,7 +573,7 @@ def main():
         description="realtime resource contract test (cold start / "
         "warmup / high operational, contract-verified)"
     )
-    ap.add_argument("--binary", default="/opt/zelynic/zelynic")
+    ap.add_argument("--binary", default="/opt/zyntralium/zyntralium")
     ap.add_argument("--json", default=None, help="write the full report as JSON to this path")
     ap.add_argument(
         "--cold-cap",

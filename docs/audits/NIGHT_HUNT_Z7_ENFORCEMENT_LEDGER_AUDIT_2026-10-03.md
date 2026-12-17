@@ -162,7 +162,7 @@ The same transcript exposed three display seams, all closed:
   flow starves) was considered and declined: the refusal proof
   covers engagement without doubling the starved path's latency.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -43,7 +43,7 @@ preserve the original visual identity are permitted. After
 commit that changes them is a governance violation by definition, and
 the three-lane sidecars plus this vault make it detectable on sight.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

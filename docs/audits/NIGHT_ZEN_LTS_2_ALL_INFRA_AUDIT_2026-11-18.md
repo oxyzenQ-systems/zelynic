@@ -124,7 +124,7 @@ The infra estate is at the masterclass bar after the fixes: every
 instrument this seat can run ran green, and the three finds were
 the documented class (words behind the tree), not behavior.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

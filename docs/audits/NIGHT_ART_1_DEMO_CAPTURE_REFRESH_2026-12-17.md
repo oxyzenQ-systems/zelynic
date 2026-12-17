@@ -77,7 +77,7 @@ line OK, both tool lanes exiting zero:
   short window after the push — platform cache behavior, outside
   git's reach, self-clearing.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

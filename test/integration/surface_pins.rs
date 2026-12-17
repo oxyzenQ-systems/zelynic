@@ -5,7 +5,7 @@
 //! commands' validation ladders, and removed surfaces fail loudly as
 //! usage errors instead of silently changing behavior.
 
-use crate::zelynic_cmd;
+use crate::zyntralium_cmd;
 
 /// NIGHT-hunt-10 / NIGHT-improve-53: `strict` is the masterclass
 /// verb's canonical name (the former shorthand) and 's' its short
@@ -15,10 +15,10 @@ use crate::zelynic_cmd;
 #[test]
 fn test_strict_and_s_require_a_target() {
     for form in ["strict", "s"] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .arg(form)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {form}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {form}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -41,10 +41,10 @@ fn test_strict_and_s_require_a_target() {
 #[cfg(feature = "ebpf")]
 #[test]
 fn test_strict_shorthand_reaches_rate_validation() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["strict", "brave", "1MB"])
         .output()
-        .expect("Failed to execute zelynic strict brave 1MB");
+        .expect("Failed to execute zyntralium strict brave 1MB");
 
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -66,10 +66,10 @@ fn test_strict_list_lane_pins_the_routing_law() {
     // The group lane: the '::' list reaches the group lane's own
     // no-rate rung — the rung whose example names the list grammar
     // (a different example string than the single lane's).
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["s", "brave::curl"])
         .output()
-        .expect("Failed to execute zelynic s brave::curl");
+        .expect("Failed to execute zyntralium s brave::curl");
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -77,7 +77,7 @@ fn test_strict_list_lane_pins_the_routing_law() {
         "the list target must reach the group lane's no-rate rung, got:\n{stderr}"
     );
     assert!(
-        stderr.contains("zelynic strict brave::curl"),
+        stderr.contains("zyntralium strict brave::curl"),
         "the group lane's example names the '::' grammar, got:\n{stderr}"
     );
     assert!(
@@ -87,10 +87,10 @@ fn test_strict_list_lane_pins_the_routing_law() {
 
     // The scope call: --per-socket on a list is refused before any
     // parsing — the routing law's own rung.
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["s", "brave::curl", "1mb", "--per-socket"])
         .output()
-        .expect("Failed to execute zelynic s brave::curl 1mb --per-socket");
+        .expect("Failed to execute zyntralium s brave::curl 1mb --per-socket");
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -115,10 +115,10 @@ fn test_sweep_lanes_pin_the_all_routing() {
     // The sweep's own no-rate rung: `s --all` with nothing else names
     // the sweep spelling in its example (the single lane's example
     // names the target grammar instead).
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["s", "--all"])
         .output()
-        .expect("Failed to execute zelynic s --all");
+        .expect("Failed to execute zyntralium s --all");
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -126,7 +126,7 @@ fn test_sweep_lanes_pin_the_all_routing() {
         "the bare sweep must reach the sweep lane's no-rate rung, got:\n{stderr}"
     );
     assert!(
-        stderr.contains("zelynic s --all 500kb"),
+        stderr.contains("zyntralium s --all 500kb"),
         "the sweep lane's example names the --all spelling, got:\n{stderr}"
     );
     assert!(
@@ -140,10 +140,10 @@ fn test_sweep_lanes_pin_the_all_routing() {
     // shape), a silent no-op under root. The list lane's routing law
     // (the scope call above) extends to the sweep: the refusal leads
     // everything, never "root required".
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["s", "--all", "500kb", "--per-socket"])
         .output()
-        .expect("Failed to execute zelynic s --all 500kb --per-socket");
+        .expect("Failed to execute zyntralium s --all 500kb --per-socket");
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -163,10 +163,10 @@ fn test_sweep_lanes_pin_the_all_routing() {
     // TARGET slot, and the sweep re-feeds it as the RATE — the rate
     // ladder's own refusal is the proof (an uppercase rate never
     // reaches the root guard).
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["s", "--all", "1MB"])
         .output()
-        .expect("Failed to execute zelynic s --all 1MB");
+        .expect("Failed to execute zyntralium s --all 1MB");
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -188,10 +188,10 @@ fn test_sweep_lanes_pin_the_all_routing() {
         (vec!["b", "--all", "brave"], "takes no target"),
         (vec!["u", "--all", "brave"], "takes no target"),
     ] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(&argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
         assert_eq!(
             output.status.code(),
             Some(1),
@@ -225,10 +225,10 @@ fn test_unstrict_list_lane_reaches_the_handler() {
         return; // past the root guard these would remove for real
     }
     for argv in [vec!["unstrict", "brave::curl"], vec!["u", "brave::curl"]] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(&argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
         assert_eq!(
             output.status.code(),
             Some(1),
@@ -249,10 +249,10 @@ fn test_unstrict_list_lane_reaches_the_handler() {
 #[test]
 fn test_unstrict_and_u_require_a_target() {
     for form in ["unstrict", "u"] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .arg(form)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {form}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {form}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -282,10 +282,10 @@ fn test_unstrict_and_u_require_a_target() {
 #[test]
 fn test_short_aliases_route_to_canonical_commands() {
     for alias in ["s", "b", "u", "ee"] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .arg(alias)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {alias}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {alias}: {e}"));
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(
             !stderr.contains(&format!("unrecognized subcommand '{alias}'")),
@@ -302,10 +302,10 @@ fn test_short_aliases_route_to_canonical_commands() {
 #[test]
 fn test_short_aliases_with_positionals_hit_usage_errors() {
     for alias in ["s", "b", "u"] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .arg(alias)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {alias}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {alias}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -336,10 +336,10 @@ fn test_owner_short_alias_invocations_reach_handlers() {
         vec!["s", "brave", "100kb"],
         vec!["ee", "brave", "--interval", "1s"],
     ] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(&argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
 
         assert_eq!(
             output.status.code(),
@@ -367,10 +367,10 @@ fn test_eagle_eyes_depth_surface_pins() {
 
     // --depth with no target: the actionable usage error, before the
     // privilege guard (the parse-before-execute ladder).
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["ee", "--depth"])
         .output()
-        .expect("Failed to execute zelynic ee --depth");
+        .expect("Failed to execute zyntralium ee --depth");
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -388,10 +388,10 @@ fn test_eagle_eyes_depth_surface_pins() {
     // contract allow-dangerous carries (every live flag sits under
     // clap's 0.7 jaro bar for "info", so the rescue table is the
     // only bridge — without it the old muscle memory dies tip-less).
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["eagle-eyes", "--info"])
         .output()
-        .expect("Failed to execute zelynic eagle-eyes --info");
+        .expect("Failed to execute zyntralium eagle-eyes --info");
     assert_eq!(
         output.status.code(),
         Some(2),
@@ -410,10 +410,10 @@ fn test_eagle_eyes_depth_surface_pins() {
     // --depth --interval: the cadence flag is live-only, and the
     // one-shot mode says so on stderr exactly once — stdout and the
     // exit code carry the depth run's own verdict.
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .args(["eagle-eyes", "12345", "--depth", "--interval", "5s"])
         .output()
-        .expect("Failed to execute zelynic eagle-eyes 12345 --depth --interval 5s");
+        .expect("Failed to execute zyntralium eagle-eyes 12345 --depth --interval 5s");
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert_eq!(
         stderr.matches("--interval ignored").count(),

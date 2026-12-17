@@ -28,7 +28,7 @@ pub struct PinState {
 /// collector read the same lattice (a split constant is how the two
 /// surfaces drift).
 #[cfg(feature = "ebpf")]
-const PIN_DIR: &str = "/sys/fs/bpf/zelynic";
+const PIN_DIR: &str = "/sys/fs/bpf/zyntralium";
 
 /// The pin verdict vocabulary (night-improve-64): the three states
 /// the JSON contract and the human line share.
@@ -86,7 +86,7 @@ pub(super) fn collect_pin_state() -> Option<PinState> {
     })
 }
 
-/// Print BPF pin state — checks /sys/fs/bpf/zelynic/ for active/stale pins.
+/// Print BPF pin state — checks /sys/fs/bpf/zyntralium/ for active/stale pins.
 ///
 /// night-improve-64: the line renders the SAME verdict the JSON's
 /// `pins` object carries ([`collect_pin_state`]) — one collector, two
@@ -118,7 +118,7 @@ pub(super) fn print_pin_state() {
             field(
                 "Pins:",
                 &format!(
-                    "{} ({} files, partial — run 'zelynic recover')",
+                    "{} ({} files, partial — run 'zyntralium recover')",
                     warn_bold("STALE"),
                     ps.files
                 )

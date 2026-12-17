@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Integration tests for zelynic (the cosmic dragon architecture — pure eBPF).
+//! Integration tests for zyntralium (the cosmic dragon architecture — pure eBPF).
 //!
 //! One test binary, split by surface (NIGHT-docs-4) so every file
 //! stays under the 500-LOC cap that `scripts/gates/check-loc.sh` enforces
@@ -37,9 +37,9 @@ use std::process::Command;
 // S1: the assertion lens for the JSON surfaces — the binary's own
 // hand-written parser, path-included (the file is std-self-contained
 // by design, so the black-box harness can share it without linking
-// the binary crate). Reachable as `crate::zelynic_json`.
+// the binary crate). Reachable as `crate::zyntralium_json`.
 #[path = "../../src/json/parse.rs"]
-mod zelynic_json;
+mod zyntralium_json;
 
 mod architecture_pins;
 mod cli_ux;
@@ -53,9 +53,9 @@ mod redirect_pins;
 mod smoke;
 mod surface_pins;
 
-/// Test helper to run zelynic commands.
-fn zelynic_cmd() -> Command {
-    let binary = env!("CARGO_BIN_EXE_zelynic");
+/// Test helper to run zyntralium commands.
+fn zyntralium_cmd() -> Command {
+    let binary = env!("CARGO_BIN_EXE_zyntralium");
     let mut cmd = Command::new(binary);
     cmd.env("NO_COLOR", "1");
     cmd

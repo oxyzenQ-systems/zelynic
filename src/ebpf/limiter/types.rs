@@ -24,7 +24,7 @@
 /// time). See src/ebpf/embedded.rs for the full hunt record.
 pub static LIMITER_ELF: &[u8] = &crate::ebpf::embedded::AlignedElf::new(*include_bytes!(concat!(
     env!("OUT_DIR"),
-    "/zelynic-limiter.o"
+    "/zyntralium-limiter.o"
 )))
 .bytes;
 
@@ -44,7 +44,7 @@ pub const MIN_RATE: u64 = 1000;
 /// cybersecurity-1 fill-detect fix is rate-agnostic: at this ceiling
 /// it engages after 200us of idle, and the product bound stays
 /// 2 * burst * NS_PER_SEC <= 2e17 at the 100 MB burst clamp).
-/// zelynic can enforce up to infinity; use `--force-this` to
+/// zyntralium can enforce up to infinity; use `--force-this` to
 /// override.
 pub const MAX_RATE: u64 = 1_000_000_000_000;
 
@@ -371,7 +371,7 @@ impl Target {
     /// every output surface (the status table's rows, eagle-eyes'
     /// footer, the policy trace lines, the `unstrict` echo) prints
     /// cgroups as `cg:48181`, and the eagle-eyes footer's actionable
-    /// line suggests exactly `sudo zelynic ss cg:48181 100kb` when
+    /// line suggests exactly `sudo zyntralium ss cg:48181 100kb` when
     /// the top consumer's identity is unresolved. `Target::parse`
     /// must accept what those surfaces print: a `cg:` prefix over
     /// a numeric remainder resolves to the same direct ID as the

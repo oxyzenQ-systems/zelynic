@@ -255,7 +255,7 @@ hash pins:
   (`83e044bd627fba95…`, `9408d54fdf18b8a3…`). F3 closes end to end:
   the tree, the binary that ships, and the machine that judges it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

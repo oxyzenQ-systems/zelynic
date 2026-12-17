@@ -14,15 +14,15 @@ use super::*;
 /// module's; the one-footer law is re-pinned here for the new lane).
 const HELP_FOOTER: &str = "For more information, try '--help'.";
 
-/// `zelynic ee brave electron` died raw — clap has no voice for the
+/// `zyntralium ee brave electron` died raw — clap has no voice for the
 /// overflow, and the grammar that joins targets into one argument is
 /// '/'-separated. Both spellings (the alias and the canonical name)
 /// land on the same tip.
 #[test]
 fn positional_overflow_on_eagle_eyes_teaches_the_slash_grammar() {
     for argv in [
-        vec!["zelynic", "ee", "brave", "electron"],
-        vec!["zelynic", "eagle-eyes", "brave", "electron"],
+        vec!["zyntralium", "ee", "brave", "electron"],
+        vec!["zyntralium", "eagle-eyes", "brave", "electron"],
     ] {
         let rendered = render_via_bridge(&argv);
         assert!(
@@ -30,7 +30,7 @@ fn positional_overflow_on_eagle_eyes_teaches_the_slash_grammar() {
             "the overflow must teach the slash grammar for {argv:?}, got:\n{rendered}"
         );
         assert!(
-            rendered.contains("zelynic eagle-eyes brave/electron"),
+            rendered.contains("zyntralium eagle-eyes brave/electron"),
             "the tip must carry the copy-pasteable example, got:\n{rendered}"
         );
         assert_eq!(
@@ -47,7 +47,7 @@ fn positional_overflow_on_eagle_eyes_teaches_the_slash_grammar() {
 /// belongs to the positional-overflow rescue alone.
 #[test]
 fn bare_word_overflow_never_suggests_a_flag() {
-    let argv = vec!["zelynic", "ee", "brave", "deep"];
+    let argv = vec!["zyntralium", "ee", "brave", "deep"];
     let rendered = render_via_bridge(&argv);
     assert!(
         !rendered.contains("similar argument"),
@@ -64,7 +64,7 @@ fn bare_word_overflow_never_suggests_a_flag() {
 /// "unexpected argument" without a grammar that does not apply.
 #[test]
 fn positional_overflow_elsewhere_stays_plain() {
-    let argv = vec!["zelynic", "status", "brave"];
+    let argv = vec!["zyntralium", "status", "brave"];
     let rendered = render_via_bridge(&argv);
     assert!(
         !rendered.contains("slash-separated"),
@@ -77,7 +77,7 @@ fn positional_overflow_elsewhere_stays_plain() {
 /// suggestion), and the escape-hatch honesty gate keeps its seat.
 #[test]
 fn dashed_flag_on_eagle_eyes_still_rides_the_flag_rescues() {
-    let argv = vec!["zelynic", "ee", "brave", "--dept"];
+    let argv = vec!["zyntralium", "ee", "brave", "--dept"];
     let rendered = render_via_bridge(&argv);
     assert!(
         rendered.contains("--depth"),

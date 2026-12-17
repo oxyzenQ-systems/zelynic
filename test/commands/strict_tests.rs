@@ -101,7 +101,7 @@ fn empty_target_surfaces_before_root_guard() {
         "the empty-target verdict must lead, got: {msg}"
     );
     assert!(
-        msg.contains("zelynic strict brave 100kb"),
+        msg.contains("zyntralium strict brave 100kb"),
         "the refusal must carry the example command, got: {msg}"
     );
     assert!(
@@ -130,7 +130,7 @@ fn router_picks_the_lane_the_target_grammar_names() {
         "the single lane's no-rate error must lead, got: {msg}"
     );
     assert!(
-        msg.contains("zelynic strict brave 100kb"),
+        msg.contains("zyntralium strict brave 100kb"),
         "the single lane's example names the single grammar, got: {msg}"
     );
     // The group lane: the '::' list reaches the group lane's own
@@ -155,7 +155,7 @@ fn router_picks_the_lane_the_target_grammar_names() {
         "the group lane's no-rate error must lead, got: {msg}"
     );
     assert!(
-        msg.contains("zelynic strict brave::curl"),
+        msg.contains("zyntralium strict brave::curl"),
         "the group lane's example names the '::' grammar, got: {msg}"
     );
     assert!(
@@ -192,7 +192,7 @@ fn per_socket_is_refused_on_the_group_lane_before_any_parsing() {
         "the scope refusal must lead, got: {msg}"
     );
     assert!(
-        msg.contains("tip: apply the member alone: zelynic s <member> <rate> --per-socket"),
+        msg.contains("tip: apply the member alone: zyntralium s <member> <rate> --per-socket"),
         "the refusal must teach the runnable exit, got: {msg}"
     );
     assert!(

@@ -274,7 +274,7 @@ fn the_resolved_position_check_covers_the_root_spelling() {
         .expect("a non-root id flows friction-free");
     check_root_catch_all_resolved(
         &[Target::ProcessName(
-            "zelynic-no-such-comm-anywhere".to_string(),
+            "zyntralium-no-such-comm-anywhere".to_string(),
         )],
         false,
     )
@@ -296,8 +296,8 @@ fn the_resolved_position_check_batches_the_name_list() {
     use crate::ebpf::limiter::Target;
     check_root_catch_all_resolved(
         &[
-            Target::ProcessName("zelynic-no-such-comm-a".to_string()),
-            Target::ProcessName("zelynic-no-such-comm-b".to_string()),
+            Target::ProcessName("zyntralium-no-such-comm-a".to_string()),
+            Target::ProcessName("zyntralium-no-such-comm-b".to_string()),
             Target::CgroupId(root.wrapping_add(1)),
         ],
         false,
@@ -305,7 +305,7 @@ fn the_resolved_position_check_batches_the_name_list() {
     .expect("the clean multi-name list flows friction-free through the snapshot");
     let err = check_root_catch_all_resolved(
         &[
-            Target::ProcessName("zelynic-no-such-comm-a".to_string()),
+            Target::ProcessName("zyntralium-no-such-comm-a".to_string()),
             Target::CgroupId(root),
         ],
         false,
@@ -326,7 +326,7 @@ fn the_resolved_position_check_batches_the_name_list() {
 /// family's own example command.
 #[test]
 fn empty_single_target_is_refused_at_the_input_boundary() {
-    let ex = "zelynic strict brave 100kb";
+    let ex = "zyntralium strict brave 100kb";
     for empty in ["", " ", "\t", "  \t "] {
         let msg = validate_single_target(empty, ex)
             .expect_err("an empty target must be refused")
@@ -566,7 +566,7 @@ fn the_skip_note_names_the_skipped_comms() {
 #[test]
 fn single_target_past_u32_is_refused_with_the_bound() {
     for bad in ["100000000000000000", "cg:99999999999"] {
-        let err = validate_single_target(bad, "zelynic strict brave 100kb")
+        let err = validate_single_target(bad, "zyntralium strict brave 100kb")
             .expect_err("an all-digit target past u32 must be refused");
         let msg = format!("{err}");
         assert!(

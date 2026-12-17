@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # Host bootstrap for the pure-Rust eBPF build (NIGHT-host-1).
 #
-# One command readies the WHOLE host for zelynic's one-click flow
+# One command readies the WHOLE host for zyntralium's one-click flow
 # (NIGHT-improve-16): the two prerequisites below, the PATH fix that
 # lets future shells (and this script's own build) see bpf-linker,
 # and the flagship binary itself, built with the canonical native
 # alias (cargo pro-native-musl — the only libc shape, fully static,
-# lands in target/x86_64-unknown-linux-musl/pro-native-musl/zelynic).
+# lands in target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium).
 # The contract is three commands total, nothing in between:
-#   git clone ... && cd zelynic && ./scripts/dev/bootstrap-ebpf.sh
+#   git clone ... && cd zyntralium && ./scripts/dev/bootstrap-ebpf.sh
 #   sudo ./scripts/supermassive/supermassive-test.sh
 # The build step exists because "bootstrap done" must MEAN ready to
 # test: the 2026-09-21 debian13 run had prerequisites installed but
 # no binary (two failed builds, ~/.local/bin off PATH), so the
 # supermassive harness silently fell through to a stale /usr/bin/
-# zelynic v4.0.0-alpha and filed 12 decoy failures.
+# zyntralium v4.0.0-alpha and filed 12 decoy failures.
 #
 # The two prerequisites:
 #   1. the dated nightly toolchain pinned by ebpf/rust-toolchain.toml
@@ -125,7 +125,7 @@ BPF_LINKER_VERSION="$(sed -n 's/^VERSION="\([^"]*\)"$/\1/p' "${SCRIPT_DIR}/insta
 [[ -n "${BPF_LINKER_VERSION}" ]] || die "could not read the bpf-linker pin from scripts/dev/install-bpf-linker.sh (expected a VERSION=\"...\" assignment line)."
 
 # ── Resolve the dated nightly pin from the crate's own file ────────────────
-[[ -f "${TOOLCHAIN_FILE}" ]] || die "ebpf/rust-toolchain.toml not found (${TOOLCHAIN_FILE}) — run from inside the zelynic repo."
+[[ -f "${TOOLCHAIN_FILE}" ]] || die "ebpf/rust-toolchain.toml not found (${TOOLCHAIN_FILE}) — run from inside the zyntralium repo."
 command -v rustup >/dev/null 2>&1 || die "rustup is not installed — get it from https://rustup.rs first (this script drives it)."
 
 EBPF_TOOLCHAIN="$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "${TOOLCHAIN_FILE}" | head -n 1)"
@@ -459,7 +459,7 @@ if [[ ":${PATH}:" != *":${LOCAL_BIN}:"* ]]; then
 		ok "${HOME}/.profile already exports ${LOCAL_BIN} — future login shells see bpf-linker."
 	else
 		# shellcheck disable=SC2016 # literal by design: $HOME/$PATH expand at the login shell that reads .profile, not here
-		printf '\n# added by zelynic scripts/dev/bootstrap-ebpf.sh — bpf-linker lives here\nexport PATH="$HOME/.local/bin:$PATH"\n' >>"${HOME}/.profile"
+		printf '\n# added by zyntralium scripts/dev/bootstrap-ebpf.sh — bpf-linker lives here\nexport PATH="$HOME/.local/bin:$PATH"\n' >>"${HOME}/.profile"
 		ok "persisted 'export PATH=\"$HOME/.local/bin:$PATH\"' to ${HOME}/.profile (bash login shells)"
 		warn "fish/zsh login shells do not read ~/.profile — add that export line to your shell config yourself."
 	fi
@@ -496,7 +496,7 @@ ok "building the flagship binary (cargo pro-native-musl — first build ~1-3 min
 if ! (cd "${REPO_ROOT}" && cargo pro-native-musl); then
 	die "cargo pro-native-musl failed — the prerequisites above are verified, so read the compiler output above it; this is a real compile error."
 fi
-BUILT_BIN="${REPO_ROOT}/target/x86_64-unknown-linux-musl/pro-native-musl/zelynic"
+BUILT_BIN="${REPO_ROOT}/target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium"
 [[ -x "${BUILT_BIN}" ]] || die "cargo reported success but ${BUILT_BIN} is missing — inspect the cargo output above."
 ok "flagship binary: $("${BUILT_BIN}" -V 2>/dev/null | head -n 1)"
 

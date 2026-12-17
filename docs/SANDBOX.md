@@ -3,12 +3,12 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# The zelynic Sandbox — a Local KVM Micro-VM for Root Testing
+# The zyntralium Sandbox — a Local KVM Micro-VM for Root Testing
 
 > A throwaway kernel of your own: root inside a VM, no host changes,
 > no docker, no CI queue (NIGHT-think-1).
 
-zelynic needs root. Its batteries — the supermassive engines, the
+zyntralium needs root. Its batteries — the supermassive engines, the
 depth harnesses, anything that programs the kernel datapath — cannot
 run honestly from a sandbox without privileges, and waiting for CI
 (or asking the owner to run things by hand) is slow feedback. The
@@ -17,20 +17,20 @@ runs (`.github/workflows/supermassive.yml`), but locally, from a
 cache, in seconds.
 
 ```bash
-scripts/sandbox/zelynic-sandbox.sh --smoke     # ONE CLICK: the full CLI depth battery, as root, in the VM
-scripts/sandbox/zelynic-sandbox.sh --endurance # ONE CLICK: the map-cap exhaustion + monitor soak, in the VM
-scripts/sandbox/zelynic-sandbox.sh --limiter   # ONE CLICK: the flagship limiter depth stress, in the VM
-scripts/sandbox/zelynic-sandbox.sh --battery   # both supermassive engines, as root, in the VM
-scripts/sandbox/zelynic-sandbox.sh --run <cmd> # any root-requiring command, in the VM
-scripts/sandbox/zelynic-sandbox.sh --shell     # interactive root bash on the VM console
-scripts/sandbox/zelynic-sandbox.sh --self-test # rootless preflight, no VM boot
+scripts/sandbox/zyntralium-sandbox.sh --smoke     # ONE CLICK: the full CLI depth battery, as root, in the VM
+scripts/sandbox/zyntralium-sandbox.sh --endurance # ONE CLICK: the map-cap exhaustion + monitor soak, in the VM
+scripts/sandbox/zyntralium-sandbox.sh --limiter   # ONE CLICK: the flagship limiter depth stress, in the VM
+scripts/sandbox/zyntralium-sandbox.sh --battery   # both supermassive engines, as root, in the VM
+scripts/sandbox/zyntralium-sandbox.sh --run <cmd> # any root-requiring command, in the VM
+scripts/sandbox/zyntralium-sandbox.sh --shell     # interactive root bash on the VM console
+scripts/sandbox/zyntralium-sandbox.sh --self-test # rootless preflight, no VM boot
 ```
 
 The `--smoke` battery (NIGHT-blade-10) is the one-command depth
 audit: every surface verb, the strict/block/unstrict matrix, the
 guards, the JSON documents, real policing on loopback (a 500kb cap
 vs the unlimited baseline), the leak probes (zero pins, zero
-`/run/zelynic` state, zero lingering processes after teardown) and
+`/run/zyntralium` state, zero lingering processes after teardown) and
 the security probes (an unprivileged uid-65534 invocation must be
 refused cleanly, with zero partial application). One `SANDBOX-RESULT`
 row per surface, one verdict.
@@ -68,7 +68,7 @@ their first VM runs caught the endurance pin drift the same day.
   the former codename-based fetch 404'd on the devel suite — both
   fixed); `--kernel PATH` boots your own vmlinuz. A cached
   `vmlinuz-*` wins until the cache is cleared — delete
-  `~/.cache/zelynic-sandbox` to re-resolve a lane.
+  `~/.cache/zyntralium-sandbox` to re-resolve a lane.
 - **The userland**: the ubuntu:22.04 base tarball (glibc 2.35 boots
   on any kernel >= 3.2 — the CI VM holds it constant on purpose so
   the kernel is the only variable), plus `python3` / `iproute2` /
@@ -78,7 +78,7 @@ their first VM runs caught the endurance pin drift the same day.
   host root — the whole rootfs is built by
   `scripts/sandbox/rootfs-pack.py` with python3 stdlib.
 - **The payload**: the repo checkout (`git archive HEAD`, tracked
-  files only) lands at `/opt/zelynic`, the static musl `zelynic`
+  files only) lands at `/opt/zyntralium`, the static musl `zyntralium`
   binary beside it, `scripts/sandbox/sandbox-init.sh` becomes `/init`
   (PID 1: mounts `proc` / `sysfs` / `devtmpfs` / `cgroup2` / `bpffs`
   / `devpts`, brings up loopback, runs the packed payload, relays
@@ -123,8 +123,8 @@ whichever is present, with a clear error naming the fix when none is.
   prefers the plain (v1-baseline) static musl build. With KVM,
   `-cpu host` passthrough makes "native" honest, exactly as CI does.
 - First run downloads ~100 MiB (kernel, base tarball, deb closure)
-  into `~/.cache/zelynic-sandbox/` (override with
-  `ZELYNIC_SANDBOX_CACHE`); every later run rebuilds the initramfs
+  into `~/.cache/zyntralium-sandbox/` (override with
+  `ZYNTRALIUM_SANDBOX_CACHE`); every later run rebuilds the initramfs
   from the cache in ~20 seconds.
 - The envelope is derived from the host at boot time (the CI dynamic
   math): `--envelope low` (default) = a quarter of the cores floored
@@ -145,7 +145,7 @@ agent boxes, laptops, any machine with qemu. Anything the sandbox
 proves green is what CI will confirm; anything it finds red is found
 in seconds instead of a CI round-trip.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

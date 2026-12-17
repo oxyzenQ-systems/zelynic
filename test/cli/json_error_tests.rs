@@ -22,7 +22,7 @@ fn parts_of(argv: &[&str]) -> (String, String) {
 /// with, plus clap's own did-you-mean as the tip.
 #[test]
 fn unknown_flag_carries_verdict_and_clap_tip() {
-    let (message, tip) = parts_of(&["zelynic", "--verbos", "doctor"]);
+    let (message, tip) = parts_of(&["zyntralium", "--verbos", "doctor"]);
     assert_eq!(message, "unexpected argument '--verbos' found");
     assert!(
         tip.contains("--verbose"),
@@ -36,14 +36,14 @@ fn unknown_flag_carries_verdict_and_clap_tip() {
 /// a JSON consumer sees, never a fabricated successor.
 #[test]
 fn unrecognized_subcommand_carries_verdict() {
-    let (message, _tip) = parts_of(&["zelynic", "observe"]);
+    let (message, _tip) = parts_of(&["zyntralium", "observe"]);
     assert_eq!(message, "unrecognized subcommand 'observe'");
 }
 
 /// The missing-required verdict names the missing grammar.
 #[test]
 fn missing_required_carries_the_argument_names() {
-    let (message, _tip) = parts_of(&["zelynic", "strict"]);
+    let (message, _tip) = parts_of(&["zyntralium", "strict"]);
     assert!(
         message.starts_with("the following required arguments were not provided"),
         "got: '{message}'"
@@ -91,7 +91,7 @@ fn chain_parts_without_a_tip_stay_empty() {
 #[test]
 fn valueless_flag_says_value_required_not_invalid_empty() {
     let (message, _tip) = parts_of(&[
-        "zelynic",
+        "zyntralium",
         "eagle-eyes",
         "cg:8891",
         "--print-json",
@@ -104,7 +104,7 @@ fn valueless_flag_says_value_required_not_invalid_empty() {
          unification law: SEC, not SECONDS), got: '{message}'"
     );
     let (message, _tip) = parts_of(&[
-        "zelynic",
+        "zyntralium",
         "eagle-eyes",
         "cg:8891",
         "--print-json",
@@ -123,7 +123,7 @@ fn valueless_flag_says_value_required_not_invalid_empty() {
 /// value context.
 #[test]
 fn a_real_invalid_value_keeps_its_verdict() {
-    let (message, _tip) = parts_of(&["zelynic", "__probe-server", "99999999", "dl"]);
+    let (message, _tip) = parts_of(&["zyntralium", "__probe-server", "99999999", "dl"]);
     assert!(
         message.starts_with("invalid value '99999999' for"),
         "a genuine bad value keeps the invalid-value verdict, got: '{message}'"
@@ -137,7 +137,7 @@ fn a_real_invalid_value_keeps_its_verdict() {
 /// sentence per item. Byte-parallel to the prose lane's D01 shape.
 #[test]
 fn suggestion_lists_render_the_plural_sentence_once() {
-    let (message, tip) = parts_of(&["zelynic", "strictt"]);
+    let (message, tip) = parts_of(&["zyntralium", "strictt"]);
     assert_eq!(message, "unrecognized subcommand 'strictt'");
     assert_eq!(
         tip, "some similar subcommands exist: 's', 'unstrict', 'strict'",

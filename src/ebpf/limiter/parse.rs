@@ -388,7 +388,7 @@ pub fn validate_rate(rate_bps: u64) -> Result<()> {
     if rate_bps > 0 && rate_bps < MIN_RATE {
         bail!(
             "Rate {} is below minimum ({}, decimal SI).\n\
-             Use --force-this to override. To block traffic entirely, use 'zelynic block <target>'.",
+             Use --force-this to override. To block traffic entirely, use 'zyntralium block <target>'.",
             format_rate(rate_bps),
             format_rate(MIN_RATE)
         );

@@ -8,7 +8,7 @@
 //! arc): CI verifies the theorems (the proofs workflow, the
 //! supermassive verifier battery) -> the certified pack is committed
 //! (scripts/supermassive/, the five JSONs) -> the build seals the
-//! pack's bytes into the binary (`ZELYNIC_PROOF_PACK`, the canonical
+//! pack's bytes into the binary (`ZYNTRALIUM_PROOF_PACK`, the canonical
 //! digest law in build/proof_pack.rs — one law, this tree recomputes
 //! the identical framing) -> AT RUNTIME the `sig` ladder's D4 depth
 //! re-verifies the pack it finds against that seal. A pack edited
@@ -76,7 +76,7 @@ pub(crate) fn canonical_pack_digest(members: &[(String, Vec<u8>)]) -> String {
 /// skips every non-owner level cheaply).
 pub(crate) fn candidate_pack_dirs(exe_dir: &Path) -> Vec<PathBuf> {
     // The checkout root can BE the exe dir itself (the VM lanes install
-    // the binary at /opt/zelynic with the git archive extracted there),
+    // the binary at /opt/zyntralium with the git archive extracted there),
     // so the walk checks EVERY level starting at exe_dir, not just the
     // parents - the first push's VM red taught this (the pack sat at
     // exe_dir/scripts/supermassive and the resolver looked one level
@@ -144,7 +144,7 @@ pub(crate) fn verify_pack_digest(
 /// stamp produces a binary whose proof-pack depth FAILS — an
 /// unsealed pack is an unverified pack.
 pub(crate) fn proof_pack_verdict() -> Result<String, String> {
-    let stamped = match option_env!("ZELYNIC_PROOF_PACK") {
+    let stamped = match option_env!("ZYNTRALIUM_PROOF_PACK") {
         Some(s) => s,
         None => {
             return Err(

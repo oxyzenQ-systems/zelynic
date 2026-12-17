@@ -34,7 +34,7 @@
 //! leaderboard's memory honest on long-uptime monitors.
 //!
 //! NIGHT-lts-5 (the server long-endurance ask: "harden and robust
-//! for future when reach limit of zelynic like possible 1 zettabyte
+//! for future when reach limit of zyntralium like possible 1 zettabyte
 //! ZB even quettabyte QB"): the byte legs widen to u128. The
 //! kernel's per-cgroup counters are u64 by BPF-map contract and
 //! WRAP at 18.4 EB (ebpf/src/stats.rs — and the userspace deltas

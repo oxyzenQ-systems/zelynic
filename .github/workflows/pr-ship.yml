@@ -382,8 +382,8 @@ jobs:
               verdict="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                 ([.workflow_runs[] | select(.name != "Dragon Guard - Task Ship")]) as $runs |
                 (["Dragon Guard - CI", "Dragon Guard - Gate-keepers",
-                  "Dragon Guard - CodeQL", "zelynic - Fuzz",
-                  "Dragon Guard - Miri", "zelynic - Proofs",
+                  "Dragon Guard - CodeQL", "zyntralium - Fuzz",
+                  "Dragon Guard - Miri", "zyntralium - Proofs",
                   "Dragon Guard - Supermassive",
                   "Dragon Guard - Supermassive Container E2E",
                   "Dragon Guard - Supermassive E2E",

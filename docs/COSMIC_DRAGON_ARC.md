@@ -7,12 +7,12 @@
 
 > One name for the whole animal. The fourteen scales, the heart
 > that beats them, the eyes that watch, the claws that grip the
-> kernel — the official index of every architectural power zelynic
+> kernel — the official index of every architectural power zyntralium
 > owns, and the roadmap for the power it is about to grow.
 
 ## The name and the family
 
-**The cosmic dragon arc** is the official name of zelynic's entire
+**The cosmic dragon arc** is the official name of zyntralium's entire
 architectural stack — the enforcement core and everything that
 loads, feeds, and watches it. The family already had names for the
 parts (NIGHT-improve-68 named the engine, NIGHT-improve-17 named
@@ -34,7 +34,7 @@ inventory:
 
 The lowercase law rides along (BRANDING.md 3.1b): the dragon is
 lowercase everywhere and carries the definite article in prose,
-exactly like `zelynic` itself.
+exactly like `zyntralium` itself.
 
 ## The anatomy
 
@@ -106,8 +106,8 @@ The grip that gets the kernel code loaded and lets go:
   nightly + `bpf-linker`), the two programs (`main.rs` observer,
   `bin/limiter.rs` enforcer) and the shared `core`-only law files;
 - the staged objects under the **.o name law** — every object that
-  leaves the build pipeline lands on disk as `zelynic-observer.o`
-  / `zelynic-limiter.o` (the zejtron staged-object convention;
+  leaves the build pipeline lands on disk as `zyntralium-observer.o`
+  / `zyntralium-limiter.o` (the zejtron staged-object convention;
   raw nested cargo artifacts stay extensionless);
 - `ebpf-prebuilt/` — the maintainer-built registry lane with the
   b3sum/size manifest pins, what `build.rs` stages into a plain
@@ -176,7 +176,7 @@ that goal, the arc holds four gaps:
 2. **No TCP receive-window enforcement — CLOSED by Layer 1
    (schema v25, night-spark-2).** The audit's absence proof stood:
    zero RECWN code before v25. The close is the sock_ops program
-   `zelynic_recwn` (the owner's coined vocabulary) clamping
+   `zyntralium_recwn` (the owner's coined vocabulary) clamping
    `SO_RCVBUF` through `bpf_setsockopt` on the connection
    callbacks, primed cookie-keyed by the ingress hook — the
    advertised window now caps a policed cgroup's senders before
@@ -289,7 +289,7 @@ the owner's build order says so.
   Shape egress by departure time instead of drop: the cgroup's
   UPLOAD policy is pinned onto its TCP sockets as
   `SO_MAX_PACING_RATE` by the object's second sock_ops program
-  (`zelynic_pace`, the loader's fourth lane) — the kernel's own
+  (`zyntralium_pace`, the loader's fourth lane) — the kernel's own
   TCP pacer spaces the outgoing stream at the policy's byte rate
   BEFORE the link bills the bytes, no tc qdisc anywhere (the
   stack's internal pacer owns the clock while no pacing qdisc
@@ -544,7 +544,7 @@ datapath call sites) live in this document's Layer 4 section below.
 ## The testing lane is pure eBPF (night-spark-3)
 
 The bench lane's shaping is 100% pure eBPF, end to end. Every probe
-here applies policy through the owner's own tool — `zelynic strict
+here applies policy through the owner's own tool — `zyntralium strict
 cg:<id> ...` — and the tool plants its limits with eBPF cgroup hooks
 alone: no `tc` qdisc is created, no `nft` or `iptables` rule is
 written, no qdisc of any kind is touched. The lane's traffic
@@ -584,7 +584,7 @@ cloudflare anchor. A dead rung falls through to the next one, and
 any box, so rung liveness is verified on the owner's own network,
 not on an agent's.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

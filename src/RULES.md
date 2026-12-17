@@ -72,7 +72,7 @@ Run the gates before committing — the two commands and what each runs
   changes additionally get the 10s A/B benchmark
   (`scripts/bench/frame-bench.py`) — protocol in the script header.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

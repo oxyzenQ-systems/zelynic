@@ -154,7 +154,7 @@ the same budget.
    per-frame, so the wrong decode is accidentally the truth. The
    residual is documentation-shaped: the glossary carries it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

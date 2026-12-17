@@ -5,7 +5,7 @@
 
 # The 100+ year survival strategy
 
-> **The one-paragraph answer.** zelynic does not survive a century
+> **The one-paragraph answer.** zyntralium does not survive a century
 > by being maintained perfectly — it survives by needing less
 > maintenance than anything else in its class. The bet is placed on
 > the only substrate with a track record longer than any company:
@@ -32,7 +32,7 @@ use (1969 → today), and Linux — its most successful descendant,
 born 1991 — is the kernel of the internet's servers, every major
 cloud, and Android. Companies die, foundations drift, and products
 get sunset; a mainline kernel subsystem with thousands of paid
-maintainers does not. That is the floor zelynic stands on, and it
+maintainers does not. That is the floor zyntralium stands on, and it
 is the only floor in this industry with a century-scale record.
 
 Two properties make the bet sound rather than romantic. First,
@@ -80,7 +80,7 @@ compounds into when the surface is small:
   commitment for the project's whole life; the audit and the
   deny.toml policy ([DEPENDENCY_AUDIT.md](DEPENDENCY_AUDIT.md))
   keep that commitment list short enough to read in one sitting.
-- **the frozen CLI grammar.** Scripts written against zelynic in
+- **the frozen CLI grammar.** Scripts written against zyntralium in
   2026 still run in 2100 or the project broke its word
   ([PHILOSOPHY.md](PHILOSOPHY.md) §4). A stable interface is the
   one promise users can build decades on — it is also the
@@ -144,7 +144,7 @@ human.
 
 ## 5. The refusals
 
-What zelynic will not do to survive is as load-bearing as what it
+What zyntralium will not do to survive is as load-bearing as what it
 will do. The anti-strategy, in one list:
 
 - No daemon creep, no telemetry, no protocol parsing, no
@@ -193,7 +193,7 @@ verdict by verdict, with no one watching. That is the target
 shape: not a project that fights hardest to survive, but one that
 needs the least to keep being useful.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Command handlers for zelynic CLI (the cosmic dragon architecture — pure eBPF).
+//! Command handlers for zyntralium CLI (the cosmic dragon architecture — pure eBPF).
 
 #[cfg(feature = "ebpf")]
 pub(crate) mod block;
@@ -157,14 +157,14 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
                         return Err(anyhow::anyhow!(
                             "--per-socket is the single-target lane — the sweep writes one \
                              group row per app\n  \
-                             tip: limit the one server app alone: zelynic s <app> <rate> \
+                             tip: limit the one server app alone: zyntralium s <app> <rate> \
                              --per-socket"
                         ));
                     }
                     if let (Some(stray), Some(_)) = (target.as_deref(), rate.as_deref()) {
                         return Err(anyhow::anyhow!(
                             "--all sweeps every user app — it takes a rate, not a target\n  \
-                             tip: zelynic s --all 500kb (drop '{stray}', or drop --all)"
+                             tip: zyntralium s --all 500kb (drop '{stray}', or drop --all)"
                         ));
                     }
                     let sweep_rate = rate.as_deref().or(target.as_deref());
@@ -213,7 +213,7 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
                     // if that attribute ever drifts.
                     None => Err(anyhow::anyhow!(
                         "a target is required unless --all sweeps the fleet\n  \
-                         tip: zelynic s brave 100kb, or zelynic s --all 500kb"
+                         tip: zyntralium s brave 100kb, or zyntralium s --all 500kb"
                     )),
                 }
             }
@@ -260,7 +260,7 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
                     if let Some(stray) = target.as_deref() {
                         return Err(anyhow::anyhow!(
                             "--all blocks every user app — it takes no target\n  \
-                             tip: zelynic b --all (drop '{stray}', or drop --all)"
+                             tip: zyntralium b --all (drop '{stray}', or drop --all)"
                         ));
                     }
                     return block::handle_block_all(force_this, during.as_deref());
@@ -269,7 +269,7 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
                     Some(t) => block::handle_block(t, force_this, during.as_deref()),
                     None => Err(anyhow::anyhow!(
                         "a target is required unless --all sweeps the fleet\n  \
-                         tip: zelynic b brave, or zelynic b --all"
+                         tip: zyntralium b brave, or zyntralium b --all"
                     )),
                 }
             }
@@ -291,7 +291,7 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
                     if let Some(stray) = target.as_deref() {
                         return Err(anyhow::anyhow!(
                             "--all removes every limit on the machine — it takes no target\n  \
-                             tip: zelynic u --all (drop '{stray}', or drop --all)"
+                             tip: zyntralium u --all (drop '{stray}', or drop --all)"
                         ));
                     }
                     return cleanup::handle_unstrict_all();
@@ -300,7 +300,7 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
                     Some(t) => cleanup::handle_unstrict(t),
                     None => Err(anyhow::anyhow!(
                         "a target is required unless --all resets the fleet\n  \
-                         tip: zelynic u brave, or zelynic u --all"
+                         tip: zyntralium u brave, or zyntralium u --all"
                     )),
                 }
             }
@@ -466,7 +466,7 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
 
         None => {
             // No subcommand: print the end-to-end reference — the same
-            // single help surface as `zelynic --help`, written through
+            // single help surface as `zyntralium --help`, written through
             // the broken-pipe-safe stdout path (exit 0).
             help::print_help();
             Ok(())

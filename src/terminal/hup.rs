@@ -7,7 +7,7 @@
 //!
 //! ## Why this exists
 //!
-//! The external audit's operational find: a `zelynic ee` left running
+//! The external audit's operational find: a `zyntralium ee` left running
 //! under a terminal that vanished burned 281 CPU-hours over twelve
 //! days — an orphan the tool never chose to be. The violent-death
 //! guard (NIGHT-boost-33) already cleans the TERMINAL on every
@@ -36,7 +36,7 @@
 //! `disown`ed job, a terminal that dies without HUPing its group.
 //! No in-process handler can see a signal that is not sent; the
 //! guard child's EOF restore covers what those shapes do to the
-//! terminal, and `pkill zelynic` covers the process.
+//! terminal, and `pkill zyntralium` covers the process.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

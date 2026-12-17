@@ -27,7 +27,7 @@
 //!   cgroup-only resolution — records 0 and reads UNVERIFIABLE, the
 //!   honest absence, never a false alarm).
 //!
-//! Storage is `/run/zelynic/identity/` (tmpfs, root-owned): one
+//! Storage is `/run/zyntralium/identity/` (tmpfs, root-owned): one
 //! line-format file per URI, keyed by the lane and name the URI
 //! grammar already guarantees (no `/`, no `:`), carrying the uri,
 //! lane, name, resolved cgroup id, and the identity word. Tmpfs is
@@ -44,7 +44,7 @@
 //!    written/refreshed with the fresh resolution; an existing pin
 //!    whose identity differs prints the drift line — the re-apply
 //!    that heals the ghost also names it.
-//! 2. READ (`status_visit`, every `zelynic status` visit): each pin
+//! 2. READ (`status_visit`, every `zyntralium status` visit): each pin
 //!    gets its one stat() — the verdict is the probe's errno
 //!    taxonomy (night-frontier-Z4): a verified absence (every probe
 //!    answers ENOENT) is STALE-removed — the corpse, the wording
@@ -77,7 +77,7 @@ use crate::ebpf::identity::container::ResolvedIdentity;
 
 /// The identity pins' runtime home (tmpfs — the volatility class the
 /// nsfs inode itself owns; created on first write, swept on teardown).
-pub const IDENTITY_DIR: &str = "/run/zelynic/identity";
+pub const IDENTITY_DIR: &str = "/run/zyntralium/identity";
 
 /// The netns lane's tag (the pin file prefix and the `lane=` word).
 pub const NETNS_LANE: &str = "netns";
@@ -261,8 +261,8 @@ pub fn warning_lines(pin: &IdentityPin, verdict: &DriftVerdict) -> Vec<String> {
                 pin.uri, pin.cgroup_id, noun
             ),
             format!(
-                "  tip: re-apply to pin the new {} (zelynic s {} <rate>), \
-                 or remove the ghost row: zelynic u cg:{}",
+                "  tip: re-apply to pin the new {} (zyntralium s {} <rate>), \
+                 or remove the ghost row: zyntralium u cg:{}",
                 noun, pin.uri, pin.cgroup_id
             ),
         ],
@@ -273,8 +273,8 @@ pub fn warning_lines(pin: &IdentityPin, verdict: &DriftVerdict) -> Vec<String> {
                 pin.uri, pin.identity, current, pin.cgroup_id, noun
             ),
             format!(
-                "  tip: re-apply to follow the new workload (zelynic s {} <rate>), \
-                 or remove the ghost row: zelynic u cg:{}",
+                "  tip: re-apply to follow the new workload (zyntralium s {} <rate>), \
+                 or remove the ghost row: zyntralium u cg:{}",
                 pin.uri, pin.cgroup_id
             ),
         ],
@@ -285,8 +285,8 @@ pub fn warning_lines(pin: &IdentityPin, verdict: &DriftVerdict) -> Vec<String> {
                 pin.uri, pin.cgroup_id
             ),
             format!(
-                "  tip: fix the cause above, then re-apply (zelynic s {} <rate>) \
-                 to refresh the pin, or remove the row: zelynic u cg:{}",
+                "  tip: fix the cause above, then re-apply (zyntralium s {} <rate>) \
+                 to refresh the pin, or remove the row: zyntralium u cg:{}",
                 pin.uri, pin.cgroup_id
             ),
         ],

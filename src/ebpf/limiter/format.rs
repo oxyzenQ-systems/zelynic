@@ -229,7 +229,7 @@ pub fn format_rate_exact(bps: u64) -> String {
 
 /// The wide session-surface byte formatter (NIGHT-lts-5, the server
 /// long-endurance ask — "harden and robust for future when reach
-/// limit of zelynic like possible 1 zettabyte ZB even quettabyte
+/// limit of zyntralium like possible 1 zettabyte ZB even quettabyte
 /// QB"): the u128 twin of [`format_bytes`], for the monitor's
 /// SESSION accounting — the ONE surface whose integer genuinely
 /// reaches past the exabyte (u64 wraps at 18.4 EB; the u128 session

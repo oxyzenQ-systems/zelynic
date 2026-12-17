@@ -221,7 +221,7 @@ No code changed in this audit - it is the reading of a healthy row,
 written down so the next curiosity starts from the answer instead
 of the question.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC PREBUILT eBPF PARITY CHECK (NIGHT-ask-2, refreshed by
+# ZYNTRALIUM PREBUILT eBPF PARITY CHECK (NIGHT-ask-2, refreshed by
 # night-dragon-maintenance-0 — the digest algorithm is blake3,
 # upgraded from sha256)
 #
 # Guards the ebpf-prebuilt/ lane — the two maintainer-built objects
-# that make `cargo install zelynic` land the full-featured binary on
+# that make `cargo install zyntralium` land the full-featured binary on
 # a plain stable toolchain (cargo's package walk cannot carry the
 # detached ebpf/ workspace, so the registry tarball ships these
 # objects instead; provenance: ebpf-prebuilt/manifest.toml).
@@ -128,7 +128,7 @@ else
 	pass "manifest present (${MANIFEST})"
 fi
 
-for name in zelynic-observer zelynic-limiter; do
+for name in zyntralium-observer zyntralium-limiter; do
 	file="${PREBUILT_DIR}/${name}.o"
 	if [ ! -f "$file" ]; then
 		fail "${file} is missing — regenerate with ./scripts/release/refresh-prebuilt.sh"

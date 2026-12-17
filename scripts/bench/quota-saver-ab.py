@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 # LOC_EXEMPT: one runnable A/B proof — the ladder, the ledger, both scenarios, the overrunning pair and the verdict plumbing share one module by design; the module-package split is the tracked debt (night-spark-8 crossed the 1000 scripts cap adding the one-unit wire rule, night-spark-10 grew it with the overrun upload leg and the metered-plan translation)
 """The quota saver's A/B proof (night-netrunner-4, the final polish).
 
 The "be honest" experiment: the same real download and the same real
 upload run TWICE against one virtual quota ledger — once under the
-live zelynic limit (scenario A, the product) and once with no
+live zyntralium limit (scenario A, the product) and once with no
 enforcement at all (scenario B, the legacy drop-based counterfactual).
 
-  scenario A (zelynic): the report sibling's own machinery — a cgroup
+  scenario A (zyntralium): the report sibling's own machinery — a cgroup
       per leg, `strict <id> <rate> --no-test`, the status JSON read
       before and after; the leg books the Layer 4 telemetry deltas
       (bytes_allowed = the wire spend, bytes_saved_total = the bytes
       the saver lanes withheld that the quota WOULD otherwise have
       carried).
-  scenario B (legacy): the same legs with no zelynic enforcement —
+  scenario B (legacy): the same legs with no zyntralium enforcement —
       no cgroup attach, no limiter, the raw path a drop-based setup
       walks. The wire cost is the hardware-agnostic interface delta
       (night-spark-8) — the same unit scenario A's cgroup counter
@@ -52,10 +52,10 @@ the mirror of the download leg (the same loop, the same clock, the
 tx wire unit), so the eager-sender savings are measured in BOTH
 directions, and the run ends with the beginner's answer — the
 metered-plan block prices each overrunning session's measured wire
-against a 100 MB plan ("with zelynic: X MB consumed, Y MB left;
+against a 100 MB plan ("with zyntralium: X MB consumed, Y MB left;
 without: A MB consumed, B MB left"), no jargon, no counterfactual,
 n/a where a leg did not complete. The binary ladder follows the
-owner's preference: --binary, then the INSTALLED /usr/bin/zelynic
+owner's preference: --binary, then the INSTALLED /usr/bin/zyntralium
 (the owner's real v80.1.0), then the pro-linux-amd64-v3-musl alias
 the owner actually builds and runs, then pro-native-musl, then
 target/release (fallback only — a stale artifact has mis-reported
@@ -63,13 +63,13 @@ its version there before), then PATH; when the resolved binary and
 the alias build both exist and disagree on their -V banner, the
 divergence is named on stderr and the run continues.
 
-Every zelynic side effect is cleaned up: each scenario A leg applies
+Every zyntralium side effect is cleaned up: each scenario A leg applies
 its limit (`strict --no-test`, the scripted-apply contract — no
 verification probe inflating the ledger) and removes it (`unstrict`)
 before the leg's cgroup is torn down.
 
 The run starts from a MEASURED clean slate (night-netrunner-5):
-`zelynic u --all` before scenario A, verified back to zero active
+`zyntralium u --all` before scenario A, verified back to zero active
 rows via `status --print-json` — a pre-existing limit clamps the
 leg's sockets and the ledger reads a saving it did not earn (the
 99.62% e2e anomaly: the worker's flow entered the run already
@@ -205,7 +205,7 @@ def repo_root() -> str:
 def resolve_binary(explicit: str | None) -> str:
     """The harness's ladder (night-spark-10, the owner's preference):
     an explicit path outranks everything; then the INSTALLED binary
-    (/usr/bin/zelynic — the owner's real v80.1.0), then the alias
+    (/usr/bin/zyntralium — the owner's real v80.1.0), then the alias
     pro-linux-amd64-v3-musl build the owner actually builds and runs,
     then the pro-native-musl shape, then target/release (fallback
     only — a stale artifact has mis-reported its version there
@@ -216,18 +216,18 @@ def resolve_binary(explicit: str | None) -> str:
         return fail(f"binary not executable: {explicit}")
     target = os.path.join(repo_root(), "target", "x86_64-unknown-linux-musl")
     for candidate in (
-        "/usr/bin/zelynic",
-        os.path.join(target, "pro-linux-amd64-v3-musl", "zelynic"),
-        os.path.join(target, "pro-native-musl", "zelynic"),
-        os.path.join(repo_root(), "target", "release", "zelynic"),
+        "/usr/bin/zyntralium",
+        os.path.join(target, "pro-linux-amd64-v3-musl", "zyntralium"),
+        os.path.join(target, "pro-native-musl", "zyntralium"),
+        os.path.join(repo_root(), "target", "release", "zyntralium"),
     ):
         if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
             return candidate
-    found = shutil.which("zelynic")
+    found = shutil.which("zyntralium")
     if found:
         return found
     return fail(
-        "no zelynic binary found — build one (./scripts/build.sh release) or pass --binary PATH"
+        "no zyntralium binary found — build one (./scripts/build.sh release) or pass --binary PATH"
     )
 
 
@@ -240,7 +240,7 @@ def note_binary_divergence(binary: str) -> None:
     mis-reported its version while /usr/bin and the alias agreed on
     v80.1.0)."""
     alias = os.path.join(
-        repo_root(), "target", "x86_64-unknown-linux-musl", "pro-linux-amd64-v3-musl", "zelynic"
+        repo_root(), "target", "x86_64-unknown-linux-musl", "pro-linux-amd64-v3-musl", "zyntralium"
     )
     if binary == alias or not (os.path.isfile(alias) and os.access(alias, os.X_OK)):
         return
@@ -303,7 +303,7 @@ def active_limit_rows(binary: str) -> list:
 
 
 def clean_slate_preflight(binary: str) -> None:
-    """Night-netrunner-5, the clean-slate preflight: `sudo zelynic u
+    """Night-netrunner-5, the clean-slate preflight: `sudo zyntralium u
     --all` BEFORE scenario A. A pre-existing limit clamps the leg's
     sockets before the probe applies its own policy — the ledger then
     reads a saving it did not earn (the 99.62% e2e anomaly: the
@@ -323,7 +323,7 @@ def clean_slate_preflight(binary: str) -> None:
         )
     post_rows = active_limit_rows(binary)
     out(
-        f"clean-slate preflight: sudo zelynic u --all "
+        f"clean-slate preflight: sudo zyntralium u --all "
         f"({len(pre_rows)} active limit row(s) before, {len(post_rows)} after)"
     )
     if post_rows:
@@ -767,8 +767,8 @@ def run_download_leg(
         worker = download_worker(curl, download_url(template, dl_bytes), name, dl_bytes)
         a = run_scenario_a_download(
             binary,
-            "zelynic-quota-ab-dl",
-            os.path.join(CGROUP_ROOT, "zelynic-quota-ab-dl"),
+            "zyntralium-quota-ab-dl",
+            os.path.join(CGROUP_ROOT, "zyntralium-quota-ab-dl"),
             rate,
             worker,
         )
@@ -899,7 +899,7 @@ def ground_truth_line(a: Leg, b: Leg) -> str | None:
 def print_leg(leg_name: str, a: Leg, b: Leg) -> None:
     out(f"  {leg_name}:")
     out(
-        f"    A (zelynic):  wire {fmt_mb(a.transferred)} + withheld {fmt_mb(a.saved)}"
+        f"    A (zyntralium):  wire {fmt_mb(a.transferred)} + withheld {fmt_mb(a.saved)}"
         f" -> saved {save_percent(a.transferred, a.saved)}%"
         + ("  (partial leg)" if a.partial else "")
     )
@@ -958,7 +958,7 @@ def print_metered_plan(
 ) -> None:
     """The beginner's answer (night-spark-10): each overrunning
     session's measured wire priced against a 100 MB plan —
-    with-zelynic wire against without-zelynic wire, the arithmetic
+    with-zyntralium wire against without-zyntralium wire, the arithmetic
     a bill actually follows, the counterfactual booking appearing
     nowhere here. A direction whose leg did not run or complete
     says n/a, never a hopeful number."""
@@ -973,7 +973,7 @@ def print_metered_plan(
             out("    n/a — the leg did not complete")
             continue
         out(
-            f"    with zelynic:    {fmt_mb(a.transferred)} consumed  →  "
+            f"    with zyntralium:    {fmt_mb(a.transferred)} consumed  →  "
             f"on a 100 MB plan: {plan_left_mb(a.transferred)} left"
         )
         out(
@@ -1032,10 +1032,10 @@ def print_masterclass_verdict(
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="quota-saver-ab",
-        description="the quota saver's A/B proof: scenario A (zelynic) against "
+        description="the quota saver's A/B proof: scenario A (zyntralium) against "
         "the legacy drop-based counterfactual (night-netrunner-4)",
     )
-    ap.add_argument("--binary", help="path to the zelynic binary")
+    ap.add_argument("--binary", help="path to the zyntralium binary")
     ap.add_argument(
         "--download-bytes",
         type=int,
@@ -1110,13 +1110,13 @@ def main() -> int:
     curl = shutil.which("curl")
     ledger = Ledger()
 
-    # ── the download leg: A (zelynic) then B (legacy), the rung
+    # ── the download leg: A (zyntralium) then B (legacy), the rung
     #    failover walking the ladder (night-netrunner-6) ─────────────
     a_dl, b_dl, dl_name, dl_rung = run_download_leg(
         binary, curl, ledger, args.download_bytes, args.download_rate
     )
 
-    # ── the upload leg: A (zelynic) then B (legacy) ──────────────────
+    # ── the upload leg: A (zyntralium) then B (legacy) ──────────────────
     ul_name, ul_url = UL_ENDPOINT
     up_ok, up_detail = probe_detail(ul_url.replace("/__up", "/__down?bytes=1024"), ranged=False)
     if not up_ok:
@@ -1124,7 +1124,7 @@ def main() -> int:
             "no upload endpoint reachable — the real-internet lane is down "
             f"(the probe saw: {up_detail})"
         )
-    ul_file = os.path.join("/tmp", "zelynic-quota-ab-upload.bin")
+    ul_file = os.path.join("/tmp", "zyntralium-quota-ab-upload.bin")
     with open(ul_file, "wb") as fh:
         fh.truncate(args.upload_bytes)  # sparse: no disk cost, exact Content-Length
     try:
@@ -1143,8 +1143,8 @@ def main() -> int:
         ]
         a_ul = run_scenario_a_upload(
             binary,
-            "zelynic-quota-ab-ul",
-            os.path.join(CGROUP_ROOT, "zelynic-quota-ab-ul"),
+            "zyntralium-quota-ab-ul",
+            os.path.join(CGROUP_ROOT, "zyntralium-quota-ab-ul"),
             args.upload_rate,
             ul_worker,
         )
@@ -1187,8 +1187,8 @@ def main() -> int:
         or_timeout = 70 + max(args.overrun_seconds, 0) + 30
         a_or = run_scenario_a_download(
             binary,
-            "zelynic-quota-ab-or",
-            os.path.join(CGROUP_ROOT, "zelynic-quota-ab-or"),
+            "zyntralium-quota-ab-or",
+            os.path.join(CGROUP_ROOT, "zyntralium-quota-ab-or"),
             args.download_rate,
             or_worker,
             or_timeout,
@@ -1210,7 +1210,7 @@ def main() -> int:
             f"{fmt_mb(OVERRUN_UPLOAD_CHUNK_BYTES)} uploads on cloudflare "
             "(the eager sender — the clock ends the session, not the file)"
         )
-        or_ul_file = os.path.join("/tmp", "zelynic-quota-ab-or-ul.bin")
+        or_ul_file = os.path.join("/tmp", "zyntralium-quota-ab-or-ul.bin")
         with open(or_ul_file, "wb") as fh:
             fh.truncate(OVERRUN_UPLOAD_CHUNK_BYTES)  # sparse: no disk cost
         try:
@@ -1218,8 +1218,8 @@ def main() -> int:
             or_ul_timeout = 70 + max(args.overrun_seconds, 0) + 30
             a_or_ul = run_scenario_a_upload(
                 binary,
-                "zelynic-quota-ab-or-ul",
-                os.path.join(CGROUP_ROOT, "zelynic-quota-ab-or-ul"),
+                "zyntralium-quota-ab-or-ul",
+                os.path.join(CGROUP_ROOT, "zyntralium-quota-ab-or-ul"),
                 args.upload_rate,
                 or_ul_worker,
                 or_ul_timeout,

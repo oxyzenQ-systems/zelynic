@@ -71,7 +71,7 @@ fn d4_row_names_both_objects_and_their_digests() {
         "D4 row present:\n{text}"
     );
     assert!(
-        text.contains("zelynic-observer b3:") && text.contains("zelynic-limiter b3:"),
+        text.contains("zyntralium-observer b3:") && text.contains("zyntralium-limiter b3:"),
         "both objects named with their digests:\n{text}"
     );
 }
@@ -93,11 +93,11 @@ fn one_flipped_object_byte_fails_by_name() {
     // build compiles only where build.rs stamped the digest, so the
     // compile-time macro is the honest shape — a build without the stamp
     // fails HERE, at its own compile, instead of at run time.
-    let pinned = env!("ZELYNIC_EBPF_OBJ_DIGEST_OBSERVER");
+    let pinned = env!("ZYNTRALIUM_EBPF_OBJ_DIGEST_OBSERVER");
 
     // The artifact's own bytes pass against their stamp.
     assert!(
-        object_matches_digest("zelynic-observer", pristine, pinned).is_ok(),
+        object_matches_digest("zyntralium-observer", pristine, pinned).is_ok(),
         "pristine bytes must verify"
     );
 
@@ -106,8 +106,11 @@ fn one_flipped_object_byte_fails_by_name() {
     let before = bytes[0];
     bytes[0] ^= 0x01;
     assert_ne!(bytes[0], before, "the flip must change the byte");
-    let err = object_matches_digest("zelynic-observer", &bytes, pinned).unwrap_err();
-    assert!(err.contains("zelynic-observer"), "names the object: {err}");
+    let err = object_matches_digest("zyntralium-observer", &bytes, pinned).unwrap_err();
+    assert!(
+        err.contains("zyntralium-observer"),
+        "names the object: {err}"
+    );
     assert!(err.contains("b3:"), "names both hashes: {err}");
     assert!(err.contains("stamped"), "names the drift shape: {err}");
 }
@@ -153,7 +156,7 @@ fn report_shape_is_stable() {
     // The banner is the brand-bold purple tier; when the test
     // surface is not color-capable it degrades to plain text — the
     // shape law only pins the glyphs and the field block.
-    assert!(text.contains("━━━ zelynic signature — depth matrix ━━━"));
+    assert!(text.contains("━━━ zyntralium signature — depth matrix ━━━"));
     assert!(text.contains("verdict: SIGNATURE: "));
     assert!(text.contains("note: the self-hash is a fingerprint"));
     assert!(text.contains("commit      ") && text.contains("build-time  "));
@@ -237,7 +240,7 @@ fn one_flipped_pack_byte_fails_by_name() {
     // Resolve the same way the runtime does (the law's own
     // resolution order); a test tree holds the pack in the
     // checkout layout.
-    let stamped = match option_env!("ZELYNIC_PROOF_PACK") {
+    let stamped = match option_env!("ZYNTRALIUM_PROOF_PACK") {
         Some(s) => s.to_string(),
         None => {
             panic!("the test build must carry the proof-pack stamp (fail-closed at compile)")

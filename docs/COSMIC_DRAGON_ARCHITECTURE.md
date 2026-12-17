@@ -9,7 +9,7 @@
 
 ## Why
 
-zelynic's legacy stack mixed three enforcement mechanisms — `tc` (traffic
+zyntralium's legacy stack mixed three enforcement mechanisms — `tc` (traffic
 control qdiscs), `nft` (nftables), and `systemd-run` cgroup moves — to achieve
 per-process network shaping. Each tool has its own:
 
@@ -33,14 +33,14 @@ userspace tool coordination, no format mismatches, no leaked state.
 
 1. **Pure eBPF.** All kernel-level operations are BPF programs. No `tc`, no
    `iptables`, no `nft`, no `systemd-run` cgroup tricks. If a feature can't be
-   done in BPF, it doesn't belong in zelynic.
+   done in BPF, it doesn't belong in zyntralium.
 
 2. **Single Hooking Layer.** All observation and enforcement happens at BPF
    hook points (`cgroup_skb`, `sock_ops`, `xdp`, `tc`-cls-act-BPF — but
    **never** `tc`-qdisc). One program type per concern. No multi-tool glue.
 
 3. **Userspace-Composable.** BPF programs expose state via maps. Userspace
-   reads maps, applies policy, writes back. **No daemons** — every zelynic
+   reads maps, applies policy, writes back. **No daemons** — every zyntralium
    invocation is a one-shot: attach BPF, do work, detach, exit.
 
 4. **Fail-Safe by Design.** If userspace dies, BPF programs continue running
@@ -183,7 +183,7 @@ line.
 - [x] Layer 0: `bpf_skb_cgroup_id(skb)` for correct cgroup attribution
 - [x] Layer 1: `apply_single()` + `apply_group()` write to policy maps
 - [x] Layer 1: `read_stats()` reads from `cgroup_limiter_stats` map
-- [x] Layer 1: BPF map pinning (`/sys/fs/bpf/zelynic/*`) for fire-and-forget
+- [x] Layer 1: BPF map pinning (`/sys/fs/bpf/zyntralium/*`) for fire-and-forget
 - [x] Layer 2: Direct /proc lookup for process name → cgroup ID resolution
 - [x] Layer 4: `strict` / `block` / `unstrict` / `status` CLI
 - [x] Layer 4: Lowercase units (kb/mb/gb) + positional rate + per-direction (-d/-u)
@@ -216,10 +216,10 @@ line.
 - **No macOS/BSD support for the `ebpf` feature.** Source compiles, feature
   is no-op.
 - **No daemon mode.** Every invocation is one-shot. Fire-and-forget pins
-  BPF programs + links to bpffs — the kernel enforces with zero zelynic
+  BPF programs + links to bpffs — the kernel enforces with zero zyntralium
   processes running. `u --all` removes the pins; a reboot clears
   them (bpffs is not persistent across boots).
-- **No combined-tool fallback.** If BPF can't do it, zelynic doesn't do
+- **No combined-tool fallback.** If BPF can't do it, zyntralium doesn't do
   it. `main` is pure eBPF.
 - **No REST API / MCP / TUI-as-server.** CLI + config + exit codes. That's it.
 
@@ -280,20 +280,20 @@ audits that touched every layer this session:
 "The cosmic dragon architecture" (renamed from "Dragon Architecture",
 NIGHT-improve-17 — the name rides the project's lowercase law,
 BRANDING.md 3.1b: the dragon is lowercase everywhere and carries
-the definite article in prose, exactly like the name zelynic
+the definite article in prose, exactly like the name zyntralium
 itself) — because a dragon pack operates with clear layering:
 scouts (observer), hunters (limiter), alpha (policy). Each role is distinct,
 each contributes to the pack's survival. No member tries to do everything
 alone. The pack was raised to the cosmic register the project
 already lives in: the GPG signing identity is the cosmic dragon,
-the enforcement core is the cosmic dragon engine (zelynic —
+the enforcement core is the cosmic dragon engine (zyntralium —
 NIGHT-improve-68, the six-layer verdict path defined canonically in
 [INNOVATIONS.md](INNOVATIONS.md); the architecture is the body, the
 engine is its heart), the render lineage is the cosmic dragon
 render engine (cosmostrix), and the agent persona behind this work
 is `dragonzen` — one identity, one name, many engines.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

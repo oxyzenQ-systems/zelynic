@@ -17,7 +17,7 @@ use crate::ebpf::pin::unpin_all;
 
 /// Legacy PID file (kept for cleanup of old installations).
 #[cfg(feature = "ebpf")]
-const PID_FILE: &str = "/tmp/zelynic.pid";
+const PID_FILE: &str = "/tmp/zyntralium.pid";
 
 /// The retired persistence pair's state file (NIGHT-private-research-4's
 /// snapshot verb wrote the live policy census here; NIGHT-improve-55
@@ -26,7 +26,7 @@ const PID_FILE: &str = "/tmp/zelynic.pid";
 /// it (lts-8's filesystem verdict) — swept on the full-cleanup lane
 /// (NIGHT-lts-8's pointer, the owner's policy call).
 #[cfg(feature = "ebpf")]
-const LEGACY_STATE_FILE: &str = "/var/lib/zelynic/limits.json";
+const LEGACY_STATE_FILE: &str = "/var/lib/zyntralium/limits.json";
 
 // ── The apply-verb success epilogue (NIGHT-improve-28) ──────────────
 //
@@ -39,14 +39,14 @@ const LEGACY_STATE_FILE: &str = "/var/lib/zelynic/limits.json";
 // the runnable-example green tier — the same "this is what you type"
 // color the --help examples render in (NIGHT-boost-4). The request
 // echo lives in the shell history, the enforced facts (rates, policy
-// counts) live in 'zelynic status', and the success surface stays
+// counts) live in 'zyntralium status', and the success surface stays
 // one glance.
 //
 // The follow-up must ROUND-TRIP: each caller passes the exact unstrict
 // form that reverses what it applied. The former shared suggestion
-// was wrong advice on two shapes — 'zelynic unstrict brave:curl'
+// was wrong advice on two shapes — 'zyntralium unstrict brave:curl'
 // does not split lists (the single lane takes one target), and
-// 'zelynic unstrict 3 apps' is not a target at all — so the list and
+// 'zyntralium unstrict 3 apps' is not a target at all — so the list and
 // all lanes now suggest 'unstrict <list>' / 'u --all' (the
 // improve-53 masterclass grammar: the list rides the same verb).
 
@@ -88,7 +88,7 @@ pub(crate) fn apply_success_lines(
     lines.push(format!(
         "Run '{}' to {action}, or '{}' to check.",
         crate::output::ok(unstrict_cmd),
-        crate::output::ok("zelynic status")
+        crate::output::ok("zyntralium status")
     ));
     lines
 }
@@ -157,18 +157,18 @@ pub(crate) fn ensure_root() -> Result<()> {
 /// The discovery tip every no-match error carries: the live-target
 /// surface (one command away from the correct spelling).
 #[cfg(feature = "ebpf")]
-pub(crate) const TIP_LIST_APPS: &str = "try 'zelynic list-apps' to see live targets";
+pub(crate) const TIP_LIST_APPS: &str = "try 'zyntralium list-apps' to see live targets";
 
 /// The state tip the unstrict family's no-match errors carry: the
 /// surface that lists what is actually limited.
 #[cfg(feature = "ebpf")]
-pub(crate) const TIP_STATUS: &str = "try 'zelynic status' to see active limits";
+pub(crate) const TIP_STATUS: &str = "try 'zyntralium status' to see active limits";
 
 /// Build the anyhow payload for a no-match refusal (NIGHT-dinner-11):
 /// `head` carries the verdict, every tip rides its own indented
 /// `tip:` line — the shape the line-aware labeled renderer paints
 /// (bold red label, red body, white tips; a tip that quotes a command
-/// like 'zelynic list-apps' renders green — NIGHT-dinner-12, the
+/// like 'zyntralium list-apps' renders green — NIGHT-dinner-12, the
 /// "this is what you type" tier) before exit 1. Pure, so
 /// the exact contract is pinned rootlessly in
 /// test/cli/no_match_tests.rs.
@@ -194,7 +194,7 @@ pub(crate) fn target_no_match_error(head: String, tips: &[String]) -> anyhow::Er
 pub(crate) fn ebpf_disabled() -> Result<()> {
     Err(anyhow::anyhow!(
         "eBPF not compiled into this build (built with --no-default-features)\n  \
-         tip: cargo install zelynic ships the full build, or rebuild from \
+         tip: cargo install zyntralium ships the full build, or rebuild from \
          source with 'cargo build --features ebpf'"
     ))
 }

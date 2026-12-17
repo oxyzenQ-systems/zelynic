@@ -8,7 +8,7 @@
 use crate::output::print_json;
 use anyhow::Result;
 
-/// Handle `zelynic status` — show active limits + watchdog.
+/// Handle `zyntralium status` — show active limits + watchdog.
 #[cfg(feature = "ebpf")]
 pub fn handle_status(json: bool) -> Result<()> {
     use crate::ebpf::display::{status_clean_lines, status_stale_lines};
@@ -49,7 +49,7 @@ pub fn handle_status(json: bool) -> Result<()> {
         if json {
             // S1: the stale-pins verdict, the same fixed-document
             // literal treatment (bytes unchanged).
-            print_json("{\"error\":\"stale pins detected\",\"hint\":\"run 'zelynic recover'\"}");
+            print_json("{\"error\":\"stale pins detected\",\"hint\":\"run 'zyntralium recover'\"}");
         } else {
             // NIGHT-engrave-5: the warning state carries the same
             // chrome — warn yellow for the finding, suggestion white
@@ -88,7 +88,7 @@ pub fn handle_status(json: bool) -> Result<()> {
         // LIVE policy names; the zombie's policy is exactly that
         // proof, so the two-signal walk here is the only automatic
         // collector it will ever meet — until now its ghost row
-        // waited for a manual 'zelynic recover'). Ordered before
+        // waited for a manual 'zyntralium recover'). Ordered before
         // the census sweep: the census pass then also mops up any
         // state a FAILED zombie reclaim just orphaned.
         limiter.sweep_zombie_policies();
@@ -150,7 +150,7 @@ pub fn handle_status(json: bool) -> Result<()> {
     Ok(())
 }
 
-/// Handle `zelynic eagle-eyes` — the unified live monitor
+/// Handle `zyntralium eagle-eyes` — the unified live monitor
 /// (NIGHT-boost-1: observe + top merged into one surface).
 ///
 /// Always live (NIGHT-hunt-12): the box refreshes until the user
@@ -223,7 +223,7 @@ pub fn handle_eagle_eyes(targets: Option<&str>, interval: Option<&str>, deep: bo
     // The verifier-lineage mandate (the eBPF kernel's verifier rejects
     // a program it cannot prove; the CLI holds the same line at the
     // door): a spec that NAMES targets must find them, or fail. The
-    // owner's fatal find: `sudo zelynic ee typo` opened the fullscreen
+    // owner's fatal find: `sudo zyntralium ee typo` opened the fullscreen
     // TUI for a target that never existed — the miss lived only in a
     // frame note (and a dead cgroup id did not even get that), so a
     // typo read as a calm session to every script and every skimming
@@ -238,7 +238,7 @@ pub fn handle_eagle_eyes(targets: Option<&str>, interval: Option<&str>, deep: bo
     // other users' /proc/<pid>/cgroup — a rootless walk would
     // false-negative on exactly the multi-user hosts a server
     // deployment targets), and BEFORE the interactive-stdio gate (a
-    // piped `sudo zelynic ee typo | grep` deserves the target error,
+    // piped `sudo zyntralium ee typo | grep` deserves the target error,
     // not the TTY refusal — the command is wrong regardless of where
     // its output would go).
     //
@@ -265,7 +265,7 @@ pub fn handle_eagle_eyes(targets: Option<&str>, interval: Option<&str>, deep: bo
             let mut tips = vec![super::TIP_LIST_APPS.to_string()];
             if spec.contains("::") {
                 tips.push(
-                    "eagle-eyes targets separate with '/' — e.g. 'zelynic ee brave/electron'"
+                    "eagle-eyes targets separate with '/' — e.g. 'zyntralium ee brave/electron'"
                         .to_string(),
                 );
             }
@@ -277,7 +277,7 @@ pub fn handle_eagle_eyes(targets: Option<&str>, interval: Option<&str>, deep: bo
     }
 
     // NIGHT-boost-28: the interactive-stdio gate, before any terminal
-    // state or BPF work — `sudo zelynic ee | grep` is the owner's
+    // state or BPF work — `sudo zyntralium ee | grep` is the owner's
     // fatal (stdin TTY + stdout pipe raw-moded the real terminal and
     // spun forever as root; see terminal::require_interactive).
     // Placed after the root guard so the unprivileged piped probe

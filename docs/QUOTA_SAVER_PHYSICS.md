@@ -19,7 +19,7 @@
 Every number in this document is wire-read, not modeled. The
 measurement discipline is the A/B harness
 (`scripts/bench/quota-saver-ab.sh`): the same real download and the
-same real upload run twice — scenario A under a live zelynic limit,
+same real upload run twice — scenario A under a live zyntralium limit,
 scenario B with no enforcement — and the saving is read off the
 interface deltas, not off any ledger. Where a booking was an
 estimate, this document says so — and where an estimate broke the
@@ -307,7 +307,7 @@ Two truths, both measured, neither retracting the other.
 
 **Truth one — neutral at 100kb on this workload.** The vs-legacy
 harness (`scripts/bench/quota-saver-ab-vs-legacy.sh`) ran the A/B
-pair twice at the same rate — once with the latest zelynic (v80.1.0,
+pair twice at the same rate — once with the latest zyntralium (v80.1.0,
 the saver lanes present), once with the legacy release binary
 (v80.0.0, the pre-saver drop-based limiter). The 2026-11-07 host run
 at 100kb: overrun download 87.58% (v80.1.0) vs 87.33% (v80.0.0),
@@ -391,7 +391,7 @@ closed.
   wire, new run — the harness is the only door.
 
 The quota saver is peaked: measured at five rungs, priced against
-both counterfactuals (no zelynic, and the legacy limiter), bounded by
+both counterfactuals (no zyntralium, and the legacy limiter), bounded by
 eight physics losses, and declared in print. What remains open is
 explicitly nothing that a claim needs — only what a new wire would
 measure, which is a new campaign, not this one.
@@ -438,7 +438,7 @@ measure, which is a new campaign, not this one.
   +1.21 MB download / +0.64 MB upload more, against bookings of
   82.58% / 75.85%).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -67,7 +67,7 @@ creative record that predates the first commit (raw sources, prompt
 history) remains in the owner's private vault by policy — the
 boundary is recorded, not papered over.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

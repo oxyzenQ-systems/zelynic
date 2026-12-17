@@ -43,12 +43,12 @@ pub struct CapabilityReport {
     /// answers its honest refusal). First-class in the report because
     /// the host can be perfectly capable while the binary is not: on
     /// a half-life build the pre-dinner-3 doctor printed "Ready: run
-    /// 'zelynic strict-single ...'" — a command that build cannot
+    /// 'zyntralium strict-single ...'" — a command that build cannot
     /// execute. The verdict is compile-time truth (`cfg!`), not a
     /// runtime probe, so it can never drift from what shipped.
     pub build_flavor: String,
     /// The lane behind the flavor — the NIGHT-ask-2
-    /// `ZELYNIC_EBPF_LANE` stamp: `source-built` (git checkout,
+    /// `ZYNTRALIUM_EBPF_LANE` stamp: `source-built` (git checkout,
     /// nested nightly cross-compile), `registry-prebuilt` or
     /// `release-prebuilt` (the tracked objects passed their manifest pins)
     /// (crates.io extract, maintainer objects staged from
@@ -91,7 +91,7 @@ pub const BUILD_FLAVOR_HALF_LIFE: &str = "half-life";
 /// The binary's own build flavor (NIGHT-dinner-3): full-life when the
 /// `ebpf` feature is compiled in, half-life otherwise. `cfg!` is
 /// evaluated at compile time — the answer is baked into the binary
-/// next to the objects it describes, so `zelynic doctor` can tell a
+/// next to the objects it describes, so `zyntralium doctor` can tell a
 /// downloaded full-life release binary from a half-life local build
 /// without guessing from behavior.
 ///
@@ -121,7 +121,7 @@ pub fn detect() -> CapabilityReport {
         warnings.push(
             "This is a HALF-LIFE build (no --features ebpf): the eBPF objects are not \
              embedded, so rate limiting and live enforcement are unavailable regardless \
-             of host capabilities. Install a full-life binary: 'cargo install zelynic' \
+             of host capabilities. Install a full-life binary: 'cargo install zyntralium' \
              (default features) or a GitHub Release tarball."
                 .to_string(),
         );
@@ -287,7 +287,7 @@ fn print_report(report: &CapabilityReport) {
 
     println_safe!(
         "{}",
-        brand_bold("━━━ zelynic diagnostics report · doctor ━━━")
+        brand_bold("━━━ zyntralium diagnostics report · doctor ━━━")
     );
     println_safe!();
     // NIGHT-dinner-3: the build flavor leads the report — the binary's
@@ -311,7 +311,7 @@ fn print_report(report: &CapabilityReport) {
     println_safe!("{}", field("Build:", &flavor_line));
     // night-improve-66: the BUILD block the doctor was missing — the
     // cosmostrix diagnostics completeness (version, git_sha, variant,
-    // rustc, profile) in zelynic's lean single-column shape, rendered
+    // rustc, profile) in zyntralium's lean single-column shape, rendered
     // from the same BuildInfo the JSON surface serializes (the two
     // surfaces cannot drift). Every fact is compile-time truth; the
     // "v" prefix is the report's own brand addition over the raw
@@ -444,7 +444,7 @@ fn print_report(report: &CapabilityReport) {
         println_safe!();
         if report.build_flavor == BUILD_FLAVOR_FULL_LIFE {
             println_safe!(
-                "  {} Run 'zelynic strict <target> <rate>' or 'zelynic eagle-eyes'",
+                "  {} Run 'zyntralium strict <target> <rate>' or 'zyntralium eagle-eyes'",
                 ok_bold("Ready:")
             );
         } else {

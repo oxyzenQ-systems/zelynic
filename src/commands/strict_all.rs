@@ -5,7 +5,7 @@
 //! the --during threading pushed the parent past the 500-line owner
 //! cap, and the house split precedent moves HANDLERS out — this one
 //! whole, its tests staying with the strict family's own).
-//! NIGHT-improve-54: the lane is reached through `zelynic s --all`
+//! NIGHT-improve-54: the lane is reached through `zyntralium s --all`
 //! now — the strict-all verb is retired (the ux redirect names
 //! strict), but the handler is the machinery unchanged.
 
@@ -60,7 +60,7 @@ pub(crate) fn handle_strict_all(
     if rates.download.is_none() && rates.upload.is_none() {
         return Err(anyhow::anyhow!(
             "No rate specified. Use positional rate or -d/-u options.\n  \
-             tip: zelynic s --all 500kb"
+             tip: zyntralium s --all 500kb"
         ));
     }
 
@@ -84,7 +84,7 @@ pub(crate) fn handle_strict_all(
     // ADDED the apply-scoped acquire below while leaving this
     // function-wide one in place, and a non-blocking flock on a
     // second fd of the same file refuses its own process — every
-    // strict-all died "another zelynic operation is in progress"
+    // strict-all died "another zyntralium operation is in progress"
     // from 3abd7d4 until the supermassive legs ran the sweep again
     // (the root lanes the rootless CI can never reach).
     let mut identity = IdentityMap::new();
@@ -126,7 +126,7 @@ pub(crate) fn handle_strict_all(
     user_apps.dedup();
     // The pre-apply "Limiting N app(s) to X" echo is gone with
     // NIGHT-improve-28 (the request lives in the shell history; the
-    // enforced facts live in 'zelynic status'). NIGHT-improve-30
+    // enforced facts live in 'zyntralium status'). NIGHT-improve-30
     // collapses the skipped surface to ONE warn line — the count and
     // the flag that includes them: the old bulleted roster re-printed
     // the safety blocklist on every sweep (a server lists dozens of
@@ -226,7 +226,7 @@ pub(crate) fn handle_strict_all(
                          limited, {saturated} left unlimited",
                         targets.len()
                     ),
-                    &["run 'zelynic u --all' to make room".to_string()],
+                    &["run 'zyntralium u --all' to make room".to_string()],
                 ));
             }
             return Err(super::target_no_match_error(
@@ -240,7 +240,7 @@ pub(crate) fn handle_strict_all(
         if !crate::ebpf::limiter::Limiter::is_pinned() {
             return Err(anyhow::anyhow!(
                 "BPF pins missing after apply — a concurrent operation may have interfered\n  \
-                 tip: run 'zelynic recover' to repair state"
+                 tip: run 'zyntralium recover' to repair state"
             ));
         }
     } // the lock drops here: the probe below runs unserialized
@@ -252,7 +252,7 @@ pub(crate) fn handle_strict_all(
         crate::output::eprintln_warn_labeled(&format!(
             "Policy ceiling saturated: {applied} app(s) limited, {saturated} left \
              unlimited — the policy family's {POLICY_CAP}-row capacity is full; \
-             'zelynic u --all' makes room."
+             'zyntralium u --all' makes room."
         ));
     }
 
@@ -278,7 +278,7 @@ pub(crate) fn handle_strict_all(
     } else if saturated > 0 {
         crate::output::eprintln_warn_labeled(
             "verify skipped: the sweep saturated — the fleet that landed is not one \
-             measurable lane (run 'zelynic status' to see the rows)",
+             measurable lane (run 'zyntralium status' to see the rows)",
         );
         None
     } else {
@@ -303,19 +303,19 @@ pub(crate) fn handle_strict_all(
     if !crate::ebpf::limiter::Limiter::is_pinned() {
         return Err(anyhow::anyhow!(
             "BPF pins missing after the probe — a concurrent operation may have interfered\n  \
-             tip: run 'zelynic recover' to repair state"
+             tip: run 'zyntralium recover' to repair state"
         ));
     }
 
     // NIGHT-improve-28: the sweep reverses with the sledgehammer, not
     // a per-target unstrict — the old suggestion built
-    // 'zelynic unstrict 3 apps', which is not a target at all.
+    // 'zyntralium unstrict 3 apps', which is not a target at all.
     // NIGHT-improve-54: the sledgehammer is the --all lane now.
     // The window echo rides the sweep too (night-dragon-fly-1 rev 5):
     // one translated window covers every applied row. W1
     // (night-focus-3): the line was built at the apply instant, back
     // inside the lock block — the epilogue only carries it.
-    super::apply_success_epilogue("zelynic u --all", "remove", "", window_line.as_deref());
+    super::apply_success_epilogue("zyntralium u --all", "remove", "", window_line.as_deref());
     if let Some(outcome) = &probe_outcome {
         for line in probe_report::report_lines(outcome) {
             eprintln_safe!("{line}");

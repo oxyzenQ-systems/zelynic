@@ -214,5 +214,5 @@ pub(crate) const SCHEMA_VERSION: u32 = 37;
 // lowercase exactly like the C object's symbols; the allow attribute
 // suppresses the non-upper-case globals lint for that reason. Every
 // map is pinned by name: policies must survive process exit, which
-// is the whole point of the /sys/fs/bpf/zelynic directory.
+// is the whole point of the /sys/fs/bpf/zyntralium directory.
 // ---------------------------------------------------------------------------

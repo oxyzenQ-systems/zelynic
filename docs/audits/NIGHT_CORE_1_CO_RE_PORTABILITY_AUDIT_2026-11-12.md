@@ -182,7 +182,7 @@ KERNEL_COMPATIBILITY.md cites). This report records the portability
 position beside that floor — it changes no code, no schema, and no
 release decision.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

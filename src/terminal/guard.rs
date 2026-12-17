@@ -8,7 +8,7 @@
 //! The hazard: the monitor holds the terminal in raw mode, the alt
 //! screen, and mouse tracking — all restored by `AltScreen::drop`
 //! on every clean exit path (q, sink death, load failure). SIGKILL
-//! runs no user code at all, and `pkill zelynic` (SIGTERM) dies in
+//! runs no user code at all, and `pkill zyntralium` (SIGTERM) dies in
 //! default-action territory the same way: the process vanishes, the
 //! terminal stays raw — echo off, ISIG off, the alt screen holding
 //! the frame — and the owner types into a box that answers nothing.
@@ -31,7 +31,7 @@
 //! restorations never race.
 //!
 //! The child survives the very act that killed its parent: its
-//! name is deliberately not "zelynic" (`pkill zelynic` must not
+//! name is deliberately not "zyntralium" (`pkill zyntralium` must not
 //! reach it), and it leaves the process group (`setsid`) so a
 //! group kill cannot reach it either. It holds no BPF state, no
 //! pins, no maps — enforcement continuity is the architecture's
@@ -53,7 +53,7 @@ use super::screen::ALT_EXIT as RESTORE;
 use crate::term_reset::{set_fd_nonblocking, write_fd_best_effort};
 
 /// The guard child's process name (prctl `PR_SET_NAME`): does NOT
-/// contain "zelynic" on purpose — `pkill zelynic` is the owner's
+/// contain "zyntralium" on purpose — `pkill zyntralium` is the owner's
 /// own reflex and must never reach the guard (it would kill the
 /// one process that exists to clean up). Fits the 15-char comm cap.
 const GUARD_NAME: &[u8; 11] = b"zny-tguard\0";
@@ -152,7 +152,7 @@ impl TerminalGuard {
             // this cannot fail here; a failure is ignored anyway.
             unsafe { libc::setsid() };
             // SAFETY: prctl(2) PR_SET_NAME with a NUL-terminated
-            // name — evades `pkill zelynic` (comm match).
+            // name — evades `pkill zyntralium` (comm match).
             unsafe { libc::prctl(libc::PR_SET_NAME, GUARD_NAME.as_ptr(), 0, 0, 0) };
             let mut byte = [0u8; 1];
             loop {

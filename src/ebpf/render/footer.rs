@@ -19,7 +19,7 @@
 //!   total usage internet in 1h:20s = 10.2 GB <- grey (engrave-3: `= total`, SI)
 //!   peak arrival dl | ul = 20.2 GB/s | 1.0 GB/s <- grey (engrave-6: the session peak)
 //!   avg arrival dl | ul = 10.2 GB/s | 1.1 MB/s <- grey (engrave-6: total / uptime)
-//!   limit target with 'sudo zelynic s curl 100kb'  <- grey + brand command (engrave-7)
+//!   limit target with 'sudo zyntralium s curl 100kb'  <- grey + brand command (engrave-7)
 //!
 //!   1s realtime - theme netrunner - q quit - t theme  <- grey (engrave-2)
 //!
@@ -88,7 +88,7 @@ pub(super) const TOP_CHROME: usize = 4;
 
 /// The suggested limit rate for the footer's actionable line
 /// (NIGHT-engrave-4, the owner's exact spec:
-/// `limit target with 'sudo zelynic s x 100kb'` — the NIGHT-improve-53
+/// `limit target with 'sudo zyntralium s x 100kb'` — the NIGHT-improve-53
 /// masterclass short alias; engrave-4's era spelled it 'ss'). A named,
 /// documented default — the same discipline as the border
 /// gradient's DARK_FACTOR: every dynamic fact on the line (the
@@ -177,7 +177,7 @@ pub(super) fn plan_footer_tier(height: usize, extra: usize) -> FooterTier {
 /// NIGHT-engrave-5: promoted pub(crate) + re-exported from the
 /// render root — the status and list-apps tables (the report
 /// surfaces outside this module) borrow the exact same grid so
-/// every zelynic table answers to one border family.
+/// every zyntralium table answers to one border family.
 ///
 /// NIGHT-engrave-11 (the horizontal masterclass): at the
 /// sweep-capable depths the grid paints per column with the SAME

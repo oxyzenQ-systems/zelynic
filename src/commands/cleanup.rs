@@ -74,7 +74,7 @@ fn handle_unstrict_single(target_str: &str) -> Result<()> {
     // target dies before the root ask (the parse-before-execute
     // ladder), instead of reading as a no-match with an invisible
     // target name after privileges were already granted.
-    super::safety::validate_single_target(target_str, "zelynic unstrict brave")?;
+    super::safety::validate_single_target(target_str, "zyntralium unstrict brave")?;
 
     super::ensure_root()?;
 
@@ -128,8 +128,8 @@ fn handle_unstrict_single(target_str: &str) -> Result<()> {
         && remaining > 0
     {
         tip = format!(
-            "{remaining} other {} still active — 'zelynic status' lists them; \
-                     'zelynic recover' removes dead-cgroup orphans",
+            "{remaining} other {} still active — 'zyntralium status' lists them; \
+                     'zyntralium recover' removes dead-cgroup orphans",
             if remaining == 1 {
                 "policy is"
             } else {
@@ -166,7 +166,7 @@ fn handle_unstrict_multi(targets_str: &str) -> Result<()> {
     // instead of silently dropping the broken member. Removal is the
     // safe direction, so there is no danger loop here — only the
     // grammar.
-    let segments = validate_multi_targets(targets_str, "zelynic unstrict brave::curl::pacman")?;
+    let segments = validate_multi_targets(targets_str, "zyntralium unstrict brave::curl::pacman")?;
     let targets: Vec<&str> = segments.iter().map(|s| s.as_str()).collect();
 
     super::ensure_root()?;
@@ -214,7 +214,7 @@ fn handle_unstrict_multi(targets_str: &str) -> Result<()> {
             eprintln_safe!(
                 "{}",
                 crate::output::grey(&format!(
-                    "no active limits for {} — a typo, or already removed ('zelynic status' lists what is)",
+                    "no active limits for {} — a typo, or already removed ('zyntralium status' lists what is)",
                     names.join(", ")
                 ))
             );
@@ -232,8 +232,8 @@ fn handle_unstrict_multi(targets_str: &str) -> Result<()> {
         && remaining > 0
     {
         tip = format!(
-            "{remaining} other {} still active — 'zelynic status' lists them; \
-                     'zelynic recover' removes dead-cgroup orphans",
+            "{remaining} other {} still active — 'zyntralium status' lists them; \
+                     'zyntralium recover' removes dead-cgroup orphans",
             if remaining == 1 {
                 "policy is"
             } else {
@@ -324,7 +324,7 @@ pub(crate) fn unpin_if_no_policies(limiter: &crate::ebpf::limiter::Limiter) -> R
         Err(e) => {
             crate::output::eprintln_warn_labeled(&format!(
                 "policy maps unreadable ({e}) — leaving BPF pins in place; \
-                 run 'zelynic recover' to repair"
+                 run 'zyntralium recover' to repair"
             ));
             Ok(())
         }

@@ -338,7 +338,7 @@ touched.
   suspect is the medium, with the sims as the law's standing
   alibi.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -22,16 +22,16 @@ use super::*;
 #[test]
 fn subcommand_errors_show_the_subcommand_usage() {
     for argv in [
-        vec!["zelynic", "-v", "s", "brave", "550kb", "-i"],
-        vec!["zelynic", "s", "brave", "550kb", "--", "-x"],
-        vec!["zelynic", "s", "brave", "550kb", "extra"],
-        vec!["zelynic", "s", "brave", "550kb", "-h"],
+        vec!["zyntralium", "-v", "s", "brave", "550kb", "-i"],
+        vec!["zyntralium", "s", "brave", "550kb", "--", "-x"],
+        vec!["zyntralium", "s", "brave", "550kb", "extra"],
+        vec!["zyntralium", "s", "brave", "550kb", "-h"],
     ] {
         let rendered = render_via_bridge(&argv);
         assert!(
             // NIGHT-improve-54: TARGET is optional now (--all rides
             // beside it), so the usage line carries the bracket form.
-            rendered.contains("Usage: zelynic strict [OPTIONS] [TARGET] [RATE]"),
+            rendered.contains("Usage: zyntralium strict [OPTIONS] [TARGET] [RATE]"),
             "an error inside s must show the strict usage for {argv:?}, got:\n{rendered}"
         );
     }
@@ -41,9 +41,9 @@ fn subcommand_errors_show_the_subcommand_usage() {
 /// too — clap already renders the failing command's line there.
 #[test]
 fn missing_positional_keeps_the_subcommand_usage() {
-    let rendered = render_via_bridge(&["zelynic", "unstrict"]);
+    let rendered = render_via_bridge(&["zyntralium", "unstrict"]);
     assert!(
-        rendered.contains("Usage: zelynic unstrict <TARGET>"),
+        rendered.contains("Usage: zyntralium unstrict <TARGET>"),
         "the native unstrict usage must stay, got:\n{rendered}"
     );
 }
@@ -53,7 +53,7 @@ fn missing_positional_keeps_the_subcommand_usage() {
 /// FAILING subcommand's full usage — same command, no narrowed flag.
 #[test]
 fn narrowed_usage_is_regenerated_from_the_failing_command() {
-    let rendered = render_via_bridge(&["zelynic", "s", "brave", "--downlod", "1mb"]);
+    let rendered = render_via_bridge(&["zyntralium", "s", "brave", "--downlod", "1mb"]);
     assert!(
         rendered.contains("'--download'"),
         "clap's own suggestion must survive, got:\n{rendered}"
@@ -61,25 +61,25 @@ fn narrowed_usage_is_regenerated_from_the_failing_command() {
     assert!(
         // NIGHT-improve-54: TARGET is optional (--all beside it) —
         // the full strict line carries the bracket form.
-        rendered.contains("Usage: zelynic strict [OPTIONS] [TARGET] [RATE]"),
+        rendered.contains("Usage: zyntralium strict [OPTIONS] [TARGET] [RATE]"),
         "the narrowed usage must regenerate as the full strict line, got:\n{rendered}"
     );
 }
 
 /// The walk must not misattribute a top-level death to a subcommand
-/// that appears AFTER the failing token: `zelynic --verbos doctor`
+/// that appears AFTER the failing token: `zyntralium --verbos doctor`
 /// died at `--verbos` and never reached `doctor` — the top-level
 /// usage is the right usage there.
 #[test]
 fn top_level_errors_keep_the_top_level_usage() {
     for argv in [
-        vec!["zelynic", "--verbos", "doctor"],
-        vec!["zelynic", "--json", "status"],
-        vec!["zelynic", "-Q"],
+        vec!["zyntralium", "--verbos", "doctor"],
+        vec!["zyntralium", "--json", "status"],
+        vec!["zyntralium", "-Q"],
     ] {
         let rendered = render_via_bridge(&argv);
         assert!(
-            rendered.contains("Usage: zelynic [OPTIONS] [COMMAND]"),
+            rendered.contains("Usage: zyntralium [OPTIONS] [COMMAND]"),
             "a top-level death keeps the top-level usage for {argv:?}, got:\n{rendered}"
         );
     }

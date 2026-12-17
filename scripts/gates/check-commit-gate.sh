@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC COMMIT-TIME PREBUILT GATE (NIGHT-dinner-1, auto-heal since
+# ZYNTRALIUM COMMIT-TIME PREBUILT GATE (NIGHT-dinner-1, auto-heal since
 # night-dragon-maintenance-0)
 #
 # The commit-time arm of the prebuilt eBPF freshness contract. The
@@ -58,14 +58,14 @@
 # needs the network and the API's quota right now — a gate that
 # blocks a commit on facts it cannot reach would be a dishonest
 # gate. Strict contributors opt in with git config
-# zelynic.actionsHealthCheck strict, and even then only a KNOWN-stale
+# zyntralium.actionsHealthCheck strict, and even then only a KNOWN-stale
 # verdict blocks; every skip reason stays a skip. The full contract
 # (cache, budget, honesty rules) lives in check-actions-pins.sh's
 # header.
 #
 # Fail-closed on 1-2 when the lane cannot be made fresh. The escape
 # hatches are git's own --no-verify and the shared
-# ZELYNIC_SKIP_PREBUILT_REGEN=1 (build.rs honors the same variable),
+# ZYNTRALIUM_SKIP_PREBUILT_REGEN=1 (build.rs honors the same variable),
 # which turns the auto-heal back into the fail-closed shape —
 # but the wholesale push gate and the ship-time parity steps still
 # block the push and the publish, so either hatch buys a local WIP
@@ -85,12 +85,12 @@ GATE_FAILED=0
 # The stale verdict heals through the one writer, the refreshed lane
 # rides the commit, and the re-check must pass. The build-time arm
 # (build.rs's check_prebuilt_lane_freshness) announces the same
-# staleness on every cargo build. ZELYNIC_SKIP_PREBUILT_REGEN=1 is
+# staleness on every cargo build. ZYNTRALIUM_SKIP_PREBUILT_REGEN=1 is
 # the shared escape hatch: under it the stale verdict fails closed
 # again, the pre-heal shape.
-if [ "${ZELYNIC_SKIP_PREBUILT_REGEN:-}" = "1" ]; then
+if [ "${ZYNTRALIUM_SKIP_PREBUILT_REGEN:-}" = "1" ]; then
 	if ! bash "$WRITER" --check; then
-		echo "      ZELYNIC_SKIP_PREBUILT_REGEN=1 skips the auto-heal; refresh by hand:"
+		echo "      ZYNTRALIUM_SKIP_PREBUILT_REGEN=1 skips the auto-heal; refresh by hand:"
 		echo "        ./scripts/release/refresh-prebuilt.sh, then git add ebpf-prebuilt"
 		GATE_FAILED=1
 	fi

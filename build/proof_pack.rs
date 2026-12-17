@@ -80,7 +80,7 @@ pub(crate) fn canonical_pack_digest(members: &[(String, Vec<u8>)]) -> String {
 }
 
 /// Read the pack from the checkout and emit the stamp: one
-/// `cargo:rustc-env=ZELYNIC_PROOF_PACK={digest}` plus
+/// `cargo:rustc-env=ZYNTRALIUM_PROOF_PACK={digest}` plus
 /// `cargo:rerun-if-changed` on every member (a census row edit is a
 /// rebuild, never a stale stamp). A missing member fails the build —
 /// the fail-closed law the object digests carry: an unsealed pack is
@@ -103,7 +103,7 @@ pub(crate) fn stamp_proof_pack() {
         members.push((name.to_string(), content));
     }
     let digest = canonical_pack_digest(&members);
-    println!("cargo:rustc-env=ZELYNIC_PROOF_PACK={digest}");
+    println!("cargo:rustc-env=ZYNTRALIUM_PROOF_PACK={digest}");
 }
 
 #[cfg(test)]

@@ -31,7 +31,7 @@
 //!
 //! Exit 1 on this lane is the contract's own clause (the prose lane's
 //! codes are untouched: clap's usage 2, runtime 1). The object rides
-//! the broken-pipe-safe writer — `zelynic --print-json s brave 1kb |
+//! the broken-pipe-safe writer — `zyntralium --print-json s brave 1kb |
 //! head -1` truncates instead of panicking, the same law every other
 //! stdout surface answers to. The escape law is the shared writer's
 //! (`crate::json::write_string`): no hand-rolled quoting, the lanes

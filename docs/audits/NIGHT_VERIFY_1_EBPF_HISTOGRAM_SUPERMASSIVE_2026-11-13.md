@@ -151,7 +151,7 @@ assertions.
   kernel envelopes) — CI-owned, as every micro-VM leg in this
   estate is.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

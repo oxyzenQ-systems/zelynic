@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 """Measure the live eagle-eyes monitor's resource cost.
 
 Spawns eagle-eyes in a real pty, lets it settle, samples /proc/<pid>/*
@@ -11,7 +11,7 @@ and a verdict against the owner's target (under 0.1% of one core).
 Usage:
     sudo ./scripts/bench/ee-resource-bench.sh
     sudo ./scripts/bench/ee-resource-bench.sh --duration 60
-    sudo ./scripts/bench/ee-resource-bench.sh --binary ./target/release/zelynic
+    sudo ./scripts/bench/ee-resource-bench.sh --binary ./target/release/zyntralium
 """
 
 import argparse
@@ -68,10 +68,10 @@ def resolve_binary(explicit):
         if not (os.path.isfile(explicit) and os.access(explicit, os.X_OK)):
             fail(f"binary not executable: {explicit}")
         return explicit
-    for c in ("/usr/bin/zelynic",):
+    for c in ("/usr/bin/zyntralium",):
         if os.path.isfile(c) and os.access(c, os.X_OK):
             return c
-    fail("no zelynic binary found — pass --binary PATH or install to /usr/bin/zelynic")
+    fail("no zyntralium binary found — pass --binary PATH or install to /usr/bin/zyntralium")
 
 
 def main():
@@ -79,7 +79,7 @@ def main():
         prog="ee-resource-bench",
         description="measure live eagle-eyes CPU/RSS/threads over a fixed window",
     )
-    ap.add_argument("--binary", help="path to zelynic (default /usr/bin/zelynic)")
+    ap.add_argument("--binary", help="path to zyntralium (default /usr/bin/zyntralium)")
     ap.add_argument(
         "--settle", type=int, default=3, help="seconds to wait before sampling (default 3)"
     )

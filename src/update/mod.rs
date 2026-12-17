@@ -9,8 +9,9 @@ mod cooldown;
 
 use cooldown::{cooldown_remaining, read_stamp, stamp_path, write_stamp};
 
-const GITHUB_API_URL: &str = "https://api.github.com/repos/oxyzenQ-systems/zelynic/releases/latest";
-const RELEASES_URL: &str = "https://github.com/oxyzenQ-systems/zelynic/releases/latest";
+const GITHUB_API_URL: &str =
+    "https://api.github.com/repos/oxyzenQ-systems/zyntralium/releases/latest";
+const RELEASES_URL: &str = "https://github.com/oxyzenQ-systems/zyntralium/releases/latest";
 
 /// Root refusal for `--check-update` (NIGHT-hunt-11).
 ///
@@ -108,7 +109,7 @@ fn curl_failure(code: i32) -> &'static str {
 fn http_failure(code: u16) -> &'static str {
     match code {
         403 => "GitHub API request was rate-limited or forbidden",
-        404 => "no latest GitHub release found for oxyzenQ-systems/zelynic",
+        404 => "no latest GitHub release found for oxyzenQ-systems/zyntralium",
         _ => "GitHub API returned an unexpected error",
     }
 }
@@ -125,7 +126,7 @@ pub fn check_update(current_version: &str) -> Result<(), String> {
     // The swarm bound (NIGHT-critical-infra-1): at most one
     // completed network exchange per hour per user. An agent
     // looped into this command — the allowlist-sandbox scenario
-    // where zelynic is the only network-capable binary it may
+    // where zyntralium is the only network-capable binary it may
     // run — gets one fetch, then disclosed throttles. Fail-open:
     // a missing or broken stamp means the check proceeds.
     let now_secs = std::time::SystemTime::now()
@@ -139,7 +140,7 @@ pub fn check_update(current_version: &str) -> Result<(), String> {
     if let Some(last_fetch) = read_stamp(&stamp)
         && let Some(remaining) = cooldown_remaining(now_secs, last_fetch)
     {
-        println_safe!("{}", brand_bold("━━━ zelynic Update Check ━━━"));
+        println_safe!("{}", brand_bold("━━━ zyntralium Update Check ━━━"));
         println_safe!();
         println_safe!(
             "{}",
@@ -184,7 +185,7 @@ pub fn check_update(current_version: &str) -> Result<(), String> {
             "--header",
             "Accept: application/vnd.github+json",
             "--header",
-            "User-Agent: zelynic",
+            "User-Agent: zyntralium",
             "--write-out",
             "\n%{http_code}",
             GITHUB_API_URL,
@@ -237,9 +238,9 @@ pub fn check_update(current_version: &str) -> Result<(), String> {
     let latest_tag = sanitize_comm(&latest_tag);
 
     // Branded report (NIGHT-hunt-5): header in brand purple like every
-    // other zelynic banner; status verdict colored by semantic (green =
+    // other zyntralium banner; status verdict colored by semantic (green =
     // current, yellow = attention).
-    println_safe!("{}", brand_bold("━━━ zelynic Update Check ━━━"));
+    println_safe!("{}", brand_bold("━━━ zyntralium Update Check ━━━"));
     println_safe!();
     println_safe!("{}", field("Current:", &normalize_version(current_version)));
     println_safe!("{}", field("Latest:", &normalize_version(&latest_tag)));

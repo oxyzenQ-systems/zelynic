@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
-// zelynic eBPF limiter, the pure-Rust BPF source (NIGHT-improve-1,
+// zyntralium eBPF limiter, the pure-Rust BPF source (NIGHT-improve-1,
 // phase 2, stage 1: port of the former bpf/limiter.bpf.c; phase 3
 // deleted the C side — the port is now the production source).
 //
@@ -16,7 +16,7 @@
 // sections, map types, struct layouts, pinning, GPL license): the
 // userspace loader pins through EbpfLoader::default_map_pin_directory,
 // so every ::pinned map auto-pins ByName to
-// /sys/fs/bpf/zelynic/<map_name> exactly like the C twin's
+// /sys/fs/bpf/zyntralium/<map_name> exactly like the C twin's
 // LIBBPF_PIN_BY_NAME annotations (aya-ebpf exposes this as
 // HashMap::pinned / Array::pinned, which the map macro emits as the
 // pinning field of the legacy bpf_map_def; aya-obj parses that field
@@ -38,7 +38,7 @@
 // One map is deliberately never touched by this program:
 // schema_version is written by userspace after load (see
 // attach in src/ebpf/limiter/mod.rs) and exists in the BPF object
-// so the pin file /sys/fs/bpf/zelynic/schema_version materializes
+// so the pin file /sys/fs/bpf/zyntralium/schema_version materializes
 // and future schema migrations can detect layout drift.
 //
 // Build: cd ebpf && cargo +nightly build --release
@@ -284,7 +284,7 @@ static policy_window: HashMap<u32, during::PolicyWindow> = HashMap::pinned(1024,
 static wall_clock_offset: Array<u64> = Array::pinned(1, 0);
 
 /// Per-cgroup enforcement stats (combined dl + ul), read by the
-/// `zelynic status` command surface (text + --print-json).
+/// `zyntralium status` command surface (text + --print-json).
 #[allow(non_upper_case_globals)]
 #[map]
 static cgroup_limiter_stats: HashMap<u32, LimiterStats> = HashMap::pinned(1024, 0);

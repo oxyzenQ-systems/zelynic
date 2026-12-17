@@ -22,7 +22,7 @@ fn argv(list: &[&str]) -> Vec<std::ffi::OsString> {
 /// the probe must say dishonest.
 #[test]
 fn probe_convicts_when_every_splice_still_fails() {
-    let a = argv(&["zelynic", "-v", "s", "brave", "550kb", "-i"]);
+    let a = argv(&["zyntralium", "-v", "s", "brave", "550kb", "-i"]);
     assert!(
         !escape_hatch_is_honest(&a, "-i"),
         "positionals full: the splice must fail"
@@ -36,7 +36,7 @@ fn probe_convicts_when_every_splice_still_fails() {
 /// real advice.
 #[test]
 fn probe_acquits_when_the_splice_parses() {
-    let a = argv(&["zelynic", "s", "brave", "-i"]);
+    let a = argv(&["zyntralium", "s", "brave", "-i"]);
     assert!(
         escape_hatch_is_honest(&a, "-i"),
         "rate slot open: the splice must parse"
@@ -47,7 +47,7 @@ fn probe_acquits_when_the_splice_parses() {
 /// open too — the probe acquits for the same reason.
 #[test]
 fn probe_acquits_for_open_optional_positionals() {
-    let a = argv(&["zelynic", "ee", "-x"]);
+    let a = argv(&["zyntralium", "ee", "-x"]);
     assert!(
         escape_hatch_is_honest(&a, "-x"),
         "targets slot open: the splice must parse"
@@ -60,7 +60,7 @@ fn probe_acquits_for_open_optional_positionals() {
 /// missing evidence — a tip is dropped only when disproven.
 #[test]
 fn probe_declines_to_judge_tokens_argv_lacks() {
-    let a = argv(&["zelynic", "s", "brave", "550kb", "-vi"]);
+    let a = argv(&["zyntralium", "s", "brave", "550kb", "-vi"]);
     assert!(
         escape_hatch_is_honest(&a, "-i"),
         "unprovable tokens pass through as honest"
@@ -77,7 +77,7 @@ fn walk_resolves_aliases_to_the_canonical_command() {
     let root = crate::cli::Cli::command();
     let sub = failing_subcommand(
         &root,
-        &argv(&["zelynic", "-v", "s", "brave", "550kb", "-i"]),
+        &argv(&["zyntralium", "-v", "s", "brave", "550kb", "-i"]),
         Some("-i"),
     )
     .expect("s must resolve");
@@ -94,7 +94,7 @@ fn walk_stops_at_the_failing_token() {
     assert!(
         failing_subcommand(
             &root,
-            &argv(&["zelynic", "--verbos", "doctor"]),
+            &argv(&["zyntralium", "--verbos", "doctor"]),
             Some("--verbos")
         )
         .is_none(),
@@ -108,7 +108,7 @@ fn walk_never_crosses_the_double_dash() {
     use clap::CommandFactory;
     let root = crate::cli::Cli::command();
     assert!(
-        failing_subcommand(&root, &argv(&["zelynic", "--", "ss"]), None).is_none(),
+        failing_subcommand(&root, &argv(&["zyntralium", "--", "ss"]), None).is_none(),
         "post-double-dash tokens are values, not subcommands"
     );
 }
@@ -120,7 +120,7 @@ fn walk_returns_none_for_unrecognized_names() {
     use clap::CommandFactory;
     let root = crate::cli::Cli::command();
     assert!(
-        failing_subcommand(&root, &argv(&["zelynic", "stat"]), Some("stat")).is_none(),
+        failing_subcommand(&root, &argv(&["zyntralium", "stat"]), Some("stat")).is_none(),
         "the walk only resolves real subcommands"
     );
 }
@@ -136,7 +136,7 @@ fn walk_consumes_the_color_mode_value_token() {
     let root = crate::cli::Cli::command();
     let sub = failing_subcommand(
         &root,
-        &argv(&["zelynic", "--color-mode", "16", "s", "brave", "--verbos"]),
+        &argv(&["zyntralium", "--color-mode", "16", "s", "brave", "--verbos"]),
         Some("--verbos"),
     )
     .expect("the walk must reach s past the consumed MODE value");
@@ -154,7 +154,7 @@ fn walk_consumes_a_mode_value_that_names_a_subcommand() {
     let sub = failing_subcommand(
         &root,
         &argv(&[
-            "zelynic",
+            "zyntralium",
             "--color-mode",
             "status",
             "s",
@@ -179,7 +179,7 @@ fn walk_resolves_the_subcommand_after_the_equals_form() {
     let root = crate::cli::Cli::command();
     let sub = failing_subcommand(
         &root,
-        &argv(&["zelynic", "--color-mode=16", "s", "brave", "--verbos"]),
+        &argv(&["zyntralium", "--color-mode=16", "s", "brave", "--verbos"]),
         Some("--verbos"),
     )
     .expect("the =-form never leaves a bare value token");
@@ -192,7 +192,7 @@ fn walk_resolves_the_subcommand_after_the_equals_form() {
 #[test]
 fn gate_drops_only_the_convicted_tip() {
     use clap::Parser;
-    let a = argv(&["zelynic", "-v", "s", "brave", "550kb", "-i"]);
+    let a = argv(&["zyntralium", "-v", "s", "brave", "550kb", "-i"]);
     let mut err = Cli::try_parse_from(&a).expect_err("argv must fail to parse");
     assert!(
         err.get(clap::error::ContextKind::Suggested).is_some(),
@@ -213,7 +213,7 @@ fn gate_drops_only_the_convicted_tip() {
 #[test]
 fn gate_keeps_the_proven_honest_tip() {
     use clap::Parser;
-    let a = argv(&["zelynic", "s", "brave", "-i"]);
+    let a = argv(&["zyntralium", "s", "brave", "-i"]);
     let mut err = Cli::try_parse_from(&a).expect_err("argv must fail to parse");
     drop_dishonest_escape_hatch(&mut err, &a);
     assert!(
@@ -236,7 +236,7 @@ fn per_socket_flag_parses_on_strict_only() {
     use crate::cli::Cli;
 
     for verb in ["strict", "s"] {
-        let cli = Cli::try_parse_from(["zelynic", verb, "nginx", "500kb", "--per-socket"])
+        let cli = Cli::try_parse_from(["zyntralium", verb, "nginx", "500kb", "--per-socket"])
             .unwrap_or_else(|e| panic!("{verb} must parse --per-socket: {e}"));
         match cli.command {
             Some(crate::cli::Commands::Strict { per_socket, .. }) => {
@@ -246,7 +246,7 @@ fn per_socket_flag_parses_on_strict_only() {
         }
     }
 
-    let err = Cli::try_parse_from(["zelynic", "block", "nginx", "--per-socket"])
+    let err = Cli::try_parse_from(["zyntralium", "block", "nginx", "--per-socket"])
         .expect_err("block must reject --per-socket");
     assert!(
         err.to_string().contains("unexpected argument"),
@@ -263,7 +263,15 @@ use crate::output::ColorCapability;
 /// the same ladder the ux-rendered half does.
 #[test]
 fn space_form_before_the_failure_seeds_mono() {
-    let a = argv(&["zelynic", "-v", "--color-mode", "0", "ss", "brave", "100kb"]);
+    let a = argv(&[
+        "zyntralium",
+        "-v",
+        "--color-mode",
+        "0",
+        "ss",
+        "brave",
+        "100kb",
+    ]);
     assert_eq!(
         forced_color_mode_from_argv(&a),
         Some(ColorCapability::Mono),
@@ -274,7 +282,7 @@ fn space_form_before_the_failure_seeds_mono() {
 /// The `=` form rides one token and seeds the same way.
 #[test]
 fn equals_form_seeds_the_same() {
-    let a = argv(&["zelynic", "--color-mode=24", "s", "brave", "100kb"]);
+    let a = argv(&["zyntralium", "--color-mode=24", "s", "brave", "100kb"]);
     assert_eq!(
         forced_color_mode_from_argv(&a),
         Some(ColorCapability::TrueColor),
@@ -286,7 +294,7 @@ fn equals_form_seeds_the_same() {
 /// it, so a later valid value overrides an earlier one.
 #[test]
 fn last_occurrence_wins() {
-    let a = argv(&["zelynic", "--color-mode", "0", "--color-mode", "16"]);
+    let a = argv(&["zyntralium", "--color-mode", "0", "--color-mode", "16"]);
     assert_eq!(
         forced_color_mode_from_argv(&a),
         Some(ColorCapability::Color16),
@@ -298,7 +306,15 @@ fn last_occurrence_wins() {
 /// world-end the parser honors.
 #[test]
 fn double_dash_ends_the_scan() {
-    let a = argv(&["zelynic", "s", "brave", "100kb", "--", "--color-mode", "0"]);
+    let a = argv(&[
+        "zyntralium",
+        "s",
+        "brave",
+        "100kb",
+        "--",
+        "--color-mode",
+        "0",
+    ]);
     assert_eq!(
         forced_color_mode_from_argv(&a),
         None,
@@ -311,21 +327,21 @@ fn double_dash_ends_the_scan() {
 #[test]
 fn invalid_mode_never_seeds() {
     for bad in ["9", "wat", ""] {
-        let a = argv(&["zelynic", "--color-mode", bad, "s", "brave", "100kb"]);
+        let a = argv(&["zyntralium", "--color-mode", bad, "s", "brave", "100kb"]);
         assert_eq!(
             forced_color_mode_from_argv(&a),
             None,
             "invalid MODE {bad:?} must not seed"
         );
     }
-    let a = argv(&["zelynic", "--color-mode=wat", "s"]);
+    let a = argv(&["zyntralium", "--color-mode=wat", "s"]);
     assert_eq!(forced_color_mode_from_argv(&a), None);
 }
 
 /// No flag, no seed — the auto ladder stays in charge.
 #[test]
 fn absence_leaves_the_seed_empty() {
-    let a = argv(&["zelynic", "-v", "ss", "brave", "100kb"]);
+    let a = argv(&["zyntralium", "-v", "ss", "brave", "100kb"]);
     assert_eq!(forced_color_mode_from_argv(&a), None);
 }
 
@@ -335,7 +351,7 @@ fn absence_leaves_the_seed_empty() {
 /// it just leaves the seed empty (clap reports the missing value).
 #[test]
 fn dangling_flag_without_value_is_harmless() {
-    let a = argv(&["zelynic", "s", "brave", "100kb", "--color-mode"]);
+    let a = argv(&["zyntralium", "s", "brave", "100kb", "--color-mode"]);
     assert_eq!(forced_color_mode_from_argv(&a), None);
 }
 
@@ -345,9 +361,9 @@ fn dangling_flag_without_value_is_harmless() {
 /// --print-json renders as the {"error", "tip"} object on stdout.
 #[test]
 fn print_json_scan_exact_token_arms_the_contract() {
-    let a = argv(&["zelynic", "--print-json", "status"]);
+    let a = argv(&["zyntralium", "--print-json", "status"]);
     assert!(print_json_in_argv(&a), "the exact token is the answer");
-    let a = argv(&["zelynic", "status", "--print-json"]);
+    let a = argv(&["zyntralium", "status", "--print-json"]);
     assert!(print_json_in_argv(&a), "position does not matter");
 }
 
@@ -355,7 +371,7 @@ fn print_json_scan_exact_token_arms_the_contract() {
 /// error, and a user who typed the flag asked for JSON on that lane.
 #[test]
 fn print_json_scan_value_form_counts() {
-    let a = argv(&["zelynic", "--print-json=true", "status"]);
+    let a = argv(&["zyntralium", "--print-json=true", "status"]);
     assert!(
         print_json_in_argv(&a),
         "the =value spelling is still the flag"
@@ -366,12 +382,12 @@ fn print_json_scan_value_form_counts() {
 /// so a --print-json riding as an escaped value arms nothing.
 #[test]
 fn print_json_scan_stops_at_dashdash() {
-    let a = argv(&["zelynic", "--", "--print-json"]);
+    let a = argv(&["zyntralium", "--", "--print-json"]);
     assert!(
         !print_json_in_argv(&a),
         "after -- it is a value, not the flag"
     );
-    let a = argv(&["zelynic", "--print-json", "status", "--", "--print-json"]);
+    let a = argv(&["zyntralium", "--print-json", "status", "--", "--print-json"]);
     assert!(
         print_json_in_argv(&a),
         "the flag before -- is the answer; the escaped twin is noise"
@@ -381,6 +397,6 @@ fn print_json_scan_stops_at_dashdash() {
 /// No flag, no contract: the prose lane keeps its render.
 #[test]
 fn print_json_scan_absence_is_plain() {
-    let a = argv(&["zelynic", "-v", "s", "brave", "100kb"]);
+    let a = argv(&["zyntralium", "-v", "s", "brave", "100kb"]);
     assert!(!print_json_in_argv(&a));
 }

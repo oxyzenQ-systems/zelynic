@@ -121,7 +121,7 @@ documented, not proved here.
   on the landing push) — its result is recorded in the run, and the
   first scheduled fire repeats it daily.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

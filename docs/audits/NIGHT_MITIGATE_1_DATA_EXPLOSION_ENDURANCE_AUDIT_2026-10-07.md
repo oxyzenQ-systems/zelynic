@@ -308,7 +308,7 @@ made consistent at the accumulator.
   host by the `stats.rs` note's own arithmetic — the id wrap is
   the one horizon no monitor survives to see.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

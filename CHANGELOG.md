@@ -1476,6 +1476,42 @@ v80.0.0
 
 ### Changed
 
+- **night-masterclass-rebrand-1: the total brand migration, zelynic
+  to zyntralium — the whole tree, the evidence estate preserved.**
+  The project is renamed end to end: the root crate and the detached
+  eBPF crate (zelynic/zelynic-ebpf -> zyntralium/zyntralium-ebpf,
+  the two objects zyntralium-observer/zyntralium-limiter), the
+  ZELYNIC_* environment-variable family (ZYNTRALIUM_*), the
+  repository/documentation URLs (oxyzenQ-systems/zyntralium,
+  docs.rs/zyntralium), the CLI-facing surfaces and help, the CI
+  staging paths (/opt/zyntralium), the harness pair
+  (scripts/lib/zyntralium_harness_lib.py,
+  scripts/sandbox/zyntralium-sandbox.sh), and the current logo asset
+  (assets/zyntralium-original-logo-2026.png, bytes untouched). 382
+  live files carry the new name (3,407 brand replacements plus 29
+  path-aware moves); the frozen evidence classes keep the historical
+  name by design — the IP-EVIDENCE vault, the legacy-for-test v11.0.0
+  artifacts, the dated docs/audits records, the archive, the
+  changelog history, and the labs-exp frozen package — with the
+  historical artifact tokens (the v11 tarball names, the
+  legacy/zelynic binary path, the vault filenames) protected inside
+  live files. The evidence estate rode along through its own laws:
+  ebpf-prebuilt regenerated through the one-writer refresh (new tree
+  pin c84b709c9cc9b3a5, both objects rebuilt and re-pinned), the
+  three signature sidecars regenerated with the extend commands
+  verbatim (the logo row moved paths, same bytes, same digests; the
+  detached .asc verifies against the renamed PNG), the depth-matrix
+  anchor rotated through the generator (the domain tag moved with
+  the brand; the manifest truths and fingerprints byte-identical),
+  and the disclaimer marker line updated in every living .md
+  (content of the frozen records untouched). The origin record
+  rides as BRAND_ORIGIN.md, the trademark policy gains version 1.2
+  (the zyntralium marks, the former name reserved as a historical
+  mark), and the dated audit doc rides docs/audits/ with its
+  docs/README.md row. No version was bumped and no tag was cut —
+  the registry rename (the zyntralium crate on crates.io) stays the
+  owner's publish-time act.
+
 - **night-depth-cleanup-Z-1 re-verification: the independent
   re-audit, every load-bearing number re-derived from the
   source.** The tell-once sweep was re-run from a clean clone by

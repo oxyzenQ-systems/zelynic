@@ -7,7 +7,7 @@
 # truths live in the header the .sh wrapper points at; splitting the
 # probe across modules would scatter the told-once recipe (the
 # recwn-probe.py precedent).
-"""zelynic ECN live probe (night-spark-4 — Layer 2 of the quota
+"""zyntralium ECN live probe (night-spark-4 — Layer 2 of the quota
 saver, ECN CE-marking on the CGROUP lanes), measured on the running
 kernel.
 
@@ -20,7 +20,7 @@ the closed form delivered <= burst + rate*t + 64 KiB (+ one packet).
 The rootless battery (test/ebpf/limiter/ecn_tests.rs,
 ecn_socket_tests.rs) pins the arithmetic; the ect-probe pins the
 PER-SOCKET lane live; this harness pins the KERNEL side of the
-CGROUP lane (the schema-v26 ledger row `zelynic status --print-json`
+CGROUP lane (the schema-v26 ledger row `zyntralium status --print-json`
 now names) and the QUIC/UDP story the Layer 2 scale exists for:
 
   row 1 — the instrument (rootless, --self-test): the ECN codepoint
@@ -45,7 +45,7 @@ now names) and the QUIC/UDP story the Layer 2 scale exists for:
     nothing — the helper's refusal IS the legacy verdict, live, and
     the ECT leg out-delivers it (the goodput shape, one pair).
 
-  row 4 — the ledger cross-check: `zelynic status --print-json`
+  row 4 — the ledger cross-check: `zyntralium status --print-json`
     names limits[].ce_marked_packets / .ce_marked_bytes > 0 (the
     schema-v26 columns) and the CE byte volume stays inside the
     budget law's bound: cap + rate x window + one packet, the
@@ -166,7 +166,7 @@ _LIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
 sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402
+import zyntralium_harness_lib as lib  # noqa: E402
 
 # The lane geometry mirrors the recwn probe's: the 100kb band is the
 # quota saver's own demo policy, and every bound below derives from it.
@@ -195,7 +195,7 @@ READY_TIMEOUT_S = 15.0
 INGRESS_REPORT_TIMEOUT_S = 90.0
 INTERNET_REPORT_TIMEOUT_S = 480.0
 CG_ROOT = "/sys/fs/cgroup"
-CG_NAME = "zelynic-ecn-probe"
+CG_NAME = "zyntralium-ecn-probe"
 TCP_ECN_SYSCTL = "/proc/sys/net/ipv4/tcp_ecn"
 TCP_ECN_ON = b"1\n"
 # The tcpdump witness filter, verbatim from the owner's recipe: the ECN
@@ -1264,11 +1264,11 @@ def live_run():
 
 def main():
     ap = argparse.ArgumentParser(
-        description="zelynic ECN live probe (night-spark-4 — the quota saver's Layer 2)"
+        description="zyntralium ECN live probe (night-spark-4 — the quota saver's Layer 2)"
     )
     ap.add_argument("--self-test", action="store_true", help="instrument lane only, no root")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
-    ap.add_argument("--binary", default=None, help="zelynic binary to drive")
+    ap.add_argument("--binary", default=None, help="zyntralium binary to drive")
     args = ap.parse_args()
     if args.self_test:
         rc = self_test()

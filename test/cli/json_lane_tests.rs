@@ -23,9 +23,9 @@ use clap::Parser;
 #[test]
 fn json_lane_carries_the_removed_verb_redirect() {
     use crate::cli::json_error::clap_parts;
-    let mut err = Cli::try_parse_from(["zelynic", "snapshot"]).expect_err("must fail");
+    let mut err = Cli::try_parse_from(["zyntralium", "snapshot"]).expect_err("must fail");
     let mut cmd = Cli::command();
-    let argv: Vec<std::ffi::OsString> = vec!["zelynic".into(), "snapshot".into()];
+    let argv: Vec<std::ffi::OsString> = vec!["zyntralium".into(), "snapshot".into()];
     enrich_error(&mut err, &mut cmd, &argv);
     let (_message, tip) = clap_parts(&err);
     assert_eq!(
@@ -40,9 +40,9 @@ fn json_lane_carries_the_removed_verb_redirect() {
 #[test]
 fn json_lane_never_leaks_the_hidden_probe_pair() {
     use crate::cli::json_error::clap_parts;
-    let mut err = Cli::try_parse_from(["zelynic", "__probe-serve"]).expect_err("must fail");
+    let mut err = Cli::try_parse_from(["zyntralium", "__probe-serve"]).expect_err("must fail");
     let mut cmd = Cli::command();
-    let argv: Vec<std::ffi::OsString> = vec!["zelynic".into(), "__probe-serve".into()];
+    let argv: Vec<std::ffi::OsString> = vec!["zyntralium".into(), "__probe-serve".into()];
     enrich_error(&mut err, &mut cmd, &argv);
     let (_message, tip) = clap_parts(&err);
     assert_eq!(
@@ -57,9 +57,10 @@ fn json_lane_never_leaks_the_hidden_probe_pair() {
 #[test]
 fn json_lane_carries_the_flag_rescue() {
     use crate::cli::json_error::clap_parts;
-    let mut err = Cli::try_parse_from(["zelynic", "--verbos", "doctor"]).expect_err("must fail");
+    let mut err = Cli::try_parse_from(["zyntralium", "--verbos", "doctor"]).expect_err("must fail");
     let mut cmd = Cli::command();
-    let argv: Vec<std::ffi::OsString> = vec!["zelynic".into(), "--verbos".into(), "doctor".into()];
+    let argv: Vec<std::ffi::OsString> =
+        vec!["zyntralium".into(), "--verbos".into(), "doctor".into()];
     enrich_error(&mut err, &mut cmd, &argv);
     let (message, tip) = clap_parts(&err);
     assert_eq!(message, "unexpected argument '--verbos' found");
@@ -73,7 +74,7 @@ fn json_lane_carries_the_flag_rescue() {
 
 /// `-V`/`--version` parse at every level (the global flag's own doc),
 /// but a verb with required positionals died MissingRequiredArgument
-/// before main could read the field — `zelynic s -V` rendered a usage
+/// before main could read the field — `zyntralium s -V` rendered a usage
 /// error naming a --version flag the verb never declares. The door's
 /// predicate: the missing-positional kind AND the verbatim token
 /// before any `--`.
@@ -86,26 +87,26 @@ fn version_door_fires_on_verbatim_tokens_at_required_positionals() {
         version_requested_in_argv(&err, &owned)
     };
     assert!(
-        mk(&["zelynic", "s", "-V"]),
+        mk(&["zyntralium", "s", "-V"]),
         "the A10 shape is a version request"
     );
     assert!(
-        mk(&["zelynic", "strict", "--version"]),
+        mk(&["zyntralium", "strict", "--version"]),
         "the long spelling rides the same door"
     );
     assert!(
-        mk(&["zelynic", "-V", "strict"]),
+        mk(&["zyntralium", "-V", "strict"]),
         "the token before the verb is still a request"
     );
     assert!(
-        !mk(&["zelynic", "s", "brave", "550kb", "--", "-V"]),
+        !mk(&["zyntralium", "s", "brave", "550kb", "--", "-V"]),
         "an escaped -V is a VALUE — the escape hatch owns that lane"
     );
     assert!(
-        !mk(&["zelynic", "strict"]),
+        !mk(&["zyntralium", "strict"]),
         "a missing positional without the token stays a usage error"
     );
     // The wrong error kind never fires the door: an unknown flag with
     // -V elsewhere is a typo death, not a request.
-    assert!(!mk(&["zelynic", "--verbos", "-V"]));
+    assert!(!mk(&["zyntralium", "--verbos", "-V"]));
 }

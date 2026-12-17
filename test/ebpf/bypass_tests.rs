@@ -21,7 +21,7 @@ use std::path::PathBuf;
 /// std::env::temp_dir is the repo's existing fixture pattern).
 fn class_net_fixture(ifaces: &[(&str, u64, u64)]) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "zelynic-bypass-test-{}-{}",
+        "zyntralium-bypass-test-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

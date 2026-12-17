@@ -203,7 +203,7 @@ fn pod_cgroup_matches_both_drivers() {
 // ── the bounded walk (tempdir tree) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 fn temp_tree(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("zelynic-ct-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("zyntralium-ct-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -266,7 +266,7 @@ fn cgroup_id_of_reads_the_inode() {
     use std::os::unix::fs::MetadataExt;
     assert_eq!(id, meta.ino() as u32);
     assert_eq!(
-        cgroup_id_of(Path::new("/nonexistent-zelynic-test/nope")),
+        cgroup_id_of(Path::new("/nonexistent-zyntralium-test/nope")),
         None
     );
     let _ = std::fs::remove_dir_all(&root);

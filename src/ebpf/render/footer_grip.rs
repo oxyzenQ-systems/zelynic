@@ -204,7 +204,7 @@ pub(super) fn build_grip_footer_into(
         footer.push(line);
     }
     // The actionable line (Full/Compact): the owner's exact
-    // engrave-4 wording — `limit target with 'sudo zelynic s x
+    // engrave-4 wording — `limit target with 'sudo zyntralium s x
     // 100kb'` — the command riding the ACTIVE theme's brand color
     // (NIGHT-engrave-7, the owner's call: purple under netrunner,
     // each theme's own accent under itself) beside the grey lead,
@@ -224,7 +224,7 @@ pub(super) fn build_grip_footer_into(
         line.push_str(reset());
         line.push(' ');
         line.push_str(brand_open());
-        line.push_str("'sudo zelynic s ");
+        line.push_str("'sudo zyntralium s ");
         line.push_str(name);
         line.push(' ');
         line.push_str(SUGGESTED_LIMIT);

@@ -3,7 +3,7 @@
 
 //! The diagnostic trace lane — the `-v/--verbose` flag's one door
 //! (night-dragon-maintenance-xenric-1, the zejtron verbose law
-//! ported to zelynic's output group).
+//! ported to zyntralium's output group).
 //!
 //! The contract is the pipe law: stdout holds ONLY the report bytes,
 //! every `[tag]` trace rides stderr through [`eprintln_safe!`], and

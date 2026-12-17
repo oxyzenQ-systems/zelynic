@@ -15,7 +15,7 @@ use super::*;
 
 /// Canonical clap help-footer wording, matched as a literal so the
 /// regression test below hunts the exact duplication the owner
-/// reported (`zelynic backend` / `zelynic helpp` printed it twice).
+/// reported (`zyntralium backend` / `zyntralium helpp` printed it twice).
 const HELP_FOOTER: &str = "For more information, try '--help'.";
 
 /// Footer wording is pinned to clap's canonical string byte-for-byte:
@@ -37,10 +37,10 @@ fn help_footer_matches_clap_wording() {
 #[test]
 fn rendered_error_carries_exactly_one_help_footer() {
     for argv in [
-        vec!["zelynic", "backend"],
-        vec!["zelynic", "helpp"],
-        vec!["zelynic", "--VERBOS", "doctor"],
-        vec!["zelynic", "strict"],
+        vec!["zyntralium", "backend"],
+        vec!["zyntralium", "helpp"],
+        vec!["zyntralium", "--VERBOS", "doctor"],
+        vec!["zyntralium", "strict"],
     ] {
         let rendered = render_via_bridge(&argv);
         assert_eq!(
@@ -64,10 +64,10 @@ fn rendered_error_carries_exactly_one_help_footer() {
 /// form renders the long help, the summary keeps the short one.
 #[test]
 fn subcommand_help_renders_local_help() {
-    let rendered = local_help_via_bridge(&["zelynic", "strict", "brave", "--help"])
+    let rendered = local_help_via_bridge(&["zyntralium", "strict", "brave", "--help"])
         .expect("a subcommand-level --help must render local help");
     assert!(
-        rendered.contains("Usage: zelynic strict"),
+        rendered.contains("Usage: zyntralium strict"),
         "the local help must carry the subcommand's own usage, got:\n{rendered}"
     );
     assert!(
@@ -83,10 +83,10 @@ fn subcommand_help_renders_local_help() {
 /// The -h short form rides the same door, on any subcommand.
 #[test]
 fn subcommand_short_help_renders_local_help() {
-    let rendered = local_help_via_bridge(&["zelynic", "status", "-h"])
+    let rendered = local_help_via_bridge(&["zyntralium", "status", "-h"])
         .expect("a subcommand-level -h must render local help");
     assert!(
-        rendered.contains("Usage: zelynic status"),
+        rendered.contains("Usage: zyntralium status"),
         "the local help must carry the subcommand's own usage, got:\n{rendered}"
     );
 }
@@ -95,10 +95,10 @@ fn subcommand_short_help_renders_local_help() {
 /// strict's local help under the canonical bin name.
 #[test]
 fn alias_short_help_renders_canonical_local_help() {
-    let rendered = local_help_via_bridge(&["zelynic", "s", "-h"])
+    let rendered = local_help_via_bridge(&["zyntralium", "s", "-h"])
         .expect("an alias-level -h must render local help");
     assert!(
-        rendered.contains("Usage: zelynic strict"),
+        rendered.contains("Usage: zyntralium strict"),
         "the alias render must use the canonical name, got:\n{rendered}"
     );
 }
@@ -109,10 +109,10 @@ fn alias_short_help_renders_canonical_local_help() {
 #[test]
 fn escaped_help_after_dashdash_is_not_a_help_request() {
     assert!(
-        local_help_via_bridge(&["zelynic", "status", "--", "-h"]).is_none(),
+        local_help_via_bridge(&["zyntralium", "status", "--", "-h"]).is_none(),
         "a -h that arrived after -- is a value, not a help request"
     );
-    let rendered = render_via_bridge(&["zelynic", "status", "--", "-h"]);
+    let rendered = render_via_bridge(&["zyntralium", "status", "--", "-h"]);
     assert!(
         rendered.contains("unexpected argument '-h'"),
         "the error path owns the escaped token, got:\n{rendered}"
@@ -121,10 +121,10 @@ fn escaped_help_after_dashdash_is_not_a_help_request() {
 
 /// A typo'd flag after a subcommand is NOT a help request: the door
 /// stays shut and the rescue chain answers (the shadowed-suggestion
-/// law's own argv, `zelynic s brave --VERBOS`).
+/// law's own argv, `zyntralium s brave --VERBOS`).
 #[test]
 fn non_help_unknown_arg_does_not_render_local_help() {
-    assert!(local_help_via_bridge(&["zelynic", "s", "brave", "--VERBOS"]).is_none());
+    assert!(local_help_via_bridge(&["zyntralium", "s", "brave", "--VERBOS"]).is_none());
 }
 
 /// The removed --help-all flag must still guide the user: the
@@ -132,7 +132,7 @@ fn non_help_unknown_arg_does_not_render_local_help() {
 /// lands on the new single surface instead of a dead end.
 #[test]
 fn removed_help_all_flag_suggests_help() {
-    let rendered = render_via_bridge(&["zelynic", "--help-all"]);
+    let rendered = render_via_bridge(&["zyntralium", "--help-all"]);
     assert!(
         rendered.contains("unexpected argument '--help-all'"),
         "must name the removed flag, got:\n{rendered}"
@@ -146,7 +146,7 @@ fn removed_help_all_flag_suggests_help() {
 // ── Version-anywhere + top-level-authority rescues (NIGHT-boost-12) ──
 
 /// The owner's live repro (boost-12's era spelled it 'ss'; the
-/// improve-53 masterclass short form is 's'): `zelynic -v s brave
+/// improve-53 masterclass short form is 's'): `zyntralium -v s brave
 /// 550kb -V` must PARSE (the version flag is global) — before
 /// NIGHT-boost-12 it died on the misleading `--verbose` tip, the
 /// jaro_ci V-tie broken toward verbose. `main` intercepts
@@ -154,7 +154,7 @@ fn removed_help_all_flag_suggests_help() {
 #[test]
 fn version_parses_after_subcommand_positionals() {
     use clap::Parser;
-    let cli = Cli::try_parse_from(["zelynic", "-v", "s", "brave", "550kb", "-V"])
+    let cli = Cli::try_parse_from(["zyntralium", "-v", "s", "brave", "550kb", "-V"])
         .expect("-V must parse after subcommand positionals");
     assert!(cli.version, "the -V flag must reach main for interception");
     assert!(cli.verbose, "-v survives alongside");
@@ -168,24 +168,24 @@ fn version_parses_after_subcommand_positionals() {
 #[test]
 fn version_long_form_parses_after_subcommand() {
     use clap::Parser;
-    let cli = Cli::try_parse_from(["zelynic", "s", "brave", "550kb", "--version"])
+    let cli = Cli::try_parse_from(["zyntralium", "s", "brave", "550kb", "--version"])
         .expect("--version must parse after subcommand positionals");
     assert!(cli.version);
 }
 
 /// The escaped case clap's old tip lied about: `-- -V` is a positional
 /// overflow (strict takes two), so it errors — but the tip must
-/// name the top-level spelling `zelynic -V`, never `--verbose`, and
+/// name the top-level spelling `zyntralium -V`, never `--verbose`, and
 /// the escape-hatch tip must be gone.
 #[test]
 fn escaped_version_value_tips_the_top_level_spelling() {
-    let rendered = render_via_bridge(&["zelynic", "s", "brave", "550kb", "--", "-V"]);
+    let rendered = render_via_bridge(&["zyntralium", "s", "brave", "550kb", "--", "-V"]);
     assert!(
         rendered.contains("unexpected argument '-V'"),
         "must name the rejected value, got:\n{rendered}"
     );
     assert!(
-        rendered.contains("'zelynic -V'"),
+        rendered.contains("'zyntralium -V'"),
         "tip must point at the top-level version authority, got:\n{rendered}"
     );
     assert!(
@@ -203,13 +203,13 @@ fn escaped_version_value_tips_the_top_level_spelling() {
 /// flag the user already typed.
 #[test]
 fn check_update_at_subcommand_tips_top_level_spelling() {
-    let rendered = render_via_bridge(&["zelynic", "status", "--check-update"]);
+    let rendered = render_via_bridge(&["zyntralium", "status", "--check-update"]);
     assert!(
         rendered.contains("unexpected argument '--check-update'"),
         "must name the rejected flag, got:\n{rendered}"
     );
     assert!(
-        rendered.contains("'zelynic --check-update'"),
+        rendered.contains("'zyntralium --check-update'"),
         "tip must point at the top-level spelling, got:\n{rendered}"
     );
     assert!(
@@ -228,7 +228,7 @@ fn check_update_at_subcommand_tips_top_level_spelling() {
 #[test]
 fn removed_observe_and_top_redirect_to_eagle_eyes() {
     for gone in ["observe", "top", "eagle-eye"] {
-        let rendered = render_via_bridge(&["zelynic", gone]);
+        let rendered = render_via_bridge(&["zyntralium", gone]);
         assert!(
             rendered.contains(&format!("unrecognized subcommand '{gone}'")),
             "must name the removed subcommand, got:\n{rendered}"
@@ -256,7 +256,7 @@ fn removed_sweep_spellings_redirect_to_the_all_lanes() {
         ("unstrict-all", "unstrict --all"),
         ("ua", "unstrict --all"),
     ] {
-        let rendered = render_via_bridge(&["zelynic", gone]);
+        let rendered = render_via_bridge(&["zyntralium", gone]);
         assert!(
             rendered.contains(&format!("unrecognized subcommand '{gone}'")),
             "must name the removed spelling, got:\n{rendered}"
@@ -278,7 +278,7 @@ fn removed_sweep_spellings_redirect_to_the_all_lanes() {
 /// have suggested the unrelated 'recover').
 #[test]
 fn removed_snapshot_redirects_to_status() {
-    let rendered = render_via_bridge(&["zelynic", "snapshot"]);
+    let rendered = render_via_bridge(&["zyntralium", "snapshot"]);
     assert!(
         rendered.contains("unrecognized subcommand 'snapshot'"),
         "must name the removed spelling, got:\n{rendered}"
@@ -287,7 +287,7 @@ fn removed_snapshot_redirects_to_status() {
         rendered.contains("status"),
         "removed 'snapshot' must redirect to status, got:\n{rendered}"
     );
-    let rendered = render_via_bridge(&["zelynic", "restore"]);
+    let rendered = render_via_bridge(&["zyntralium", "restore"]);
     assert!(
         rendered.contains("unrecognized subcommand 'restore'"),
         "must name the removed spelling, got:\n{rendered}"
@@ -300,8 +300,8 @@ fn removed_snapshot_redirects_to_status() {
 
 // ── The help verb (night-focus-2, P6-a) ─────────────────────────
 
-/// `zelynic help` used to die as a usage error whose one tip named
-/// `zelynic --help` (the single-tier surface's redirect detour,
+/// `zyntralium help` used to die as a usage error whose one tip named
+/// `zyntralium --help` (the single-tier surface's redirect detour,
 /// NIGHT-boost-13). The owner retired that detour by shipping the
 /// real help verb — the parse succeeds now, so the BRIDGE never sees
 /// the spelling; the resolver pins in test/cli/help_topic_tests.rs
@@ -310,7 +310,7 @@ fn removed_snapshot_redirects_to_status() {
 /// with exactly one footer.
 #[test]
 fn help_near_miss_renders_the_standard_dead_end() {
-    let rendered = render_via_bridge(&["zelynic", "helpp"]);
+    let rendered = render_via_bridge(&["zyntralium", "helpp"]);
     assert!(
         rendered.contains("unrecognized subcommand 'helpp'"),
         "must name the rejected subcommand, got:\n{rendered}"
@@ -320,14 +320,14 @@ fn help_near_miss_renders_the_standard_dead_end() {
 
 // ── Cross-tool vocabulary + one-tip contract (NIGHT-boost-13) ─────
 
-/// `--json` is the convention everywhere else; zelynic spells it
+/// `--json` is the convention everywhere else; zyntralium spells it
 /// `--print-json`. The fuzzy engine cannot bridge the distance
 /// (jaro_ci 0.394, under the 0.7 bar), so without the vocabulary
 /// table the owner's terminal showed a tip-less dead end. The rescue
 /// must inject `--print-json` as clap's own suggestion.
 #[test]
 fn json_vocabulary_rescues_print_json() {
-    let rendered = render_via_bridge(&["zelynic", "--json", "status"]);
+    let rendered = render_via_bridge(&["zyntralium", "--json", "status"]);
     assert!(
         rendered.contains("unexpected argument '--json'"),
         "must name the rejected flag, got:\n{rendered}"
@@ -350,7 +350,7 @@ fn json_vocabulary_rescues_print_json() {
 /// muscle memory would die tip-less (the allow-dangerous contract).
 #[test]
 fn info_vocabulary_rescues_depth() {
-    let rendered = render_via_bridge(&["zelynic", "ee", "cg:1234", "--info"]);
+    let rendered = render_via_bridge(&["zyntralium", "ee", "cg:1234", "--info"]);
     assert!(
         rendered.contains("unexpected argument '--info'"),
         "must name the rejected flag, got:\n{rendered}"
@@ -373,7 +373,7 @@ fn info_vocabulary_rescues_depth() {
 /// memory would die tip-less (the allow-dangerous contract).
 #[test]
 fn no_probe_vocabulary_rescues_no_test() {
-    let rendered = render_via_bridge(&["zelynic", "s", "brave", "1mb", "--no-probe"]);
+    let rendered = render_via_bridge(&["zyntralium", "s", "brave", "1mb", "--no-probe"]);
     assert!(
         rendered.contains("unexpected argument '--no-probe'"),
         "must name the rejected flag, got:\n{rendered}"
@@ -390,14 +390,14 @@ fn no_probe_vocabulary_rescues_no_test() {
 }
 
 /// A suggestion must REPLACE the native escape-hatch tip, never ride
-/// beside it: before NIGHT-boost-13, `zelynic ss brave --VERBOS`
+/// beside it: before NIGHT-boost-13, `zyntralium ss brave --VERBOS`
 /// rendered BOTH "a similar argument exists: '--verbose'" and "to
 /// pass '--VERBOS' as a value, use '-- --VERBOS'" — the one-tip
 /// contract broken by the fuzzy fallback inserting SuggestedArg
 /// without dropping the native Suggested context.
 #[test]
 fn suggestion_replaces_the_escape_hatch_tip() {
-    let rendered = render_via_bridge(&["zelynic", "s", "brave", "--VERBOS"]);
+    let rendered = render_via_bridge(&["zyntralium", "s", "brave", "--VERBOS"]);
     assert!(
         rendered.contains("unexpected argument '--VERBOS'"),
         "must name the rejected flag, got:\n{rendered}"
@@ -429,7 +429,7 @@ fn suggestion_replaces_the_escape_hatch_tip() {
 #[test]
 fn escape_hatch_lie_is_dropped_when_positionals_are_full() {
     for flag in ["-i", "-x"] {
-        let rendered = render_via_bridge(&["zelynic", "-v", "s", "brave", "550kb", flag]);
+        let rendered = render_via_bridge(&["zyntralium", "-v", "s", "brave", "550kb", flag]);
         assert!(
             rendered.contains(&format!("unexpected argument '{flag}'")),
             "must name the rejected flag, got:\n{rendered}"
@@ -450,7 +450,7 @@ fn escape_hatch_lie_is_dropped_when_positionals_are_full() {
 /// and passes clap's behavior through untouched.
 #[test]
 fn escape_hatch_survives_where_the_advice_parses() {
-    let rendered = render_via_bridge(&["zelynic", "s", "brave", "-i"]);
+    let rendered = render_via_bridge(&["zyntralium", "s", "brave", "-i"]);
     assert!(
         rendered.contains("unexpected argument '-i'"),
         "must name the rejected flag, got:\n{rendered}"
@@ -477,7 +477,7 @@ fn value_tip_shape_is_two_space_indented_tip() {
 #[test]
 fn case_insensitive_fallback_rescues_verbos() {
     use clap::Parser;
-    let mut err = Cli::try_parse_from(["zelynic", "--VERBOS", "doctor"])
+    let mut err = Cli::try_parse_from(["zyntralium", "--VERBOS", "doctor"])
         .expect_err("--VERBOS must be unknown");
     assert!(
         err.get(ContextKind::SuggestedArg).is_none(),
@@ -500,7 +500,7 @@ fn case_insensitive_fallback_rescues_verbos() {
 #[test]
 fn rendered_error_carries_one_tip_and_real_usage() {
     use clap::Parser;
-    let mut err = Cli::try_parse_from(["zelynic", "--VERBOS", "doctor"])
+    let mut err = Cli::try_parse_from(["zyntralium", "--VERBOS", "doctor"])
         .expect_err("--VERBOS must be unknown");
     let mut cmd = Cli::command();
     enrich_unknown_arg_suggestion(&mut err, &cmd);
@@ -513,7 +513,7 @@ fn rendered_error_carries_one_tip_and_real_usage() {
     assert_eq!(rendered.matches("tip:").count(), 1, "exactly one tip line");
     assert!(rendered.contains("--verbose"));
     assert!(
-        rendered.contains("Usage: zelynic"),
+        rendered.contains("Usage: zyntralium"),
         "usage must be the real full usage, got:\n{rendered}"
     );
 }

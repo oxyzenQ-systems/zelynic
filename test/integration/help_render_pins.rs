@@ -9,7 +9,7 @@
 //! Split from help_pins.rs (NIGHT-netrunner-10): the reference pins
 //! stay there; the render surface owns this file.
 
-use crate::zelynic_cmd;
+use crate::zyntralium_cmd;
 
 /// NIGHT-boost-4: example annotations sit on their OWN line above the
 /// command — no example line may carry a trailing right-side comment
@@ -20,10 +20,10 @@ use crate::zelynic_cmd;
 /// the runner's truecolor terminal must not upgrade the pinned 256 depth.
 #[test]
 fn test_help_examples_annotate_above_and_render_green() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -31,7 +31,7 @@ fn test_help_examples_annotate_above_and_render_green() {
     // right side — notes are standalone lines above the command.
     for line in stdout.lines() {
         assert!(
-            !(line.contains("zelynic") && line.contains(" # ")),
+            !(line.contains("zyntralium") && line.contains(" # ")),
             "example notes must sit on their own line above the command, got: {line}"
         );
     }
@@ -50,7 +50,7 @@ fn test_help_examples_annotate_above_and_render_green() {
     // Color pin: with color forced at 256-color depth, the example
     // command line under its note renders in the status-green tier
     // (index 84, the documented cube match for #50FA7B).
-    let mut cmd = zelynic_cmd();
+    let mut cmd = zyntralium_cmd();
     cmd.arg("--help")
         .env_remove("NO_COLOR")
         .env_remove("CLICOLOR")
@@ -59,7 +59,7 @@ fn test_help_examples_annotate_above_and_render_green() {
         .env("TERM", "xterm-256color");
     let colored = cmd
         .output()
-        .expect("Failed to execute zelynic --help (color run)");
+        .expect("Failed to execute zyntralium --help (color run)");
     assert_eq!(colored.status.code(), Some(0));
     let colored_stdout = String::from_utf8_lossy(&colored.stdout);
     let lines: Vec<&str> = colored_stdout.lines().collect();
@@ -71,7 +71,7 @@ fn test_help_examples_annotate_above_and_render_green() {
         .get(idx + 1)
         .expect("the note must be followed by its command line");
     assert!(
-        cmd_line.contains("\x1b[38;5;84m") && cmd_line.contains("zelynic strict brave -d 100kb"),
+        cmd_line.contains("\x1b[38;5;84m") && cmd_line.contains("zyntralium strict brave -d 100kb"),
         "the example command line must render status green, got: {cmd_line}"
     );
     // The note line itself stays uncolored — green is the command
@@ -90,18 +90,18 @@ fn test_help_examples_annotate_above_and_render_green() {
 /// surface, so the global-flags line names it).
 #[test]
 fn test_help_documents_the_depth_mode() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help")
         .output()
-        .expect("Failed to execute zelynic --help");
+        .expect("Failed to execute zyntralium --help");
 
     assert_eq!(output.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&output.stdout);
     for needle in [
         "One-shot deep inspection: --depth",
         "--depth is the only spelling",
-        "sudo zelynic ee cg:1234 --depth",
-        "sudo zelynic ee 12345 --depth --print-json",
+        "sudo zyntralium ee cg:1234 --depth",
+        "sudo zyntralium ee 12345 --depth --print-json",
         "--print-json     JSON output for status, list-apps, eagle-eyes --depth, doctor",
     ] {
         assert!(
@@ -123,10 +123,10 @@ fn test_help_documents_the_depth_mode() {
 /// usage error with a --help suggestion (old muscle memory, new path).
 #[test]
 fn test_removed_help_all_flag_suggests_help() {
-    let output = zelynic_cmd()
+    let output = zyntralium_cmd()
         .arg("--help-all")
         .output()
-        .expect("Failed to execute zelynic --help-all");
+        .expect("Failed to execute zyntralium --help-all");
 
     assert_eq!(output.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&output.stderr);

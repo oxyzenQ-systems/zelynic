@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """
-zelynic deep benchmarking engine — accurate system-level metrics.
+zyntralium deep benchmarking engine — accurate system-level metrics.
 
 Python is the beast engine because of subprocess management, /proc
 parsing, timing precision, and statistical analysis — things bash
@@ -20,7 +20,7 @@ collected, per-process CPU of a process that never exists, and a
   5. Concurrent throughput (admitted and lock-refused counted apart:
      the lock is non-blocking, a refusal is not an op)
   6. Sustained enforcement window: enforcement liveness at every
-     sample, the zero-daemon fact MEASURED (no zelynic process),
+     sample, the zero-daemon fact MEASURED (no zyntralium process),
      system CPU context via /proc/stat, and pin stability.
      Per-program KERNEL cost is proof-claims.py's lane (bpftool
      run_time_ns behind kernel.bpf_stats_enabled).
@@ -31,7 +31,7 @@ Usage:
   sudo ./scripts/bench/benchmarking.sh --json         # machine-readable
   sudo ./scripts/bench/benchmarking.sh --stress 60    # 60s stress window
 
-ZELYNIC_BINARY points at a build (sudo strips it without -E); the
+ZYNTRALIUM_BINARY points at a build (sudo strips it without -E); the
 engine resolves repo builds first and gates the pick on -V vs
 Cargo.toml (the shared lib's resolve_binary — a stale decoy build
 is refused, never benchmarked silently).
@@ -53,11 +53,11 @@ _LIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
 if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
+import zyntralium_harness_lib as lib  # noqa: E402 - needs the lib/ path bootstrap above
 
 # Bound by lib.resolve_binary() in main() — never a CWD-relative guess.
 BINARY = ""
-PIN_DIR = "/sys/fs/bpf/zelynic"
+PIN_DIR = "/sys/fs/bpf/zyntralium"
 ITERATIONS = 10
 QUICK_ITERATIONS = 3
 
@@ -74,7 +74,7 @@ def run(cmd, timeout=10, capture=True):
 def system_cpu_percent(duration_s=1.0):
     """System-wide CPU% over a window, from /proc/stat — the docstring's
     original promise, restored (the old loop sampled /proc/PID/stat of a
-    zelynic process that never exists: the CLI is one-shot, so every
+    zyntralium process that never exists: the CLI is one-shot, so every
     sample was vacuous and the summary printed zeros as measurements)."""
 
     def read_ticks():
@@ -171,7 +171,7 @@ def bench_block_latency(iterations):
 
 def bench_status(iterations):
     print("\n━━━ 3. Status Query Latency ━━━")
-    print(f"  Measuring 'zelynic status' ({iterations} iterations)")
+    print(f"  Measuring 'zyntralium status' ({iterations} iterations)")
     sleep_proc = subprocess.Popen(["sleep", "300"], stdout=subprocess.DEVNULL)
     comm = open(f"/proc/{sleep_proc.pid}/comm").read().strip()
     run([BINARY, "strict", comm, "100kb"], timeout=10)
@@ -215,7 +215,7 @@ def bench_memory():
             bpf_progs = [line for line in bpftool_out.split("\n") if "enforce" in line]
         rc, map_out, _, _ = run(["bpftool", "map", "show"], timeout=5)
         if rc == 0:
-            bpf_maps = [line for line in map_out.split("\n") if "zelynic" in line.lower()]
+            bpf_maps = [line for line in map_out.split("\n") if "zyntralium" in line.lower()]
     sleep_proc.kill()
     cleanup()
     result = {
@@ -315,10 +315,10 @@ def bench_stress(duration_sec):
             alive_checks += 1
         # The no-daemon fact, MEASURED (an exact-name pgrep — the old
         # -f form matched any cmdline carrying the path, editors
-        # included, and reported THEIR rss as zelynic's).
+        # included, and reported THEIR rss as zyntralium's).
         try:
             pgrep = subprocess.run(
-                ["pgrep", "-x", "zelynic"], capture_output=True, text=True, timeout=2
+                ["pgrep", "-x", "zyntralium"], capture_output=True, text=True, timeout=2
             )
             zel_proc_max = max(zel_proc_max, len(pgrep.stdout.split()))
         except Exception:
@@ -334,7 +334,7 @@ def bench_stress(duration_sec):
         "duration_sec": duration_sec,
         "alive_samples": alive_checks,
         "enforcement_alive": alive_checks > 0,
-        "zelynic_procs_max": zel_proc_max,
+        "zyntralium_procs_max": zel_proc_max,
         "sys_cpu_mean_percent": round(statistics.mean(cpu_samples), 2) if cpu_samples else None,
         "sys_cpu_max_percent": round(max(cpu_samples), 2) if cpu_samples else None,
         "pin_files": pin_count1,
@@ -343,7 +343,7 @@ def bench_stress(duration_sec):
     }
     print(f"  Enforcement alive at {alive_checks} sample(s) over {duration_sec}s")
     print(
-        f"  zelynic processes seen at any sample: {zel_proc_max} (0 expected — a live monitor session would show here honestly)"
+        f"  zyntralium processes seen at any sample: {zel_proc_max} (0 expected — a live monitor session would show here honestly)"
     )
     print(
         f"  System CPU (context, /proc/stat): mean={result['sys_cpu_mean_percent']}%, max={result['sys_cpu_max_percent']}%"
@@ -353,7 +353,7 @@ def bench_stress(duration_sec):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="zelynic deep benchmarking")
+    parser = argparse.ArgumentParser(description="zyntralium deep benchmarking")
     parser.add_argument("--quick", action="store_true", help="quick mode (3 iterations)")
     parser.add_argument("--json", action="store_true", help="JSON output")
     parser.add_argument("--stress", type=int, default=30, help="stress test duration in seconds")
@@ -373,7 +373,7 @@ def main():
 
     iters = QUICK_ITERATIONS if args.quick else ITERATIONS
 
-    print("━━━ zelynic Deep Benchmark ━━━")
+    print("━━━ zyntralium Deep Benchmark ━━━")
     print(f"Binary: {BINARY}")
     print(f"Iterations: {iters}")
     print(f"Stress: {args.stress}s")

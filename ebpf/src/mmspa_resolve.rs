@@ -48,7 +48,7 @@ use super::mmspa::{
 /// would degrade every new leaf to a per-packet walk, while LRU
 /// keeps resolution at one lookup per packet forever. The static
 /// name stays lowercase like every map symbol in the limiter object
-/// — it IS the userspace pin contract (/sys/fs/bpf/zelynic/
+/// — it IS the userspace pin contract (/sys/fs/bpf/zyntralium/
 /// mmspa_leaf_cache_dl, PIN_MAP_MMSPA_CACHE_DL in src/ebpf/pin.rs).
 ///
 /// SCHEMA v18 (NIGHT-hunt-Z1): the memo is now DIRECTION-SCOPED —
@@ -77,7 +77,7 @@ pub(super) static mmspa_leaf_cache_dl: LruHashMap<u32, u64> = LruHashMap::pinned
 /// MMSPA leaf cache, UPLOAD lane — the download twin's map and
 /// posture, one direction's resolution never consulted by the other
 /// (the v18 close; see mmspa_leaf_cache_dl's docs for the poisoning
-/// shape the split ends). Pin contract: /sys/fs/bpf/zelynic/
+/// shape the split ends). Pin contract: /sys/fs/bpf/zyntralium/
 /// mmspa_leaf_cache_ul, PIN_MAP_MMSPA_CACHE_UL in src/ebpf/pin.rs.
 #[allow(non_upper_case_globals)]
 #[map]
@@ -94,7 +94,7 @@ pub(super) static mmspa_leaf_cache_ul: LruHashMap<u32, u64> = LruHashMap::pinned
 /// the stale generation lazily — one re-walk per live leaf, the same
 /// steady-state cost, a thousandth of the mutation-side syscall
 /// work under a burst of applies. The static name is the pin
-/// contract (/sys/fs/bpf/zelynic/mmspa_generation,
+/// contract (/sys/fs/bpf/zyntralium/mmspa_generation,
 /// PIN_MAP_MMSPA_GEN in src/ebpf/pin.rs), lowercase like every map
 /// symbol in the object.
 #[allow(non_upper_case_globals)]

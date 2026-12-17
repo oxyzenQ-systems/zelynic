@@ -28,7 +28,7 @@ const PINNED_FPR: &str = include_str!("../assets/gpg/pinned-maintainer-fpr.txt")
 /// source, so tampering with it is a visible diff).
 const PINNED_KEY: &str = "assets/gpg/maintainer-9877FF11433117A3.asc";
 
-/// Stamp the `ZELYNIC_VCS_COMMIT_SIG` env the runtime D5 row reads.
+/// Stamp the `ZYNTRALIUM_VCS_COMMIT_SIG` env the runtime D5 row reads.
 ///
 /// The stamp grammar is `<state>[:<evidence-hex>]` — one line, env
 /// safe, exactly the states the runtime policy knows:
@@ -73,7 +73,7 @@ pub(crate) fn stamp_commit_signature() {
             .display()
     );
     let state = classify_head_signature(&manifest_dir);
-    println!("cargo:rustc-env=ZELYNIC_VCS_COMMIT_SIG={state}");
+    println!("cargo:rustc-env=ZYNTRALIUM_VCS_COMMIT_SIG={state}");
 }
 
 /// The full classification, one pass, pure over the shell facts (the
@@ -130,7 +130,7 @@ fn git_stdout(dir: &std::path::Path, args: &[&str]) -> Option<String> {
 /// public key. `None` when gpg is absent or refuses the import —
 /// the verifier's own honest "cannot verify" states.
 fn make_temp_keyring(key_bytes: &[u8]) -> Option<PathBuf> {
-    let home = std::env::temp_dir().join(format!("zelynic-sig-verify-{}", std::process::id()));
+    let home = std::env::temp_dir().join(format!("zyntralium-sig-verify-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&home);
     std::fs::create_dir_all(&home).ok()?;
     {

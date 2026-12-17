@@ -64,7 +64,7 @@ fn target_parse_rides_iface() {
 // ── the vrf-parent matcher ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 fn temp_tree(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("zelynic-if-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("zyntralium-if-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir

@@ -36,7 +36,7 @@ fn is_elf(bytes: &[u8]) -> bool {
 }
 
 /// The observer object is a real, non-empty ELF — the exact bytes
-/// `Ebpf::load` will see on every host zelynic runs on.
+/// `Ebpf::load` will see on every host zyntralium runs on.
 #[test]
 fn embedded_observer_object_is_elf() {
     assert!(

@@ -247,7 +247,7 @@ pub(crate) use session::{SessionAcc, SessionState};
 
 pub(crate) use detail::retrans_row_figure;
 
-// NIGHT-engrave-5: the grid line is every zelynic table's border
+// NIGHT-engrave-5: the grid line is every zyntralium table's border
 // family — the status and list-apps report tables borrow the monitor's
 // exact purple grid instead of growing their own separators.
 pub(crate) use footer::grid_line;

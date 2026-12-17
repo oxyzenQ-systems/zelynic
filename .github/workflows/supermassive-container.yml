@@ -21,7 +21,7 @@
 #
 #   k8s-e2e:     a kind (Kubernetes-in-Docker) cluster with the
 #                control-plane's /var/log/pods bind-mounted to the host
-#                (the resolver's own reachability path), so zelynic on
+#                (the resolver's own reachability path), so zyntralium on
 #                the host reads real pod logs and walks the host's
 #                /sys/fs/cgroup for the pod's cgroup (kind pods ride
 #                the host cgroup tree under the kind container's slice).
@@ -45,11 +45,11 @@
 #                contract the resolver's parent-vrf matcher pins) —
 #                resolves iface://<name>, enforces, tears down.
 #
-# Every leg builds zelynic from source through the release-tier
+# Every leg builds zyntralium from source through the release-tier
 # pro-linux-amd64-v3-musl alias (fully static musl — the only shipped
 # shape, night-dragon-maintenance-6; the same payload shape the e2e
 # lane drives), install it to
-# /opt/zelynic/zelynic (v3's default binary path), and drive v3 with
+# /opt/zyntralium/zyntralium (v3's default binary path), and drive v3 with
 # the --docker-e2e / --k8s-e2e / --netns-e2e / --iface-e2e force flag (the lane FAILS honestly if
 # the runtime is absent — never a silent skip on a leg that exists to
 # prove the runtime). The honest E2E contract (NIGHT-improve-37): rc=0
@@ -166,17 +166,17 @@ jobs:
         run: |
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
-      - name: Install zelynic to /opt/zelynic (v3 default path)
+      - name: Install zyntralium to /opt/zyntralium (v3 default path)
         run: |
-          sudo mkdir -p /opt/zelynic
-          sudo cp target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic /opt/zelynic/zelynic
-          sudo chmod 755 /opt/zelynic/zelynic
-          /opt/zelynic/zelynic -V
+          sudo mkdir -p /opt/zyntralium
+          sudo cp target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium /opt/zyntralium/zyntralium
+          sudo chmod 755 /opt/zyntralium/zyntralium
+          /opt/zyntralium/zyntralium -V
 
-      - name: zelynic doctor (eBPF on the runner kernel)
-        run: sudo /opt/zelynic/zelynic doctor
+      - name: zyntralium doctor (eBPF on the runner kernel)
+        run: sudo /opt/zyntralium/zyntralium doctor
 
       - name: v3 engine self-test
         run: python3 scripts/supermassive/supermassive-test-v3.py --self-test
@@ -248,21 +248,21 @@ jobs:
         run: |
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
-      - name: Install zelynic to /opt/zelynic (v3 default path)
+      - name: Install zyntralium to /opt/zyntralium (v3 default path)
         run: |
-          sudo mkdir -p /opt/zelynic
-          sudo cp target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic /opt/zelynic/zelynic
-          sudo chmod 755 /opt/zelynic/zelynic
-          /opt/zelynic/zelynic -V
+          sudo mkdir -p /opt/zyntralium
+          sudo cp target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium /opt/zyntralium/zyntralium
+          sudo chmod 755 /opt/zyntralium/zyntralium
+          /opt/zyntralium/zyntralium -V
 
       # kind (Kubernetes-in-Docker) + kubectl: the k8s E2E lane's
       # runtime. kind runs a real kubelet inside a docker container on
       # the runner; pods are real runc containers whose cgroups ride
       # the host's /sys/fs/cgroup tree. The control-plane's
       # /var/log/pods (the kubelet's pod-log directory, the resolver's
-      # own reachability path) is bind-mounted to the host so zelynic
+      # own reachability path) is bind-mounted to the host so zyntralium
       # on the host reads real pod logs — the honest precondition for
       # k8s://<ns>/<pod> resolution.
       - name: Install kind + kubectl
@@ -303,8 +303,8 @@ jobs:
           sudo cp "$HOME/.kube/config" /root/.kube/config
           sudo chmod 644 /root/.kube/config
 
-      - name: zelynic doctor (eBPF on the runner kernel)
-        run: sudo /opt/zelynic/zelynic doctor
+      - name: zyntralium doctor (eBPF on the runner kernel)
+        run: sudo /opt/zyntralium/zyntralium doctor
 
       - name: v3 engine self-test
         run: python3 scripts/supermassive/supermassive-test-v3.py --self-test
@@ -381,17 +381,17 @@ jobs:
         run: |
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
-      - name: Install zelynic to /opt/zelynic (v3 default path)
+      - name: Install zyntralium to /opt/zyntralium (v3 default path)
         run: |
-          sudo mkdir -p /opt/zelynic
-          sudo cp target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic /opt/zelynic/zelynic
-          sudo chmod 755 /opt/zelynic/zelynic
-          /opt/zelynic/zelynic -V
+          sudo mkdir -p /opt/zyntralium
+          sudo cp target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium /opt/zyntralium/zyntralium
+          sudo chmod 755 /opt/zyntralium/zyntralium
+          /opt/zyntralium/zyntralium -V
 
-      - name: zelynic doctor (eBPF on the runner kernel)
-        run: sudo /opt/zelynic/zelynic doctor
+      - name: zyntralium doctor (eBPF on the runner kernel)
+        run: sudo /opt/zyntralium/zyntralium doctor
 
       - name: v3 engine self-test
         run: python3 scripts/supermassive/supermassive-test-v3.py --self-test
@@ -467,17 +467,17 @@ jobs:
         run: |
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
 
-      - name: Install zelynic to /opt/zelynic (v3 default path)
+      - name: Install zyntralium to /opt/zyntralium (v3 default path)
         run: |
-          sudo mkdir -p /opt/zelynic
-          sudo cp target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic /opt/zelynic/zelynic
-          sudo chmod 755 /opt/zelynic/zelynic
-          /opt/zelynic/zelynic -V
+          sudo mkdir -p /opt/zyntralium
+          sudo cp target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium /opt/zyntralium/zyntralium
+          sudo chmod 755 /opt/zyntralium/zyntralium
+          /opt/zyntralium/zyntralium -V
 
-      - name: zelynic doctor (eBPF on the runner kernel)
-        run: sudo /opt/zelynic/zelynic doctor
+      - name: zyntralium doctor (eBPF on the runner kernel)
+        run: sudo /opt/zyntralium/zyntralium doctor
 
       - name: v3 engine self-test
         run: python3 scripts/supermassive/supermassive-test-v3.py --self-test

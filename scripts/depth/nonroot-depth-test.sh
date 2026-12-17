@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # Non-root end-to-end CLI depth test (NIGHT-hunt-13).
 #
@@ -20,7 +20,7 @@
 # error). Refuses to run as root — this suite pins what an unprivileged
 # user sees, so euid 0 would invalidate every assertion.
 #
-# Usage: ./scripts/depth/nonroot-depth-test.sh [--binary PATH | path-to-zelynic]
+# Usage: ./scripts/depth/nonroot-depth-test.sh [--binary PATH | path-to-zyntralium]
 #
 # Output: PASS/FAIL per case with a summary; exit 0 only when all pass.
 #
@@ -39,7 +39,7 @@ if [[ "$(id -u)" -eq 0 ]]; then
 fi
 
 # Binary resolution rides the shared bash twin (NIGHT-hunt-33): the
-# positional path and --binary PATH both work, ZELYNIC_BINARY wins
+# positional path and --binary PATH both work, ZYNTRALIUM_BINARY wins
 # over the scan, and among the repo's build outputs (pro-native,
 # pro-linux, plain release — .cargo/config.toml) the NEWEST mtime is
 # the test payload — the same ladder every supermassive engine
@@ -52,7 +52,7 @@ fi
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/harness_lib.sh"
 
 if [[ -z "${BINARY:-}" ]]; then
-	echo "no zelynic binary found (build first or pass a path)"
+	echo "no zyntralium binary found (build first or pass a path)"
 	exit 1
 fi
 check_binary
@@ -166,7 +166,7 @@ refute() {
 	fi
 }
 
-echo "━━━ zelynic non-root depth test (NIGHT-hunt-13) ━━━"
+echo "━━━ zyntralium non-root depth test (NIGHT-hunt-13) ━━━"
 echo "  binary: $BINARY (uid $(id -u))"
 echo
 
@@ -383,7 +383,7 @@ expect "unicode rate gets invalid-rate error" 1 "Invalid rate" -- "$BINARY" stri
 # NOTE: 0b was deliberately legal (0 = block, the strict path into
 # block semantics) until the night-peak-lts review's FIX-2
 # overturned the ruling: the limit verb refuses zero — the block
-# intent names its own verb ('zelynic block <target>'), and
+# intent names its own verb ('zyntralium block <target>'), and
 # --force-this stays the yes-really-zero hatch. The refusal fires
 # at the rate gate, BEFORE the root ask — the parse-before-execute
 # ladder this suite pins everywhere else.

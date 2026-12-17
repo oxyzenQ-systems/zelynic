@@ -116,7 +116,7 @@ family, its residual named at the site, and its price in the
 ledger — the sharpest-skill bar of the 2026-11-18 rung survives the
 Z17 landing intact.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -141,7 +141,7 @@ Every present-tense runner claim refreshed in the same commit:
 | Local gates on the cutover tree | the wholesale battery re-run in this seat | pending this commit |
 | The fleet green on 26.04 end to end | the cutover push's own check runs | pending this push |
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -21,7 +21,7 @@ use super::*;
 #[test]
 fn single_target_refuses_cg_prefix_over_a_non_id() {
     for bad in ["cg:abc", "cg:"] {
-        let err = validate_single_target(bad, "zelynic strict brave 100kb")
+        let err = validate_single_target(bad, "zyntralium strict brave 100kb")
             .expect_err("a non-id cg: spelling must refuse");
         let msg = format!("{err}");
         assert!(
@@ -35,7 +35,7 @@ fn single_target_refuses_cg_prefix_over_a_non_id() {
     }
     // The valid spellings pass the rung untouched.
     for good in ["cg:12345", "12345", "brave", "docker://nginx"] {
-        validate_single_target(good, "zelynic strict brave 100kb")
+        validate_single_target(good, "zyntralium strict brave 100kb")
             .unwrap_or_else(|e| panic!("'{good}' must pass the grammar rung: {e}"));
     }
 }
@@ -53,7 +53,7 @@ fn single_target_refuses_malformed_container_uris() {
         ("netns://", "needs a namespace name"),
         ("iface://", "needs a VRF domain name"),
     ] {
-        let err = validate_single_target(bad, "zelynic strict brave 100kb")
+        let err = validate_single_target(bad, "zyntralium strict brave 100kb")
             .expect_err("a malformed URI must refuse");
         let msg = format!("{err}");
         assert!(

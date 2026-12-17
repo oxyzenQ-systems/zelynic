@@ -247,7 +247,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zelynic-ebpf"
+name = "zyntralium-ebpf"
 version = "80.7.0-rc.1"
 dependencies = [
  "aya-ebpf",

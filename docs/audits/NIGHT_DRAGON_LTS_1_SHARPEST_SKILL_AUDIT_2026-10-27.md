@@ -201,7 +201,7 @@ the sharpest skill held on every dimension the mandate named, and
 the record's value is the evidence plus the one claim now honestly
 priced.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

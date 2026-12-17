@@ -301,7 +301,7 @@ test/ebpf/identity/container_tests.rs, test/ebpf/identity/docker_tests.rs,
 scripts/supermassive/supermassive-test-v3.py, supermassive-test-v3.sh,
 .github/workflows/supermassive-container.yml, docs/USAGE.md.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

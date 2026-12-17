@@ -85,7 +85,7 @@ fn flush_trace_counts_and_costs_are_worded() {
 #[test]
 fn invalidate_failure_line_names_causes_degradation_and_tip() {
     let line = invalidate_failed_line(
-        "pinned map /sys/fs/bpf/zelynic/mmspa_generation: gone",
+        "pinned map /sys/fs/bpf/zyntralium/mmspa_generation: gone",
         "mmspa_leaf_cache_dl not found in loaded object",
     );
     assert!(
@@ -105,7 +105,7 @@ fn invalidate_failure_line_names_causes_degradation_and_tip() {
         "states the honest degradation: {line}"
     );
     assert!(
-        line.contains("zelynic recover"),
+        line.contains("zyntralium recover"),
         "offers the repair tip: {line}"
     );
 }

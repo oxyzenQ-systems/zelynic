@@ -193,7 +193,7 @@ ladder on the cookie join) re-verified unchanged.
   (the join's pins already freeze the contract the fixture would
   drive).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

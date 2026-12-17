@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""zelynic test-harness shared engine (NIGHT-improve-11 / security-4).
+"""zyntralium test-harness shared engine (NIGHT-improve-11 / security-4).
 
 The flagship harnesses — supermassive-test.py (NIGHT-master-2, the
 command-surface matrix), limiter-depth-test.py (NIGHT-master-1, the
@@ -8,7 +8,7 @@ limiter accuracy depth test), and supermassive-test-v2.py
 (NIGHT-improve-23, the daily-use E2E simulation; imports the v1
 matrix whole and adds the real-internet lane) — grew the SAME
 engine helpers by copy-paste back when there were two: verdict
-recording, zelynic subprocess control, status-JSON reading,
+recording, zyntralium subprocess control, status-JSON reading,
 environment probes, binary resolution, and the final report.
 Fourteen near-identical functions across two 1000-line files was the
 classic drift trap: the exacting twin got the kernfs-inode fix
@@ -26,9 +26,9 @@ Contract:
     imports this module exactly once, so per-process state is safe.
     Harnesses keep their own cgroup fleet, traffic server, and mode
     string — those shapes genuinely differ.
-  * `from zelynic_harness_lib import *` binds the helpers into a
+  * `from zyntralium_harness_lib import *` binds the helpers into a
     harness namespace; state overrides (band, binary) must go
-    through `zelynic_harness_lib.BINARY = ...` style writes so the
+    through `zyntralium_harness_lib.BINARY = ...` style writes so the
     functions defined here observe them.
 """
 
@@ -42,7 +42,7 @@ import time
 # ── shared constants ────────────────────────────────────────────────────────
 
 CGROUP_ROOT = "/sys/fs/cgroup"
-PIN_DIR = "/sys/fs/bpf/zelynic"
+PIN_DIR = "/sys/fs/bpf/zyntralium"
 CHUNK = 256 * 1024
 
 # Verdict band for measured-vs-configured rates (overridable via --band).
@@ -398,7 +398,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 # Repo-local build outputs of the canonical build commands, absolute
 # and therefore CWD-independent (.cargo/config.toml is the source of
 # truth for where each command lands):
-#   root copy          — ./zelynic (legacy dev convenience)
+#   root copy          — ./zyntralium (legacy dev convenience)
 #   pro-native-musl    — cargo pro-native-musl (the static flagship)
 #   pro-native-arm64-musl — cargo pro-native-arm64-musl (the arm64
 #                        flagship twin, the owner's arm64 mandate)
@@ -420,21 +420,21 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 # and a fresh build should outrank a stale binary from an older
 # commit (NIGHT-improve-16).
 REPO_BINARY_CANDIDATES = [
-    os.path.join(REPO_ROOT, "zelynic"),
-    os.path.join(REPO_ROOT, "target", "x86_64-unknown-linux-musl", "pro-native-musl", "zelynic"),
+    os.path.join(REPO_ROOT, "zyntralium"),
+    os.path.join(REPO_ROOT, "target", "x86_64-unknown-linux-musl", "pro-native-musl", "zyntralium"),
     os.path.join(
-        REPO_ROOT, "target", "aarch64-unknown-linux-musl", "pro-native-arm64-musl", "zelynic"
+        REPO_ROOT, "target", "aarch64-unknown-linux-musl", "pro-native-arm64-musl", "zyntralium"
     ),
     os.path.join(
-        REPO_ROOT, "target", "x86_64-unknown-linux-musl", "pro-linux-amd64-v3-musl", "zelynic"
+        REPO_ROOT, "target", "x86_64-unknown-linux-musl", "pro-linux-amd64-v3-musl", "zyntralium"
     ),
     os.path.join(
-        REPO_ROOT, "target", "x86_64-unknown-linux-musl", "pro-linux-amd64-v4-musl", "zelynic"
+        REPO_ROOT, "target", "x86_64-unknown-linux-musl", "pro-linux-amd64-v4-musl", "zyntralium"
     ),
 ]
 
 # A version-shaped token inside a `-V` header line. Accepts both
-# shapes the wild has shown: the current "zelynic: v11.0.0-dev.1" and
+# shapes the wild has shown: the current "zyntralium: v11.0.0-dev.1" and
 # the legacy "Version: v4.0.0-alpha" (the stale distro install that
 # slipped past the 2026-09-21 debian13 run).
 _VERSION_TOKEN = re.compile(r"v?([0-9]+(?:\.[0-9]+)+(?:[-+][0-9A-Za-z.-]+)*)")
@@ -450,7 +450,7 @@ def out(msg=""):
 def fmt_bps(n):
     # One decimal on every tier + a TB tier, mirroring the Rust-side
     # format_bytes contract (limiter/format.rs): the harness's verdict
-    # details are cross-read against `zelynic status` output, so the
+    # details are cross-read against `zyntralium status` output, so the
     # two surfaces must not disagree on digit counts or units.
     if n >= 1e12:
         return f"{n / 1e12:.1f} TB/s"
@@ -474,7 +474,7 @@ def record(name, verdict, detail="", metrics=None):
     return verdict
 
 
-# ── zelynic subprocess control ──────────────────────────────────────────────
+# ── zyntralium subprocess control ──────────────────────────────────────────────
 
 
 def run_zel(args, timeout=30):
@@ -609,14 +609,14 @@ def bpffs_mounted_at(path="/sys/fs/bpf"):
     """True when `path` is a MOUNTED bpf filesystem (fstype "bpf").
 
     NIGHT-improve-11 / security-4 fix: the old env check tested
-    os.path.isdir(PIN_DIR) — the zelynic PIN DIRECTORY, which exists
-    only after zelynic has pinned maps — and labeled it "BPF
+    os.path.isdir(PIN_DIR) — the zyntralium PIN DIRECTORY, which exists
+    only after zyntralium has pinned maps — and labeled it "BPF
     filesystem mounted". On a fresh-but-healthy host (bpffs mounted,
-    zelynic never run yet) the check failed and stopped the whole
+    zyntralium never run yet) the check failed and stopped the whole
     harness at the environment gate: the exact "what the hell bro"
     run of 2026-09-21. The filesystem mount is the requirement; the
-    pin directory is zelynic's own state and materializes on first
-    attach. Mirrors zelynic's own attach preflight
+    pin directory is zyntralium's own state and materializes on first
+    attach. Mirrors zyntralium's own attach preflight
     (capabilities::bpffs_mounted_at, NIGHT-hunt-28).
     """
     try:
@@ -631,7 +631,7 @@ def bpffs_mounted_at(path="/sys/fs/bpf"):
 
 
 def binary_version():
-    """First line of `zelynic -V`, for the env banner — catches the
+    """First line of `zyntralium -V`, for the env banner — catches the
     stale-distro-install trap next to the binary path itself."""
     rc, stdout, _ = run_zel(["-V"])
     lines = (stdout or "").strip().splitlines()
@@ -641,7 +641,7 @@ def binary_version():
 
 
 def version_token(first_line):
-    """Extract the version token from a `zelynic -V` header line, or
+    """Extract the version token from a `zyntralium -V` header line, or
     None when no version-shaped token is present. Feeds the resolve
     gate; see _VERSION_TOKEN for the accepted shapes."""
     m = _VERSION_TOKEN.search(first_line or "")
@@ -679,7 +679,7 @@ def repo_version():
 
 
 def resolve_binary(explicit, script_hint):
-    """Resolve the zelynic binary under test into BINARY, then GATE it.
+    """Resolve the zyntralium binary under test into BINARY, then GATE it.
 
     NIGHT-improve-11 made repo-local builds outrank the system PATH;
     NIGHT-improve-16 closes the two holes that left in practice:
@@ -691,15 +691,15 @@ def resolve_binary(explicit, script_hint):
         built, not what was built longest ago.
       * The PATH fallback survived as a silent escape hatch: on the
         2026-09-21 debian13 run every repo candidate was missing (the
-        build had never succeeded there), `which zelynic` found a
-        stale /usr/bin/zelynic v4.0.0-alpha, and the harness happily
+        build had never succeeded there), `which zyntralium` found a
+        stale /usr/bin/zyntralium v4.0.0-alpha, and the harness happily
         tested a v4 CLI surface against the v11 schema — 12 of 23
         rows failed on decoy mismatches (unrecognized subcommand,
         old rate guards, no status-JSON rows). The banner SHOWED the
         version but nothing enforced it. Now a version GATE runs
         before any test: the binary's -V token must equal the
         checkout's Cargo.toml version, or resolution aborts with the
-        one-command fix. Explicit choices (--binary / ZELYNIC_BINARY)
+        one-command fix. Explicit choices (--binary / ZYNTRALIUM_BINARY)
         still win the selection, but they pass the same gate — the
         harness tests THIS checkout, never a foreign one.
     """
@@ -709,10 +709,10 @@ def resolve_binary(explicit, script_hint):
     candidates = []
     if explicit:
         candidates.append(explicit)
-    if os.environ.get("ZELYNIC_BINARY"):
-        candidates.append(os.environ["ZELYNIC_BINARY"])
+    if os.environ.get("ZYNTRALIUM_BINARY"):
+        candidates.append(os.environ["ZYNTRALIUM_BINARY"])
     candidates += repo_hits
-    found = shutil.which("zelynic")
+    found = shutil.which("zyntralium")
     if found:
         candidates.append(found)
     for cand in candidates:
@@ -720,13 +720,13 @@ def resolve_binary(explicit, script_hint):
             BINARY = cand
             break
     else:
-        out("zelynic binary not found. Tried (repo builds first):")
+        out("zyntralium binary not found. Tried (repo builds first):")
         out("  " + (", ".join(candidates) or "no repo build, nothing on PATH"))
         out("One command: ./scripts/dev/bootstrap-ebpf.sh")
         out("  (installs the eBPF toolchain pair AND builds the flagship")
         out("   binary — clone, bootstrap, test, done)")
         out(
-            f"Or point at one: {script_hint} --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic"
+            f"Or point at one: {script_hint} --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium"
         )
         return False
 
@@ -743,15 +743,15 @@ def resolve_binary(explicit, script_hint):
         out(f"  warning: version gate unavailable — no parsable version in {REPO_ROOT}/Cargo.toml")
         return True
     if got != want:
-        out("BINARY GATE: refusing to test a zelynic that is not this checkout's build.")
+        out("BINARY GATE: refusing to test a zyntralium that is not this checkout's build.")
         out(f"  {BINARY} reports: {first or '(no version line)'}")
         out(f"  this checkout is: v{want} (Cargo.toml) — a wrong version means a")
         out("  wrong CLI surface and a wrong status schema: every verdict would")
         out("  be decoy noise (the 2026-09-21 debian13 run lost 12 of 23 rows")
-        out("  to a stale /usr/bin/zelynic v4.0.0-alpha this way).")
+        out("  to a stale /usr/bin/zyntralium v4.0.0-alpha this way).")
         out("One command: ./scripts/dev/bootstrap-ebpf.sh   (prerequisites + flagship build)")
         out(
-            f"Or point at a matching build: {script_hint} --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic"
+            f"Or point at a matching build: {script_hint} --binary ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium"
         )
         return False
     return True
@@ -864,7 +864,7 @@ def dmesg_scan():
     bad = [
         line
         for line in lines
-        if any(k in line.lower() for k in ("bpf", "zelynic"))
+        if any(k in line.lower() for k in ("bpf", "zyntralium"))
         and any(k in line.lower() for k in ("error", "fail", "warn", "bug", "oops"))
     ]
     return (

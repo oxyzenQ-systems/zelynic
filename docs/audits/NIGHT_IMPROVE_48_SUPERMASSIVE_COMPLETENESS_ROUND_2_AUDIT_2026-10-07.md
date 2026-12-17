@@ -174,7 +174,7 @@ side did its job (an under-band window WITH refusals stays red —
 the signature the row exists to catch, even when the host is the
 culprit).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

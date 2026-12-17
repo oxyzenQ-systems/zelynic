@@ -281,7 +281,7 @@ sharpest skill held on every dimension the mandate named, through
 the biggest schema storm since v17, and the record's value is the
 re-derivation itself.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

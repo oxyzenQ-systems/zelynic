@@ -260,7 +260,7 @@ the evidence) is pinned by the self-test rows and waits for
 the next starved hour, where it will measure what the host
 offered instead of blaming the policer for it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

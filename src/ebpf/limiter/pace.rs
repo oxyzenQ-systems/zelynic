@@ -55,19 +55,19 @@ use crate::ebpf::pin::{PIN_LINK_PACE, PIN_PROG_PACE};
 /// mod.rs.
 pub(super) fn attach_pace_lane(bpf: &mut Ebpf) -> Result<()> {
     let prog: &mut SockOps = bpf
-        .program_mut("zelynic_pace")
+        .program_mut("zyntralium_pace")
         .context(
-            "BPF program 'zelynic_pace' not found — the embedded object \n             predates the pacing lane (schema v27); run \n             ./scripts/release/refresh-prebuilt.sh and rebuild",
+            "BPF program 'zyntralium_pace' not found — the embedded object \n             predates the pacing lane (schema v27); run \n             ./scripts/release/refresh-prebuilt.sh and rebuild",
         )?
         .try_into()?;
-    load_with_verifier_verdict(|| prog.load(), "zelynic_pace")?;
+    load_with_verifier_verdict(|| prog.load(), "zyntralium_pace")?;
     prog.pin(PIN_PROG_PACE)
-        .context("Failed to pin zelynic_pace")?;
+        .context("Failed to pin zyntralium_pace")?;
     let cgroup_file =
         File::open("/sys/fs/cgroup").context("Failed to open cgroup root directory")?;
     let prog_raw = prog
         .fd()
-        .context("Failed to get zelynic_pace fd")?
+        .context("Failed to get zyntralium_pace fd")?
         .as_fd()
         .as_raw_fd();
     create_and_pin_link(
@@ -76,6 +76,6 @@ pub(super) fn attach_pace_lane(bpf: &mut Ebpf) -> Result<()> {
         BPF_CGROUP_SOCK_OPS,
         PIN_LINK_PACE,
     )
-    .context("Failed to create + pin zelynic_pace link")?;
+    .context("Failed to create + pin zyntralium_pace link")?;
     Ok(())
 }

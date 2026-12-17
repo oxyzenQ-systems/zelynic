@@ -114,7 +114,7 @@ fn removed_warning_names_the_corpse_and_both_doors() {
     assert!(lines[0].contains("policy cg:1234"));
     assert!(lines[0].contains("the watch points at a corpse"));
     assert!(lines[1].contains("tip: re-apply"));
-    assert!(lines[1].contains("zelynic u cg:1234"));
+    assert!(lines[1].contains("zyntralium u cg:1234"));
 }
 
 #[test]
@@ -155,7 +155,7 @@ fn blind_warning_never_claims_a_corpse() {
     assert!(!lines[0].contains("is gone"));
     assert!(!lines[0].contains("the watch points at a corpse"));
     assert!(lines[1].contains("re-apply"));
-    assert!(lines[1].contains("zelynic u cg:1234"));
+    assert!(lines[1].contains("zyntralium u cg:1234"));
 }
 
 #[test]
@@ -175,7 +175,7 @@ fn iface_warnings_name_the_vrf_domain() {
 
 fn tempdir() -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "zelynic-drift-pin-{}-{}",
+        "zyntralium-drift-pin-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

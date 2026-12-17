@@ -143,7 +143,7 @@ under a second, adversarial pass, so the finding is that there is
 nothing to fix — the evidence system is real, enforced, and now
 reproduced twice.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

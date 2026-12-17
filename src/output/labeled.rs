@@ -15,7 +15,7 @@
 //! never drowns in the error color it lives inside.
 //!
 //! NIGHT-dinner-12 (the owner's green-suggestion call): a tip that
-//! carries a quoted command to RUN (`'zelynic ...`, `'cargo ...`) is
+//! carries a quoted command to RUN (`'zyntralium ...`, `'cargo ...`) is
 //! not passive advice — it renders in the status-green "this is what
 //! you type" tier (the same semantic NIGHT-boost-4 gave every
 //! `--help` example line), so the way out of a red block reads as an
@@ -63,23 +63,23 @@ fn is_suggestion_line(line: &str) -> bool {
 }
 
 /// Recognize a RUNNABLE tip: a suggestion line whose text carries a
-/// quoted command to type (`'zelynic ...`, `'cargo ...`).
+/// quoted command to type (`'zyntralium ...`, `'cargo ...`).
 ///
 /// NIGHT-dinner-12: the owner's call — after a hard refusal the line
-/// that matters is the way out (`tip: try 'zelynic list-apps'`), and
+/// that matters is the way out (`tip: try 'zyntralium list-apps'`), and
 /// it must read as an action, not as more of the red block it lives
 /// in. The status-green "this is what you type" tier (NIGHT-boost-4,
 /// the `--help` example tier) is exactly that semantic, so runnable
 /// tips join it. Passive suggestions — did-you-mean, possible-value
 /// lists, "re-run without sudo" advice — keep the calm-grey tier
 /// (NIGHT-improve-73): they explain, they do not hand you a command.
-/// The quoting convention (`'zelynic list-apps'`) is the classifier's
+/// The quoting convention (`'zyntralium list-apps'`) is the classifier's
 /// contract: every producer that names a command quotes it, so the
 /// split stays mechanical, never guessed from sentence shape.
 fn is_runnable_tip_line(line: &str) -> bool {
     let t = line.trim_start();
     (t.starts_with("tip:") || t.starts_with("hint:"))
-        && (t.contains("'zelynic ") || t.contains("'cargo "))
+        && (t.contains("'zyntralium ") || t.contains("'cargo "))
 }
 
 /// Render a labeled multi-line message with per-line semantic colors.
@@ -163,7 +163,7 @@ mod tests {
         for line in [
             "tip: a similar value exists: '1mb'",
             "  tip: a similar subcommand exists: 'strict-single'",
-            "hint: run 'zelynic recover'",
+            "hint: run 'zyntralium recover'",
             "[possible values: b, kb, mb, gb]",
             "(possible values: s, m, h)",
             "did you mean 'strict-single'?",
@@ -191,12 +191,12 @@ mod tests {
     #[test]
     fn classifies_runnable_tips_apart_from_passive_ones() {
         for line in [
-            "  tip: try 'zelynic list-apps' to see live targets",
-            "  tip: try 'zelynic status' to see active limits",
-            "  tip: run 'zelynic recover'",
-            "  tip: find ids with 'zelynic list-apps'",
-            "  hint: run 'zelynic recover'",
-            "  tip: retry 'zelynic recover', or 'zelynic u --all' to force-clear",
+            "  tip: try 'zyntralium list-apps' to see live targets",
+            "  tip: try 'zyntralium status' to see active limits",
+            "  tip: run 'zyntralium recover'",
+            "  tip: find ids with 'zyntralium list-apps'",
+            "  hint: run 'zyntralium recover'",
+            "  tip: retry 'zyntralium recover', or 'zyntralium u --all' to force-clear",
             "  tip: rebuild with 'cargo build --features ebpf'",
         ] {
             assert!(is_runnable_tip_line(line), "runnable: {line:?}");

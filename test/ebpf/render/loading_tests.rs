@@ -58,7 +58,7 @@ fn loading_frame_carries_the_live_title_and_floor() {
     // column — the rendered row matches the live frame's exactly.
     assert_eq!(
         frame[0],
-        format!(" {}", title_bar("zelynic eagle-eyes", 78)),
+        format!(" {}", title_bar("zyntralium eagle-eyes", 78)),
         "the title row must match the live frame's exactly"
     );
     // The closing border row (BD-02 bright anchor floor).
@@ -206,10 +206,12 @@ fn short_terminals_keep_the_note_and_the_fill() {
     let frame = loading_frame(Duration::from_secs(5), geo);
     assert_eq!(frame.len(), geo.height, "the frame fills a 10-row window");
     // NIGHT-engrave-12: the title rides the bar's middle — the
-    // frame composes at 78 cols, (78 - 4 - 18) / 2 = 28 flank
-    // dashes a side around the core.
+    // frame composes at 78 cols, the 21-col rebrand-era core
+    // carrying 26 dashes left, 27 right (floor left, remainder
+    // right; night-masterclass-rebrand-1: the 18-col zelynic-era
+    // core carried 28 a side).
     assert!(
-        frame[0].starts_with(&format!(" ╭{} zelynic eagle-eyes ", "─".repeat(28))),
+        frame[0].starts_with(&format!(" ╭{} zyntralium eagle-eyes ", "─".repeat(26))),
         "the centered title, inset column first: {}",
         frame[0]
     );

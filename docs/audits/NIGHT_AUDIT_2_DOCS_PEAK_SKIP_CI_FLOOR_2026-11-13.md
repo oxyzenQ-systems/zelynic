@@ -87,7 +87,7 @@ deliverable is this record — zero fixes, zero code changes, no new
 rule where the rule exists. Over-engineering here would be the
 residual the mandate told this audit to refuse.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

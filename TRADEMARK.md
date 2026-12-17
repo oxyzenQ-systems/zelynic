@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic Trademark Policy
+# zyntralium Trademark Policy
 
-This document governs the use of the **zelynic** name, logo, and associated branding assets. It supplements, but does not replace, the dual license (AGPL-3.0-only OR Commercial) that covers the source code.
+This document governs the use of the **zyntralium** name, logo, and associated branding assets. It supplements, but does not replace, the dual license (AGPL-3.0-only OR Commercial) that covers the source code.
 
 > **Policy version 1.0** (2026-12-16) — the first versioned revision
 > of this policy. Each revision carries its date and a change note
@@ -13,6 +13,16 @@ This document governs the use of the **zelynic** name, logo, and associated bran
 > version in force for a given use is the version published at the
 > time of that use. Earlier, unversioned revisions are recorded in
 > git history.
+>
+> **Policy version 1.2** (2026-12-17) — the rebrand revision: the
+> project's Marks are now the **zyntralium** name and branding (the
+> night-masterclass-rebrand-1 whole-tree migration; the origin record
+> and lineage live in [BRAND_ORIGIN.md](BRAND_ORIGIN.md)). The former
+> name **zelynic** stays reserved by the same owner as a historical
+> mark of the same project — every release, artifact, and published
+> crate predating 2026-12-17 carries it, and it may not be used to
+> identify a derivative of either era. No other trademark term
+> changed.
 >
 > **Policy version 1.1** (2026-12-17) — the license-covering sentence
 > now names the dual license (AGPL-3.0-only OR Commercial) the source
@@ -27,17 +37,17 @@ source license — the two are negotiated independently.
 
 > **TL;DR** — Forking falls into two categories. **Contribution forks** (bug
 > fixes, features, PRs back to upstream) are allowed without permission and
-> may keep the "zelynic" name and branding unchanged. **Non-contribution
+> may keep the "zyntralium" name and branding unchanged. **Non-contribution
 > forks** (rebrand, relaunch, derivative product, commercial offering) must be
-> discussed with the owner first and MUST rename away from "zelynic".
+> discussed with the owner first and MUST rename away from "zyntralium".
 
 ---
 
 ## 1. Trademark Ownership
 
-The name **"zelynic"** and all associated logos, icons, artwork, and visual identifiers (collectively, the **"Marks"**) are trademarks of the project creator (`rezky_nightky (oxyzenQ)`). These Marks are **not** covered by the AGPL-3.0-only license granted to the source code and are reserved by the owner in full.
+The name **"zyntralium"** and all associated logos, icons, artwork, and visual identifiers (collectively, the **"Marks"**) are trademarks of the project creator (`rezky_nightky (oxyzenQ)`). These Marks are **not** covered by the AGPL-3.0-only license granted to the source code and are reserved by the owner in full.
 
-The zelynic logo was created through AI-assisted generation under the direct, original creative direction and specific prompting of the owner. It is claimed and used exclusively as the brand identity (Trademark) of this project.
+The zyntralium logo was created through AI-assisted generation under the direct, original creative direction and specific prompting of the owner. It is claimed and used exclusively as the brand identity (Trademark) of this project. The artwork and visual identity carry over unchanged from the project's zelynic era — the full design provenance (iterations, selections, human contributions, and the dated timeline) is preserved in the [IP-EVIDENCE](IP-EVIDENCE/README.md) vault, and the name change itself is recorded in [BRAND_ORIGIN.md](BRAND_ORIGIN.md).
 
 This project is NOT for sale. Source-code theft, rebranding, or re-distribution under a different license without the express written consent of rezky_nightky (oxyzenQ) is strictly prohibited.
 
@@ -51,24 +61,24 @@ The following uses are allowed without seeking explicit permission:
 
 ### 2.1. Attribution
 
-You may use the zelynic name and logo in a purely **attributive** manner to accurately identify the origin of the unmodified software. Examples:
+You may use the zyntralium name and logo in a purely **attributive** manner to accurately identify the origin of the unmodified software. Examples:
 
-- Crediting zelynic in a "powered by" or "built with" section of your documentation or website.
+- Crediting zyntralium in a "powered by" or "built with" section of your documentation or website.
 - Referencing the original project by name in articles, reviews, or academic papers.
 - Including the original name in source file headers as required by the AGPL-3.0-only license attribution clause.
 
 ### 2.2. Non-commercial redistribution of unmodified copies
 
-Distributing **unmodified** copies of the zelynic binary or source code (including the original name, logo, and README) is permitted under the AGPL-3.0-only license, provided that the license and copyright notices are preserved.
+Distributing **unmodified** copies of the zyntralium binary or source code (including the original name, logo, and README) is permitted under the AGPL-3.0-only license, provided that the license and copyright notices are preserved.
 
 ### 2.3. Contribution forks (the cosmostrix lineage)
 
 Forking the source code under the terms of AGPL-3.0-only for the purpose
-of contributing back to zelynic (bug fixes, features, PRs) is allowed
-without permission. Contribution forks may keep the zelynic name, logo,
+of contributing back to zyntralium (bug fixes, features, PRs) is allowed
+without permission. Contribution forks may keep the zyntralium name, logo,
 and branding unchanged — no rename or rebrand required — as long as the
 fork is clearly labeled as a contribution fork (e.g. the fork description
-says "WIP: <feature> for zelynic upstream") and the owner is notified via
+says "WIP: <feature> for zyntralium upstream") and the owner is notified via
 a GitHub Issue or PR. "Unchanged" is mechanically checkable, not a
 matter of opinion: the asset bytes carry three evidence checksums
 (BLAKE3, SHA-512, SHAKE256) in `assets/signature-assets.md`, and one
@@ -90,15 +100,15 @@ You **must** obtain prior written permission before using the Marks in any of th
 Forks intended for any purpose other than upstream contribution — rebrand,
 relaunch, derivative product, commercial offering, or redistribution under
 a different identity — require owner discussion BEFORE public release (see
-§4b). These forks may **not** use the zelynic name or Marks to identify or
+§4b). These forks may **not** use the zyntralium name or Marks to identify or
 market the derivative. This includes but is not limited to:
 
-- Distributing a modified build under the name "zelynic" or a confusingly similar name (e.g., "zelynic Pro", "zelynic Plus", "zelynicX").
-- Using the zelynic logo or artwork on packaging, websites, or promotional materials for a derivative product.
+- Distributing a modified build under the name "zyntralium" or a confusingly similar name (e.g., "zyntralium Pro", "zyntralium Plus", "zyntraliumX").
+- Using the zyntralium logo or artwork on packaging, websites, or promotional materials for a derivative product.
 
 ### 3.2. Commercial use
 
-Using the zelynic name or Marks in any commercial context — including product names, company names, service names, domain names, social media handles, or advertising — requires prior written approval.
+Using the zyntralium name or Marks in any commercial context — including product names, company names, service names, domain names, social media handles, or advertising — requires prior written approval.
 
 ---
 
@@ -109,10 +119,10 @@ fork-policy lineage — same owner, same two doors):
 
 ### 4a. Contribution Forks (allowed without permission)
 
-Forks whose sole purpose is to contribute back to the upstream zelynic
+Forks whose sole purpose is to contribute back to the upstream zyntralium
 repository via Pull Requests. These forks:
 
-- MAY keep the zelynic name, logo, and branding unchanged.
+- MAY keep the zyntralium name, logo, and branding unchanged.
 - MUST be clearly labeled as a contribution fork in the fork
   description (e.g. "WIP: fix for rate parser edge case").
 - MUST NOT be published or distributed as a standalone product.
@@ -129,23 +139,23 @@ redistribution under a different identity. These forks:
 
 - MUST be discussed with the owner (rezky_nightky / oxyzenQ) BEFORE
   public release. Open a GitHub Issue or contact via the repository.
-- MUST use a different project name (not "zelynic", and not a
-  confusingly similar name — "zelynic Pro", "zelynic Plus",
-  "zelynicX" included).
+- MUST use a different project name (not "zyntralium", and not a
+  confusingly similar name — "zyntralium Pro", "zyntralium Plus",
+  "zyntraliumX" included).
 - MUST use different branding (logo, color scheme, artwork).
 - MUST preserve the AGPL-3.0-only license and copyright notice.
-- MUST clearly state that the fork is derived from zelynic but is
-  NOT zelynic and is NOT endorsed by the owner.
+- MUST clearly state that the fork is derived from zyntralium but is
+  NOT zyntralium and is NOT endorsed by the owner.
 
 A suggested attribution format:
 
 ```
-This project is a fork of zelynic by rezky_nightky (oxyzenQ).
-Original repository: https://github.com/oxyzenQ-systems/zelynic
+This project is a fork of zyntralium by rezky_nightky (oxyzenQ).
+Original repository: https://github.com/oxyzenQ-systems/zyntralium
 ```
 
 The owner reserves the right to decline non-contribution forks that
-would compete with, dilute, or confuse the zelynic brand.
+would compete with, dilute, or confuse the zyntralium brand.
 
 ---
 
@@ -153,7 +163,7 @@ would compete with, dilute, or confuse the zelynic brand.
 
 The goal of this policy is to **prevent confusion**, not to restrict the open source community. The project creator reserves the right to:
 
-- Request that a fork or derivative stop using the zelynic Marks.
+- Request that a fork or derivative stop using the zyntralium Marks.
 - Require a renamed fork to update its branding if it causes user confusion or misattribution.
 - File takedown requests (DMCA or platform-equivalent) against distributions that ship the Marks without permission.
 - Pursue legal action to protect the intellectual property where a request goes unheeded.
@@ -164,7 +174,7 @@ Enforcement begins with a polite request before any formal action — but the te
 
 ## 6. Contact
 
-For trademark inquiries, permission requests, or clarifications, please open an issue on the [GitHub repository](https://github.com/oxyzenQ-systems/zelynic) or contact the project creator at [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
+For trademark inquiries, permission requests, or clarifications, please open an issue on the [GitHub repository](https://github.com/oxyzenQ-systems/zyntralium) or contact the project creator at [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
 
 ---
 
@@ -173,9 +183,9 @@ For trademark inquiries, permission requests, or clarifications, please open an 
 ---
 
 © 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
-zelynic and the zelynic logo are trademarks of rezky_nightky (oxyzenQ).
+zyntralium and the zyntralium logo are trademarks of rezky_nightky (oxyzenQ).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -347,7 +347,7 @@ pins and the prose still agree with the code.
   threat-model expansion that names one of these as a vector can
   extend `needs_sanitize` with one matches! arm.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

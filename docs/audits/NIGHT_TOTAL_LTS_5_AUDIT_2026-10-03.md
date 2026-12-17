@@ -255,7 +255,7 @@ rewritten at the function itself.
   rebuilding it as a HashSet would churn the frame path this
   audit's benchmark just proved byte-exact — declined, noted.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -53,10 +53,10 @@ pub(crate) fn print_flag_tables() {
     );
     // night-dragon-fly-3 (the battery's suggestion): the per-verb
     // help surface is clap's own — the reference names it, so
-    // `zelynic strict -h` is discoverable from the top.
+    // `zyntralium strict -h` is discoverable from the top.
     // night-focus-2: the help verb is the same door in command form.
     println_safe!(
-        "                   each verb carries its own: 'zelynic strict -h' (or 'zelynic help strict')"
+        "                   each verb carries its own: 'zyntralium strict -h' (or 'zyntralium help strict')"
     );
     flag_row("  ", "-V, --version", "Version and build information");
     flag_row(
@@ -156,19 +156,22 @@ pub(crate) fn print_flag_tables() {
     );
     println_safe!("                   default; the target is omitted (a lone positional on");
     println_safe!(
-        "                   strict is the RATE: 'zelynic s {} 500kb').",
+        "                   strict is the RATE: 'zyntralium s {} 500kb').",
         grey("--all")
     );
     example(
         "limit every user app at 500kb",
-        "sudo zelynic s --all 500kb",
+        "sudo zyntralium s --all 500kb",
     );
     example(
         "per-direction, whole fleet",
-        "sudo zelynic s --all -d 1mb -u 500kb",
+        "sudo zyntralium s --all -d 1mb -u 500kb",
     );
-    example("block every user app", "sudo zelynic b --all");
-    example("emergency reset, every limit gone", "sudo zelynic u --all");
+    example("block every user app", "sudo zyntralium b --all");
+    example(
+        "emergency reset, every limit gone",
+        "sudo zyntralium u --all",
+    );
     println_safe!();
     println_safe!("  Time windows (strict family + block family):");
     flag_row(
@@ -189,11 +192,11 @@ pub(crate) fn print_flag_tables() {
     // note-above /command-below via the shared example() helper.
     example(
         "auto-expire after two hours",
-        "sudo zelynic s brave 1mb --during 2h",
+        "sudo zyntralium s brave 1mb --during 2h",
     );
     example(
         "block a group for 30 minutes",
-        "sudo zelynic b brave::curl --during 30m",
+        "sudo zyntralium b brave::curl --during 30m",
     );
     println_safe!();
     println_safe!("  Guaranteed share (strict family):");
@@ -222,11 +225,11 @@ pub(crate) fn print_flag_tables() {
     println_safe!("                   both-directions option and its twin refuse together.");
     example(
         "guaranteed floor under the cap",
-        "sudo zelynic s firefox 1mb --floor 100kb",
+        "sudo zyntralium s firefox 1mb --floor 100kb",
     );
     example(
         "per-direction brackets",
-        "sudo zelynic s curl 1mb --floor-download 50kb --ceil-upload 200kb",
+        "sudo zyntralium s curl 1mb --floor-download 50kb --ceil-upload 200kb",
     );
     println_safe!();
     println_safe!("  Enforcement shape (strict):");
@@ -248,7 +251,7 @@ pub(crate) fn print_flag_tables() {
     );
     example(
         "scripted apply, no verification loop",
-        "sudo zelynic s nginx 500kb --no-test",
+        "sudo zyntralium s nginx 500kb --no-test",
     );
     println_safe!();
     println_safe!("  Guard override (strict family + block family):");

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# The zelynic CLI smoke battery (NIGHT-blade-10) — one command, every
+# The zyntralium CLI smoke battery (NIGHT-blade-10) — one command, every
 # CLI surface, run as ROOT inside the sandbox micro-VM by
-# scripts/sandbox/zelynic-sandbox.sh --smoke. It also runs anywhere
+# scripts/sandbox/zyntralium-sandbox.sh --smoke. It also runs anywhere
 # root + eBPF work (a bare metal box, a CI runner): the only
 # assumptions are cgroup v2 at /sys/fs/cgroup and loopback up.
 #
@@ -20,7 +20,7 @@
 #     never a panic
 #   * real policing: a loopback transfer through a 500kb cap vs the
 #     unlimited baseline — the limiter must actually slow the bytes
-#   * leaks: zero BPF pins, zero /run/zelynic state, zero lingering
+#   * leaks: zero BPF pins, zero /run/zyntralium state, zero lingering
 #     processes after u --all + recover
 #   * security: an unprivileged (uid 65534) invocation must be
 #     refused cleanly — no partial application, no panic
@@ -31,17 +31,17 @@
 # relay, so this script deliberately does not print one).
 #
 # Usage:
-#   scripts/sandbox/smoke-cli.sh [--binary /path/to/zelynic]
-#   (root; zelynic-sandbox.sh --smoke runs this inside the micro-VM)
+#   scripts/sandbox/smoke-cli.sh [--binary /path/to/zyntralium]
+#   (root; zyntralium-sandbox.sh --smoke runs this inside the micro-VM)
 
 set -u
 
-BIN="/opt/zelynic/zelynic"
+BIN="/opt/zyntralium/zyntralium"
 CG_ROOT="/sys/fs/cgroup"
-FLEET_A="${CG_ROOT}/zelynic-smoke-a"
-FLEET_B="${CG_ROOT}/zelynic-smoke-b"
-FLEET_C="${CG_ROOT}/zelynic-smoke-c"
-TMP="$(mktemp -d /tmp/zelynic-smoke.XXXXXX)"
+FLEET_A="${CG_ROOT}/zyntralium-smoke-a"
+FLEET_B="${CG_ROOT}/zyntralium-smoke-b"
+FLEET_C="${CG_ROOT}/zyntralium-smoke-c"
+TMP="$(mktemp -d /tmp/zyntralium-smoke.XXXXXX)"
 SRV_DIR="${TMP}/srv"
 PORT=8765
 FAILURES=0
@@ -136,7 +136,7 @@ import os, sys
 os.setgroups([])
 os.setgid(65534)
 os.setuid(65534)
-os.execv(sys.argv[1], ['zelynic'] + sys.argv[2:])
+os.execv(sys.argv[1], ['zyntralium'] + sys.argv[2:])
 PYEOF
 }
 
@@ -170,7 +170,7 @@ fleet_setup() {
 
 surfaces() {
 	run "$BIN" -V
-	if [ "$RC" -eq 0 ] && grep -Eq "^zelynic:? v?[0-9]+\.[0-9]+" <<<"$OUT"; then
+	if [ "$RC" -eq 0 ] && grep -Eq "^zyntralium:? v?[0-9]+\.[0-9]+" <<<"$OUT"; then
 		row "-V (version string)" 0
 	else
 		row "-V (version string)" 1 "rc=${RC}: $(head -c 120 <<<"$OUT")"
@@ -388,41 +388,41 @@ leaks() {
 	# foreign software pinning under /sys/fs/bpf used to fail this
 	# row on shared hosts ("runs anywhere root + eBPF work", the
 	# header's own promise). After u --all + recover the
-	# zelynic dir itself must be gone.
-	if [ ! -e /sys/fs/bpf/zelynic ]; then
+	# zyntralium dir itself must be gone.
+	if [ ! -e /sys/fs/bpf/zyntralium ]; then
 		row "leak: zero BPF pins after u --all + recover" 0
 	else
-		row "leak: zero BPF pins after u --all + recover" 1 "left: $(find /sys/fs/bpf/zelynic -mindepth 1 -maxdepth 1 -printf '%f ' 2>/dev/null)"
+		row "leak: zero BPF pins after u --all + recover" 1 "left: $(find /sys/fs/bpf/zyntralium -mindepth 1 -maxdepth 1 -printf '%f ' 2>/dev/null)"
 	fi
 
-	# /run/zelynic is the lock dir (0700, root). The lock FILE is
+	# /run/zyntralium is the lock dir (0700, root). The lock FILE is
 	# the flock anchor — it persists by design (an advisory lock is
 	# held only while a command runs); anything ELSE inside is a
 	# leak, and so is any second file.
-	LEFT="$(find /run/zelynic -mindepth 1 -maxdepth 1 -printf '%f ' 2>/dev/null)"
-	if [ ! -e /run/zelynic ] || [ "$LEFT" = "zelynic.lock " ] || [ -z "$LEFT" ]; then
-		row "leak: /run/zelynic carries only the flock anchor" 0
+	LEFT="$(find /run/zyntralium -mindepth 1 -maxdepth 1 -printf '%f ' 2>/dev/null)"
+	if [ ! -e /run/zyntralium ] || [ "$LEFT" = "zyntralium.lock " ] || [ -z "$LEFT" ]; then
+		row "leak: /run/zyntralium carries only the flock anchor" 0
 	else
-		row "leak: /run/zelynic carries only the flock anchor" 1 "left: ${LEFT}"
+		row "leak: /run/zyntralium carries only the flock anchor" 1 "left: ${LEFT}"
 	fi
-	if [ ! -e /tmp/zelynic.lock ]; then
-		row "leak: legacy /tmp/zelynic.lock absent" 0
+	if [ ! -e /tmp/zyntralium.lock ]; then
+		row "leak: legacy /tmp/zyntralium.lock absent" 0
 	else
-		row "leak: legacy /tmp/zelynic.lock absent" 1 "file exists"
+		row "leak: legacy /tmp/zyntralium.lock absent" 1 "file exists"
 	fi
 
 	LEFTOVER=0
 	for proc in /proc/[0-9]*; do
 		[ -r "${proc}/comm" ] || continue
 		read -r comm <"${proc}/comm" 2>/dev/null || continue
-		if [ "$comm" = "zelynic" ]; then
+		if [ "$comm" = "zyntralium" ]; then
 			LEFTOVER=$((LEFTOVER + 1))
 		fi
 	done
 	if [ "$LEFTOVER" -eq 0 ]; then
-		row "leak: zero lingering zelynic processes" 0
+		row "leak: zero lingering zyntralium processes" 0
 	else
-		row "leak: zero lingering zelynic processes" 1 "${LEFTOVER} still alive"
+		row "leak: zero lingering zyntralium processes" 1 "${LEFTOVER} still alive"
 	fi
 
 	run "$BIN" status --print-json

@@ -140,7 +140,7 @@ a verification round, never new engineering.
   retry loops with jittered backoff, and every number above comes
   from a completed read, never a projection.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

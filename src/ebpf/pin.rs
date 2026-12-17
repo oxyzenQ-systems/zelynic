@@ -10,35 +10,35 @@ use anyhow::{Result, anyhow};
 use aya::maps::{Array as BpfArray, MapData};
 
 /// Root pin directory on bpffs.
-pub const PIN_DIR: &str = "/sys/fs/bpf/zelynic";
+pub const PIN_DIR: &str = "/sys/fs/bpf/zyntralium";
 
 /// Program pins (BPF programs stay loaded after process exit).
-pub const PIN_PROG_DL: &str = "/sys/fs/bpf/zelynic/enforce_dl";
-pub const PIN_PROG_UL: &str = "/sys/fs/bpf/zelynic/enforce_ul";
+pub const PIN_PROG_DL: &str = "/sys/fs/bpf/zyntralium/enforce_dl";
+pub const PIN_PROG_UL: &str = "/sys/fs/bpf/zyntralium/enforce_ul";
 
 /// The RECWN program pin (night-spark-2, schema v25 — the sock_ops
 /// lane, the quota saver's Layer 1): the receive-window program
 /// that rides the limiter object beside the two enforcement hooks.
 /// Same pin discipline, one lane over.
-pub const PIN_PROG_RECWN: &str = "/sys/fs/bpf/zelynic/zelynic_recwn";
+pub const PIN_PROG_RECWN: &str = "/sys/fs/bpf/zyntralium/zyntralium_recwn";
 
 /// Link pins (bpf_links stay attached after process exit).
-pub const PIN_LINK_DL: &str = "/sys/fs/bpf/zelynic/enforce_dl_link";
-pub const PIN_LINK_UL: &str = "/sys/fs/bpf/zelynic/enforce_ul_link";
+pub const PIN_LINK_DL: &str = "/sys/fs/bpf/zyntralium/enforce_dl_link";
+pub const PIN_LINK_UL: &str = "/sys/fs/bpf/zyntralium/enforce_ul_link";
 
 /// The RECWN link pin (night-spark-2): the BPF_CGROUP_SOCK_OPS
 /// attachment at the cgroup root — the loader's third pair.
-pub const PIN_LINK_RECWN: &str = "/sys/fs/bpf/zelynic/zelynic_recwn_link";
+pub const PIN_LINK_RECWN: &str = "/sys/fs/bpf/zyntralium/zyntralium_recwn_link";
 
 /// The pacing program pin (night-spark-5, schema v27 — the sock_ops
 /// lane, the quota saver's Layer 3): the egress-pacing program that
 /// rides the limiter object beside the two enforcement hooks and
 /// the RECWN twin. Same pin discipline, one lane over.
-pub const PIN_PROG_PACE: &str = "/sys/fs/bpf/zelynic/zelynic_pace";
+pub const PIN_PROG_PACE: &str = "/sys/fs/bpf/zyntralium/zyntralium_pace";
 
 /// The pacing link pin (night-spark-5): the BPF_CGROUP_SOCK_OPS
 /// attachment at the cgroup root — the loader's fourth pair.
-pub const PIN_LINK_PACE: &str = "/sys/fs/bpf/zelynic/zelynic_pace_link";
+pub const PIN_LINK_PACE: &str = "/sys/fs/bpf/zyntralium/zyntralium_pace_link";
 
 /// Map pins opened directly by userspace (policy + stats + watchdog +
 /// schema version) and the individual bucket maps the unstrict/recover
@@ -51,15 +51,15 @@ pub const PIN_LINK_PACE: &str = "/sys/fs/bpf/zelynic/zelynic_pace_link";
 /// improve-10 "no single removal may decide" rule now decides at
 /// the last reference — 256 slots, one fresh quasi-random group id
 /// per group-lane invocation, previously never reclaimed).
-pub const PIN_MAP_POLICY_DL: &str = "/sys/fs/bpf/zelynic/cgroup_policy_dl";
-pub const PIN_MAP_POLICY_UL: &str = "/sys/fs/bpf/zelynic/cgroup_policy_ul";
-pub const PIN_MAP_BUCKET_DL: &str = "/sys/fs/bpf/zelynic/cgroup_bucket_dl";
-pub const PIN_MAP_BUCKET_UL: &str = "/sys/fs/bpf/zelynic/cgroup_bucket_ul";
-pub const PIN_MAP_GROUP_BUCKET_DL: &str = "/sys/fs/bpf/zelynic/group_bucket_dl";
-pub const PIN_MAP_GROUP_BUCKET_UL: &str = "/sys/fs/bpf/zelynic/group_bucket_ul";
-pub const PIN_MAP_WATCHDOG: &str = "/sys/fs/bpf/zelynic/watchdog_deadline";
-pub const PIN_MAP_STATS: &str = "/sys/fs/bpf/zelynic/cgroup_limiter_stats";
-pub const PIN_MAP_SCHEMA_VERSION: &str = "/sys/fs/bpf/zelynic/schema_version";
+pub const PIN_MAP_POLICY_DL: &str = "/sys/fs/bpf/zyntralium/cgroup_policy_dl";
+pub const PIN_MAP_POLICY_UL: &str = "/sys/fs/bpf/zyntralium/cgroup_policy_ul";
+pub const PIN_MAP_BUCKET_DL: &str = "/sys/fs/bpf/zyntralium/cgroup_bucket_dl";
+pub const PIN_MAP_BUCKET_UL: &str = "/sys/fs/bpf/zyntralium/cgroup_bucket_ul";
+pub const PIN_MAP_GROUP_BUCKET_DL: &str = "/sys/fs/bpf/zyntralium/group_bucket_dl";
+pub const PIN_MAP_GROUP_BUCKET_UL: &str = "/sys/fs/bpf/zyntralium/group_bucket_ul";
+pub const PIN_MAP_WATCHDOG: &str = "/sys/fs/bpf/zyntralium/watchdog_deadline";
+pub const PIN_MAP_STATS: &str = "/sys/fs/bpf/zyntralium/cgroup_limiter_stats";
+pub const PIN_MAP_SCHEMA_VERSION: &str = "/sys/fs/bpf/zyntralium/schema_version";
 
 // The time-window lane (night-during, schema v23 — the unified
 // --during): the side map the apply family writes beside the policy
@@ -68,8 +68,8 @@ pub const PIN_MAP_SCHEMA_VERSION: &str = "/sys/fs/bpf/zelynic/schema_version";
 // bridge stamps at every attach and apply-family mutation (the
 // watchdog/schema_version userspace-written contract; the daily
 // comparator reads it per packet through the margin law).
-pub const PIN_MAP_POLICY_WINDOW: &str = "/sys/fs/bpf/zelynic/policy_window";
-pub const PIN_MAP_WALL_CLOCK_OFFSET: &str = "/sys/fs/bpf/zelynic/wall_clock_offset";
+pub const PIN_MAP_POLICY_WINDOW: &str = "/sys/fs/bpf/zyntralium/policy_window";
+pub const PIN_MAP_WALL_CLOCK_OFFSET: &str = "/sys/fs/bpf/zyntralium/wall_clock_offset";
 
 /// The policy-name ledger (night-focus-4, W4): the matched word the
 /// apply confirmations name (`limited cg:8576 (sleep)`), persisted
@@ -78,34 +78,34 @@ pub const PIN_MAP_WALL_CLOCK_OFFSET: &str = "/sys/fs/bpf/zelynic/wall_clock_offs
 /// contract — the enforcement program never reads it (no schema
 /// bump, no reload, no re-apply); the lifecycle rides the policy
 /// census (limiter/policy_label.rs owns the map and the law).
-pub const PIN_MAP_POLICY_LABEL: &str = "/sys/fs/bpf/zelynic/policy_label";
+pub const PIN_MAP_POLICY_LABEL: &str = "/sys/fs/bpf/zyntralium/policy_label";
 
 // The time-series rings (NIGHT-upgrade-charger-core-3a): one pinned
 // map per direction, keyed by the policy-root cgroup id — the status
 // reader's absent-lens surface (rate_ring.rs documents why a missing
 // pin is None, not an error).
-pub const PIN_MAP_RATE_RING_DL: &str = "/sys/fs/bpf/zelynic/rate_ring_dl";
-pub const PIN_MAP_RATE_RING_UL: &str = "/sys/fs/bpf/zelynic/rate_ring_ul";
+pub const PIN_MAP_RATE_RING_DL: &str = "/sys/fs/bpf/zyntralium/rate_ring_dl";
+pub const PIN_MAP_RATE_RING_UL: &str = "/sys/fs/bpf/zyntralium/rate_ring_ul";
 /// The depth histogram rows (night-frontier-2B, schema v34) — the
 /// ee --depth distribution read opens these when the pinned schema
 /// version gates them in (a pre-v34 pin has no such maps at all).
-pub const PIN_MAP_DEPTH_HIST_DL: &str = "/sys/fs/bpf/zelynic/depth_hist_dl";
-pub const PIN_MAP_DEPTH_HIST_UL: &str = "/sys/fs/bpf/zelynic/depth_hist_ul";
+pub const PIN_MAP_DEPTH_HIST_DL: &str = "/sys/fs/bpf/zyntralium/depth_hist_dl";
+pub const PIN_MAP_DEPTH_HIST_UL: &str = "/sys/fs/bpf/zyntralium/depth_hist_ul";
 
 /// The mirror's per-CPU verdict-cost rows (night-frontier-Z22, schema
 /// v36) — the ee --depth machine-scope self_cost block and the status
 /// --print-json additive block fold these when the pinned schema
 /// version gates them in (a pre-v36 pin has no such maps at all).
-pub const PIN_MAP_SELF_COST_DL: &str = "/sys/fs/bpf/zelynic/self_cost_dl";
-pub const PIN_MAP_SELF_COST_UL: &str = "/sys/fs/bpf/zelynic/self_cost_ul";
+pub const PIN_MAP_SELF_COST_DL: &str = "/sys/fs/bpf/zyntralium/self_cost_dl";
+pub const PIN_MAP_SELF_COST_UL: &str = "/sys/fs/bpf/zyntralium/self_cost_ul";
 
 /// The mirror's own weight rows (night-frontier-Z24, schema v37) — the
 /// nested probe's per-CPU distribution, the same SelfCostRow shape the
 /// raw pair above rides. The corrected pair the self_cost block
 /// carries is computed read-side from these against the raw rows (a
 /// pre-v37 pin has no such maps — the version gate names the lane).
-pub const PIN_MAP_SELF_COST_SW_DL: &str = "/sys/fs/bpf/zelynic/selfcost_sw_dl";
-pub const PIN_MAP_SELF_COST_SW_UL: &str = "/sys/fs/bpf/zelynic/selfcost_sw_ul";
+pub const PIN_MAP_SELF_COST_SW_DL: &str = "/sys/fs/bpf/zyntralium/selfcost_sw_dl";
+pub const PIN_MAP_SELF_COST_SW_UL: &str = "/sys/fs/bpf/zyntralium/selfcost_sw_ul";
 
 /// The MMSPA leaf caches (NIGHT-private-research-2; direction-scoped
 /// since NIGHT-hunt-Z1, schema v18): leaf cgroup id -> the packed u64
@@ -122,8 +122,8 @@ pub const PIN_MAP_SELF_COST_SW_UL: &str = "/sys/fs/bpf/zelynic/selfcost_sw_ul";
 /// both lanes at once). The static map names in
 /// ebpf/src/mmspa_resolve.rs and these pin paths are the same
 /// contract every other map here follows.
-pub const PIN_MAP_MMSPA_CACHE_DL: &str = "/sys/fs/bpf/zelynic/mmspa_leaf_cache_dl";
-pub const PIN_MAP_MMSPA_CACHE_UL: &str = "/sys/fs/bpf/zelynic/mmspa_leaf_cache_ul";
+pub const PIN_MAP_MMSPA_CACHE_DL: &str = "/sys/fs/bpf/zyntralium/mmspa_leaf_cache_dl";
+pub const PIN_MAP_MMSPA_CACHE_UL: &str = "/sys/fs/bpf/zyntralium/mmspa_leaf_cache_ul";
 
 /// The MMSPA memo generation counter (NIGHT-perf-0): a one-entry
 /// pinned array, read by the datapath before every resolution and
@@ -134,7 +134,7 @@ pub const PIN_MAP_MMSPA_CACHE_UL: &str = "/sys/fs/bpf/zelynic/mmspa_leaf_cache_u
 /// insert-after-flush race no sweep could cover. The static map
 /// name in ebpf/src/bin/limiter.rs and this pin path are the same
 /// contract every other map here follows.
-pub const PIN_MAP_MMSPA_GEN: &str = "/sys/fs/bpf/zelynic/mmspa_generation";
+pub const PIN_MAP_MMSPA_GEN: &str = "/sys/fs/bpf/zyntralium/mmspa_generation";
 
 /// The sk-storage hint twins (night-T-4's schema v31/v32 migrations:
 /// pace_socket_hint, then recwn_socket_hint's generation belt — the
@@ -148,8 +148,8 @@ pub const PIN_MAP_MMSPA_GEN: &str = "/sys/fs/bpf/zelynic/mmspa_generation";
 /// pin — the compatibility check — before it ever creates), the same
 /// persistence contract the ByName family gets from the default
 /// directory.
-pub const PIN_MAP_PACE_SOCKET_HINT: &str = "/sys/fs/bpf/zelynic/pace_socket_hint";
-pub const PIN_MAP_RECWN_SOCKET_HINT: &str = "/sys/fs/bpf/zelynic/recwn_socket_hint";
+pub const PIN_MAP_PACE_SOCKET_HINT: &str = "/sys/fs/bpf/zyntralium/pace_socket_hint";
+pub const PIN_MAP_RECWN_SOCKET_HINT: &str = "/sys/fs/bpf/zyntralium/recwn_socket_hint";
 
 /// NIGHT-hunt-19 (error-path audit): the operational-pin predicate,
 /// pure so the partial-failure regression is unit-pinned. Lives in
@@ -276,7 +276,7 @@ pub fn unpin_all() -> Result<usize> {
 /// The verified removal core — split from [`unpin_all`] so the
 /// unit pins can drive the full remove/verify/fail cycle against a
 /// temp directory (the production path only ever runs as root
-/// against `/sys/fs/bpf/zelynic`).
+/// against `/sys/fs/bpf/zyntralium`).
 ///
 /// Discipline: unlink every entry (an entry that raced away mid-pass
 /// counts as neither removed nor leftover), re-read the directory,

@@ -3,7 +3,7 @@
 
 //! night-focus-2 (P6-a): the help verb's topic-resolver pins.
 //!
-//! `zelynic help [TOPIC]` answers the clap-tool muscle memory the
+//! `zyntralium help [TOPIC]` answers the clap-tool muscle memory the
 //! single-tier surface retired to a redirect tip (the owner's P6
 //! approval): bare, the whole reference; with a topic, that verb's
 //! own help door. The resolver is the contract's core — visible
@@ -79,8 +79,8 @@ fn resolve_topic_refuses_hidden_vocabulary_and_junk() {
 
 // ── S-H5 closes: the topic door speaks the direct door's repair ────
 //
-// The gap the rev-4 manual recorded (`zelynic help blockk` answered
-// the flat verb list where `zelynic blockk` named 'block') closes by
+// The gap the rev-4 manual recorded (`zyntralium help blockk` answered
+// the flat verb list where `zyntralium blockk` named 'block') closes by
 // giving the topic door the SAME engine: the typo parses against a
 // fresh command tree, clap's candidates ride, the hidden ones drop,
 // and the sentence is the shared law the JSON contract renders.

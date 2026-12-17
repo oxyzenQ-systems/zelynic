@@ -161,12 +161,12 @@ jobs:
       # gate). -q is the essentials-only log shape: per-check OK
       # lines, warnings, failures — no banners. The version-string
       # anti-pattern check rides along (check-all runs it; the five
-      # hand-rolled steps never did). ZELYNIC_JOBS lifts the
+      # hand-rolled steps never did). ZYNTRALIUM_JOBS lifts the
       # script's 75%-of-cores heat cap: an ephemeral runner has no
       # thermal budget to protect, and full parallelism is cheaper
       # runner-minutes.
       - name: Run quality gate (build.sh check-all)
-        run: ZELYNIC_JOBS="$(nproc)" ./scripts/build.sh check-all -q
+        run: ZYNTRALIUM_JOBS="$(nproc)" ./scripts/build.sh check-all -q
 
       - name: Supermassive harness engine self-test
         run: python3 scripts/supermassive/supermassive-test.py --self-test
@@ -234,8 +234,8 @@ jobs:
       - name: Build-script unit tests (the flags law's own pins, executed)
         run: |
           set -euo pipefail
-          CARGO_MANIFEST_DIR="$PWD" rustc --edition 2024 --test build.rs -o /tmp/zelynic-build-script-tests
-          /tmp/zelynic-build-script-tests
+          CARGO_MANIFEST_DIR="$PWD" rustc --edition 2024 --test build.rs -o /tmp/zyntralium-build-script-tests
+          /tmp/zyntralium-build-script-tests
 
   # NIGHT-improve-20: musl CI parity — the owner directive, now the
   # whole shipping story (night-dragon-maintenance-6: musl is the
@@ -388,7 +388,7 @@ jobs:
       - name: Verify debug build (musl target)
         run: |
           cargo build --locked --target x86_64-unknown-linux-musl --features ebpf
-          ./target/x86_64-unknown-linux-musl/debug/zelynic -V
+          ./target/x86_64-unknown-linux-musl/debug/zyntralium -V
 
       # Release parity (NIGHT-boost-2): the pro profiles replace the
       # plain release verify — no package ever shipped a plain
@@ -422,7 +422,7 @@ jobs:
       # cannot fix this — it restores the SAME cache and only wins
       # if the fresh runner happens to land on new-enough silicon:
       # masking, not fixing, at runner-minute cost. The fix is the
-      # v4 contract: verify via the embedded ZELYNIC_BUILD label.
+      # v4 contract: verify via the embedded ZYNTRALIUM_BUILD label.
       # The musl shape itself still executes natively three ways in
       # THIS job — the test binaries, the debug -V, and the v3 -V,
       # all baseline-codegen builds that are portable by
@@ -437,33 +437,33 @@ jobs:
       # target-cpu/crt-static flags; release.yml composes its flags
       # the same way). The alias invocation itself is still the
       # contract under test: profile, feature set, target, and the
-      # ZELYNIC_BUILD label all come from the alias definition in
+      # ZYNTRALIUM_BUILD label all come from the alias definition in
       # .cargo/config.toml.
       - name: 'Verify pro builds (musl: native + v3 + v4)'
         run: |
           set -euo pipefail
           RUSTFLAGS="-D warnings -C target-cpu=native -C target-feature=+crt-static" cargo pro-native-musl --locked
-          grep -aF "local-pro-native-musl" ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic
+          grep -aF "local-pro-native-musl" ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V \
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V \
             | grep -F "Build: local-pro-linux-amd64-v3-musl"
-          v3_sig="$(./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic sig || true)"
+          v3_sig="$(./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium sig || true)"
           observer_pin="$(awk '
-            /name = "zelynic-observer"/ { f=1 }
+            /name = "zyntralium-observer"/ { f=1 }
             f && /blake3 =/ { gsub(/"/, "", $3); print $3; exit }
           ' ebpf-prebuilt/manifest.toml)"
           limiter_pin="$(awk '
-            /name = "zelynic-limiter"/ { f=1 }
+            /name = "zyntralium-limiter"/ { f=1 }
             f && /blake3 =/ { gsub(/"/, "", $3); print $3; exit }
           ' ebpf-prebuilt/manifest.toml)"
-          grep -F "zelynic-observer b3:${observer_pin}" <<<"${v3_sig}"
-          grep -F "zelynic-limiter b3:${limiter_pin}" <<<"${v3_sig}"
-          grep -aFq "release-prebuilt" ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic
+          grep -F "zyntralium-observer b3:${observer_pin}" <<<"${v3_sig}"
+          grep -F "zyntralium-limiter b3:${limiter_pin}" <<<"${v3_sig}"
+          grep -aFq "release-prebuilt" ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v4 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v4-musl --locked
           grep -aF "local-pro-linux-amd64-v4-musl" \
-            ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v4-musl/zelynic
+            ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v4-musl/zyntralium
 
   # The arm64 proof leg (the owner's arm64 mandate): the alias estate's
   # new pro-native-arm64-musl shape compiled, linted, and tested on the
@@ -558,10 +558,10 @@ jobs:
       - name: Verify debug build (aarch64 musl target)
         run: |
           cargo build --locked --target aarch64-unknown-linux-musl --features ebpf
-          ./target/aarch64-unknown-linux-musl/debug/zelynic -V
+          ./target/aarch64-unknown-linux-musl/debug/zyntralium -V
 
       # The alias itself is the contract under test: profile, feature
-      # set, target, and the ZELYNIC_BUILD label all come from the alias
+      # set, target, and the ZYNTRALIUM_BUILD label all come from the alias
       # definition in .cargo/config.toml. RUSTFLAGS leads with -D
       # warnings and carries the native+static baseline verbatim (the
       # set-env-shadows-config rule the musl twin documents). Label
@@ -571,7 +571,7 @@ jobs:
           RUSTFLAGS="-D warnings -C target-cpu=native -C target-feature=+crt-static" \
             cargo pro-native-arm64-musl --locked
           grep -aF "local-pro-native-arm64-musl" \
-            ./target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zelynic
+            ./target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zyntralium
 
   # NIGHT-boost-2, renamed again by night-dragon-maintenance-6 (the
   # musl-only estate): the surface this matrix compiles is the HOST
@@ -697,9 +697,9 @@ jobs:
           CARGO_ROOT="${CARGO_HOME:-${HOME}/.cargo}"
           SYSROOT="$(rustc --print sysroot)"
           RUSTFLAGS="-D warnings -Ctarget-cpu=v3 -Cdebuginfo=2 -Clink-arg=--btf \
-            --remap-path-prefix=${EBPF_ROOT}=/zelynic/ebpf \
-            --remap-path-prefix=${CARGO_ROOT}=/zelynic/cargo-home \
-            --remap-path-prefix=${SYSROOT}=/zelynic/rustc-sysroot" \
+            --remap-path-prefix=${EBPF_ROOT}=/zyntralium/ebpf \
+            --remap-path-prefix=${CARGO_ROOT}=/zyntralium/cargo-home \
+            --remap-path-prefix=${SYSROOT}=/zyntralium/rustc-sysroot" \
             cargo build --release --locked
         working-directory: ebpf
 
@@ -728,8 +728,8 @@ jobs:
 
       - name: Verify eBPF objects exist
         run: |
-          test -f ebpf/target/bpfel-unknown-none/release/zelynic-observer
-          test -f ebpf/target/bpfel-unknown-none/release/zelynic-limiter
+          test -f ebpf/target/bpfel-unknown-none/release/zyntralium-observer
+          test -f ebpf/target/bpfel-unknown-none/release/zyntralium-limiter
           echo "OK: pure-Rust eBPF objects built successfully"
 
       - name: Build Rust with ebpf feature
@@ -749,7 +749,7 @@ jobs:
       # CI-friendly supermassive test") — the surface contract
       # proven on every Rust-surface push.
       - name: Supermassive v4 full battery (rootless CLI depth)
-        run: python3 scripts/supermassive/supermassive-test-v4.py --binary target/debug/zelynic
+        run: python3 scripts/supermassive/supermassive-test-v4.py --binary target/debug/zyntralium
 
 
   # night-supply-2 (2026-11-19): the pre-merge dependency delta gate.

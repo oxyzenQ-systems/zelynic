@@ -113,7 +113,7 @@ fn deep_collect_never_panics_on_absent_cgroup() {
 /// script paths resolve against the process's own cwd.
 #[test]
 fn classify_exe_detects_scripts_riding_interpreters() {
-    let dir = std::env::temp_dir().join(format!("zelynic-depth-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("zyntralium-depth-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp fixture dir");
     let script = dir.join("deploy.sh");
     std::fs::write(&script, "#!/bin/bash\necho hi\n").expect("script fixture");
@@ -210,7 +210,7 @@ fn deleted_suffix_splits_clean_and_stays_honest() {
 
 /// NIGHT-blade-7: the argv shebang probe must never BLOCK on a
 /// non-regular file — the probe paths derive from attacker-controlled
-/// argv while zelynic runs as root, and a FIFO planted in the
+/// argv while zyntralium runs as root, and a FIFO planted in the
 /// target's cwd used to hang the plain open forever (a FIFO's open
 /// blocks until a writer appears). The O_NONBLOCK probe makes the
 /// same probe an immediate miss. This pin drives the real path: if
@@ -218,7 +218,7 @@ fn deleted_suffix_splits_clean_and_stays_honest() {
 /// timeout — the failure mode is the point.
 #[test]
 fn classify_probe_never_blocks_on_a_fifo() {
-    let dir = std::env::temp_dir().join(format!("zelynic-fifo-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("zyntralium-fifo-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp fixture dir");
     let fifo = dir.join("pipe");
     let cpath =

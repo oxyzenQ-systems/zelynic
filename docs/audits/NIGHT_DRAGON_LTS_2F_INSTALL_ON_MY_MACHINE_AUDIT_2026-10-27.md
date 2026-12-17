@@ -129,7 +129,7 @@ The script was exercised end to end on the audit host, both paths:
   their own assembly: this script is the host-side tool, and CI's
   release shape is already gated by its own parity steps.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

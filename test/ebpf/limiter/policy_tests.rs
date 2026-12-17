@@ -86,7 +86,7 @@ fn resolution_trace_line_points_at_list_apps_when_nothing_matches() {
     assert_eq!(
         resolution_trace_line("nonexistent-app", &[]),
         "[limiter] 'nonexistent-app': no process matched in /proc walk — \
-         try 'zelynic list-apps'"
+         try 'zyntralium list-apps'"
     );
 }
 
@@ -164,7 +164,7 @@ fn partial_apply_failure_line_pins_both_rollback_outcomes() {
             ]
         ),
         "Failed to write policy: map full — rollback incomplete, still enforced: \
-         cg:73386 download, cg:73390 upload; run 'zelynic unstrict' to clear"
+         cg:73386 download, cg:73390 upload; run 'zyntralium unstrict' to clear"
     );
 }
 

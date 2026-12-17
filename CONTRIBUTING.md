@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# Contributing to zelynic
+# Contributing to zyntralium
 
-Thank you for your interest in contributing to zelynic! This document covers
+Thank you for your interest in contributing to zyntralium! This document covers
 the build process, project structure, and coding standards.
 
 ## Code of Conduct
@@ -18,7 +18,7 @@ precision and honest discussion, and the short version of its standards is
 
 ## Contributor License Agreement
 
-zelynic is dual-licensed (AGPL-3.0-only + Commercial), so contributions
+zyntralium is dual-licensed (AGPL-3.0-only + Commercial), so contributions
 ride on the [Contributor License Agreement](CLA.md): it grants the
 Owner the right to relicense your Contribution — including into the
 commercial lane — while you keep full copyright of your own work.
@@ -36,7 +36,7 @@ terms and the acceptance options live in [CLA.md](CLA.md).
 - The eBPF nightly pin + bpf-linker 0.11.1 — one-time, one command:
   `./scripts/dev/bootstrap-ebpf.sh` (idempotent, and it self-repairs a
   damaged toolchain install; `--check` reports status only)
-- A kernel that can run zelynic — the requirement line and the full
+- A kernel that can run zyntralium — the requirement line and the full
   compatibility matrix live once in
   [docs/KERNEL_COMPATIBILITY.md](docs/KERNEL_COMPATIBILITY.md)
 
@@ -54,7 +54,7 @@ build, NIGHT-hunt-28), so bpfel objects stay identical no matter
 which alias built them.
 
 Since NIGHT-ask-2 the `ebpf` feature is the DEFAULT (a plain
-`cargo install zelynic` must land the full build), so a plain
+`cargo install zyntralium` must land the full build), so a plain
 `cargo build` / `cargo test` in a git checkout needs the eBPF
 toolchain from Prerequisites above. The dormant quick lane — the
 stable-toolchain binary with the eBPF surfaces disabled — is the
@@ -105,7 +105,7 @@ src/
     probe.rs           — the self-proving enforcement probe (charger-core-1-b)
     probe_report.rs    — the probe's verdict family + output surface
     probe_role.rs      — the probe's child roles (the server/client pair)
-    recover.rs         — the crash-recovery handler (`zelynic recover`)
+    recover.rs         — the crash-recovery handler (`zyntralium recover`)
     sig_report.rs      — the `sig` command's six-depth signature report
     sig_commit_sig.rs  — the D5 commit-signature policy (night-solid-defense-2)
     help.rs            — --help reference (single authority; the man
@@ -343,8 +343,8 @@ scripts/
     harness_lib.sh     — shared colored-harness helpers (log_* /
                         check_* / counters; sourced by the three
                         colored root-run harnesses, NIGHT-hunt-21 —
-                        the bash twin of zelynic_harness_lib.py)
-    zelynic_harness_lib.py — the python harness twin (BAND_LO/HI,
+                        the bash twin of zyntralium_harness_lib.py)
+    zyntralium_harness_lib.py — the python harness twin (BAND_LO/HI,
                         fleet/verdict plumbing, NIGHT-improve-11)
 
   release/             — release-support machinery (the release
@@ -361,7 +361,7 @@ scripts/
                         SHA; WAIT_WORKFLOW_PATH overrides the lane)
 
   sandbox/             — the local KVM micro-VM (NIGHT-think-1)
-    zelynic-sandbox.sh — entrypoint
+    zyntralium-sandbox.sh — entrypoint
     rootfs-pack.py     — rootfs provisioner
     sandbox-init.sh    — the VM's PID 1
     smoke-cli.sh       — one-click rootless CLI smoke
@@ -542,15 +542,15 @@ freshness against upstream at commit time, classifies what it finds
 MAJOR/MINOR/PATCH, and prints the verdict — current costs one line
 (zero in auto mode), behind prints the table with its heal
 commands; the verdict is
-cached in .git/zelynic/ keyed on the workflows' content, so a
+cached in .git/zyntralium/ keyed on the workflows' content, so a
 fresh commit costs nothing. Advisory by default because pin
 freshness is a remote fact — a laptop without network, quota, or
 the tools skips with a note instead of pretending; strict is an
-opt-in: git config zelynic.actionsHealthCheck strict blocks on a
+opt-in: git config zyntralium.actionsHealthCheck strict blocks on a
 known-stale verdict; auto re-verifies cold, heals via the sweep's
 --apply, stages the healed pins, and asks for exactly one
 re-commit (the re-commit reads current and is silent);
-ZELYNIC_ACTIONS_HEALTH=off silences it, and
+ZYNTRALIUM_ACTIONS_HEALTH=off silences it, and
 --no-verify skips every hook as git itself promises). Missing tools
 are skipped with a warning locally; the
 Gate-keepers workflow (.github/workflows/gate-keepers.yml, unfiltered —
@@ -616,7 +616,7 @@ holds at TWO levels — Cargo.toml's package version must equal the
 tag BEFORE any compile cost is spent (the pre-build check), and
 the built artifact must name the tag's version in its own self
 report AFTER the build (the v3 legs execute `-V` and grep the
-`zelynic: vX.Y.Z` header; the AVX-512 v4 legs, which a runner may
+`zyntralium: vX.Y.Z` header; the AVX-512 v4 legs, which a runner may
 be unable to execute, grep the embedded version literal in the
 bytes). The toolchain contract covers BOTH pin families: the
 stable toolchain via RUST_VERSION (checked by
@@ -643,7 +643,7 @@ The branch table lives once in the
 mode (branch history and the retired `intergalaxion` note are in
 [docs/COSMIC_DRAGON_ARCHITECTURE.md](docs/COSMIC_DRAGON_ARCHITECTURE.md)).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

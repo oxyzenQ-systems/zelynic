@@ -112,7 +112,7 @@ else the walk touched was already pinned at peak by its own
 family. No new concepts, no new columns, no over-engineering —
 the Bloomberg cut is two renders and a glyph.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -170,7 +170,7 @@ quiet families, the Z12/Z15 totality family) — the tightness
 claim is the PAIR, and the pairing is the boundary: neither side
 claims the other's ground.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

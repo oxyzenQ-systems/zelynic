@@ -43,7 +43,7 @@ fn handle_block_single(target_str: &str, force_this: bool, during: Option<&str>)
     // parse-before-execute ladder as the strict handlers (smoke-run
     // find). NIGHT-dinner-16 adds the empty-target boundary at the
     // same rung: `b ""` dies HERE, not after the root ask.
-    super::safety::validate_single_target(target_str, "zelynic block brave")?;
+    super::safety::validate_single_target(target_str, "zyntralium block brave")?;
     super::safety::check_dangerous_target(target_str, force_this)?;
 
     // night-during (schema v23): the window parses on the same
@@ -131,7 +131,7 @@ fn handle_block_single(target_str: &str, force_this: bool, during: Option<&str>)
     if !crate::ebpf::limiter::Limiter::is_pinned() {
         return Err(anyhow::anyhow!(
             "BPF pins missing after apply — a concurrent operation may have interfered\n  \
-             tip: run 'zelynic recover' to repair state"
+             tip: run 'zyntralium recover' to repair state"
         ));
     }
 
@@ -160,7 +160,7 @@ fn handle_block_single(target_str: &str, force_this: bool, during: Option<&str>)
     // (night-focus-3): the line was built at the apply instant, back
     // before the write — the epilogue only carries it.
     super::apply_success_epilogue(
-        &format!("zelynic unstrict {target_str}"),
+        &format!("zyntralium unstrict {target_str}"),
         "restore access",
         &format!("blocked {}", labels.join(", ")),
         window_line.as_deref(),
@@ -185,7 +185,7 @@ fn handle_block_multi(targets_str: &str, force_this: bool, during: Option<&str>)
     // every numeric member in the list (the per-member loop was
     // O(members x processes)); wording and refusal order are
     // byte-identical to the loop it replaces.
-    let segments = validate_multi_targets(targets_str, "zelynic block brave::curl::pacman")?;
+    let segments = validate_multi_targets(targets_str, "zyntralium block brave::curl::pacman")?;
 
     super::safety::check_dangerous_targets_multi(&segments, force_this)?;
 
@@ -257,7 +257,7 @@ fn handle_block_multi(targets_str: &str, force_this: bool, during: Option<&str>)
     if !crate::ebpf::limiter::Limiter::is_pinned() {
         return Err(anyhow::anyhow!(
             "BPF pins missing after apply — a concurrent operation may have interfered\n  \
-             tip: run 'zelynic recover' to repair state"
+             tip: run 'zyntralium recover' to repair state"
         ));
     }
 
@@ -269,7 +269,7 @@ fn handle_block_multi(targets_str: &str, force_this: bool, during: Option<&str>)
     // the line was built at the apply instant, back before the write
     // — the epilogue only carries it.
     super::apply_success_epilogue(
-        &format!("zelynic unstrict {targets_str}"),
+        &format!("zyntralium unstrict {targets_str}"),
         "restore access",
         "",
         window_line.as_deref(),
@@ -407,7 +407,7 @@ pub fn handle_block_all(force_this: bool, during: Option<&str>) -> Result<()> {
                      blocked, {saturated} left with access",
                     targets.len()
                 ),
-                &["run 'zelynic u --all' to make room".to_string()],
+                &["run 'zyntralium u --all' to make room".to_string()],
             ));
         }
         return Err(super::target_no_match_error(
@@ -419,7 +419,7 @@ pub fn handle_block_all(force_this: bool, during: Option<&str>) -> Result<()> {
         crate::output::eprintln_warn_labeled(&format!(
             "Policy ceiling saturated: {applied} app(s) blocked, {saturated} left with \
              access — the policy family's {POLICY_CAP}-row capacity is full; \
-             'zelynic u --all' makes room."
+             'zyntralium u --all' makes room."
         ));
     }
 
@@ -428,7 +428,7 @@ pub fn handle_block_all(force_this: bool, during: Option<&str>) -> Result<()> {
     if !crate::ebpf::limiter::Limiter::is_pinned() {
         return Err(anyhow::anyhow!(
             "BPF pins missing after apply — a concurrent operation may have interfered\n  \
-             tip: run 'zelynic recover' to repair state"
+             tip: run 'zyntralium recover' to repair state"
         ));
     }
 
@@ -437,6 +437,6 @@ pub fn handle_block_all(force_this: bool, during: Option<&str>) -> Result<()> {
     // OK. verdict and the follow-up commands). The sweep lane parses
     // no --during, so the window echo is None here (None keeps the
     // pinned two-line shape byte-stable).
-    super::apply_success_epilogue("zelynic u --all", "restore access", "", None);
+    super::apply_success_epilogue("zyntralium u --all", "restore access", "", None);
     Ok(())
 }

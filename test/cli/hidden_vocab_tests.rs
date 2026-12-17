@@ -14,7 +14,7 @@
 
 /// A near-miss of a hidden internal role must NOT leak the role's
 /// name: clap's did-you-mean engine scores hidden subcommand names
-/// as candidates (`zelynic __probe-serve` suggested both probe
+/// as candidates (`zyntralium __probe-serve` suggested both probe
 /// roles), teaching the operator to run the unauthenticated
 /// data-blast server by hand. After the filter the suggestion
 /// context is gone entirely (every candidate was hidden) — the
@@ -22,7 +22,7 @@
 #[cfg(feature = "ebpf")]
 #[test]
 fn hidden_subcommand_typo_never_suggests_hidden_roles() {
-    let rendered = super::render_via_bridge(&["zelynic", "__probe-serve"]);
+    let rendered = super::render_via_bridge(&["zyntralium", "__probe-serve"]);
     assert!(
         !rendered.contains("__probe-server"),
         "the hidden server role must never be suggested, got:\n{rendered}"
@@ -48,7 +48,7 @@ fn hidden_subcommand_typo_never_suggests_hidden_roles() {
 #[cfg(feature = "ebpf")]
 #[test]
 fn visible_subcommand_typo_keeps_its_suggestion() {
-    let rendered = super::render_via_bridge(&["zelynic", "statu"]);
+    let rendered = super::render_via_bridge(&["zyntralium", "statu"]);
     assert!(
         rendered.contains("status"),
         "the visible candidate must survive the hidden filter, got:\n{rendered}"
@@ -65,7 +65,7 @@ fn visible_subcommand_typo_keeps_its_suggestion() {
 #[cfg(feature = "ebpf")]
 #[test]
 fn removed_subcommand_redirect_survives_the_hidden_filter() {
-    let rendered = super::render_via_bridge(&["zelynic", "observe"]);
+    let rendered = super::render_via_bridge(&["zyntralium", "observe"]);
     assert!(
         rendered.contains("eagle-eyes"),
         "the redirect successor must survive, got:\n{rendered}"

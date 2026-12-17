@@ -213,7 +213,7 @@ claim, and its record lands in docs/PERFORMANCE.md.
   eras where noted in prior audits (the text contracts and pins
   are the source of truth — the standing disclaimer rule).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

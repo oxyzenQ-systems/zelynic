@@ -96,7 +96,7 @@ pub(super) fn invalidate_failed_line(bump_cause: &str, sweep_cause: &str) -> Str
     format!(
         "mmspa memo invalidation failed (generation bump: {bump_cause}; sweep: \
          {sweep_cause}) — removals still self-heal per packet, but a stale verdict \
-         can outlive this apply until the next mutation; run 'zelynic recover' if \
+         can outlive this apply until the next mutation; run 'zyntralium recover' if \
          this persists"
     )
 }

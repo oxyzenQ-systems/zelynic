@@ -135,7 +135,7 @@ law. Skimming has been wrong here before; the instruments above exist
 precisely so the second look is cheap. Explorers find the same ledger
 the maintainers do.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

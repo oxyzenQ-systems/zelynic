@@ -172,7 +172,7 @@ pub(super) fn enrich_subcommand_flag_redirect(e: &mut clap::Error, cmd: &clap::b
 ///
 /// clap's `did_you_mean` engine scores candidates from
 /// `all_subcommand_names()` — hidden ones included — so a near-miss of
-/// an internal role (`zelynic __probe-serve`) rendered "some similar
+/// an internal role (`zyntralium __probe-serve`) rendered "some similar
 /// subcommands exist: '__probe-client', '__probe-server'": the
 /// vocabulary the help hides surfaced as a tip, teaching the operator
 /// to run the probe server (an unauthenticated loopback data blast)

@@ -283,7 +283,7 @@ and the sampled driver family.
 - `scripts/supermassive/supermassive-test.py` — the live ECT
   witness (`stage_server_engine_bound`).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

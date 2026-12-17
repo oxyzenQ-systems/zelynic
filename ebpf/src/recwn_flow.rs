@@ -207,7 +207,7 @@ const IPPROTO_TCP: u32 = 6;
 /// own answers 0 — the neutral return every other sock_ops
 /// callback reads as "no opinion".
 #[sock_ops]
-fn zelynic_recwn(ctx: SockOpsContext) -> u32 {
+fn zyntralium_recwn(ctx: SockOpsContext) -> u32 {
     match ctx.op() {
         BPF_SOCK_OPS_RWND_INIT_OP
         | BPF_SOCK_OPS_ACTIVE_ESTABLISHED_CB_OP

@@ -220,7 +220,7 @@ pub(super) fn collect_display_data(
 #[must_use]
 pub(crate) fn status_clean_lines(width: usize) -> Vec<String> {
     vec![
-        title_bar("zelynic status", width),
+        title_bar("zyntralium status", width),
         grey("  no active limits"),
         format!("  {}", signature_footer()),
         close_bar(width),
@@ -235,12 +235,12 @@ pub(crate) fn status_clean_lines(width: usize) -> Vec<String> {
 #[must_use]
 pub(crate) fn status_stale_lines(width: usize) -> Vec<String> {
     vec![
-        title_bar("zelynic status", width),
+        title_bar("zyntralium status", width),
         warn("  stale bpf pin files detected (partial enforcement state)"),
         format!(
             "  {} {} {}",
             grey("run"),
-            suggestion("'zelynic recover'"),
+            suggestion("'zyntralium recover'"),
             grey("to clean up, then re-apply limits")
         ),
         format!("  {}", signature_footer()),
@@ -375,7 +375,7 @@ pub fn print_status(
         // NIGHT-engrave-5: lowercase purple titles over the grid —
         // the eagle table contract, flush with the left edge (the
         // `|---` shape, never `| ---`): one border family across
-        // every zelynic table.
+        // every zyntralium table.
         above.push((StatusLineKind::Protected, status_header_line(&col_widths)));
 
         for (row, d) in rows.iter().zip(data.iter()) {
@@ -462,7 +462,7 @@ pub fn print_status(
     // to the same width (the title bar above the upper flank, the
     // grid between header and rows on the populated path only).
     let frame = frame_status_output(above, below, term_w);
-    println_safe!("{}", title_bar("zelynic status", frame.width));
+    println_safe!("{}", title_bar("zyntralium status", frame.width));
     for line in &frame.above_grid {
         println_safe!("{line}");
     }

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# zelynic Rust Toolchain Version Bumper
+# zyntralium Rust Toolchain Version Bumper
 #
 # One command bumps the pinned Rust toolchain version in every structural
 # source, with no manual editing:
@@ -65,7 +65,7 @@ log_err() { printf '%b[ERROR]%b %s\n' "${RED}" "${NC}" "$*" >&2; }
 
 show_help() {
 	cat <<'HELP'
-zelynic Rust Toolchain Version Bumper
+zyntralium Rust Toolchain Version Bumper
 
 USAGE:
     ./scripts/dev/rust-version-to.sh <X.Y.Z>                  Bump to X.Y.Z

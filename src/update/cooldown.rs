@@ -5,7 +5,7 @@
 //! AI-agent-swarm threat model's one implemented mitigation).
 //!
 //! The scenario that motivated this: an autonomous agent with
-//! zelynic in its executable allowlist but WITHOUT raw shell
+//! zyntralium in its executable allowlist but WITHOUT raw shell
 //! access (the permission-gated agent sandboxes expose binaries,
 //! not bash) can still be prompt-injected into a check-update
 //! loop. Before the cooldown, every iteration was a full curl
@@ -55,8 +55,8 @@ pub(crate) const UPDATE_COOLDOWN_SECS: u64 = 3600;
 #[must_use]
 pub(crate) fn stamp_path(xdg_runtime_dir: Option<&str>, uid: u32) -> PathBuf {
     match xdg_runtime_dir {
-        Some(dir) if !dir.is_empty() => PathBuf::from(dir).join("zelynic-update.stamp"),
-        _ => PathBuf::from(format!("/tmp/.zelynic-update-{uid}")),
+        Some(dir) if !dir.is_empty() => PathBuf::from(dir).join("zyntralium-update.stamp"),
+        _ => PathBuf::from(format!("/tmp/.zyntralium-update-{uid}")),
     }
 }
 

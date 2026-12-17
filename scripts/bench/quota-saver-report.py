@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 """The quota saver's measurement script (night-netrunner-4).
 
 Runs a REAL download and a REAL upload against the real-internet
 ladder (the same endpoint chain the supermassive realnet lane walks:
 Cloudflare's capped speed store first, the Vultr Singapore rung and
-the Asian mirrors behind it), under a live zelynic limit, and reads
-`zelynic status --print-json` before and after each leg. The savings
+the Asian mirrors behind it), under a live zyntralium limit, and reads
+`zyntralium status --print-json` before and after each leg. The savings
 come from the kernel's own Layer 4 telemetry: the delta of
 `bytes_saved_total` (the ECN marks one-for-one, the sole live
 booking; the retired EDT word reads zero since schema v29,
@@ -29,7 +29,7 @@ could not run (no root, no cgroup v2, no full-life binary, no curl,
 no reachable endpoint) says why on stderr and exits 2 — the house
 honest-refusal posture, never a fabricated line.
 
-Every zelynic side effect is cleaned up: each leg applies its limit
+Every zyntralium side effect is cleaned up: each leg applies its limit
 (`strict --no-test`, the scripted-apply contract — no verification
 probe inflating the ledger), and removes it (`unstrict`) before the
 leg's cgroup is torn down.
@@ -78,16 +78,16 @@ def resolve_binary(explicit: str | None) -> str:
         return fail(f"binary not executable: {explicit}")
     repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     for candidate in (
-        os.path.join(repo, "target", "x86_64-unknown-linux-musl", "pro-native-musl", "zelynic"),
-        os.path.join(repo, "target", "release", "zelynic"),
+        os.path.join(repo, "target", "x86_64-unknown-linux-musl", "pro-native-musl", "zyntralium"),
+        os.path.join(repo, "target", "release", "zyntralium"),
     ):
         if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
             return candidate
-    found = shutil.which("zelynic")
+    found = shutil.which("zyntralium")
     if found:
         return found
     return fail(
-        "no zelynic binary found — build one (./scripts/build.sh release) or pass --binary PATH"
+        "no zyntralium binary found — build one (./scripts/build.sh release) or pass --binary PATH"
     )
 
 
@@ -233,7 +233,7 @@ def main() -> int:
         description="measure the quota saver's real savings on a real "
         "download and upload (night-netrunner-4)",
     )
-    ap.add_argument("--binary", help="path to the zelynic binary")
+    ap.add_argument("--binary", help="path to the zyntralium binary")
     ap.add_argument(
         "--download-bytes",
         type=int,
@@ -278,7 +278,7 @@ def main() -> int:
     if picked is None:
         fail("no download endpoint reachable — the real-internet lane is down")
     dl_name, dl_url = picked
-    dl_cg = "zelynic-quota-saver-dl"
+    dl_cg = "zyntralium-quota-saver-dl"
     dl_path = os.path.join(CGROUP_ROOT, dl_cg)
     try:
         dl_id = make_cgroup(dl_cg)
@@ -325,7 +325,7 @@ def main() -> int:
     ul_name, ul_url = UL_ENDPOINT
     if not probe(ul_url.replace("/__up", "/__down?bytes=1024")):
         fail("no upload endpoint reachable — the real-internet lane is down")
-    ul_cg = "zelynic-quota-saver-ul"
+    ul_cg = "zyntralium-quota-saver-ul"
     ul_path = os.path.join(CGROUP_ROOT, ul_cg)
     try:
         ul_id = make_cgroup(ul_cg)

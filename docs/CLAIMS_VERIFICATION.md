@@ -5,11 +5,11 @@
 
 # Claims Verification (the ledger)
 
-Every claim zelynic makes maps to a mechanism that verifies it —
+Every claim zyntralium makes maps to a mechanism that verifies it —
 this is the ledger of that mapping, born from the NIGHT-lts-6
 mandate: *"proof of 0.00% error rate … verify ram, cpu, io, etc
 usage. be honest this project is critical infra not a toy/gimmick …
-all claim on zelynic need verify and report to docs."*
+all claim on zyntralium need verify and report to docs."*
 
 A claim with no mechanism is marketing; the rule here is that no
 row ships without one. The mechanisms come in three strengths:
@@ -38,7 +38,7 @@ The ledger below maps claims to mechanisms; this law is the door
 every row passes through first. It was written the hard way — two
 bookings passed every mechanism this estate had and still erred
 high by an order of magnitude, and only the owner's own daily-use
-readings caught them (the precedent below). A number zelynic
+readings caught them (the precedent below). A number zyntralium
 publishes — a booked counter, a claimed saving, a measured
 percentage — must carry all three parts or it does not ship:
 
@@ -119,7 +119,7 @@ ever been burned knows which is worse.
 | 3 | **Per-app per-cgroup** | `per-app`: cgroup A stays inside its configured rate (the ceiling — an unshaped A reads baseline and fails immediately) while its unlimited neighbor rides ≥50x above, same moment; every patience sample rides the row detail | witness-floor pins; group-lane shared-bucket rows (supermassive v1) |
 | 4 | **Precision 0.00%** | `precision`: kernel-admitted bytes vs configured rate × wall time over a saturating window, cross-checked against the client counter — the row prints the residual and the PASS bound's derivation (estimator floor + the token bank's one-burst wander, `burst/(rate × window)`; under-side windows re-attempt bounded — the quick-row closure v3), it rounds nothing; the offer-test discriminator (improve-48, v2 by mitigate-2): an under-band window whose hook-level offer (admitted + refused) never reached the budget is offer-limited — refusals or not, a sagging offer's bursts refuse without presenting a budget-scale surplus — so it re-attempts at 80% of its own offer and SKIPs honestly on a repeat (an offer-limited window measures the offer, not the policer), while under-band AT budget scale stays the red real-regression signature | the token math pinned rootlessly: `test/ebpf/limiter/math_tests.rs` (steady-state exactness, fractional carry) + the budget-covers pair (lts-8, contention) |
 | 5 | **Resource honesty** — the CLI's own RAM/CPU/IO + kernel cost (lts-6) | `footprint`: wait4 rusage of a canonical attach (peak RSS, CPU seconds, block IO — real numbers printed) + bpftool `run_time_ns`/`run_cnt` (average ns per attached-prog run; the kernel collects those fields only while `kernel.bpf_stats_enabled` is on, so the harness turns the knob on for its window and writes the original value back — lts-6 followup 3) | verdict-math + stats-knob-plan pins (engine self-test); idle-frame zero-emit: `test/terminal/diff_tests.rs` |
-| 6 | **Provenance authenticity** — the ownership claim is masked in the artifact and tamper-evident (night-signature-advanced-1) | `sig` verdict: D0 runtime-identity + D1 embedded-marker + D2 anchor-integrity (the blake3 seal recomputes from the masked payload) + D3 binary-self-hash + D4 object-integrity (night-depth-hardening-Z2: the embedded eBPF objects re-hashed against their build-time digest stamps — a one-byte object patch fails the depth by name; the rootless tamper test flips one byte on every push) on every `zelynic sig`; the end-to-end tamper probes (a flipped byte in any masked word of a BUILT binary flips the Depth-matrix line to `status=tampered`; a flipped anchor byte fails D2; `zelynic sig` exits 1 on every tampered shape — run live at integration time) | the oracle suite in `src/info/signature.rs` (materialization, strings-invisibility, const-vs-generator cross-checks, framing exactness, tamper simulations) + the release v4 legs' NEGATIVE probe: `strings` over the shipped artifact must find NO identity plaintext (`release.yml`) |
+| 6 | **Provenance authenticity** — the ownership claim is masked in the artifact and tamper-evident (night-signature-advanced-1) | `sig` verdict: D0 runtime-identity + D1 embedded-marker + D2 anchor-integrity (the blake3 seal recomputes from the masked payload) + D3 binary-self-hash + D4 object-integrity (night-depth-hardening-Z2: the embedded eBPF objects re-hashed against their build-time digest stamps — a one-byte object patch fails the depth by name; the rootless tamper test flips one byte on every push) on every `zyntralium sig`; the end-to-end tamper probes (a flipped byte in any masked word of a BUILT binary flips the Depth-matrix line to `status=tampered`; a flipped anchor byte fails D2; `zyntralium sig` exits 1 on every tampered shape — run live at integration time) | the oracle suite in `src/info/signature.rs` (materialization, strings-invisibility, const-vs-generator cross-checks, framing exactness, tamper simulations) + the release v4 legs' NEGATIVE probe: `strings` over the shipped artifact must find NO identity plaintext (`release.yml`) |
 
 The 0.00% claim told honestly (the two levels): the CONTRACT is
 the token math — long-run admitted bytes equal rate × elapsed
@@ -133,10 +133,10 @@ cannot be measured at a boundary is not claimed at that boundary.
 
 | Claim | Where | Mechanism | Status |
 |-------|-------|-----------|--------|
-| Pinned `bpf_links`, zero battery drain | README "What makes zelynic sharp" | claims 1 + 5 (LIVE); link pinning in `src/ebpf/pin.rs` | verified |
+| Pinned `bpf_links`, zero battery drain | README "What makes zyntralium sharp" | claims 1 + 5 (LIVE); link pinning in `src/ebpf/pin.rs` | verified |
 | Fractional precision 0.00% | README sharp table + vs-table | claim 4 (LIVE + PIN) | verified |
 | Schema migration auto-detected + auto-cleaned | README sharp table | schema-version mismatch → reload: `src/ebpf/limiter/types.rs` + `SCHEMA_VERSION_EXPECTED` pin | verified |
-| Crash recovery (`zelynic recover`) | README sharp table | `scripts/depth/crash-recovery-test.sh` (root run) + supermassive v2's crash-family teardown | verified |
+| Crash recovery (`zyntralium recover`) | README sharp table | `scripts/depth/crash-recovery-test.sh` (root run) + supermassive v2's crash-family teardown | verified |
 | Discovery workflow (eagle-eyes) | README sharp table | supermassive v2 TUI lanes on a pty; monitor/surface pins in `test/` | verified |
 | Box mode, clean exit, responsive layout | README sharp table | diff/guard pins (`test/terminal/`); v2 kill-tui battery | verified |
 | Diff-based rendering, idle frames cost zero I/O | README sharp table | `idle_frame_emits_zero_bytes` + the tall-regime twin (`test/terminal/diff_tests.rs`) | verified |
@@ -152,7 +152,7 @@ cannot be measured at a boundary is not claimed at that boundary.
 | Theme accuracy: brand/ok on computed nearest cube cells | BRANDING 2.2 (lts-9) | the computed walk pins (`test/output/theme_palette_tests.rs`) | verified |
 | Monitor survives boot-edge start (no epoch underflow panic) | STABILITY Time row (lts-7) | beat-epoch floor pin (`mouse_contract_tests.rs`) | verified |
 | Sudo rescue does not work against the user's shell | USAGE/SAFETY_ANALYSIS (improve-34) | discrimination-matrix pins + the live sudo-interposer harness (scratch, owner-runnable) | verified |
-| The mirror: zelynic's own per-packet datapath tax | INNOVATIONS.md Deferred-by-verdict (night-frontier-Z6) | the law file is proven rootless (`selfcost_core_tests.rs`) and preserved whole; the live lane is deferred on the enforcer's full verifier walk budget (the C77 leg's three signed refusals) — no live claim is made | deferred (reopen conditions in the ledger) |
+| The mirror: zyntralium's own per-packet datapath tax | INNOVATIONS.md Deferred-by-verdict (night-frontier-Z6) | the law file is proven rootless (`selfcost_core_tests.rs`) and preserved whole; the live lane is deferred on the enforcer's full verifier walk budget (the C77 leg's three signed refusals) — no live claim is made | deferred (reopen conditions in the ledger) |
 | The proof layer: the pure cores' laws hold for ALL inputs in their stated domains | INNOVATIONS "The proof layer" + "night-frontier-Z12" + "night-frontier-Z15" + "night-frontier-Z17" | `proofs/` package: kani bounded model checking, TWENTY-SIX standing theorems since night-frontier-Z17 rung 8 (the pinned 0.68.0 release, one-harness matrix jobs in proofs.yml — the six Z6 theorems, the Z12 lemma-decomposition rebirths over the FULL hostile-state domain, refill and enforce quantifying over an unbounded u64 rate, and the Z17 interleaving family; since night-frontier-Z15 the refill theorem also carries the credited whole's magnitude law, whole <= rate + burst, all three output laws for-all) + proptest exhaustion (4096 shrinkable cases per law) carrying the laws the census measured beyond this solver generation (the flow key's determinism half, the day-reduction composition; the credited whole's magnitude bound left this list at night-frontier-Z15, the re-census having measured the direct obligation deciding on the post-Z12 bytes); the night matrix is retired by the night-fly-1 ceiling law (its single scheduled fire burned 300.6 minutes cancelled with zero solver verdicts) and the tier's return rode the Z12 lemma decomposition, not a bigger budget; the tier table and the loom census NO ride the Z6 audit, the NO standing-enforced per push by the proofs lane's loom-census absence guard (the checks-list seat, the Miri-shape name) | verified (CI-enforced: proofs.yml, the census guard included) |
 | The schema contract: the stats row's byte layout is append-only across the whole version history, its retired word reads zero at its pinned offset, and the row size derives from the words | INNOVATIONS "The byte-layout theorem" (night-frontier-Z7) | `test/ebpf/limiter/schema_layout_tests.rs`: the five-era version table (v1..v35) walked under three laws for every version and every word, the live bindings (every LimiterStatsRaw field's offset_of and the size pin against the current era), and the 2030 gate (the table's top version pinned to SCHEMA_VERSION_EXPECTED — a bump without a table extension fails the push); verified both ways (the walk passes clean, a deliberately corrupted pin fails loudly naming the field and the law) | verified (rootless battery: cargo test) |
 | The memory-safety basis: every unsafe site speaks its own safety contract, machine-enforced on every clippy invocation | INNOVATIONS "night-frontier-Z8" (the lts-1 find closed) | `clippy::undocumented_unsafe_blocks` wired deny through one `[lints]` table per manifest (root Cargo.toml + the detached ebpf/Cargo.toml — no workspace inheritance exists, clippy-namespace only so plain rustc lanes byte-behave unchanged), the kernel instrument standing in ci.yml's ebpf-host job (lts-2e), the lts-2b annotation floor at the lint's own count (109 sites at the floor's setting: 68 root = 61 blocks + 7 unsafe impls the static census cannot see + 41 kernel blocks; the census's 78-of-120 estimate retired; re-censused 2026-11-25 at 185 sites — 72 root = 64 blocks + 8 unsafe impls, 113 kernel blocks — every one documented; re-counted 2026-12-08 at 184 sites — 71 root = 63 blocks + 8 unsafe impls, 113 kernel blocks), the lts-2c negative probe denied with exit 101 naming the lint, zero re-measured 2026-11-17 at 046212d (check-all 53.6s exit 0, gate-keepers 27/27) | verified (CI-enforced: every clippy invocation + the ebpf-host lane) |
@@ -286,7 +286,7 @@ the drift to "no filters" visible the moment it became true).
 - The footprint bounds are regression fences, not bragging rights:
   the rows print the real numbers they measured.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

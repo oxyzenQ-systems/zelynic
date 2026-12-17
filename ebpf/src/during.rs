@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
-// The zelynic time-window core (night-during, schema v23): the pure
+// The zyntralium time-window core (night-during, schema v23): the pure
 // verdict arithmetic behind the unified --during flag, extracted the
 // math.rs/ecn.rs/quic.rs way — zero aya/eBPF dependencies so the
 // SAME file compiles into the kernel object (ebpf/src/bin/limiter.rs

@@ -59,7 +59,7 @@ updated so the next re-audit starts from fresh evidence, not from the
 | nix | features user/term/feature exactly as pinned (geteuid, termios, uname — update/mod.rs re-verified) | keep, features exact |
 | libc | clock_gettime, TIOCGWINSZ, flock, termios constants (format.rs, terminal/, lock.rs) | keep |
 | aya (optional) | the whole `ebpf` feature surface | keep |
-| zelynic-ebpf: aya-ebpf | both BPF programs compile against it | keep |
+| zyntralium-ebpf: aya-ebpf | both BPF programs compile against it | keep |
 
 Lockfile: untouched by this audit (nothing removed, nothing bumped —
 version policy stays owner-only). The deny.toml chrono ban stays the
@@ -83,7 +83,7 @@ live call sites (independently re-verified by grep this pass:
 clap 12 sites, anyhow 42, aya 19, nix 13, libc 14; aya-ebpf in both
 ebpf/ programs). `aya` 0.14.0 (the NIGHT-depthtest wave) has an
 empty default feature set (its only non-default feature is the
-development-only `test-helpers`, unused by zelynic) — there is no
+development-only `test-helpers`, unused by zyntralium) — there is no
 compiled surface left to trim. `anyhow` and
 `libc` add zero transitive crates. The set is already at the floor
 the 2026-09-18 audit drove it to.
@@ -107,7 +107,7 @@ build-time-execution surface (anyhow, cargo_metadata, camino,
 cargo-platform, semver, serde + serde_derive + serde_core,
 serde_json, which, rustc_version): third-party code that RUNS during
 every eBPF compile. This is upstream aya framework design, not a
-zelynic choice; it cannot be removed without leaving the framework.
+zyntralium choice; it cannot be removed without leaving the framework.
 Accepted as risk with three mitigations already in place: the
 lockfile is committed (no fresh resolution), CI builds with
 `--locked`, and this audit's RustSec scan covers the chain. It is
@@ -149,7 +149,7 @@ The `clock` feature is the expensive part. It exists to provide
 chrono supports, so its dependency chain fans out per-target:
 
 ```text
-zelynic -> chrono (UNUSED)
+zyntralium -> chrono (UNUSED)
             -> iana-time-zone
                  -> android_system_properties      (Android)
                  -> core-foundation-sys             (Apple)
@@ -179,21 +179,21 @@ link. Removing the single unused edge deleted all of them.
 
 The cosmostrix reference made the same drop earlier ("chrono dropped
 (Hinnant-style)" tombstone in its `Cargo.toml`); its `clock` feature
-cost "8 transitive crates" for two real call sites. zelynic's case was
+cost "8 transitive crates" for two real call sites. zyntralium's case was
 stronger: zero call sites.
 
 ### The replacement: Howard Hinnant's civil_from_days
 
-zelynic needs wall-clock formatting for exactly one thing — the
-`Build-time:` line of the version report (`zelynic -V`), which
-cosmostrix stamps and zelynic previously lacked. The stamp is now
+zyntralium needs wall-clock formatting for exactly one thing — the
+`Build-time:` line of the version report (`zyntralium -V`), which
+cosmostrix stamps and zyntralium previously lacked. The stamp is now
 computed inside `build.rs` by Howard Hinnant's `civil_from_days`
 algorithm (<http://howardhinnant.github.io/date_algorithms.html>),
 ported from cosmostrix `build.rs`:
 
 - `build.rs::format_unix_secs_as_build_time()` — pure i64 arithmetic,
   proleptic Gregorian, leap-year correct, UTC only. Emits
-  `YYYY-MM-DD HH:MMZ` (ISO 8601) via `cargo:rustc-env=ZELYNIC_BUILD_TIME`.
+  `YYYY-MM-DD HH:MMZ` (ISO 8601) via `cargo:rustc-env=ZYNTRALIUM_BUILD_TIME`.
 - `src/info/mod.rs::build_time()` — reads the compile-time stamp,
   degrades to `unknown` on an unreadable host clock.
 
@@ -218,7 +218,7 @@ two wrong epoch constants:
 
 The bugs were invisible because `cargo test` never executes
 `#[cfg(test)]` code inside build scripts — the suite only runs when
-compiled standalone. zelynic's port uses date-verified constants and
+compiled standalone. zyntralium's port uses date-verified constants and
 adds a truncation case; the standalone `rustc --test build.rs`
 invocation is documented in the test header as the way to actually
 run it. (cosmostrix should apply the same two-constant fix upstream.)
@@ -227,7 +227,7 @@ run it. (cosmostrix should apply the same two-constant fix upstream.)
 
 `deny.toml` was the untouched cargo-deny template. Its `[graph]`
 section left `all-features = false` with no feature list, while
-zelynic's default feature set is empty — so `cargo deny check all`
+zyntralium's default feature set is empty — so `cargo deny check all`
 in CI only ever resolved the non-eBPF subtree. The aya chain (aya,
 aya-obj, object, and everything beneath them) sat outside every
 advisories/licenses/bans/sources check while being the largest and
@@ -532,7 +532,7 @@ Default answer is no. When a feature genuinely needs a new crate:
 4. Run `cargo deny check all` and `cargo audit` locally before the
    commit; CI re-runs both.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

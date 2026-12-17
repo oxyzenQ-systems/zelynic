@@ -3,15 +3,15 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic Brand Guidelines
+# zyntralium Brand Guidelines
 
-This document defines the visual identity and communication standards for the zelynic project. It ensures consistent branding across all touchpoints — from the GitHub repository to the CLI output and documentation.
+This document defines the visual identity and communication standards for the zyntralium project. It ensures consistent branding across all touchpoints — from the GitHub repository to the CLI output and documentation.
 
 ---
 
 ## 1. Brand Identity
 
-**zelynic** is a serious Linux bandwidth control system for process-aware monitoring, shaping, and validation. The brand reflects:
+**zyntralium** is a serious Linux bandwidth control system for process-aware monitoring, shaping, and validation. The brand reflects:
 
 - **Technical Precision** — enforced by a pure eBPF datapath on cgroup v2
 - **Reliability** — robust per-process network behavior control
@@ -22,7 +22,7 @@ This document defines the visual identity and communication standards for the ze
 
 ## 2. Brand Color
 
-**zelynic brand purple: `#A855F7` (RGB 168, 85, 247)** — the cosmostrix
+**zyntralium brand purple: `#A855F7` (RGB 168, 85, 247)** — the cosmostrix
 branding color format, shared across the owner's projects.
 
 The color is rendered in whatever depth the terminal actually supports
@@ -89,7 +89,7 @@ All styled output degrades to plain text when piped so ANSI codes never
 leak into scripts, logs, or JSON consumers. Every user-facing print goes
 through the broken-pipe-safe macros (`println_safe!` / `eprintln_safe!` /
 `eprint_safe!`)
-so piping into a short reader (`zelynic --help | head -2`) truncates
+so piping into a short reader (`zyntralium --help | head -2`) truncates
 cleanly instead of panicking with exit 101. One color law governs every
 surface since NIGHT-improve-73: `--color-mode` (and the env ladder)
 answers for the clap error render too — Mono strips the clap render to
@@ -106,7 +106,7 @@ width, regular-purple column headers, thin separators, right-aligned
 numerics, and no per-cell noise (values are never packed as
 `89 (1.2 MB)` — that is what the RATE column is for).
 
-- Title bar: `╭──…── zelynic eagle-eyes ──…──╮`, bold purple —
+- Title bar: `╭──…── zyntralium eagle-eyes ──…──╮`, bold purple —
   the frame's TOP border (NIGHT-boost-20): rounded corners
   connecting to the bar's own fill; identity only, the fill owning
   both corners since NIGHT-engrave-3 retired the top-right key
@@ -180,7 +180,7 @@ numerics, and no per-cell noise (values are never packed as
   policy is the demand the limit absorbed; same watched scope and
   same clock as the total row above them, honest `0 B/s` zeroes at
   rest),
-  `limit target with 'sudo zelynic ss curl 100kb'` (grey prefix,
+  `limit target with 'sudo zyntralium ss curl 100kb'` (grey prefix,
   the quoted command in the ACTIVE theme's brand tier since
   NIGHT-engrave-7 — purple under netrunner, the theme's own accent
   under itself: the frame's two living accents, the consumer's name
@@ -191,16 +191,16 @@ numerics, and no per-cell noise (values are never packed as
 
 #### 2.1.1. The report-table family (NIGHT-engrave-5)
 
-The eagle-eyes table style is the ONE table style: `sudo zelynic
-status` and `zelynic list-apps` (the REPORT surfaces — command
+The eagle-eyes table style is the ONE table style: `sudo zyntralium
+status` and `zyntralium list-apps` (the REPORT surfaces — command
 output that is a table) answer to the same contract the monitor's
 table carries, in the surface classes below. The owner's audit
 caught status as the last uppercase holdout: `CGROUP / DOWNLOAD /
 UPLOAD / ALLOWED / DROPPED` over a plain hyphen separator; both
 report tables now render the monitor's exact family.
 
-- Title bar: `╭──…── zelynic status ──…──╮` /
-  `╭──…── zelynic list-apps ──…──╮` — the flagship title bar (the
+- Title bar: `╭──…── zyntralium status ──…──╮` /
+  `╭──…── zyntralium list-apps ──…──╮` — the flagship title bar (the
   title centered per NIGHT-engrave-12), spanning the table's own
   width (the status branch frames — clean, stale pins — span the
   terminal width: no table to size to). Since
@@ -212,7 +212,7 @@ report tables now render the monitor's exact family.
 - Column headers: lowercase, regular purple (`cgroup download
   upload allowed dropped`; `process procs sockets cgroup id uid`).
 - Grid: the monitor's own purple grid (render/footer.rs
-  `grid_line`, one border family across every zelynic table),
+  `grid_line`, one border family across every zyntralium table),
   full-width and flush with the left edge — the `|---` shape.
 - Data rows: status green (the eagle table's calm tier) — every
   status row is a live enforced limit, the affirmative state.
@@ -397,7 +397,7 @@ surface, which never themes.
 
 ### 3.1. Correct form
 
-The name is **always lowercase** — `zelynic` — in every context,
+The name is **always lowercase** — `zyntralium` — in every context,
 the nginx/curl convention (NIGHT-dinner-21 owner mandate): prose,
 titles, headings, code, CLI output, comments, commit subjects.
 There is no context where a capital `Z` is correct, including the
@@ -405,14 +405,14 @@ start of a sentence.
 
 | Context | Format |
 |---|---|
-| Running text / prose | zelynic |
-| Titles / headings | zelynic |
-| Code / CLI | `zelynic` (lowercase) |
+| Running text / prose | zyntralium |
+| Titles / headings | zyntralium |
+| Code / CLI | `zyntralium` (lowercase) |
 
 The one uppercase family that survives is identifiers, never the
-name itself: the `ZELYNIC_*` environment variables
-(`ZELYNIC_BUILD`, `ZELYNIC_BINARY`, `ZELYNIC_SANDBOX_CACHE`, ...),
-the `<!-- ZELYNIC-DISCLAIMER -->` injection marker, and the
+name itself: the `ZYNTRALIUM_*` environment variables
+(`ZYNTRALIUM_BUILD`, `ZYNTRALIUM_BINARY`, `ZYNTRALIUM_SANDBOX_CACHE`, ...),
+the `<!-- ZYNTRALIUM-DISCLAIMER -->` injection marker, and the
 all-caps banner comment titles heading the scripts/ gate files —
 shell and identifier conventions, not brand displays.
 
@@ -427,7 +427,7 @@ outside these two families — nothing is excluded from the scan.
   context (every letter of the name is lowercase, even at the start
   of a sentence — machine-enforced, see 3.1)
 - ~~Oxy~~ (legacy name, do not use for new mentions)
-- ~~zelynicX~~ (derivative form)
+- ~~zyntraliumX~~ (derivative form)
 
 ### 3.3. The engine name — the cosmic dragon
 
@@ -438,7 +438,7 @@ hooking layer, no daemon) and **the cosmic dragon engine** (the
 heart: the limiter's six-layer verdict path, defined canonically in
 [INNOVATIONS.md](INNOVATIONS.md)); the render lineage is **the
 cosmic dragon render engine** (cosmostrix) — the same
-lowercase convention the name zelynic carries (NIGHT-audit-2, the
+lowercase convention the name zyntralium carries (NIGHT-audit-2, the
 owner's consistency call): the name `cosmic dragon` is lowercase in
 every context — prose, titles, headings, comments — and in running
 prose it carries the definite article, exactly like the README
@@ -462,7 +462,7 @@ leaves them exactly as their owners wrote them):
   (cosmic dragon) <130107241+oxyzenQ@users.noreply.github.com>` (the
   aka UID) — real-world key data, verbatim
 - cosmostrix's own artifacts quoted verbatim: the workflow name
-  "Cosmic Dragon Guard - Release", the retired zelynic `-V` literal
+  "Cosmic Dragon Guard - Release", the retired zyntralium `-V` literal
   `Architecture: Cosmic Dragon (pure eBPF)` (byte-exact history)
 - the owner-approved voice fragments ("cold, silent, cosmic dragon"
   in the release-notes generator's aesthetic — the generator itself
@@ -470,7 +470,7 @@ leaves them exactly as their owners wrote them):
   not noun phrases
 
 Since NIGHT-audit-2 the casing law is machine-enforced beside the
-zelynic law: `scripts/gates/check-name-case.py` fails on any casing
+zyntralium law: `scripts/gates/check-name-case.py` fails on any casing
 of `cosmic dragon` outside the lowercase form and the two literal
 families above.
 
@@ -480,7 +480,7 @@ families above.
 
 ### 4.1. Logo file
 
-The official logo is located at [`assets/zelynic-original-logo-2026.png`](../assets/zelynic-original-logo-2026.png).
+The official logo is located at [`assets/zyntralium-original-logo-2026.png`](../assets/zyntralium-original-logo-2026.png).
 
 ### 4.2. Usage rules
 
@@ -489,7 +489,7 @@ The official logo is located at [`assets/zelynic-original-logo-2026.png`](../ass
 
 ### 4.3. The immutable master (LTS governance)
 
-[`assets/zelynic-original-logo-2026.png`](../assets/zelynic-original-logo-2026.png)
+[`assets/zyntralium-original-logo-2026.png`](../assets/zyntralium-original-logo-2026.png)
 is the one and only approved master identity, permanently frozen for
 the project's lifetime:
 
@@ -530,7 +530,7 @@ the project's lifetime:
 
 ## 5. Tone of Voice
 
-zelynic's communication should be technical, authoritative, and direct.
+zyntralium's communication should be technical, authoritative, and direct.
 
 - **Factual** — describe capabilities and validation status clearly (e.g., "Validated on Arch/CachyOS")
 - **Concise** — respect the user's time in CLI output and documentation
@@ -540,13 +540,13 @@ zelynic's communication should be technical, authoritative, and direct.
 
 ## 6. Third-party Usage
 
-External projects or articles referencing zelynic should:
+External projects or articles referencing zyntralium should:
 
-- Use the correct project name: zelynic (always lowercase)
-- Link to the official repository: <https://github.com/oxyzenQ-systems/zelynic>
+- Use the correct project name: zyntralium (always lowercase)
+- Link to the official repository: <https://github.com/oxyzenQ-systems/zyntralium>
 - Acknowledge it as a Rust-based CLI tool
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

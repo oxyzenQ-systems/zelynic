@@ -5,7 +5,7 @@
 
 # Cross-Distro Validation Report
 
-> Verified test results for zelynic across multiple Linux distributions.
+> Verified test results for zyntralium across multiple Linux distributions.
 >
 > Historical record: these runs validated the pre-phase-3 tarballs
 > (binary + loose C-compiled bpf/*.o objects + install.sh). Since
@@ -168,7 +168,7 @@
 > saver A/B proof) on the same kernel span; the endurance clocks
 > moved back to where the depth audit found them — owner-local,
 > full depth, on demand, on the owner's own host/machine:
-> `scripts/sandbox/zelynic-sandbox.sh --endurance` (the one-click
+> `scripts/sandbox/zyntralium-sandbox.sh --endurance` (the one-click
 > VM lane) or `sudo ./scripts/depth/endurance-test.sh` (the direct
 > battery). The suite itself changed not a byte — only the venue
 > did: night-verify-1's "no Skipped row on a push" law is untouched,
@@ -300,7 +300,7 @@ Build verification only:
 
 1. cgroup v2 detected
 2. BPF filesystem mounted
-3. eBPF support confirmed (zelynic doctor)
+3. eBPF support confirmed (zyntralium doctor)
 4. List apps with cgroup IDs
 5. 100kb limit applied and active
 6. 10mb limit applied and active
@@ -308,10 +308,10 @@ Build verification only:
 8. 100x start/stop cycle completed
 9. No residue after 100x cycles
 10. Limit active with 12+ processes
-11. zelynic survived curl SIGKILL
+11. zyntralium survived curl SIGKILL
 12. PID file persists after child SIGKILL
 13. Manual cleanup after child SIGKILL
-14. zelynic survived network off/on cycle
+14. zyntralium survived network off/on cycle
 15. Unload + reload eBPF works
 16. Kernel log clean (no BPF errors)
 17. No orphan BPF programs, maps, or PID files
@@ -360,12 +360,12 @@ verified across all tested distros.
 All distros tested with the release tarball (no source build):
 
 ```bash
-curl -LO https://github.com/oxyzenQ-systems/zelynic/releases/download/vX.Y.Z/zelynic-vX.Y.Z-linux-amd64-v3-musl.tar.gz
-tar xzf zelynic-vX.Y.Z-linux-amd64-v3-musl.tar.gz
-sudo install -Dm755 zelynic /usr/local/bin/zelynic
+curl -LO https://github.com/oxyzenQ-systems/zyntralium/releases/download/vX.Y.Z/zyntralium-vX.Y.Z-linux-amd64-v3-musl.tar.gz
+tar xzf zyntralium-vX.Y.Z-linux-amd64-v3-musl.tar.gz
+sudo install -Dm755 zyntralium /usr/local/bin/zyntralium
 ```
 
-Flat archive layout: the tarball carries only `zelynic`, `LICENSE`,
+Flat archive layout: the tarball carries only `zyntralium`, `LICENSE`,
 and `README.md` (the eBPF objects are embedded in the binary), so
 there is no `cd` into a nested tree and no `install.sh` inside the
 package — the one file is the whole payload. No clang, no cargo, no
@@ -410,7 +410,7 @@ Claim data (all four support the README claims):
 The 4 failures were HARNESS false negatives, not product failures —
 every measured number above supports the claim its row reported:
 
-1. the no-daemon scan counted a pre-existing interactive zelynic as a
+1. the no-daemon scan counted a pre-existing interactive zyntralium as a
    "resident daemon" (the owner's eagle-eyes in another terminal);
 2. the nft compare saw the host's own counter churn as a ruleset
    change;
@@ -691,7 +691,7 @@ legs performed as mitigate-2 designed: offer 470.9 MB vs the
 The audit is
 `docs/audits/NIGHT_MITIGATE_3_RATE_ROW_CEILING_LAW_2026-10-07.md`.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

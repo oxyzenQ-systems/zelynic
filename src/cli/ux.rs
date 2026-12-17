@@ -11,7 +11,7 @@
 //! identically — with exactly one canonical `For more information,
 //! try '--help'.` footer. Since NIGHT-improve-3 clap cannot render
 //! that footer itself (the footer key comes from an ArgAction::Help
-//! argument, and zelynic intercepts `--help` manually to print the
+//! argument, and zyntralium intercepts `--help` manually to print the
 //! end-to-end reference), so the bridge appends the canonical wording
 //! itself — exactly once, never duplicated (the NIGHT-improve-1
 //! regression the tests below pin).
@@ -55,7 +55,7 @@ pub(crate) use super::tips::{duration_tip, rate_tip};
 
 /// Canonical clap help-footer wording — appended by the bridge because
 /// clap's own formatter only renders it when an ArgAction::Help argument
-/// exists, and zelynic's `--help` is intercepted manually instead
+/// exists, and zyntralium's `--help` is intercepted manually instead
 /// (single-tier help surface, NIGHT-improve-3; cosmostrix lineage).
 ///
 /// The hunt-39 peak extension (owner approved, the one-line tier
@@ -100,7 +100,7 @@ pub(crate) fn help_footer() -> String {
 /// and the fuzzy fallback itself — drops the native trailing
 /// escape-hatch tip FIRST (NIGHT-boost-13): clap injects "to pass
 /// '--VERBOS' as a value, use '-- --VERBOS'" whenever the failing
-/// command merely HAS positionals, so `zelynic s brave --VERBOS`
+/// command merely HAS positionals, so `zyntralium s brave --VERBOS`
 /// rendered two tips at once, violating the one-tip contract — a
 /// suggestion beats the escape hatch every time, the same priority
 /// clap's own engine uses.
@@ -136,7 +136,7 @@ fn enrich_unknown_arg_suggestion(e: &mut clap::Error, cmd: &clap::builder::Comma
     // process name can sit one jaro-step from a flag spelling ("deep"
     // against "--depth"), and suggesting a flag for a target the user
     // meant is worse than no tip. The positional-overflow rescue owns
-    // this lane (the reaudit find: `zelynic ee brave electron` died
+    // this lane (the reaudit find: `zyntralium ee brave electron` died
     // raw, and the grammar that makes it one argument is '/'-separated).
     if !raw.starts_with('-') {
         return;
@@ -151,7 +151,7 @@ fn enrich_unknown_arg_suggestion(e: &mut clap::Error, cmd: &clap::builder::Comma
         // positionals (strict, eagle-eyes, ...) get it injected
         // automatically, and two tips dilute the one that matters. The
         // escape hatch is also a lie for fixed-positional subcommands —
-        // the owner's live repro followed it (`zelynic ss brave 550kb
+        // the owner's live repro followed it (`zyntralium ss brave 550kb
         // -- -V`, the NIGHT-boost-12 incident — 'ss' was the spelling
         // of that era) and hit "unexpected argument" a second time.
         e.remove(ContextKind::Suggested);
@@ -193,7 +193,7 @@ fn enrich_unknown_arg_suggestion(e: &mut clap::Error, cmd: &clap::builder::Comma
 
 /// The positional-overflow tip (the reaudit find, the owner's live
 /// session): a bare word that overflows eagle-eyes' single TARGETS
-/// slot (`zelynic ee brave electron`) dies as UnknownArgument with no
+/// slot (`zyntralium ee brave electron`) dies as UnknownArgument with no
 /// suggestion at all — clap cannot know the token was meant as a
 /// second target, and the grammar that joins targets into one
 /// argument is '/'-separated, not the strict-family '::'. The tip
@@ -233,7 +233,7 @@ fn enrich_positional_overflow(
     e.insert(
         ContextKind::Suggested,
         ContextValue::StyledStrs(vec![
-            "targets are ONE slash-separated argument: zelynic eagle-eyes brave/electron"
+            "targets are ONE slash-separated argument: zyntralium eagle-eyes brave/electron"
                 .to_string()
                 .into(),
         ]),
@@ -297,7 +297,7 @@ fn subcommand_local_help(
         return None;
     }
     let mut sub = super::argv::failing_subcommand(cmd, argv, None)?;
-    let bin = format!("zelynic {}", sub.get_name());
+    let bin = format!("zyntralium {}", sub.get_name());
     let styles = if forced_16 {
         crate::cli::clap_styles_16()
     } else {
@@ -335,7 +335,7 @@ fn enrich_error(e: &mut clap::Error, cmd: &mut clap::builder::Command, argv: &[O
     e.get(ContextKind::SuggestedArg).is_some()
 }
 
-/// Render a clap parse error in the canonical zelynic shape and exit.
+/// Render a clap parse error in the canonical zyntralium shape and exit.
 ///
 /// Every error kind: case-insensitive typo rescue first (including the
 /// help-position rescue), the subcommand-flag redirect, then the
@@ -441,7 +441,7 @@ pub(crate) fn exit_clap_error(e: clap::Error) -> ! {
     // command's own (clap renders the subcommand's usage for
     // subcommand-level deaths), so it stays — NIGHT-boost-13 ended
     // the unconditional top-level replacement that flattened every
-    // subcommand error onto "zelynic [OPTIONS] [COMMAND]", a line
+    // subcommand error onto "zyntralium [OPTIONS] [COMMAND]", a line
     // that says nothing about the command that failed. Only the
     // narrowed usage is regenerated (from the failing command, by
     // walking argv the way the parser descends), and a missing

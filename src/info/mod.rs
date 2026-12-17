@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! zelynic package information constants and the version report.
+//! zyntralium package information constants and the version report.
 ///
 /// Build metadata is embedded at compile time using env! macros.
 /// For custom builds, set these via cargo build flags or build.rs.
@@ -44,8 +44,8 @@ pub(crate) use signature::{identity_of, manifest_fingerprint, provenance_view};
 #[cfg(feature = "ebpf")]
 pub(crate) use signature::materialized_identity_core;
 
-pub const NAME: &str = "zelynic";
-pub const REPOSITORY: &str = "https://github.com/oxyzenQ-systems/zelynic";
+pub const NAME: &str = "zyntralium";
+pub const REPOSITORY: &str = "https://github.com/oxyzenQ-systems/zyntralium";
 pub const DESCRIPTION: &str = env!("CARGO_PKG_DESCRIPTION");
 
 /// The `License:` line as ONE contiguous literal (NIGHT-blade-4).
@@ -99,7 +99,7 @@ const LICENSE_LINE: &str = "License: AGPL-3.0-only OR Commercial";
 // rest of the body stays plain per the estate-parity law below.
 
 /// The eBPF object lane this binary was built through (NIGHT-ask-2),
-/// stamped by build.rs as `ZELYNIC_EBPF_LANE`:
+/// stamped by build.rs as `ZYNTRALIUM_EBPF_LANE`:
 ///
 /// - `source-built` — a git checkout: the objects were cross-compiled
 ///   from the local ebpf/ tree by the nested nightly build (the
@@ -128,7 +128,7 @@ const LICENSE_LINE: &str = "License: AGPL-3.0-only OR Commercial";
 /// (the claim collapses to "Pure eBPF builtin"; the forensic detail
 /// stays with the doctor).
 pub(crate) fn ebpf_lane() -> &'static str {
-    option_env!("ZELYNIC_EBPF_LANE").unwrap_or("dormant (not compiled)")
+    option_env!("ZYNTRALIUM_EBPF_LANE").unwrap_or("dormant (not compiled)")
 }
 
 /// The Signature line this binary's version report carries
@@ -200,18 +200,18 @@ fn version_body() -> String {
 /// degrading through 256-color/16-color tiers; when piped (non-TTY)
 /// everything is plain text so ANSI codes never leak into scripts or
 /// log files. The Signature line stays on its own line so it is easy
-/// to grep from scripts (`zelynic -V | grep Signature`).
+/// to grep from scripts (`zyntralium -V | grep Signature`).
 ///
 /// ```text
-/// zelynic: v80.2.0
+/// zyntralium: v80.2.0
 /// Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and silent.
 /// Build: pro-linux-amd64-v3-musl (ad36a81)
 /// Build-time: 2026-09-18 01:30Z
 /// Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
-/// Depth-matrix: fp=247d2835ac8bde6a status=verified anchor=b3:acf8e138... layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zelynic sig) commit-sig=verified
+/// Depth-matrix: fp=247d2835ac8bde6a status=verified anchor=b3:acf8e138... layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zyntralium sig) commit-sig=verified
 /// Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
 /// License: AGPL-3.0-only OR Commercial
-/// Source: https://github.com/oxyzenQ-systems/zelynic
+/// Source: https://github.com/oxyzenQ-systems/zyntralium
 /// ```
 ///
 /// (The Signature and Depth-matrix values above are the RUNTIME
@@ -236,7 +236,7 @@ fn version_body() -> String {
 /// `--no-default-features` build that must not claim objects it does
 /// not carry — in the cosmostrix `COSMIC_DRAGON_SIGNATURE` style.
 /// The lines it replaced live on elsewhere: the per-lane forensic
-/// detail (`eBPF objects:`, NIGHT-ask-2) in `zelynic doctor`'s Build
+/// detail (`eBPF objects:`, NIGHT-ask-2) in `zyntralium doctor`'s Build
 /// line and JSON (`build_flavor` / `ebpf_lane`, NIGHT-dinner-3), the
 /// architecture story in the tagline's "Pure eBPF" and
 /// docs/COSMIC_DRAGON_ARCHITECTURE.md.
@@ -323,7 +323,7 @@ mod tests {
             "Build-time: ",
             "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)",
             "License: AGPL-3.0-only OR Commercial",
-            "Source: https://github.com/oxyzenQ-systems/zelynic",
+            "Source: https://github.com/oxyzenQ-systems/zyntralium",
         ] {
             let count = body.lines().filter(|l| l.contains(line)).count();
             assert_eq!(count, 1, "line must appear exactly once: {line}");
@@ -407,7 +407,7 @@ mod tests {
     /// night-signature-advanced-1 contract: the Depth-matrix line sits
     /// directly after the Signature line, exactly once, and carries the
     /// four token groups in order (fp, status, anchor, layers). This is
-    /// the surface a script greps (`zelynic -V | grep Depth-matrix`),
+    /// the surface a script greps (`zyntralium -V | grep Depth-matrix`),
     /// so its shape is pinned like the License line's.
     #[test]
     fn depth_matrix_line_is_pinned_after_signature() {
@@ -485,7 +485,7 @@ mod tests {
     /// NIGHT-dinner-4 contract: the two retired lines stay retired.
     /// `Architecture:` moved its story into the Signature line and
     /// docs/COSMIC_DRAGON_ARCHITECTURE.md; `eBPF objects:` moved its
-    /// lane disclosure into `zelynic doctor`. Either string coming
+    /// lane disclosure into `zyntralium doctor`. Either string coming
     /// back is a silent revert of a deliberate owner call and fails
     /// here, not in the wild.
     #[test]

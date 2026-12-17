@@ -69,7 +69,7 @@ pub(crate) fn try_enforce(
     // overwhelming majority of packets, because both hooks are
     // attached at the cgroup root and see EVERY packet the machine
     // moves, while the policy maps hold only the handful of cgroups
-    // zelynic was asked to police. The C twin's order (ported
+    // zyntralium was asked to police. The C twin's order (ported
     // verbatim through the Rust port) read the watchdog array and
     // took a bpf_ktime_get_ns timestamp before ever consulting the
     // policy — two operations per packet whose results could not
@@ -182,7 +182,7 @@ pub(crate) fn try_enforce(
     // drop branch keeps. The pre-v5 verdict returned before the
     // stats lookup ever ran, so cgroup_limiter_stats stayed empty
     // under block-* — enforcement was total (zero goodput) yet
-    // invisible: `zelynic status` and the supermassive "kernel drops
+    // invisible: `zyntralium status` and the supermassive "kernel drops
     // engaged" proof both read "0 packets dropped" (the only light
     // failure on the 2026-09-21 nightpc run). An unbooked drop is
     // invisible enforcement.

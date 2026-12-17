@@ -3,7 +3,7 @@
 
 //! The kernel release floor (night-netrunner-1 raised 5.13 -> 5.15;
 //! night-before-newyear-1 raises 5.15 -> 6.6 LTS) — the oldest kernel
-//! zelynic supports, enforced identically in every build shape.
+//! zyntralium supports, enforced identically in every build shape.
 //!
 //! 6.6 LTS is the documented minimum — every rung the helper ladder
 //! itemizes (bpf_link 5.7+, BPF_ATOMIC 5.12+, bpf_skb_ecn_set_ce
@@ -21,7 +21,7 @@
 //! every shape (`bpf_syscall`, the syscall lanes it once lived in, is
 //! ebpf-gated and cannot serve the half-life doctor).
 
-/// The kernel release floor: the oldest kernel zelynic supports.
+/// The kernel release floor: the oldest kernel zyntralium supports.
 pub const KERNEL_FLOOR: (u32, u32) = (6, 6);
 
 /// Kernel release string ("6.8.0-45-generic") for the verbose trace
@@ -62,15 +62,15 @@ pub fn kernel_floor_error(release: &str) -> Result<(), String> {
     match parse_kernel_release(release) {
         Some((major, minor)) if (major, minor) >= KERNEL_FLOOR => Ok(()),
         Some((major, minor)) => Err(format!(
-            "kernel {major}.{minor} is below zelynic's minimum {}.{} — the eBPF \
-             surfaces zelynic rides (BTF, ringbuf, the modern helper set) need \
+            "kernel {major}.{minor} is below zyntralium's minimum {}.{} — the eBPF \
+             surfaces zyntralium rides (BTF, ringbuf, the modern helper set) need \
              6.6.0 or newer. Upgrade the kernel (any current LTS qualifies) and \
              re-run this command",
             KERNEL_FLOOR.0, KERNEL_FLOOR.1
         )),
         None => Err(format!(
             "kernel release {release:?} cannot be parsed (wanted major.minor) — \
-             zelynic cannot verify the {}.{} floor here; upgrade to 6.6.0 or \
+             zyntralium cannot verify the {}.{} floor here; upgrade to 6.6.0 or \
              newer and re-run this command",
             KERNEL_FLOOR.0, KERNEL_FLOOR.1
         )),
@@ -116,7 +116,7 @@ mod tests {
             let err =
                 kernel_floor_error(release).expect_err("below-floor releases must be refused");
             assert!(
-                err.contains("below zelynic's minimum 6.6"),
+                err.contains("below zyntralium's minimum 6.6"),
                 "the refusal must name the floor: {err}"
             );
             assert!(

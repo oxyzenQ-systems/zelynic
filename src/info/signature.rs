@@ -6,7 +6,7 @@
 //! night-signature-advanced-1 (the night-signature-1 gap closed): the
 //! ownership claim "rezky_nightky (oxyzenQ)" is embedded in the
 //! binary in MASKED form and materializes to plaintext only at runtime,
-//! on the `-V/--version` surface and the `zelynic sig` report. The
+//! on the `-V/--version` surface and the `zyntralium sig` report. The
 //! owner's threat model: a thief can grep the artifact with
 //! `strings(1)`, `rg`, or a custom scanner, find any plaintext wording,
 //! and patch it out. A plaintext-at-rest manifest hands them the mark
@@ -20,7 +20,7 @@
 //!       stream keyed by `MANIFEST_SEED` / `MANIFEST_DORMANT_SEED`.
 //!       At rest: opaque integers in source and in `.rodata` — no
 //!       printable run of four or more bytes exists anywhere in the
-//!       masked words, so `strings ./zelynic | grep rezky` finds
+//!       masked words, so `strings ./zyntralium | grep rezky` finds
 //!       nothing. TWO manifests because the claims discipline (QA.md)
 //!       is real: a dormant build must not claim "Pure eBPF builtin",
 //!       and the anchor binds both claims so a patched claim breaks
@@ -49,7 +49,7 @@
 //!       manifests are yearless (night-ux-orion-3: the trailing
 //!       year slot left the truths — a year belongs at the front of
 //!       a copyright line, never dangling after the identity), so
-//!       zelynic's fp no longer matches zylaxion's (which still
+//!       zyntralium's fp no longer matches zylaxion's (which still
 //!       carries the year) until the sibling rotates to the same
 //!       yearless shape; zejtron's manifest
 //!       is the identity clause only (46 bytes, 9174e0ce08feccba) and
@@ -246,13 +246,16 @@ const AUTHORS_FINGERPRINT: u64 =
 /// Domain-separation tag framing the anchor payload. Mirror of the
 /// generator's ANCHOR_DOMAIN; rotating it changes every anchor value
 /// and must be done together with a generator re-run.
-const ANCHOR_DOMAIN: &[u8] = b"zelynic/depth-matrix/v1";
+const ANCHOR_DOMAIN: &[u8] = b"zyntralium/depth-matrix/v1";
 
-/// The embedded anchor (generator output, night-ux-orion-3 yearless
-/// manifests regen).
+/// The embedded anchor (generator output; regenerated at the
+/// night-masterclass-rebrand-1 rebrand — the ANCHOR_DOMAIN moved with
+/// the brand name, zelynic -> zyntralium, so the framed payload and
+/// the anchor changed; the manifest truths and the fingerprints are
+/// byte-identical to the yearless night-ux-orion-3 rotation).
 pub(crate) const DEPTH_ANCHOR: [u8; 32] = [
-    0xAC, 0xF8, 0xE1, 0x38, 0xAA, 0xE1, 0x72, 0xFB, 0x29, 0x74, 0x44, 0x8E, 0xB3, 0x4F, 0xA1, 0x9F,
-    0xCE, 0x29, 0x90, 0x9D, 0x57, 0x55, 0xB2, 0xC2, 0xDC, 0xA2, 0xA6, 0x11, 0xE8, 0x62, 0xE6, 0x57,
+    0x82, 0x2A, 0x03, 0x26, 0x6F, 0x12, 0x07, 0x65, 0x21, 0x02, 0x1E, 0xBD, 0xA7, 0xC1, 0xA7, 0x68,
+    0xC4, 0xD9, 0xFF, 0xA6, 0xF8, 0x49, 0x97, 0x4D, 0xB6, 0x28, 0xBB, 0x03, 0x28, 0xC6, 0x7E, 0xF6,
 ];
 
 // --- Compile-time fold ------------------------------------------------
@@ -554,7 +557,7 @@ pub(crate) fn provenance_view() -> ProvenanceView {
     };
     // night-dragon-fly-4: the line names its own coverage — the -V
     // matrix carries the RUNTIME-verifiable depths (d0-d3); d4 rides
-    // the object stamps, rendered whole by `zelynic sig`.
+    // the object stamps, rendered whole by `zyntralium sig`.
     // night-focus-1 (P1, the honesty fix): the d5 verdict joins the
     // line as its own field — the bare state word build/gpg.rs
     // stamped at build time (`verified:<fpr>` renders as `verified`;
@@ -573,7 +576,7 @@ pub(crate) fn provenance_view() -> ProvenanceView {
         .next()
         .unwrap_or("unstamped");
     let depth_line = format!(
-        "Depth-matrix: fp={active_fp:016x} status={status} anchor=b3:{} layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zelynic sig) commit-sig={commit_sig}",
+        "Depth-matrix: fp={active_fp:016x} status={status} anchor=b3:{} layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zyntralium sig) commit-sig={commit_sig}",
         hex32(&runtime_anchor)
     );
 

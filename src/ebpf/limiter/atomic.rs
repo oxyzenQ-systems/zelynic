@@ -133,7 +133,7 @@ pub(super) fn multi_no_match_line(failed: &[String], resolvable: usize, verb: &s
     format!(
         "{subject} resolved to no cgroup — the list apply is atomic, nothing was {verb} \
          ({resolvable} of {} targets were resolvable, 0 applied)\n  \
-         tip: try 'zelynic list-apps' to see live targets",
+         tip: try 'zyntralium list-apps' to see live targets",
         failed.len() + resolvable
     )
 }

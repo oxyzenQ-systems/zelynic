@@ -97,7 +97,7 @@ residual class the house already documents (dated records keep
 their era's language by law — they are the archive's living
 sibling, not staleness).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -36,7 +36,7 @@
 //! The hunt-39 peak extension (owner approved, the one-line tier
 //! decision): `valid` — the style clap paints SUGGESTION CANDIDATES
 //! with (a similar argument's '--verbose', a similar subcommand's
-//! 'eagle-eyes', the redirect successors 'zelynic --help' /
+//! 'eagle-eyes', the redirect successors 'zyntralium --help' /
 //! 'strict --all') — rides the calm-grey grammar tier #8B8B8B, the
 //! same RGB the output layer's grey slot rides: candidates are
 //! typeable grammar, and grammar is grey wherever it appears (the

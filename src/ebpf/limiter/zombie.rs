@@ -23,7 +23,7 @@
 //! 1024-entry budget the family keeps proportional to LIVE
 //! policies), and reads as an ACTIVE limit on `status` — a dead
 //! cgroup's row counted as enforcement. Until this sweep, the only
-//! collector was `sudo zelynic recover` — the manual visit the
+//! collector was `sudo zyntralium recover` — the manual visit the
 //! owner got tired of running.
 //!
 //! ── The two-signal liveness test ─────────────────────────────────

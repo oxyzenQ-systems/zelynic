@@ -166,7 +166,7 @@ auto-notes base looks wrong, open the release, pick the right
 to all customers since Oct 2022), or one PATCH with the pinned base
 — seconds, no code, no machinery.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

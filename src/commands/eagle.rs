@@ -90,7 +90,7 @@ pub(crate) fn parse_target_spec(spec: &str) -> Result<Vec<Target>> {
     if trimmed.iter().all(|t| t.is_empty()) {
         anyhow::bail!(
             "No targets in '{spec}' — pass process names or cgroup IDs \
-             separated by '/' (e.g., 'zelynic eagle-eyes brave/firefox')"
+             separated by '/' (e.g., 'zyntralium eagle-eyes brave/firefox')"
         );
     }
     // The reaudit find (the owner's live session): '::' is the
@@ -105,7 +105,7 @@ pub(crate) fn parse_target_spec(spec: &str) -> Result<Vec<Target>> {
         anyhow::bail!(
             "'{spec}' carries the strict-list '::' separator — it is the \
              strict-family list grammar, not the eagle-eyes target grammar\n  \
-             tip: eagle-eyes targets are '/'-separated: zelynic eagle-eyes \
+             tip: eagle-eyes targets are '/'-separated: zyntralium eagle-eyes \
              brave/firefox"
         );
     }
@@ -144,7 +144,7 @@ pub(crate) fn parse_target_spec(spec: &str) -> Result<Vec<Target>> {
 ///   the frame could never show, nor reject one it would. (The depth
 ///   report's name resolution deliberately keeps the strict-family
 ///   /proc walk instead — see `resolve_name` — so a name resolves
-///   identically there and under `zelynic s <name>`.)
+///   identically there and under `zyntralium s <name>`.)
 ///
 /// Pure in its inputs, so the liveness contracts pin rootlessly with
 /// a seeded identity map (the cfg(test) insert seam) — pinned in
@@ -215,7 +215,7 @@ pub(crate) fn resolve_live_targets(
 /// limiter's resolve_target owns, on the same canonical boundaries
 /// (NIGHT-optimized-1) — pid_comm + pid_cgroup_id — with the same
 /// lowercase exact-match semantics, so a name resolves identically
-/// here and under `zelynic s <name>`. Shared with the enforcement
+/// here and under `zyntralium s <name>`. Shared with the enforcement
 /// probe (NIGHT-upgrade-charger-core-1-b), which must resolve the
 /// target the same way the apply just did. NIGHT-hunt-28: the walk
 /// itself is `identity::name_walk::resolve_name_set` — the ONE
@@ -239,7 +239,7 @@ fn open_enforcement() -> Result<Option<Limiter>> {
         return Ok(None);
     }
     if !Limiter::is_pinned() {
-        anyhow::bail!("stale pins detected\n  tip: run 'zelynic recover'");
+        anyhow::bail!("stale pins detected\n  tip: run 'zyntralium recover'");
     }
     Ok(Some(Limiter::open_pinned()?))
 }
@@ -271,7 +271,7 @@ fn enforcement_join(policies: Option<(&PolicyMaps, &PolicyMaps)>, cgroup_id: u32
 /// owned).
 type PolicyMaps = HashMap<u32, PolicyRaw>;
 
-/// Handle `zelynic eagle-eyes <targets> --depth` — print the deep
+/// Handle `zyntralium eagle-eyes <targets> --depth` — print the deep
 /// report and exit. `--print-json` emits the typed document; the
 /// interval flag never reaches here (the dispatcher notes and drops
 /// it for the one-shot mode). The `--focus` window
@@ -289,7 +289,7 @@ pub(crate) fn handle_eagle_eyes_depth(
     let Some(spec) = targets else {
         anyhow::bail!(
             "eagle-eyes --depth needs a TARGET — pass a cgroup ID or app name\n  \
-             tip: e.g. 'zelynic ee 12345 --depth' (find ids with 'zelynic list-apps')"
+             tip: e.g. 'zyntralium ee 12345 --depth' (find ids with 'zyntralium list-apps')"
         );
     };
     let tokens = parse_target_spec(spec)?;
@@ -368,7 +368,7 @@ pub(crate) fn handle_eagle_eyes_depth(
     // walk (the per-token resolve_name loop was O(tokens x /proc),
     // the residual hunt-27 named) — same walker, same lowercase
     // exact-match semantics, so a name resolves identically here
-    // and under `zelynic s <name>`, however many names the spec
+    // and under `zyntralium s <name>`, however many names the spec
     // carries.
     let name_tokens: Vec<String> = tokens
         .iter()
@@ -397,7 +397,7 @@ pub(crate) fn handle_eagle_eyes_depth(
             // empty report the verbatim pass used to print around it.
             Target::CgroupId(_) => resolve_live_targets(std::slice::from_ref(token), &identity).0,
             // Names keep the strict-family /proc walk: a name resolves
-            // identically here and under `zelynic s <name>` (the
+            // identically here and under `zyntralium s <name>` (the
             // documented depth contract — per-process comm matching,
             // not the identity map's majority-vote representative).
             // Container targets take the container resolver — the

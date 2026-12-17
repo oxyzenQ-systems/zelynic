@@ -53,7 +53,7 @@ fn spec_parse_accepts_names_ids_and_cg_prefix() {
 
 /// NIGHT-master-1: --depth with no target is the actionable usage
 /// error, BEFORE the privilege guard — the owner's muscle-memory
-/// invocation (`zelynic ee --depth`) teaches the target it needs.
+/// invocation (`zyntralium ee --depth`) teaches the target it needs.
 #[test]
 fn depth_without_target_surfaces_before_root_guard() {
     let err = handle_eagle_eyes_depth(None, None, false).expect_err("no target must fail");
@@ -63,7 +63,7 @@ fn depth_without_target_surfaces_before_root_guard() {
         "the error must teach the missing target, got: {msg}"
     );
     assert!(
-        msg.contains("zelynic ee 12345 --depth"),
+        msg.contains("zyntralium ee 12345 --depth"),
         "the tip must carry a runnable example, got: {msg}"
     );
     assert!(

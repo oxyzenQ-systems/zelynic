@@ -13,7 +13,7 @@
 //!   ("to pass '-i' as a value, use '-- -i'") whenever the failing
 //!   command merely HAS positionals; it cannot see that the slots
 //!   are already full. The owner followed that tip twice
-//!   (`zelynic ss brave 550kb -- -i`, `-- -x`) and hit "unexpected
+//!   (`zyntralium ss brave 550kb -- -i`, `-- -x`) and hit "unexpected
 //!   argument" both times — advice that fails when followed. The
 //!   probe rebuilds argv with the advised splice and re-parses: the
 //!   tip survives only where following it actually parses, the same
@@ -83,7 +83,7 @@ fn escape_hatch_is_honest(argv: &[OsString], token: &str) -> bool {
 /// The subcommand the parser had descended into when it died, by
 /// walking argv the way the parser descends.
 ///
-/// Every zelynic top-level flag is boolean except one: `--color-mode
+/// Every zyntralium top-level flag is boolean except one: `--color-mode
 /// <MODE>` (NIGHT-boost-23, the sole value-taker). The walk consumes
 /// its two-token space form — the value after `--color-mode` is a
 /// bare argv token the parser ate as MODE, so the walk must eat it
@@ -92,7 +92,7 @@ fn escape_hatch_is_honest(argv: &[OsString], token: &str) -> bool {
 /// bare token is either the subcommand the parser descended into or
 /// the unrecognized name it died on. The walk stops at the failing
 /// token's position — tokens after it never had a parser look at
-/// them, so `zelynic --verbos doctor` died at `--verbos` and never
+/// them, so `zyntralium --verbos doctor` died at `--verbos` and never
 /// reached `doctor` — and at a `--`, because nothing after a double
 /// dash can start a subcommand.
 ///
@@ -142,7 +142,7 @@ pub(crate) fn failing_subcommand(
 /// regenerated-usage arm of the bridge, NIGHT-boost-13).
 ///
 /// The failing subcommand is found by the walk above; its usage
-/// renders under the canonical bin name `zelynic <name>` — the same
+/// renders under the canonical bin name `zyntralium <name>` — the same
 /// shape clap itself renders for subcommand deaths — so the
 /// regenerated line and the native line agree byte-for-byte. A
 /// top-level death gets the root usage.
@@ -153,7 +153,7 @@ pub(crate) fn failing_command_usage(
 ) -> clap::builder::StyledStr {
     match failing_subcommand(root, argv, failing_token) {
         Some(sub) => {
-            let bin = format!("zelynic {}", sub.get_name());
+            let bin = format!("zyntralium {}", sub.get_name());
             sub.bin_name(bin).render_usage()
         }
         None => root.render_usage(),
@@ -313,7 +313,7 @@ pub(crate) fn seed_forced_color_mode() {
 /// parse at every level (the root's global flag, root.rs's own doc),
 /// but a verb with required positionals (strict, block, eagle-eyes)
 /// dies `MissingRequiredArgument` BEFORE main can read the parsed
-/// field — `zelynic s -V` rendered a usage error naming a
+/// field — `zyntralium s -V` rendered a usage error naming a
 /// `--version` flag the verb never declares, the documented
 /// every-level contract broken exactly where a verb takes a required
 /// positional. The help door's twin: the error is the

@@ -149,7 +149,7 @@ fn limit_line_rides_the_brand_tier() {
 }
 
 /// The zettabyte census (NIGHT-lts-5, the server long-endurance
-/// ask — "harden and robust for future when reach limit of zelynic
+/// ask — "harden and robust for future when reach limit of zyntralium
 /// like possible 1 zettabyte ZB even quettabyte QB"): the footer's
 /// grand total is the SESSION surface — u128 since lts-5, summing
 /// the wrap-coherent deltas the kernel's u64 counters hand up — so

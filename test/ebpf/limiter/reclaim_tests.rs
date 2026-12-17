@@ -44,7 +44,7 @@ fn unstrict_partial_failure_line_reports_removed_and_survivors() {
     assert_eq!(
         unstrict_partial_failure_line(3, &[policy_survivor_line(73386, Direction::Download)]),
         "removed 3 policies, but 1 is still enforced: cg:73386 download — \
-         run 'zelynic recover' if this persists"
+         run 'zyntralium recover' if this persists"
     );
     assert_eq!(
         unstrict_partial_failure_line(
@@ -55,7 +55,7 @@ fn unstrict_partial_failure_line_reports_removed_and_survivors() {
             ]
         ),
         "removed 1 policy, but 2 are still enforced: cg:73386 download, \
-         cg:73390 upload — run 'zelynic recover' if this persists"
+         cg:73390 upload — run 'zyntralium recover' if this persists"
     );
 }
 

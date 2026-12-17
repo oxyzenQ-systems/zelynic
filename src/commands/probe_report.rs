@@ -399,16 +399,16 @@ pub(crate) fn failure_error(target: &str, outcome: &ProbeOutcome) -> anyhow::Err
         .collect::<String>();
     let advice = if outcome.teardown {
         "The policy was removed while the probe measured. Re-run the command; if \
-         it repeats, run 'zelynic status' and 'zelynic recover', then re-apply — \
+         it repeats, run 'zyntralium status' and 'zyntralium recover', then re-apply — \
          and file the finding (the probe's numbers above are the report)."
     } else if outcome.proof == ProofBasis::LedgerLeak {
         "The policy is applied but the kernel is over-admitting. Re-run the \
-         command; if it repeats, run 'zelynic status' and 'zelynic recover', \
+         command; if it repeats, run 'zyntralium status' and 'zyntralium recover', \
          then re-apply — and file the finding (the probe's numbers above are \
          the report)."
     } else {
         "The policy is applied but not being enforced. Re-run the command; if \
-         it repeats, run 'zelynic status' and 'zelynic recover', then re-apply — \
+         it repeats, run 'zyntralium status' and 'zyntralium recover', then re-apply — \
          and file the finding (the probe's numbers above are the report)."
     };
     anyhow::anyhow!(

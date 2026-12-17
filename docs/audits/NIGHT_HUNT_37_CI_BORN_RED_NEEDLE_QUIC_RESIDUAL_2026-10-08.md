@@ -247,7 +247,7 @@ A/B frame bench is byte-identical where it counts (bytes/frame
 +0.0%, emit/dirty/entropy within host noise) — the scripts
 never touch the render path.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

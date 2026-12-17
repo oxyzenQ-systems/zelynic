@@ -42,10 +42,10 @@ UIDs (primary first, the keyserver's list order):
 
 ```bash
 # Download the archive + its .asc signature from the GitHub Release page
-# e.g. zelynic-vX.Y.Z-linux-amd64-v3-musl.tar.gz
-#      zelynic-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc
+# e.g. zyntralium-vX.Y.Z-linux-amd64-v3-musl.tar.gz
+#      zyntralium-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc
 
-gpg --verify zelynic-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc
+gpg --verify zyntralium-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc
 ```
 
 Expected output contains (the primary UID owns the `Good signature`
@@ -113,8 +113,8 @@ name. Releases are arch-baseline builds (NIGHT-improve-22), fully
 static musl — the only libc shape (night-dragon-maintenance-6 retired
 the gnu packages): two packages per tag — `v3` (AVX2/BMI2/FMA, any
 x86_64 CPU from ~2013 onward) and `v4` (AVX-512), e.g.
-`zelynic-v50.0.0-rc.1-linux-amd64-v3-musl`,
-`zelynic-v50.0.0-rc.1-linux-amd64-v4-musl`. Every package name carries
+`zyntralium-v50.0.0-rc.1-linux-amd64-v3-musl`,
+`zyntralium-v50.0.0-rc.1-linux-amd64-v4-musl`. Every package name carries
 its platform id (NIGHT-boost-36): the `-musl` leg names the libc
 shape. The binary's embedded `Build:`
 label is that platform id under the estate `pro-` prefix
@@ -135,19 +135,19 @@ The verification flow is identical for both.
 depth — a future cryptanalytic break of any single family does not
 invalidate verification via the other two.
 
-## 4. crates.io channel (`cargo install zelynic`)
+## 4. crates.io channel (`cargo install zyntralium`)
 
 NIGHT-ask-1 opened the crates.io distribution lane (cosmostrix
 crates-io.yml lineage). This section documents what the channel
 installs, how to verify it, and the owner's manual for the first
-publish — zelynic is a NEW crate on the registry, so the first upload
+publish — zyntralium is a NEW crate on the registry, so the first upload
 creates the name and cannot be automated from a cold start.
 
 ### The sig verdict contract for this channel
 
 A registry build reports what the registry can prove, and the
-honest answer is a partial one: `cargo install zelynic` then
-`zelynic sig` answers **4/6 depths — TAMPERED, exit 1 — by
+honest answer is a partial one: `cargo install zyntralium` then
+`zyntralium sig` answers **4/6 depths — TAMPERED, exit 1 — by
 design**, never a defect. The two failing rows are the channel's
 own physics: D5 `no-vcs` (a crates.io source tarball carries no
 `.git` directory, so the commit-signature binding has nothing to
@@ -168,7 +168,7 @@ release build stamps D5 `verified`.
 
 ### What the channel installs — the full-featured lane
 
-`cargo install zelynic` builds and installs the **full-featured
+`cargo install zyntralium` builds and installs the **full-featured
 binary**: monitor and limiter, eBPF objects embedded, on a plain
 **stable toolchain — no nightly, no bpf-linker, no bootstrap ever
 touches the user's machine.** This is the NIGHT-ask-2 shape; the
@@ -191,16 +191,16 @@ them for the now-default `ebpf` feature.
   objects and report `release-prebuilt`. The `pro-native-*` aliases
   remain the source-built development path. CI checks the v3 alias's
   D4 object hashes against this manifest.
-- `zelynic -V` reports the exact source sha from
+- `zyntralium -V` reports the exact source sha from
   `.cargo_vcs_info.json` under the full-life Signature line ("Pure
   eBPF builtin", NIGHT-dinner-4); which lane produced the objects —
-  `registry-prebuilt` or `release-prebuilt` — is `zelynic doctor`'s answer (Build line and
+  `registry-prebuilt` or `release-prebuilt` — is `zyntralium doctor`'s answer (Build line and
   JSON `ebpf_lane`); the provenance record (source-tree hash,
   toolchain, linker, per-object BLAKE3) rides the tarball as
   `ebpf-prebuilt/manifest.toml`.
 - The dormant lane (stable binary, eBPF surfaces answering their
   honest refusal) survives as the explicit opt-out:
-  `cargo install zelynic --no-default-features`.
+  `cargo install zyntralium --no-default-features`.
 - The published ship set is curated by the manifest's `include`:
   sources, the test tree, `ebpf-prebuilt/`, the top-level docs tree
   (NIGHT-dinner-15: `docs/*.md` — the research/audits/archive subdirs
@@ -274,7 +274,7 @@ carry.
   the same `v*` tag).
 - **Source revision**: build.rs's commit-sha chain (NIGHT-ask-1,
   cosmostrix lineage) reads `.cargo_vcs_info.json` when no `.git`
-  directory exists, so a registry build's `zelynic -V` reports the
+  directory exists, so a registry build's `zyntralium -V` reports the
   exact short sha the crate was packed from — not `unknown`.
   Cross-check it against the tag on the GitHub Release page. The
   `unknown` degradation needs every lane to fail, and its realistic
@@ -283,7 +283,7 @@ carry.
   sibling-project incident that motivates the rule
   (night-dragon-maintenance-T1): a registry-installed binary printed
   `Build: linux-amd64-gnu (unknown)` — packed without the vcs
-  document. zelynic's publish lanes (the `crates-io.yml` workflow and
+  document. zyntralium's publish lanes (the `crates-io.yml` workflow and
   the manual procedure above) both run from a clean git checkout of
   the tagged commit, which is the standing rule: never `cargo
   publish` from a plain source export or a HEAD that is not the tag.
@@ -292,7 +292,7 @@ carry.
 
 ### Owner manual — first publish (one-time)
 
-The crate name `zelynic` was unregistered at 2026-09-27 (verified
+The crate name `zyntralium` was unregistered at 2026-09-27 (verified
 against the live registry API). The first publish creates it.
 
 1. **Account**: sign in at <https://crates.io> with the GitHub
@@ -324,15 +324,15 @@ against the live registry API). The first publish creates it.
    cargo publish --locked                 # the irreversible upload
    ```
 
-5. **Verify**: `curl -A "zelynic-release-check"
-   https://crates.io/api/v1/crates/zelynic` answers 200;
-   `cargo install zelynic --locked` in a clean environment succeeds;
-   `zelynic -V` reports the tagged short sha under the full-life
-   Signature line. The direct full-build probe is `zelynic doctor`
+5. **Verify**: `curl -A "zyntralium-release-check"
+   https://crates.io/api/v1/crates/zyntralium` answers 200;
+   `cargo install zyntralium --locked` in a clean environment succeeds;
+   `zyntralium -V` reports the tagged short sha under the full-life
+   Signature line. The direct full-build probe is `zyntralium doctor`
    (NIGHT-dinner-3): the `Build:` line names the binary's own flavor —
    `FULL-LIFE (eBPF objects: registry-prebuilt)` for the install above,
    `HALF-LIFE (eBPF objects: dormant (not compiled))` for a
-   `--no-default-features` build (`zelynic doctor --print-json` carries
+   `--no-default-features` build (`zyntralium doctor --print-json` carries
    the same verdict in the `build_flavor` / `ebpf_lane` fields; the
    version report itself answers only at brand level — "Pure eBPF
    builtin" vs "eBPF dormant", NIGHT-dinner-4). The older behavioral
@@ -369,7 +369,7 @@ floor-kernel cross-distro matrix and the Supermassive battery — the
 three proofs (artifact, behavior, kernel) compose into one
 attestation.
 
-The binary also seals itself: `zelynic sig` renders the six-depth
+The binary also seals itself: `zyntralium sig` renders the six-depth
 ladder — D0-D3 over the masked provenance layers and the running
 image (night-signature-advanced-1), D4 object-integrity
 (night-depth-hardening-Z2) re-hashing the embedded eBPF kernel
@@ -440,13 +440,13 @@ Rebuild it yourself (any x86-64-v3 Linux host — the exact commands
 the CI legs run):
 
 ```bash
-git clone --depth=1 --branch v<VERSION> https://github.com/oxyzenQ-systems/zelynic.git
-cd zelynic
+git clone --depth=1 --branch v<VERSION> https://github.com/oxyzenQ-systems/zyntralium.git
+cd zyntralium
 export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct HEAD)"
-export ZELYNIC_BUILD=pro-linux-amd64-v3-musl
+export ZYNTRALIUM_BUILD=pro-linux-amd64-v3-musl
 export RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static"
 cargo build --release --locked --target x86_64-unknown-linux-musl --features ebpf
-sha256sum target/x86_64-unknown-linux-musl/release/zelynic
+sha256sum target/x86_64-unknown-linux-musl/release/zyntralium
 ```
 
 **What D4 claims, exactly.** The machine-checked contract is CI-host
@@ -458,7 +458,7 @@ absolute registry path of each dependency's source
 rebuild on a host whose toolchain layout differs from the build
 runner's (`/home/runner/.cargo`) may hash differently while producing
 the same program. That residual is a toolchain-wide property, not a
-zelynic input — and it is exactly why the two-leg CI lane, not a
+zyntralium input — and it is exactly why the two-leg CI lane, not a
 single local run, is the proof of record. The v3 flagship is the
 shape the D4 matrix proves today; the v4 package differs from it only
 in its `target-cpu` flag.
@@ -478,7 +478,7 @@ and macOS by default — the one exception is `b3sum`, a one-package
 install where it is missing (see above); no other extra install
 needed.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

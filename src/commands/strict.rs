@@ -55,7 +55,7 @@ pub(crate) fn handle_strict(
         if per_socket {
             return Err(anyhow::anyhow!(
                 "--per-socket is the single-target lane — a '::' list shares one group bucket across its members\n  \
-                 tip: apply the member alone: zelynic s <member> <rate> --per-socket"
+                 tip: apply the member alone: zyntralium s <member> <rate> --per-socket"
             ));
         }
         handle_strict_multi(
@@ -124,7 +124,7 @@ fn handle_strict_single(
     // NIGHT-dinner-16: the single-target input boundary — an empty
     // target dies HERE, before the blocklist and the root ask, the
     // first rung of the validation ladder.
-    validate_single_target(target_str, "zelynic strict brave 100kb")?;
+    validate_single_target(target_str, "zyntralium strict brave 100kb")?;
     check_dangerous_target(target_str, force_this)?;
 
     let rates = resolve_rates(rate, download, upload, force_this)?;
@@ -132,7 +132,7 @@ fn handle_strict_single(
     if rates.download.is_none() && rates.upload.is_none() {
         return Err(anyhow::anyhow!(
             "No rate specified. Use positional rate or -d/-u options.\n  \
-             tip: zelynic strict brave 100kb"
+             tip: zyntralium strict brave 100kb"
         ));
     }
 
@@ -194,7 +194,7 @@ fn handle_strict_single(
     {
         let _lock = crate::ebpf::lock::acquire()?;
 
-        // Attach BPF programs (pins to /sys/fs/bpf/zelynic/ — survives exit).
+        // Attach BPF programs (pins to /sys/fs/bpf/zyntralium/ — survives exit).
         crate::ebpf::limiter::Limiter::attach()?;
 
         // Open pinned maps and write policy.
@@ -259,7 +259,7 @@ fn handle_strict_single(
 
         // night-spark-2 (RECWN, schema v25 — the quota saver's
         // Layer 1): the apply planted the receive-window lane with
-        // the object (attach() pins zelynic_recwn beside the two
+        // the object (attach() pins zyntralium_recwn beside the two
         // enforcement hooks — the program rides every strict-family
         // attach, exactly when a rate limit is applied). A download
         // leg means the lane will shape this policy's sockets: the
@@ -281,7 +281,7 @@ fn handle_strict_single(
         if !crate::ebpf::limiter::Limiter::is_pinned() {
             return Err(anyhow::anyhow!(
                 "BPF pins missing after apply — a concurrent operation may have interfered\n  \
-                 tip: run 'zelynic recover' to repair state"
+                 tip: run 'zyntralium recover' to repair state"
             ));
         }
     } // the lock drops here: the probe below runs unserialized
@@ -325,7 +325,7 @@ fn handle_strict_single(
     if !crate::ebpf::limiter::Limiter::is_pinned() {
         return Err(anyhow::anyhow!(
             "BPF pins missing after the probe — a concurrent operation may have interfered\n  \
-             tip: run 'zelynic recover' to repair state"
+             tip: run 'zyntralium recover' to repair state"
         ));
     }
 
@@ -361,7 +361,7 @@ fn handle_strict_single(
     // (night-focus-3): the line was built at the apply instant, back
     // inside the lock block — the epilogue only carries it.
     super::apply_success_epilogue(
-        &format!("zelynic unstrict {target_str}"),
+        &format!("zyntralium unstrict {target_str}"),
         "remove",
         &format!("limited {}", labels.join(", ")),
         window_line.as_deref(),
@@ -413,7 +413,8 @@ fn handle_strict_multi(
     // through improve-53: one target needs no separator).
     // NIGHT-improve-53: the '::' grammar — the separator doubled
     // when the verbs merged.
-    let segments = validate_multi_targets(targets_str, "zelynic strict brave::curl::pacman 1mb")?;
+    let segments =
+        validate_multi_targets(targets_str, "zyntralium strict brave::curl::pacman 1mb")?;
 
     // Check each target for dangerous names. NIGHT-improve-50: the
     // batched multi guard — one /proc walk for every numeric segment
@@ -428,7 +429,7 @@ fn handle_strict_multi(
     if rates.download.is_none() && rates.upload.is_none() {
         return Err(anyhow::anyhow!(
             "No rate specified. Use positional rate or -d/-u options.\n  \
-             tip: zelynic strict brave::curl 1mb"
+             tip: zyntralium strict brave::curl 1mb"
         ));
     }
 
@@ -520,7 +521,7 @@ fn handle_strict_multi(
         if !crate::ebpf::limiter::Limiter::is_pinned() {
             return Err(anyhow::anyhow!(
                 "BPF pins missing after apply — a concurrent operation may have interfered\n  \
-                 tip: run 'zelynic recover' to repair state"
+                 tip: run 'zyntralium recover' to repair state"
             ));
         }
     } // the lock drops here: the probe below runs unserialized
@@ -561,12 +562,12 @@ fn handle_strict_multi(
     if !crate::ebpf::limiter::Limiter::is_pinned() {
         return Err(anyhow::anyhow!(
             "BPF pins missing after the probe — a concurrent operation may have interfered\n  \
-             tip: run 'zelynic recover' to repair state"
+             tip: run 'zyntralium recover' to repair state"
         ));
     }
 
     // NIGHT-improve-28: the list form suggests the list unstrict —
-    // 'zelynic unstrict brave::curl' does not split lists without
+    // 'zyntralium unstrict brave::curl' does not split lists without
     // the '::' separator (the old suggestion was advice that could
     // not round-trip). The window echo rides the list lane too — one
     // translated window covers every member (the group's own
@@ -574,7 +575,7 @@ fn handle_strict_multi(
     // was built at the apply instant, back inside the lock block —
     // the epilogue only carries it.
     super::apply_success_epilogue(
-        &format!("zelynic unstrict {targets_str}"),
+        &format!("zyntralium unstrict {targets_str}"),
         "remove",
         "",
         window_line.as_deref(),

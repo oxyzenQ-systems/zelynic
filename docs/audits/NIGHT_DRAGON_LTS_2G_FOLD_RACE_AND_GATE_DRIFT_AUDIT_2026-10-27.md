@@ -203,7 +203,7 @@ safe patchers rather than fixed. And `cosmos.log` itself stays the
 owner's file: the repo can sweep it, name it, and refuse to commit
 beside it, but only the owner can decide where it lives.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

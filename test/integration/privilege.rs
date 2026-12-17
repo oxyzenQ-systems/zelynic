@@ -6,7 +6,7 @@
 //! privilege guard, and hostile-looking inputs degrade into ordinary
 //! errors — never a panic.
 
-use crate::{euid_is_root, zelynic_cmd};
+use crate::{euid_is_root, zyntralium_cmd};
 
 /// NIGHT-hunt-13: the unprivileged contract. Every enforcement
 /// surface must refuse cleanly as non-root: exit 1 (not a clap usage
@@ -50,10 +50,10 @@ fn test_enforcement_commands_refuse_non_root_cleanly() {
         // aliases ride their own surface tests (surface_pins.rs).
     ];
     for argv in ENFORCEMENT_ARGV {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
         assert_eq!(
             output.status.code(),
             Some(1),
@@ -85,10 +85,10 @@ fn test_enforcement_commands_report_missing_feature_cleanly() {
         vec!["status"],
         vec!["u", "--all"],
     ] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(&argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
         assert_eq!(
             output.status.code(),
             Some(1),
@@ -121,10 +121,10 @@ fn test_input_validation_precedes_privilege_guard() {
         (&["eagle-eyes", "--interval", "61s"], "between 1s and 60s"),
     ];
     for (argv, expected) in CASES {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
         assert_eq!(
             output.status.code(),
             Some(1),
@@ -152,10 +152,10 @@ fn test_edge_targets_never_panic() {
         vec!["strict", "../../etc", "100kb"],
         vec!["strict", "two words", "100kb"],
     ] {
-        let output = zelynic_cmd()
+        let output = zyntralium_cmd()
             .args(&argv)
             .output()
-            .unwrap_or_else(|e| panic!("Failed to execute zelynic {argv:?}: {e}"));
+            .unwrap_or_else(|e| panic!("Failed to execute zyntralium {argv:?}: {e}"));
         assert_ne!(
             output.status.code(),
             Some(101),

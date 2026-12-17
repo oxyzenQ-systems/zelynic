@@ -134,7 +134,7 @@ pub(super) fn unstrict_partial_failure_line(removed: usize, failed: &[String]) -
     let verb = if n == 1 { "is" } else { "are" };
     format!(
         "removed {removed} {unit}, but {n} {verb} still enforced: {} — \
-         run 'zelynic recover' if this persists",
+         run 'zyntralium recover' if this persists",
         failed.join(", ")
     )
 }

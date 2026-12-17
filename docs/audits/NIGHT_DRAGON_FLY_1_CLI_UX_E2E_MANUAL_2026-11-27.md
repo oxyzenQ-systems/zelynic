@@ -314,7 +314,7 @@ per hypothesis is the decisive evidence.
   output becomes the A/B baseline for every CLI UX fix that lands
   after the audit.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

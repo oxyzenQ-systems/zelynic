@@ -143,7 +143,7 @@ and the push path keeps the pull request open for the fix.
   different egress IPs); every number above was read complete or
   not written.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

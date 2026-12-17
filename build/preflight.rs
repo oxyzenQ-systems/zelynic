@@ -196,10 +196,11 @@ mod tests {
             + "-unknown-linux-"
             + match std::env::consts::OS {
                 "linux" => "gnu",
-                _ => return, // zelynic is Linux-only; other hosts lack the triple
+                _ => return, // zyntralium is Linux-only; other hosts lack the triple
             };
 
-        let home = std::env::temp_dir().join(format!("zelynic-damaged-tc-{}", std::process::id()));
+        let home =
+            std::env::temp_dir().join(format!("zyntralium-damaged-tc-{}", std::process::id()));
         let toolchains = home.join("toolchains");
         std::fs::create_dir_all(toolchains.join(format!("{pin}-{host}")))
             .expect("fake toolchain dir");
@@ -239,7 +240,7 @@ mod tests {
         // this being a real resolution test).
         use std::os::unix::fs::PermissionsExt;
 
-        let dir = std::env::temp_dir().join(format!("zelynic-buildrs-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zyntralium-buildrs-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir setup");
 
         // 1. executable file named like the tool -> found

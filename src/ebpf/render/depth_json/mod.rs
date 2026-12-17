@@ -158,7 +158,7 @@ pub struct TrafficJson {
 
 /// The kernel's enforcement ledger for one cgroup (NIGHT-blade-5):
 /// the cgroup_limiter_stats row the BPF programs book under
-/// enforcement — the same counters `zelynic rates` reads, carried on
+/// enforcement — the same counters `zyntralium rates` reads, carried on
 /// the depth document so the verdict line's "limited" comes with its
 /// consequences attached.
 #[derive(Debug, Clone)]

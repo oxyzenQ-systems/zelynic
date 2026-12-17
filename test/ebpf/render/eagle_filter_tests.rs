@@ -119,7 +119,7 @@ fn name_targets_expand_and_misses_note() {
     );
     let joined = lines.join("\n");
     assert!(
-        joined.contains("no app named 'chromium' — see 'zelynic list-apps'"),
+        joined.contains("no app named 'chromium' — see 'zyntralium list-apps'"),
         "unresolved note renders: {joined}"
     );
     assert!(

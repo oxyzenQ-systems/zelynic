@@ -7,7 +7,7 @@
 //! full-cleanup lane (`u --all`, `recover`, and the no-residue unpin
 //! that runs when the last policy leaves), best-effort, never a
 //! failed verdict. Pinned rootlessly from a tempdir (the real
-//! /var/lib/zelynic path is root-owned territory the rootless
+//! /var/lib/zyntralium path is root-owned territory the rootless
 //! battery cannot touch), the same #[path] single-test-tree wiring
 //! the dispatch-shared pins ride.
 
@@ -22,7 +22,7 @@ use super::sweep_legacy_state_at;
 /// from a known shape.
 fn scratch(label: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "zelynic-legacy-sweep-{}-{label}",
+        "zyntralium-legacy-sweep-{}-{label}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&dir);
@@ -51,7 +51,7 @@ fn a_dir_with_owner_content_keeps_the_dir() {
     let dir = scratch("sibling");
     let state = dir.join("limits.json");
     fs::write(&state, b"{}").expect("write state file");
-    fs::write(dir.join("notes.txt"), b"not zelynic's").expect("write sibling");
+    fs::write(dir.join("notes.txt"), b"not zyntralium's").expect("write sibling");
     assert!(sweep_legacy_state_at(&state), "the file was swept");
     assert!(!state.exists(), "the state file is gone");
     assert!(dir.exists(), "a non-empty directory is NOT swept");

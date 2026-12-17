@@ -33,7 +33,7 @@ public sources, each named with its date; competitor pricing moves,
 so every number below should be re-verified at execution time.
 Currency is USD as listed by the source.
 
-## 1. What zelynic charges today
+## 1. What zyntralium charges today
 
 | Tier       | Price        | Target                                          |
 | ---------- | ------------ | ----------------------------------------------- |
@@ -55,7 +55,7 @@ night-depth-cleanup-Z-1: the channel is Open Collective
 
 ## 2. The market scan
 
-### 2.1 Consumer per-app network control (the feature zelynic has)
+### 2.1 Consumer per-app network control (the feature zyntralium has)
 
 These are the tools a home user finds when they search "limit app
 bandwidth". None of them runs on Linux — that matters below.
@@ -74,7 +74,7 @@ One-time licenses cluster at $30–$59. These are mass-market
 Windows/macOS products with large audiences and no copyleft
 alternative behind them.
 
-### 2.2 Commercial network monitoring / shaping (the budget zelynic's Business and Company tiers actually live in)
+### 2.2 Commercial network monitoring / shaping (the budget zyntralium's Business and Company tiers actually live in)
 
 When a company budgets for network visibility and control, these
 are the price anchors on the same invoice line:
@@ -88,7 +88,7 @@ are the price anchors on the same invoice line:
 
 Read of the commercial band: **entry ~$1,900–$2,400/year,
 mid $8,000–$10,000/year**, and the trend line is upward. These
-products are monitoring-first; zelynic is enforcement-plus-monitoring
+products are monitoring-first; zyntralium is enforcement-plus-monitoring
 at the host level — a stricter guarantee than a dashboard.
 
 ### 2.3 The Linux lane
@@ -103,7 +103,7 @@ effectively unmaintained. The user-pain evidence is public and
 evergreen: "my brother's streaming is eating the bill, how do I cap
 just him" is a standing genre of forum threads (e.g., the
 superuser thread surfaced in this research pass, 2017 — still the
-shape of the ask years later). zelynic's lane on Linux is
+shape of the ask years later). zyntralium's lane on Linux is
 uncontested: per-cgroup, kernel-enforced, one static binary, no
 daemon, no config file.
 
@@ -218,7 +218,7 @@ the same date as this execution — no source moved in between.
 **Superseded 2026-09-30 (NIGHT-dinner-25):** the owner lifted the
 business end of the ladder again — Business $2,199/year, Company
 $20,199/year; Individual still holds at $99/year. The rationale
-this time is the owner's, not the comparables': zelynic's
+this time is the owner's, not the comparables': zyntralium's
 value increases year by year — the price
 follows the value. This section stays as the 2026-09-28 decision
 record; the current price list lives in
@@ -227,14 +227,14 @@ record; the current price list lives in
 **Superseded again 2026-10-10 (NIGHT-dinner-31):** the owner
 lifted the business end once more — Business $5,199/year,
 Company $110,199/year; Individual still holds at $99/year. Same
-rationale, compounding: zelynic's value
+rationale, compounding: zyntralium's value
 increases year by year, and the price keeps tracking the value
 upward. Grandfathering unchanged — buyers who paid before any
 move keep the price they paid, for the term they bought. The
 current price list lives in
 [COMMERCIAL_LICENSE.md](../../COMMERCIAL_LICENSE.md).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

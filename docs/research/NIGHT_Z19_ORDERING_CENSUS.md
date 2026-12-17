@@ -217,7 +217,7 @@ premise and the source's actual discipline is now pinned by a
 gate that runs on every supermassive leg — and fails the day a
 commit quietly weakens it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

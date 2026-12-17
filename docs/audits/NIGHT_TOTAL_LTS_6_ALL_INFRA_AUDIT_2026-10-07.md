@@ -173,7 +173,7 @@ beyond the ones those audits already closed.
   with its reason — a future tag policy change would need it
   re-examined, and this note is the pointer.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

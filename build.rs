@@ -10,18 +10,18 @@ fn main() {
     // for ebpf-feature builds (see build_ebpf_objects below).
     build_ebpf_objects();
 
-    // Forward the ZELYNIC_BUILD label into the compile-time env consumed
+    // Forward the ZYNTRALIUM_BUILD label into the compile-time env consumed
     // by info::build_label() (cosmostrix canonical_build_label lineage).
     // The label is set by the cargo alias pro-native-musl (the only
     // libc shape, night-dragon-maintenance-6; .cargo/config.toml
-    // `env.ZELYNIC_BUILD=...`) or by
+    // `env.ZYNTRALIUM_BUILD=...`) or by
     // CI/release scripts exporting it directly. Tracked via
     // rerun-if-env-changed so switching between an alias build and a
     // plain build recompiles the crate and the version report never
     // shows a stale label.
-    println!("cargo:rerun-if-env-changed=ZELYNIC_BUILD");
-    if let Ok(label) = std::env::var("ZELYNIC_BUILD") {
-        println!("cargo:rustc-env=ZELYNIC_BUILD={label}");
+    println!("cargo:rerun-if-env-changed=ZYNTRALIUM_BUILD");
+    if let Ok(label) = std::env::var("ZYNTRALIUM_BUILD") {
+        println!("cargo:rustc-env=ZYNTRALIUM_BUILD={label}");
     }
 
     // Commit-sha resolution chain (NIGHT-ask-1, cosmostrix
@@ -30,7 +30,7 @@ fn main() {
     //   2. `GITHUB_SHA` env — CI environments (full 40-hex sha,
     //      normalized to the same 7-char short shape).
     //   3. `.cargo_vcs_info.json` — registry tarball builds (`cargo
-    //      install zelynic`): cargo embeds this file in the published
+    //      install zyntralium`): cargo embeds this file in the published
     //      package with the sha1 of the commit the crate was packaged
     //      from, so builds without a .git directory still recover the
     //      exact source revision. Previously the chain dead-ended at
@@ -51,12 +51,12 @@ fn main() {
     // SOURCE_DATE_EPOCH when the environment pins it, else SystemTime,
     // via Howard Hinnant's civil_from_days algorithm — std only, no
     // chrono and no [build-dependencies]. Freshness equals the build.rs
-    // run time: re-executed whenever git HEAD, ZELYNIC_BUILD,
+    // run time: re-executed whenever git HEAD, ZYNTRALIUM_BUILD,
     // SOURCE_DATE_EPOCH, or source inputs change (cargo's standard
     // build-script caching).
     println!("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH");
     let build_time = format_build_time_utc();
-    println!("cargo:rustc-env=ZELYNIC_BUILD_TIME={build_time}");
+    println!("cargo:rustc-env=ZYNTRALIUM_BUILD_TIME={build_time}");
 
     // night-improve-66: the doctor's BUILD block identity — the rustc
     // that compiled this binary plus the profile facts — lives in
@@ -85,7 +85,7 @@ fn main() {
 
 ///
 /// With the `ebpf` feature on, the shipped BPF objects are the
-/// aya-ebpf crate's own binaries (zelynic-observer / zelynic-limiter)
+/// aya-ebpf crate's own binaries (zyntralium-observer / zyntralium-limiter)
 /// cross-compiled for bpfel-unknown-none by a NESTED cargo invocation
 /// with cwd inside ebpf/. The nested build resolves ebpf/
 /// rust-toolchain.toml (the dated nightly pin — the bpfel target needs
@@ -121,7 +121,7 @@ fn build_ebpf_objects() {
     let manifest_dir =
         std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let ebpf_dir = manifest_dir.join("ebpf");
-    println!("cargo:rerun-if-env-changed=ZELYNIC_USE_PREBUILT_EBPF");
+    println!("cargo:rerun-if-env-changed=ZYNTRALIUM_USE_PREBUILT_EBPF");
 
     // Rerun triggers: the ebpf crate's sources and its build wiring.
     // ebpf/target is deliberately NOT watched — the nested cargo owns
@@ -139,9 +139,9 @@ fn build_ebpf_objects() {
     // Only the ebpf feature needs the objects.
     if std::env::var_os("CARGO_FEATURE_EBPF").is_none() {
         // NIGHT-ask-2: the lane stamp consumed by info::ebpf_lane()
-        // so `zelynic -V` reports which path built (or skipped) the
+        // so `zyntralium -V` reports which path built (or skipped) the
         // objects — dormant builds say so instead of staying silent.
-        println!("cargo:rustc-env=ZELYNIC_EBPF_LANE=dormant (not compiled)");
+        println!("cargo:rustc-env=ZYNTRALIUM_EBPF_LANE=dormant (not compiled)");
         return;
     }
 
@@ -158,7 +158,9 @@ fn build_ebpf_objects() {
     // tracked, manifest-pinned object bytes. This makes the release
     // binary and registry install embed the same objects even when
     // fresh eBPF builds differ across hosts.
-    if std::env::var_os("ZELYNIC_USE_PREBUILT_EBPF").as_deref() == Some(std::ffi::OsStr::new("1")) {
+    if std::env::var_os("ZYNTRALIUM_USE_PREBUILT_EBPF").as_deref()
+        == Some(std::ffi::OsStr::new("1"))
+    {
         prebuilt::stage_prebuilt_objects(&manifest_dir, "release-prebuilt");
         return;
     }
@@ -206,7 +208,7 @@ fn build_ebpf_objects() {
         .join("release");
     let mut staged: Vec<(&str, Vec<u8>)> = Vec::new();
     let mut damaged: Vec<(&str, String)> = Vec::new();
-    for name in ["zelynic-observer", "zelynic-limiter"] {
+    for name in ["zyntralium-observer", "zyntralium-limiter"] {
         match read_validated_ebpf_object(&release_dir.join(name)) {
             Ok(data) => staged.push((name, data)),
             Err(problem) => damaged.push((name, problem)),
@@ -243,8 +245,8 @@ fn build_ebpf_objects() {
     for (name, data) in staged {
         // The OUT_DIR staging name carries the .o extension (the
         // sibling zejtron staged-object convention): the loaders'
-        // include_bytes! concat paths name zelynic-observer.o and
-        // zelynic-limiter.o, and both lanes — this source-built one
+        // include_bytes! concat paths name zyntralium-observer.o and
+        // zyntralium-limiter.o, and both lanes — this source-built one
         // and the prebuilt lane in build/prebuilt.rs — must
         // stage under exactly those names. The nested cargo artifact
         // itself stays extensionless: that spelling is cargo's
@@ -257,12 +259,12 @@ fn build_ebpf_objects() {
         // depth re-hashes the embedded objects at runtime and compares
         // against these stamps — the binary proves the kernel programs
         // it carries are the ones this build staged, not an injection.
-        // The env name strips the shared "zelynic-" stem (the var
-        // already carries the crate prefix): ZELYNIC_EBPF_OBJ_DIGEST_{
+        // The env name strips the shared "zyntralium-" stem (the var
+        // already carries the crate prefix): ZYNTRALIUM_EBPF_OBJ_DIGEST_{
         // OBSERVER,LIMITER}, exactly what sig_report.rs reads.
         println!(
-            "cargo:rustc-env=ZELYNIC_EBPF_OBJ_DIGEST_{}={}",
-            name.strip_prefix("zelynic-")
+            "cargo:rustc-env=ZYNTRALIUM_EBPF_OBJ_DIGEST_{}={}",
+            name.strip_prefix("zyntralium-")
                 .unwrap_or(name)
                 .to_uppercase()
                 .replace('-', "_"),
@@ -272,7 +274,7 @@ fn build_ebpf_objects() {
 
     // NIGHT-ask-2: the lane stamp for the source-built path — see
     // the dormant early-return above and the registry lane below.
-    println!("cargo:rustc-env=ZELYNIC_EBPF_LANE=source-built");
+    println!("cargo:rustc-env=ZYNTRALIUM_EBPF_LANE=source-built");
 }
 
 /// The nested eBPF cross-build invocation, factored out of
@@ -380,7 +382,7 @@ fn run_nested_ebpf_build(ebpf_dir: &std::path::Path) {
 ///
 /// Two locations, both required. Cargo's target layout keeps the
 /// canonical unit output in
-/// `build/zelynic-ebpf/<fingerprint-hash>/out/<name-with-underscores>`
+/// `build/zyntralium-ebpf/<fingerprint-hash>/out/<name-with-underscores>`
 /// and publishes a HARDLINK at
 /// `bpfel-unknown-none/release/<name-with-dashes>` — the published
 /// name and the canonical copy share one inode, so damage through
@@ -390,7 +392,7 @@ fn run_nested_ebpf_build(ebpf_dir: &std::path::Path) {
 /// and silently re-publishes the corpse — a 0.05s "Finished" with
 /// the damaged file resurrected, mtime untouched. A missing CANONICAL
 /// output is what actually dirties the unit: with both copies gone
-/// the relink is forced ("Compiling zelynic-ebpf", sub-second on a
+/// the relink is forced ("Compiling zyntralium-ebpf", sub-second on a
 /// warm tree, verified with a byte-identical-to-good result). All
 /// fingerprint-hash subdirectories are swept because which one is
 /// current depends on the parent build's rustflags environment.
@@ -405,7 +407,7 @@ fn delete_damaged_artifact(release_dir: &std::path::Path, name: &str) {
             published.display()
         );
     }
-    let canonical_pkg = release_dir.join("build").join("zelynic-ebpf");
+    let canonical_pkg = release_dir.join("build").join("zyntralium-ebpf");
     let canonical_name = name.replace('-', "_");
     match std::fs::read_dir(&canonical_pkg) {
         Ok(hashes) => {
@@ -482,29 +484,29 @@ mod tests {
     /// no-op, not a panic.
     #[test]
     fn damaged_artifact_deletion_removes_both_names_and_all_hash_copies() {
-        let dir = std::env::temp_dir().join(format!("zelynic-h29-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zyntralium-h29-{}", std::process::id()));
         let release = dir.join("release");
-        let hash_one = release.join("build/zelynic-ebpf/hash-one/out");
-        let hash_two = release.join("build/zelynic-ebpf/hash-two/out");
+        let hash_one = release.join("build/zyntralium-ebpf/hash-one/out");
+        let hash_two = release.join("build/zyntralium-ebpf/hash-two/out");
         std::fs::create_dir_all(&hash_one).expect("fake release tree");
         std::fs::create_dir_all(&hash_two).expect("fake release tree");
-        std::fs::write(release.join("zelynic-limiter"), b"published corpse").unwrap();
-        std::fs::write(hash_one.join("zelynic_limiter"), b"canonical corpse 1").unwrap();
-        std::fs::write(hash_two.join("zelynic_limiter"), b"canonical corpse 2").unwrap();
-        std::fs::write(release.join("zelynic-observer"), b"innocent bystander").unwrap();
-        std::fs::write(hash_one.join("zelynic_observer"), b"innocent bystander").unwrap();
+        std::fs::write(release.join("zyntralium-limiter"), b"published corpse").unwrap();
+        std::fs::write(hash_one.join("zyntralium_limiter"), b"canonical corpse 1").unwrap();
+        std::fs::write(hash_two.join("zyntralium_limiter"), b"canonical corpse 2").unwrap();
+        std::fs::write(release.join("zyntralium-observer"), b"innocent bystander").unwrap();
+        std::fs::write(hash_one.join("zyntralium_observer"), b"innocent bystander").unwrap();
 
-        delete_damaged_artifact(&release, "zelynic-limiter");
+        delete_damaged_artifact(&release, "zyntralium-limiter");
 
-        assert!(!release.join("zelynic-limiter").exists());
-        assert!(!hash_one.join("zelynic_limiter").exists());
-        assert!(!hash_two.join("zelynic_limiter").exists());
+        assert!(!release.join("zyntralium-limiter").exists());
+        assert!(!hash_one.join("zyntralium_limiter").exists());
+        assert!(!hash_two.join("zyntralium_limiter").exists());
         // The healthy twin object keeps every copy — the heal is per-name.
-        assert!(release.join("zelynic-observer").exists());
-        assert!(hash_one.join("zelynic_observer").exists());
+        assert!(release.join("zyntralium-observer").exists());
+        assert!(hash_one.join("zyntralium_observer").exists());
 
         // Idempotent on an already-clean tree.
-        delete_damaged_artifact(&release, "zelynic-limiter");
+        delete_damaged_artifact(&release, "zyntralium-limiter");
 
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The single help authority for `zelynic --help` (NIGHT-improve-3:
+//! The single help authority for `zyntralium --help` (NIGHT-improve-3:
 //! the former `--help-all` reference and the top-level help merged
 //! into one flag, cosmostrix v30-simplify lineage; NIGHT-hunt-12: the
 //! `man` subcommand and its troff renderer are gone — `--help` is the
@@ -79,18 +79,21 @@ use crate::output::{brand_bold, grey, ok};
 pub(crate) fn print_help() {
     println_safe!(
         "{}",
-        brand_bold("━━━ zelynic — per-app network rate limiter ━━━")
+        brand_bold("━━━ zyntralium — per-app network rate limiter ━━━")
     );
     println_safe!();
     println_safe!("Rate-limit and monitor any app's network speed. Pure eBPF, no daemon.");
     println_safe!();
     println_safe!("{}", brand_bold("Usage:"));
-    println_safe!("  {}", grey("zelynic <command> [target] [rate] [options]"));
+    println_safe!(
+        "  {}",
+        grey("zyntralium <command> [target] [rate] [options]")
+    );
     println_safe!();
     println_safe!("{}", brand_bold("Examples:"));
-    println_safe!("  {}", ok("sudo zelynic strict brave 100kb"));
-    println_safe!("  {}", ok("zelynic doctor"));
-    println_safe!("  {}", ok("zelynic -V"));
+    println_safe!("  {}", ok("sudo zyntralium strict brave 100kb"));
+    println_safe!("  {}", ok("zyntralium doctor"));
+    println_safe!("  {}", ok("zyntralium -V"));
     println_safe!();
     println_safe!("{}", brand_bold("Commands:"));
     println_safe!();
@@ -117,7 +120,7 @@ pub(crate) fn print_help() {
     // pinned home); the old --per-socket-only enumeration was neither
     // complete nor simple.
     synopsis(
-        "zelynic strict <target> or <target::target::target> [rate] [-d <rate>] [-u <rate>] [options — see Pro mode]",
+        "zyntralium strict <target> or <target::target::target> [rate] [-d <rate>] [-u <rate>] [options — see Pro mode]",
     );
     println_safe!("    Limit one app's network speed, or a '::'-separated list sharing");
     println_safe!("    ONE rate (group limit: if one member downloads at full rate,");
@@ -126,28 +129,28 @@ pub(crate) fn print_help() {
     // thing — the -u-alone pair died (the both-rates example already
     // types -u), and the short-alias pair died below (four other
     // examples already type 's').
-    example("both dl+ul = 100kb", "sudo zelynic strict brave 100kb");
-    example("download only", "sudo zelynic strict brave -d 100kb");
+    example("both dl+ul = 100kb", "sudo zyntralium strict brave 100kb");
+    example("download only", "sudo zyntralium strict brave -d 100kb");
     example(
         "both, different rates",
-        "sudo zelynic strict firefox -d 1mb -u 500kb",
+        "sudo zyntralium strict firefox -d 1mb -u 500kb",
     );
     example(
         "per-connection cap (server)",
-        "sudo zelynic s nginx 500kb --per-socket",
+        "sudo zyntralium s nginx 500kb --per-socket",
     );
     example(
         "a group sharing one rate",
-        "sudo zelynic s brave::curl::pacman 1mb",
+        "sudo zyntralium s brave::curl::pacman 1mb",
     );
     example(
         "cgroup ids, list form",
-        "sudo zelynic s cg:1234::1245 100kb",
+        "sudo zyntralium s cg:1234::1245 100kb",
     );
-    example("docker container", "sudo zelynic s docker://nginx 100kb");
-    example("kubernetes pod", "sudo zelynic s k8s://prod/web-abc 1mb");
-    example("named netns", "sudo zelynic s netns://sandbox 500kb");
-    example("vrf domain", "sudo zelynic s iface://red 2mb");
+    example("docker container", "sudo zyntralium s docker://nginx 100kb");
+    example("kubernetes pod", "sudo zyntralium s k8s://prod/web-abc 1mb");
+    example("named netns", "sudo zyntralium s netns://sandbox 500kb");
+    example("vrf domain", "sudo zyntralium s iface://red 2mb");
     println_safe!();
     // NIGHT-hunt-35: the container note nests INSIDE the strict
     // block (indent 4, the description column) — it is strict-family
@@ -177,27 +180,27 @@ pub(crate) fn print_help() {
     println_safe!();
     println_safe!("  {}", brand_bold("block — cut internet access"));
     println_safe!();
-    synopsis("zelynic block <target> or <target::target::target> [options — see Pro mode]");
+    synopsis("zyntralium block <target> or <target::target::target> [options — see Pro mode]");
     println_safe!("    Block one app from the internet entirely, or a");
     println_safe!("    '::'-separated list. 'b' is the short alias.");
-    example("cut one app off", "sudo zelynic block brave");
-    example("cut a whole group", "sudo zelynic b brave::curl::pacman");
+    example("cut one app off", "sudo zyntralium block brave");
+    example("cut a whole group", "sudo zyntralium b brave::curl::pacman");
     println_safe!();
     println_safe!("  {}", brand_bold("unstrict — remove limits & recover"));
     println_safe!();
-    synopsis("zelynic unstrict <target> or <target::target::target> [options — see Pro mode]");
+    synopsis("zyntralium unstrict <target> or <target::target::target> [options — see Pro mode]");
     println_safe!("    Remove the rate limit from one app or a '::'-separated list.");
     println_safe!("    'u' is the short alias.");
-    example("remove one app's limit", "sudo zelynic unstrict brave");
-    example("bulk removal", "sudo zelynic u brave::curl::pacman");
+    example("remove one app's limit", "sudo zyntralium unstrict brave");
+    example("bulk removal", "sudo zyntralium u brave::curl::pacman");
     println_safe!();
-    synopsis("zelynic recover");
+    synopsis("zyntralium recover");
     println_safe!("    Clean orphaned BPF pins after a crash (SIGKILL, OOM, power loss).");
     println_safe!("    Safe to run anytime — does nothing if state is clean.");
     println_safe!();
     println_safe!("  {}", brand_bold("monitor — traffic visibility"));
     println_safe!();
-    synopsis("zelynic status");
+    synopsis("zyntralium status");
     println_safe!("    Show active limits and watchdog status.");
     // night-dragon-fly-3 (the battery's own refusal): unprivileged
     // status answers "root required" while list-apps degrades with an
@@ -218,10 +221,10 @@ pub(crate) fn print_help() {
     println_safe!("    lanes working; ingress drops burn quota, egress drops save it.");
     println_safe!("    (unstrict clears both)");
     println_safe!();
-    synopsis("zelynic list-apps");
+    synopsis("zyntralium list-apps");
     println_safe!("    List apps with their cgroup IDs.");
     println_safe!();
-    synopsis("zelynic eagle-eyes [targets] [options — see Pro mode]");
+    synopsis("zyntralium eagle-eyes [targets] [options — see Pro mode]");
     // NIGHT-hunt-35 (compact): the same contracts, four lines
     // lighter — every pinned needle (the q-only quit key, --depth's
     // single spelling, the one-shot report inventory) rides tighter
@@ -253,26 +256,29 @@ pub(crate) fn print_help() {
         grey("--focus <1s..30s>")
     );
     println_safe!("    window (default 3s).");
-    example("all apps, ranked", "sudo zelynic eagle-eyes");
-    example("one app, deep view", "sudo zelynic eagle-eyes brave");
+    example("all apps, ranked", "sudo zyntralium eagle-eyes");
+    example("one app, deep view", "sudo zyntralium eagle-eyes brave");
     example(
         "watch specific targets",
-        "sudo zelynic eagle-eyes 12345/brave/firefox",
+        "sudo zyntralium eagle-eyes 12345/brave/firefox",
     );
-    example("calmer cadence", "sudo zelynic eagle-eyes --interval 3s");
-    example("deep report, one shot", "sudo zelynic ee cg:1234 --depth");
+    example("calmer cadence", "sudo zyntralium eagle-eyes --interval 3s");
+    example(
+        "deep report, one shot",
+        "sudo zyntralium ee cg:1234 --depth",
+    );
     example(
         "deep report, 5s traffic window",
-        "sudo zelynic ee cg:1234 --depth --focus 5s",
+        "sudo zyntralium ee cg:1234 --depth --focus 5s",
     );
     example(
         "the report as JSON",
-        "sudo zelynic ee 12345 --depth --print-json",
+        "sudo zyntralium ee 12345 --depth --print-json",
     );
     println_safe!();
     println_safe!("  {}", brand_bold("system — support"));
     println_safe!();
-    synopsis("zelynic doctor");
+    synopsis("zyntralium doctor");
     println_safe!(
         "    Check host eBPF support and this binary's build facts — the libc flavor verdict leads, the BUILD block (version, commit, variant, rustc, profile) follows."
     );
@@ -280,7 +286,7 @@ pub(crate) fn print_help() {
     // night-signature-advanced-1: the provenance surface joins the
     // support group — the report a maintainer runs to prove the
     // binary they hold was built by the owner's pipeline.
-    synopsis("zelynic sig");
+    synopsis("zyntralium sig");
     println_safe!(
         "    Render the six-depth provenance signature (runtime-identity, embedded-marker, anchor-integrity, binary-self-hash, object-integrity, commit-signature) — exits 1 on any failed depth."
     );
@@ -289,9 +295,9 @@ pub(crate) fn print_help() {
     // the cargo/docker/gh convention door: the whole reference bare,
     // one verb's help door with a topic, the exact bytes that verb's
     // own --help prints.
-    synopsis("zelynic help [topic]");
+    synopsis("zyntralium help [topic]");
     println_safe!(
-        "    The reference again, or one verb's help door — 'help strict' prints exactly what 'zelynic strict --help' prints (short aliases ride: 'help s'). Bare, the whole reference."
+        "    The reference again, or one verb's help door — 'help strict' prints exactly what 'zyntralium strict --help' prints (short aliases ride: 'help s'). Bare, the whole reference."
     );
     println_safe!();
     // NIGHT-improve-25: the two-letter aliases — every enforcement
@@ -335,7 +341,7 @@ pub(crate) fn print_help() {
     target_row(
         "  ",
         "<cgroup_id>",
-        "e.g., 73386 (use 'zelynic list-apps' to find)",
+        "e.g., 73386 (use 'zyntralium list-apps' to find)",
     );
     // NIGHT-dinner-10: the display prefix is a real third form, not a
     // decoration — every output surface prints cgroups as `cg:73386`
@@ -419,14 +425,14 @@ pub(crate) fn print_help() {
     println_safe!("  # Check what's limited (JSON for scripts)");
     println_safe!(
         "  {}",
-        ok("sudo zelynic status --print-json | jq '.limits[]'")
+        ok("sudo zyntralium status --print-json | jq '.limits[]'")
     );
     println_safe!();
     println_safe!("  # Recover from a crash (clean orphaned pins)");
-    println_safe!("  {}", ok("sudo zelynic recover"));
+    println_safe!("  {}", ok("sudo zyntralium recover"));
     println_safe!();
     println_safe!("  # Rescue a terminal broken by a kill -9 TUI death");
-    println_safe!("  {}", ok("zelynic --reset-terminal"));
+    println_safe!("  {}", ok("zyntralium --reset-terminal"));
 }
 
 /// One runnable example: the `#` annotation on its own line ABOVE,

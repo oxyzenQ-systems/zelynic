@@ -85,7 +85,7 @@ pub(super) fn partial_apply_failure_line(
     } else {
         format!(
             "{cause} — rollback incomplete, still enforced: {}; \
-             run 'zelynic unstrict' to clear",
+             run 'zyntralium unstrict' to clear",
             survivors.join(", ")
         )
     }
@@ -126,7 +126,7 @@ pub(super) fn group_apply_lines(group_id: u32, rates: &RateSpec, members: usize)
 /// as-of the walk it reports.
 pub(super) fn resolution_trace_line(name: &str, matched: &[(u32, u32)]) -> String {
     if matched.is_empty() {
-        format!("[limiter] '{name}': no process matched in /proc walk — try 'zelynic list-apps'")
+        format!("[limiter] '{name}': no process matched in /proc walk — try 'zyntralium list-apps'")
     } else {
         let mut per_cgroup: std::collections::BTreeMap<u32, usize> =
             std::collections::BTreeMap::new();

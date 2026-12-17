@@ -6,10 +6,10 @@
 //! (NIGHT-improve-44, a pure move: the shapes below are byte-for-byte
 //! the shapes help.rs carried).
 //!
-//! `zelynic help` was a dead end for the muscle memory every clap
+//! `zyntralium help` was a dead end for the muscle memory every clap
 //! tool trains: the single-tier surface (NIGHT-improve-3) disabled
 //! clap's auto help subcommand, and the redirect tip answered with
-//! "run 'zelynic --help'" — a deliberate detour the owner has now
+//! "run 'zyntralium --help'" — a deliberate detour the owner has now
 //! retired (the P6 approval): cargo, docker and gh all ship `help`
 //! and `help <verb>`. The verb rides the house's own surfaces: bare,
 //! the exact bytes `--help` prints; with a topic, the exact bytes
@@ -35,8 +35,8 @@ pub(crate) fn resolve_topic(topic: &str) -> Option<clap::builder::Command> {
 
 /// The nearest-repair sentence for an unknown help topic (S-H5) —
 /// the same engine, thresholds and candidates the direct typo door
-/// speaks, so `zelynic help blockk` names 'block' exactly as
-/// `zelynic blockk` does. The topic parses against a fresh command
+/// speaks, so `zyntralium help blockk` names 'block' exactly as
+/// `zyntralium blockk` does. The topic parses against a fresh command
 /// tree: clap's InvalidSubcommand carries its SuggestedSubcommand
 /// candidates, the hidden ones drop (the hunt-Z9 law — what the help
 /// hides, help cannot name), and the sentence rides the shared law
@@ -52,7 +52,7 @@ fn nearest_topic_suggestion(topic: &str) -> Option<String> {
         return None;
     }
     let err = crate::cli::Cli::command()
-        .try_get_matches_from_mut(["zelynic", topic])
+        .try_get_matches_from_mut(["zyntralium", topic])
         .err()?;
     if err.kind() != ErrorKind::InvalidSubcommand {
         return None;
@@ -73,7 +73,7 @@ fn nearest_topic_suggestion(topic: &str) -> Option<String> {
     crate::cli::json_error::subcommand_suggestion_sentence(&visible)
 }
 
-/// Handle `zelynic help [TOPIC]` — the reference bare, one verb's
+/// Handle `zyntralium help [TOPIC]` — the reference bare, one verb's
 /// help door with a topic, the usage-class block for an unknown one.
 pub(crate) fn handle_topic(topic: Option<&str>) -> anyhow::Result<()> {
     use crate::output::{ColorCapability, capability, eprintln_error_labeled};
@@ -92,9 +92,9 @@ pub(crate) fn handle_topic(topic: Option<&str>) -> anyhow::Result<()> {
             // door's own render — the canonical bin name, the brand
             // styles, the 16-rung palette mapping — on stdout, exit
             // 0. The door canonicalizes the typed alias to the
-            // canonical name (`help s` renders "Usage: zelynic
-            // strict"), the house law `zelynic s -h` already keeps.
-            let bin = format!("zelynic {}", sub.get_name());
+            // canonical name (`help s` renders "Usage: zyntralium
+            // strict"), the house law `zyntralium s -h` already keeps.
+            let bin = format!("zyntralium {}", sub.get_name());
             let styles = if capability() == ColorCapability::Color16 {
                 crate::cli::clap_styles_16()
             } else {
@@ -132,7 +132,7 @@ pub(crate) fn handle_topic(topic: Option<&str>) -> anyhow::Result<()> {
                 "{reason}\n{repair_line}  \
                  tip: the verbs: strict, block, unstrict, recover, status, \
                  list-apps, eagle-eyes, doctor, sig\n  \
-                 tip: the whole reference: zelynic help (or 'zelynic --help')"
+                 tip: the whole reference: zyntralium help (or 'zyntralium --help')"
             ));
             eprintln_safe!("\n{}", crate::cli::ux::help_footer());
             std::process::exit(2);

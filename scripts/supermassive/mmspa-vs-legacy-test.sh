@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # Wrapper for mmspa-vs-legacy-test.py (NIGHT-perf-1) — the one-click
 # MMSPA-vs-pre-MMSPA subtree-coverage depth test: the same battery,
@@ -23,14 +23,14 @@
 #   ./scripts/supermassive/mmspa-vs-legacy-test.sh --json        # machine-readable
 #   ./scripts/supermassive/mmspa-vs-legacy-test.sh --no-download # offline: local paths only
 #
-# The legacy side resolves from --legacy-binary, $ZELYNIC_LEGACY_BINARY,
-# /opt/zelynic/legacy/zelynic (the path the supermassive CI legs
+# The legacy side resolves from --legacy-binary, $ZYNTRALIUM_LEGACY_BINARY,
+# /opt/zyntralium/legacy/zelynic (the path the supermassive CI legs
 # stage it at), the tree's vendored pair (legacy-for-test/ — the exact v11.0.0
 # release bytes, sha512+b3 verified before extraction), or the
 # canonical auto-download — in that order. Without any of them the
 # pair verdict SKIPs loudly — the proof never runs one-sided. The
 # canonical source:
-#   https://github.com/oxyzenQ-systems/zelynic/releases/download/v11.0.0/
+#   https://github.com/oxyzenQ-systems/zyntralium/releases/download/v11.0.0/
 #     zelynic-v11.0.0-linux-amd64-v3-gnu.tar.gz
 #
 # Full design notes live in the .py header.

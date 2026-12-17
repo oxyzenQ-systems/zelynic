@@ -224,7 +224,7 @@ delta as intent, not rot.
   defect; the split keeps each commit one-task-scoped, the same
   family split lts-6/7 used for the cookie-join find.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

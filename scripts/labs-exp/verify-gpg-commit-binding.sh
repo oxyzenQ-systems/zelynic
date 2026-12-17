@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # NIGHT-SOLID-DEFENSE-2 LIVE RIG: the end-to-end proof that the D5
 # commit-signature depth is real, not a rendered claim. Three
@@ -38,7 +38,7 @@ for tool in git gpg cargo awk; do
 	command -v "$tool" >/dev/null 2>&1 || fail "$tool is required"
 done
 
-WORK="$(mktemp -d /tmp/zelynic-d5-rig-XXXX)"
+WORK="$(mktemp -d /tmp/zyntralium-d5-rig-XXXX)"
 SCRATCH="$WORK/tree"
 KEYHOME="$WORK/throwaway-keyring"
 cleanup() {
@@ -82,7 +82,7 @@ build_and_sig() {
 			cat "$WORK/build.err" >&2
 			fail "$label: build failed"
 		}
-	"$SCRATCH/target/debug/zelynic" sig >"$WORK/sig.txt" 2>&1 || true
+	"$SCRATCH/target/debug/zyntralium" sig >"$WORK/sig.txt" 2>&1 || true
 	note "$label sig verdict: $(grep '^verdict:' "$WORK/sig.txt")"
 }
 

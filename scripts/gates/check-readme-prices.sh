@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC README PRICE-ECHO GATE (night-master-hardening-1, section 26)
+# ZYNTRALIUM README PRICE-ECHO GATE (night-master-hardening-1, section 26)
 #
 # The one-home law, enforced: every tier price lives in
 # COMMERCIAL_LICENSE.md and nowhere else. The README once echoed
@@ -16,7 +16,7 @@
 #
 # The denylist is the tier-figure family, current AND retired (a
 # retired figure re-echoed is the same drift class). An external
-# comparison price (a competitor's $30) is not a zelynic tier
+# comparison price (a competitor's $30) is not a zyntralium tier
 # figure and passes.
 #
 # Usage: bash scripts/gates/check-readme-prices.sh

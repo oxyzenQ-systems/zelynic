@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Crash-recovery handler — `zelynic recover`.
+//! Crash-recovery handler — `zyntralium recover`.
 //!
 //! Split from the cleanup module by NIGHT-dinner-11's LOC-cap push
 //! (the unstrict family's no-match hard errors grew that file past
@@ -38,7 +38,7 @@ use std::collections::HashSet;
 // it after an orphan sweep that took the last policies.
 use super::cleanup::unpin_if_no_policies;
 
-/// Handle `zelynic recover` — crash recovery cleanup.
+/// Handle `zyntralium recover` — crash recovery cleanup.
 /// Detects orphaned/stale BPF pin files and removes them.
 /// Differs from `u --all` in that it's diagnostic: reports what
 /// it found before cleaning. Safe to run anytime.
@@ -59,7 +59,7 @@ pub fn handle_recover() -> Result<()> {
 
     eprintln_safe!(
         "{}",
-        crate::output::brand_bold("━━━ zelynic Crash Recovery ━━━")
+        crate::output::brand_bold("━━━ zyntralium Crash Recovery ━━━")
     );
     eprintln_safe!();
 
@@ -208,7 +208,7 @@ pub fn handle_recover() -> Result<()> {
             );
             // The command suggestion rides the status stale-frame
             // contract (suggestion white, quoted, runnable) — the
-            // same actionable-accent tier 'zelynic recover' gets
+            // same actionable-accent tier 'zyntralium recover' gets
             // from the status stale lines.
             eprintln_safe!(
                 "{}",
@@ -216,7 +216,7 @@ pub fn handle_recover() -> Result<()> {
                     "Action:",
                     &format!(
                         "nothing to recover — use {} to remove limits",
-                        crate::output::suggestion("'zelynic u --all'")
+                        crate::output::suggestion("'zyntralium u --all'")
                     )
                 )
             );
@@ -387,7 +387,7 @@ pub fn handle_recover() -> Result<()> {
             // orphans the script believes it removed.
             return Err(anyhow::anyhow!(
                 "recover incomplete — {} orphan policy(ies) could not be removed\n  \
-                 tip: retry 'zelynic recover', or 'zelynic u --all' to force-clear",
+                 tip: retry 'zyntralium recover', or 'zyntralium u --all' to force-clear",
                 failed.len()
             ));
         }
@@ -468,7 +468,7 @@ pub fn handle_recover() -> Result<()> {
             "Next:",
             &format!(
                 "run {} to re-apply limits",
-                crate::output::suggestion("'zelynic strict <target> <rate>'")
+                crate::output::suggestion("'zyntralium strict <target> <rate>'")
             )
         )
     );

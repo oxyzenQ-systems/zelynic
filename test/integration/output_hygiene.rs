@@ -11,7 +11,7 @@
 //! lanes only: the enforcement surface (strict, probe, the live
 //! eagle-eyes frame) needs root + eBPF and rides the #[ignore]d rigs.
 
-use crate::zelynic_cmd;
+use crate::zyntralium_cmd;
 
 /// The rootless lanes: the surface every Linux session can drive.
 /// The error paths are output too — the usage ladder, the unknown
@@ -33,7 +33,7 @@ const LANES: &[&[&str]] = &[
 /// trailing whitespace, no doubled blank line. Exit codes are the
 /// lanes' own contracts (pinned elsewhere); this battery owns shape.
 fn assert_lane_hygiene(lane: &[&str]) {
-    let out = zelynic_cmd()
+    let out = zyntralium_cmd()
         .args(lane)
         .output()
         .unwrap_or_else(|e| panic!("lane {lane:?} failed to spawn: {e}"));
@@ -72,7 +72,7 @@ fn every_rootless_lane_ends_with_exactly_one_newline() {
 fn the_sig_ladder_lands_on_its_note_line() {
     // The lane the census caught: the report's last line is the
     // self-hash note, and the doubled byte behind it is gone.
-    let out = zelynic_cmd().arg("sig").output().unwrap();
+    let out = zyntralium_cmd().arg("sig").output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(
         text.ends_with("it cannot embed its own digest.\n"),

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""Check zelynic source policy rules."""
+"""Check zyntralium source policy rules."""
 
 from __future__ import annotations
 
@@ -97,13 +97,13 @@ def main() -> int:
             failures.append(f"FAIL HEADER {relative}: missing copyright/SPDX header")
 
     if failures:
-        print("zelynic policy check: FAIL")
+        print("zyntralium policy check: FAIL")
         for failure in failures:
             print(failure)
         print(f"Checked {len(files)} file(s).")
         return 1
 
-    print("zelynic policy check: PASS")
+    print("zyntralium policy check: PASS")
     print(f"Checked {len(files)} file(s).")
     print(f"LOC limit: <= {MAX_LOC} for checked core/code files.")
     if exempt_over_cap:

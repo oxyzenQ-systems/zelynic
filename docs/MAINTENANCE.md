@@ -5,7 +5,7 @@
 
 # Maintenance Playbook (owner)
 
-The recurring work that keeps zelynic trustworthy as critical
+The recurring work that keeps zyntralium trustworthy as critical
 infrastructure. Everything here is either already automated (this doc
 tells you where the automation lives and what to do when it fires) or
 is a short manual ritual with a fixed procedure. Nothing on this page
@@ -96,7 +96,7 @@ Rotation procedures:
 | `cla-dco.yml` — Dragon Guard - CLA/DCO Gate | every pull request (opened, synchronize, reopened, edited) | The legal foundation's enforcement lane (night-master-hardening-1, F1): every PR must carry one of CLA.md section 6's two acceptance options — a Signed-off-by line on every commit, or the author's own agreeing comment or body — read through the REST surface; the three exemptions ride without the check (the owner's own PRs — the licensor needs no CLA with itself; bot PRs — a bot cannot accept legal terms; the owner-granted `cla-exempt` label). `--self-test` proves the 11-case verdict matrix and, since F9, the live-mode dress rehearsal rootless (a stubbed gh; the verdict's own exit code survives live()'s EXIT trap and the work dir is cleaned on both lanes — the zylaxium fc1b8a0 trap class caught for good) | A red means the pull request lacks both acceptance options — add one of the two (the job's log names the exact fix: `git commit --amend -s`, or the agreeing comment); the exemptions are the other green doors |
 | `audit.yml` — Dragon Guard - Security Audit | every push/PR (unfiltered since night-dragon-maintenance-2; the weekly clock retired by night-fly-1) | `cargo audit` (RustSec) over all four committed lockfiles (root, `proofs/`, `fuzz/`, `ebpf/` — night-supply-1) + `cargo deny` (licenses/advisories) over the root tree | Observation-only by design: read the advisory, decide patch-vs-accept, record the decision in the audit trail. A red is information, not an emergency — the scan rides every commit it scans |
 | `codeql.yml` — Dragon Guard - CodeQL | every push/PR (night-fly-1) | CodeQL security analysis of the userspace tree | Triage the alert; a confirmed finding gets a dated audit doc + a fix commit in the same task |
-| `fuzz.yml` — zelynic - Fuzz | 60s/target on every push + PR; deep session via the dispatch button's `deep` input (600s/target, night-fly-1) | `cargo fuzz` over the three hostile-input parser surfaces (/proc/net rows, --during grammar, comm sanitizer), corpus cached between runs, seeds committed under `fuzz/seeds/` | A crash is a parser bug: fix the parser to return the named error, never the panic; the failing input rides the CI log |
+| `fuzz.yml` — zyntralium - Fuzz | 60s/target on every push + PR; deep session via the dispatch button's `deep` input (600s/target, night-fly-1) | `cargo fuzz` over the three hostile-input parser surfaces (/proc/net rows, --during grammar, comm sanitizer), corpus cached between runs, seeds committed under `fuzz/seeds/` | A crash is a parser bug: fix the parser to return the named error, never the panic; the failing input rides the CI log |
 | `maintenance.yml` — Dragon Guard - AXP1-ZnQ Supply-Chain Sentinel (AXP1-ZnQ = Architect's eXecution Protocol 1) | weekly (Sun 10:00 WIB) | RustSec advisory DB over all four lockfiles (pre-pass scan + post-sweep verdict), the registry sweep, GPG subkey expiry (30-day warning), and the repos-for-ci catalog refresh — the address pool re-probed alive AND fresh after the dependency update, tombstoned and rewritten by the AXP1-ZnQ refresher (night-learning-into-darkness-1, [docs/AXP1-ZnQ.md](AXP1-ZnQ.md)) | Scenario A (fixable): the sweep cleared it — green, the fix ships in the same run. Scenario B (unfixable): the job fails hard, CALL OWNER — the commit lane stays gated. The GPG warning starts the §1 rotation. The `scan_only` dispatch input is the owner's red button: the whole verdict, nothing ships (night-solid-defense-1). The refresher never blocks the lane: a zero-live catalog warns CALL OWNER and ships nothing of itself. Since night-independent-4 (2026-12-10) the ship credential is the job's `GITHUB_TOKEN` — the `MAINTENANCE_PAT` seat is retired, the safety ruleset carries an empty bypass list while the quality ruleset carries exactly one always-bypass actor (the Repository Admin role — the owner's own escape door, read live from the ruleset API on 2026-12-17 and present identically in zejtron, the estate convention), and the commit job force-pushes the `night-maintenance-weekly` slot branch and then DISPATCHES the Task Ship lane (`pr-ship.yml`, mode `ship`): a GITHUB_TOKEN push fires no push event, so the workflow_dispatch exception (the documented one that does create runs) is the door that gets the unfiltered battery onto the bot's own head. The Task Ship lane opens the pull request, fans the battery out on the slot branch, waits for every workflow run on the branch head to report green, rebase-merges to main (night-independent-4b: the ruleset allows merge and rebase only — squash excluded — so the rebase lands every branch commit byte-for-byte; the ruleset holds the merge to the required `build.sh check-all -q` status check — zero approvals, no bypass actors), and deletes the merged head branch (night-branch-hygiene-1 — the remote branch list mirrors the open review queue). Since night-independent-2 the Task Ship verdict holds one bounded re-run round: a single first red on the branch head is re-run once on the same tree (the measured E2E stresstest legs flake under shared-runner contention), and a red that survives ships nothing — the lane never merges red twice; since night-independent-4b that surviving red also closes its own pull request and deletes the head branch on the dispatched ship path (the queue-hygiene law: green merges, red closes, nothing lingers); since night-independent-10 (2026-12-12) the close reads definitive reds only — a parked `action_required` hold is a wait: the lane posts one comment naming the runbook doors, holds its 75-minute window for the owner's approval click, and the absent owner's tail belongs to the expiry sweep, never this close (the 2026-12-11 incident: pull request #32 closed 27 seconds after the mint on parked runs alone, before the attending owner could click) |
 | `pr-expiry.yml` — Dragon Guard - Task PR Expiry | armed hourly (minute 37, UTC) — the platform's high-load drops are the observed reality: eight scheduled firings 2026-12-12..16, one every 11-18h (read live 2026-12-17) | The review queue's own decay law (night-independent-8, the owner's ask: an unapproved task pull request must not linger an absent month): unapproved `night-*` task pull requests — no approving review, not a draft, not labeled `pr-keep` — older than the expiry window (default 1 day; dispatch input tunes it) close WITH their head branches, the same night-branch-hygiene-1 shape; the keep signals (approve it, convert it to a draft, label it `pr-keep`) are the owner's controls | A refused close reds the lane (fail-loudly: inspect the refusal — usually a ruleset or permission change; the sweep retries at its next firing); the sweep itself is idempotent and narrated, and the armed-hourly cadence holds the window's worst case at the window plus one missed sweep (~1.7 days observed — the dispatch input is the exact-clock lever) |
 
@@ -280,7 +280,7 @@ actually happened, with their procedures):
 
 **After any re-tag**: re-run the full
 [VERIFY_RELEASE.md](VERIFY_RELEASE.md) verification battery on the
-healed release — checksums, GPG, `zelynic -V`, and `zelynic doctor`
+healed release — checksums, GPG, `zyntralium -V`, and `zyntralium doctor`
 (the `Build:` line must name the flavor and lane of the freshly built
 binaries).
 
@@ -332,14 +332,14 @@ binaries).
   wired through the `.githooks/pre-commit` gate, reads the pins'
   freshness on every commit of a wired clone — advisory by default
   (a remote fact the network may not reach is never a block),
-  verdict cached in `.git/zelynic/` keyed on the workflows'
+  verdict cached in `.git/zyntralium/` keyed on the workflows'
   content with a 6h TTL, classifications MAJOR/MINOR/PATCH in the
   report, strict an opt-in (`git config
-  zelynic.actionsHealthCheck strict`), and `auto` the one-step-
+  zyntralium.actionsHealthCheck strict`), and `auto` the one-step-
   further opt-in (NIGHT-improve-40 fixup 1): a current verdict
   exits with zero output, and a clean-behind verdict re-verifies
   cold (a cached behind is a read, not a write mandate), runs the
-  sweep's `--apply` itself under `ZELYNIC_ACTIONS_HEAL_TIMEOUT`
+  sweep's `--apply` itself under `ZYNTRALIUM_ACTIONS_HEAL_TIMEOUT`
   (default 60s), stages `.github/workflows/` into the index, and
   fails the commit once — review `git diff --cached`, re-commit,
   and the re-commit reads the healed pins as current and stays
@@ -418,13 +418,13 @@ are documented to run under `sudo` — their eBPF work needs the
 privilege. CPython caches the bytecode of every IMPORTED module
 beside its source, so running any harness wrote
 `__pycache__/*.pyc` files under `scripts/lib/` (the shared
-`zelynic_harness_lib` is the imported module; an entry script itself
+`zyntralium_harness_lib` is the imported module; an entry script itself
 runs as `__main__` and is never cached). When the interpreter ran as
 root, those cache files carried root ownership — and the later,
 perfectly normal non-root cleanup of the tree died with
 `Permission denied` on each `.pyc` (the 2026-10-28 field report:
-`rm -rfv zelynic` blocked on
-`scripts/__pycache__/zelynic_harness_lib.cpython-314.pyc` and two
+`rm -rfv zyntralium` blocked on
+`scripts/__pycache__/zyntralium_harness_lib.cpython-314.pyc` and two
 siblings). The files were never tracked — `.gitignore` carries
 `__pycache__/` and `*.pyc` — the damage was purely local, which is
 exactly why it sat unnoticed until a teardown hit it.
@@ -433,7 +433,7 @@ The shipped fix removes the phenomenon instead of documenting
 around it: every python entry point under `scripts/` now sets
 `sys.dont_write_bytecode = True` immediately BEFORE its first local
 import (the guard block sits directly above the
-`import zelynic_harness_lib` line in all fourteen harness entry
+`import zyntralium_harness_lib` line in all fourteen harness entry
 points that import repo-local code — the depth, supermassive, and
 bench suites; entry scripts that import nothing repo-local need no
 guard), so no repo-local bytecode is written at any privilege level.
@@ -462,7 +462,7 @@ authoritative root-lane wall rather than a redundant belt.
 A binary that cannot name its commit prints `unknown` in the
 version report's `Build:` line — the incident class a sibling
 project hit on its registry-installed binary (`Build: linux-amd64-gnu
-(unknown)`). zelynic is armed against it: build.rs's commit-sha
+(unknown)`). zyntralium is armed against it: build.rs's commit-sha
 chain (git -> `GITHUB_SHA` -> the registry tarball's
 `.cargo_vcs_info.json`, NIGHT-ask-1 with the NIGHT-improve-44
 normalizer) recovers the exact short sha on a `cargo install`
@@ -494,7 +494,7 @@ coming: `git diff --name-only` reads tracked paths only, and
 untracked staging files are invisible to it — the glob was the
 only thing that could reach them, and the glob reached everything.
 
-zelynic arms against the class where zejtron patched it, at the
+zyntralium arms against the class where zejtron patched it, at the
 same three layers:
 
 1. the artifact lands OUTSIDE the work tree
@@ -563,7 +563,7 @@ harness replaces (the booking law,
 | per release | the §4 routine; the §3 ritual whenever `ebpf/` moved in the cycle |
 | quarterly | full sandbox validation matrix ([SANDBOX.md](SANDBOX.md)), a fresh dated audit doc recording the state of the project, and a stale-secret review (§1) |
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

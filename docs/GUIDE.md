@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# zelynic — The End-to-End Guide: Basic to Advanced
+# zyntralium — The End-to-End Guide: Basic to Advanced
 
 The simplified walkthrough. This page teaches the whole product in one
 reading: what a limit actually is, the four-command flow, and — the
@@ -36,19 +36,19 @@ with every option and error remains [USAGE.md](USAGE.md).
 Three facts explain almost everything you will ever see:
 
 **1. Enforcement lives in the kernel, not in a program.**
-zelynic attaches two small eBPF programs at the cgroup-v2 root — one
+zyntralium attaches two small eBPF programs at the cgroup-v2 root — one
 for ingress (download), one for egress (upload). Every packet crossing
 a cgroup boundary is classified by its cgroup ID and checked against a
 rate policy stored in a BPF map. There is no proxy, no `tc`, no
 `LD_PRELOAD`, no userspace hop. The rules are pinned under
-`/sys/fs/bpf/zelynic/`, so enforcement continues after the command
+`/sys/fs/bpf/zyntralium/`, so enforcement continues after the command
 exits. That is why limiting is **fire-and-forget**: no daemon, no
 service, no config file, nothing running in the background. The flip
 side: the pin directory lives on bpffs, so a **reboot wipes all
 limits** (and the kernel re-assigns cgroup IDs anyway).
 
 **2. A target is resolved once, and the limit follows its subtree.**
-`zelynic s brave 100kb` walks `/proc`, finds every process named
+`zyntralium s brave 100kb` walks `/proc`, finds every process named
 `brave`, resolves each one's cgroup, and writes one policy per cgroup.
 The policy is subtree-aware (MMSPA): any process that later spawns
 BENEATH a limited cgroup is covered the moment its first packet moves —
@@ -57,7 +57,7 @@ No re-run needed. One honest bound: resolution is a snapshot of
 `/proc` at command time.
 
 **3. "Applied" is a claim, "VERIFIED" is a measurement.**
-After every strict apply, zelynic measures itself: a short (~3s)
+After every strict apply, zyntralium measures itself: a short (~3s)
 loopback flow runs through the just-written policy and the epilogue
 prints a verdict. UNVERIFIED prints honestly but never fails the
 command; `--no-test` skips the measurement for scripted use.
@@ -69,13 +69,13 @@ command; `--no-test` skips the measurement for scripted use.
 Four commands, start to finish:
 
 ```bash
-zelynic doctor              # 1. can this host + build enforce? (support, build flavor)
-sudo zelynic list-apps      # 2. find the app and its cgroup id
-sudo zelynic s brave 100kb  # 3. apply the limit (verified with a ~3s probe)
-sudo zelynic status         # 4. read the pinned maps back: what is limited right now
-sudo zelynic ee brave       # watch it live (q quits)   — optional
-sudo zelynic ee brave --deep # + RTT/jitter/retrans figures on the board
-sudo zelynic u brave        # remove the limit          — when done
+zyntralium doctor              # 1. can this host + build enforce? (support, build flavor)
+sudo zyntralium list-apps      # 2. find the app and its cgroup id
+sudo zyntralium s brave 100kb  # 3. apply the limit (verified with a ~3s probe)
+sudo zyntralium status         # 4. read the pinned maps back: what is limited right now
+sudo zyntralium ee brave       # watch it live (q quits)   — optional
+sudo zyntralium ee brave --deep # + RTT/jitter/retrans figures on the board
+sudo zyntralium u brave        # remove the limit          — when done
 ```
 
 `status`, `eagle-eyes`, and `--print-json` all read the same pinned
@@ -88,15 +88,15 @@ anytime.
 ## Basic usage — the 80 percent
 
 Basic means: **one rate, applied to a cgroup.** If you only learn the
-commands in this section, zelynic already does its job.
+commands in this section, zyntralium already does its job.
 
 ```bash
-sudo zelynic s brave 100kb                  # cap download AND upload at 100 KB/s each
-sudo zelynic s brave -d 1mb -u 500kb        # download 1 MB/s, upload 500 KB/s
-sudo zelynic s brave::steam::discord 1mb    # GROUP: one shared 1 MB/s bucket for all three
-sudo zelynic s --all 500kb                  # SWEEP: every user app at 500 KB/s
-sudo zelynic b brave                        # BLOCK: no internet at all
-sudo zelynic u brave                        # remove the limit again
+sudo zyntralium s brave 100kb                  # cap download AND upload at 100 KB/s each
+sudo zyntralium s brave -d 1mb -u 500kb        # download 1 MB/s, upload 500 KB/s
+sudo zyntralium s brave::steam::discord 1mb    # GROUP: one shared 1 MB/s bucket for all three
+sudo zyntralium s --all 500kb                  # SWEEP: every user app at 500 KB/s
+sudo zyntralium b brave                        # BLOCK: no internet at all
+sudo zyntralium u brave                        # remove the limit again
 ```
 
 Reading the grammar: `s` = strict (limit), `b` = block (cut off),
@@ -121,7 +121,7 @@ reports bits, so `100kb` reads as **0.8 Mbps**, `1mb` as **8 Mbps**.
 The smallest rate is `1kb` (anything below asks for `--force-this`),
 the largest `1tb`. Both directions get the same rate unless you split
 with `-d`/`-u` — and a direction you do NOT set is removed, not left
-stale: `zelynic s brave -d 1mb` caps download and leaves upload
+stale: `zyntralium s brave -d 1mb` caps download and leaves upload
 unlimited.
 
 ---
@@ -230,7 +230,7 @@ applies).
 `--per-socket` gives **every connection its own bucket at the full
 rate** — the server shape (one process, many sockets). The honest
 arithmetic: the cgroup total is `rate x concurrent sockets`, NOT rate.
-`zelynic s nginx 500kb --per-socket` means each client connection gets
+`zyntralium s nginx 500kb --per-socket` means each client connection gets
 500 KB/s; ten concurrent clients move 5 MB/s in aggregate. That is the
 point — it is also the number to check against your uplink before you
 type it.
@@ -238,10 +238,10 @@ type it.
 ### `--during`, honestly
 
 `--during 2h` auto-expires the row after a duration — and the KERNEL
-decides when the window is over (no daemon, no cron; every zelynic
+decides when the window is over (no daemon, no cron; every zyntralium
 visit re-stamps the clock bridge). Units: `s m h d mn y`, bounds 1s to
 5y. It rides any strict or block lane, so a time-boxed block is
-`zelynic b discord --during 2h` and nothing else.
+`zyntralium b discord --during 2h` and nothing else.
 
 ---
 
@@ -249,17 +249,17 @@ visit re-stamps the clock bridge). Units: `s m h d mn y`, bounds 1s to
 
 | You want | Type |
 |---|---|
-| Cap one app, total | `zelynic s brave 100kb` |
-| Different download vs upload | `zelynic s brave -d 1mb -u 500kb` |
-| One shared cap across several apps | `zelynic s brave::steam::discord 1mb` |
-| Cap every user app at once | `zelynic s --all 500kb` |
-| Guarantee each subprocess a minimum | `zelynic s brave 2mb --floor 500kb` |
-| Stop one subprocess hogging the bucket | `zelynic s brave 2mb --ceil 1mb` |
+| Cap one app, total | `zyntralium s brave 100kb` |
+| Different download vs upload | `zyntralium s brave -d 1mb -u 500kb` |
+| One shared cap across several apps | `zyntralium s brave::steam::discord 1mb` |
+| Cap every user app at once | `zyntralium s --all 500kb` |
+| Guarantee each subprocess a minimum | `zyntralium s brave 2mb --floor 500kb` |
+| Stop one subprocess hogging the bucket | `zyntralium s brave 2mb --ceil 1mb` |
 | Both of the above, per direction | `--floor-download` / `--ceil-upload` (etc.) |
-| Server: cap per connection | `zelynic s nginx 500kb --per-socket` |
+| Server: cap per connection | `zyntralium s nginx 500kb --per-socket` |
 | Auto-expire anything | append `--during 2h` |
-| Cut an app off entirely | `zelynic b brave` |
-| Undo | `zelynic u brave` (or `u --all` for the emergency reset) |
+| Cut an app off entirely | `zyntralium b brave` |
+| Undo | `zyntralium u brave` (or `u --all` for the emergency reset) |
 
 If your row is the first one, stop at basic. Brackets you do not need
 are not sophistication — they are surface area.
@@ -268,14 +268,14 @@ are not sophistication — they are surface area.
 
 ## Worked scenarios with honest arithmetic
 
-**Scenario: one activity at a time.** `sudo zelynic s brave 1mb`.
+**Scenario: one activity at a time.** `sudo zyntralium s brave 1mb`.
 Every tab and download shares 1 MB/s. If you browse while a 100 MB
 download runs, they split the bucket; the download alone takes about
 100 seconds at the full rate. Basic is enough — this is the 80
 percent.
 
 **Scenario: video call must survive a big download.**
-`sudo zelynic s brave 2mb --floor 500kb`. Total bucket 2 MB/s; each
+`sudo zyntralium s brave 2mb --floor 500kb`. Total bucket 2 MB/s; each
 subprocess leaf is guaranteed 500 KB/s when it asks. The call's
 processes hold their floor; the download uses the remainder. Honest
 note: the floor is per subprocess leaf inside the cgroup, so it
@@ -283,13 +283,13 @@ protects the call only insofar as the call's traffic rides its own
 leaf — watch `eagle-eyes brave` once to see the real leaf layout
 before trusting any bracket.
 
-**Scenario: nobody gets to monopole.** `sudo zelynic s brave 2mb
+**Scenario: nobody gets to monopole.** `sudo zyntralium s brave 2mb
 --ceil 1mb`. Any single subprocess is capped at 1 MB/s even with the
 whole pool idle, so one download can never starve everything else by
 being first in line.
 
 **Scenario: asymmetric link.**
-`sudo zelynic s brave -d 2mb -u 500kb --ceil-upload 250kb`. The
+`sudo zyntralium s brave -d 2mb -u 500kb --ceil-upload 250kb`. The
 upload row exists (`-u` set it), so the upload ceiling is legal:
 ladder checked per direction — download has no bracket, upload is
 capped at 250 KB/s per subprocess. Flip the sides with
@@ -297,14 +297,14 @@ capped at 250 KB/s per subprocess. Flip the sides with
 instead.
 
 **Scenario: the server shape.**
-`sudo zelynic s nginx 500kb --per-socket`. One listening process,
+`sudo zyntralium s nginx 500kb --per-socket`. One listening process,
 many clients; each connection gets its own 500 KB/s bucket. With ten
 concurrent clients the cgroup total is 5 MB/s — check that against
 your uplink. `--floor`/`--ceil` refuse beside this option: with
 per-connection buckets there is no subprocess leaf left to bracket.
 
 **Scenario: the time-boxed block.**
-`sudo zelynic b discord --during 2h`. The kernel lifts the block
+`sudo zyntralium b discord --during 2h`. The kernel lifts the block
 itself after two hours. No daemon, no cron job, no "remember to
 unblock".
 
@@ -325,7 +325,7 @@ unblock".
 - Rates below `1kb` and the dangerous-target blocklist both answer to
   the single override `--force-this`.
 - Enforcement is Linux-only, cgroup-v2, and needs a supported eBPF
-  host — `zelynic doctor` answers for your machine in one command.
+  host — `zyntralium doctor` answers for your machine in one command.
 
 ---
 
@@ -335,13 +335,13 @@ unblock".
   error, JSON for scripting, exit codes, troubleshooting.
 - [FAQ.md](FAQ.md) — the questions that keep coming back.
 - [GLOSSARY.md](GLOSSARY.md) — the coined-term decoder.
-- [SAFETY_ANALYSIS.md](SAFETY_ANALYSIS.md) — what zelynic does and
+- [SAFETY_ANALYSIS.md](SAFETY_ANALYSIS.md) — what zyntralium does and
   does not touch.
 - [PERFORMANCE.md](PERFORMANCE.md) — the measured overhead numbers.
 - [SANDBOX.md](SANDBOX.md) — test limits in a micro-VM instead of on
   your host.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

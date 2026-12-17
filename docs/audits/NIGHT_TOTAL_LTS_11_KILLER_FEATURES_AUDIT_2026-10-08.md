@@ -150,7 +150,7 @@ prose still agree with the code.
   this A. The verification instruments are the battery, the pins,
   and the source re-derivations on the record above.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

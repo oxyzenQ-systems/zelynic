@@ -3,7 +3,7 @@
 
 //! The wide-ladder pins for format_bytes_wide (NIGHT-lts-5, the
 //! server long-endurance ask — "harden and robust for future when
-//! reach limit of zelynic like possible 1 zettabyte ZB even
+//! reach limit of zyntralium like possible 1 zettabyte ZB even
 //! quettabyte QB"): the u128 twin of the SI ladder, for the session
 //! accounting's surfaces. The u64 formatter keeps its 7-tier
 //! honesty (it never renders a tier u64 cannot reach); the wide

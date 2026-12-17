@@ -4,10 +4,10 @@
 # Dragon Guard - crates.io publish
 # =============================================================================
 #
-# NIGHT-ask-1 (cosmostrix crates-io.yml lineage): publishes zelynic to
+# NIGHT-ask-1 (cosmostrix crates-io.yml lineage): publishes zyntralium to
 # crates.io on every owner-pushed release tag — the same 'v*' filter
 # release.yml carries, so the registry never lags behind a GitHub
-# Release. zelynic is NEW on crates.io (the name was unregistered at
+# Release. zyntralium is NEW on crates.io (the name was unregistered at
 # 2026-09-27, verified against the live registry API), so the FIRST
 # publish creates the crate — see docs/VERIFY_RELEASE.md for the
 # owner's one-time setup and the manual-first-publish instruction.
@@ -18,7 +18,7 @@
 # crate ships ebpf-prebuilt/ instead (a plain directory, NOT a nested
 # package): the two maintainer-built objects, the same bytes the
 # GitHub Release binaries embed. The default became `ebpf`, so a
-# plain `cargo install zelynic` lands the monitor and the limiter on
+# plain `cargo install zyntralium` lands the monitor and the limiter on
 # a stable toolchain — no nightly anywhere near the user (this job's
 # own `cargo publish` verification build exercises exactly that
 # registry lane: build.rs stages the prebuilt objects and the tarball
@@ -71,7 +71,7 @@
 #     at the registry with HTTP 413 Payload Too Large.
 #
 # Dependency version policy: actions are SHA-pinned (NIGHT-hunt-20,
-# same pins as ci.yml — zelynic's posture is stronger than the
+# same pins as ci.yml — zyntralium's posture is stronger than the
 # cosmostrix major-tag float) and the Rust toolchain is LTS-locked via
 # rust-toolchain.toml (single source of truth; check-rust-version-sync
 # keeps the RUST_VERSION env below in sync with it).
@@ -180,7 +180,7 @@ jobs:
             echo "Bump the package version before tagging: ./scripts/dev/version-to.sh ${TAG_VERSION}"
             exit 1
           fi
-          echo "Publishing zelynic ${CARGO_VERSION} to crates.io"
+          echo "Publishing zyntralium ${CARGO_VERSION} to crates.io"
 
       # The parity gate below fail-closes on a missing b3sum — the
       # prebuilt lane's pins are blake3 (night-dragon-maintenance-0)
@@ -227,9 +227,9 @@ jobs:
           # exact infra-flake-looks-like-code-failure trap this task
           # exists to close.
           if curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
-              -A "zelynic-ci-publish-check" \
-              "https://crates.io/api/v1/crates/zelynic/${VERSION}" >/dev/null 2>&1; then
-            echo "zelynic ${VERSION} is already published on crates.io - nothing to do."
+              -A "zyntralium-ci-publish-check" \
+              "https://crates.io/api/v1/crates/zyntralium/${VERSION}" >/dev/null 2>&1; then
+            echo "zyntralium ${VERSION} is already published on crates.io - nothing to do."
             exit 0
           fi
           cargo publish --locked

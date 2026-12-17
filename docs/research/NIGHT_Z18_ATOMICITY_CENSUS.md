@@ -84,11 +84,11 @@ walk.
 ## The pinned shape (2026-12-12, v80.5.1-nightly.1 objects)
 
 ```
-zelynic-limiter.o   .text              atomic_add=13 cmpxchg=10 fetch_add=2 xchg=1
+zyntralium-limiter.o   .text              atomic_add=13 cmpxchg=10 fetch_add=2 xchg=1
                     cgroup_skb/ingress atomic_add=23 cmpxchg=77 fetch_add=9
                     cgroup_skb/egress  atomic_add=23 cmpxchg=77 fetch_add=9
                     total: 244 BPF_ATOMIC RMW instructions
-zelynic-observer.o  cgroup_skb/ingress atomic_add=3
+zyntralium-observer.o  cgroup_skb/ingress atomic_add=3
                     cgroup_skb/egress  atomic_add=3
                     total: 6 BPF_ATOMIC RMW instructions
 ```
@@ -138,7 +138,7 @@ themselves are now census-bound on the atomic tier, so the claim
 backed by a gate that runs on every supermassive leg — and fails
 the day the bytes stop deserving it.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

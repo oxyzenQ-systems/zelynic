@@ -27,7 +27,7 @@ fn guard_restores_the_exact_alt_exit_bytes() {
 
 /// The guard child's name: NUL-terminated (the prctl contract),
 /// within the kernel's 15-char comm cap, and — the whole point —
-/// free of the "zelynic" substring so `pkill zelynic` can never
+/// free of the "zyntralium" substring so `pkill zyntralium` can never
 /// reach the one process that exists to clean the terminal up.
 #[test]
 fn guard_name_is_pkill_proof() {
@@ -35,8 +35,8 @@ fn guard_name_is_pkill_proof() {
     let text = std::str::from_utf8(&GUARD_NAME[..GUARD_NAME.len() - 1]).expect("ascii");
     assert!(text.len() <= 15, "comm cap is 15 chars");
     assert!(
-        !text.contains("zelynic"),
-        "pkill zelynic must miss the guard"
+        !text.contains("zyntralium"),
+        "pkill zyntralium must miss the guard"
     );
 }
 

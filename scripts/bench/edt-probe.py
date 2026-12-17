@@ -7,7 +7,7 @@
 # in the header the .sh wrapper points at; splitting the probe across
 # modules would scatter the told-once recipe (the ecn-probe.py
 # precedent).
-"""zelynic EDT live probe (night-spark-5 — Layer 3 of the quota
+"""zyntralium EDT live probe (night-spark-5 — Layer 3 of the quota
 saver, EGRESS SOCKET PACING on the CGROUP lanes), measured on the
 running kernel.
 
@@ -20,7 +20,7 @@ internal pacer owns the clock while no pacing qdisc claims the
 socket (net/ipv4/tcp_output.c's tcp_internal_pacing on the 5.15
 floor). The lane is pure eBPF: the EGRESS hook primes a
 cookie-keyed hint (pace_socket_hint) on the policed path, and the
-sock_ops program zelynic_pace pins the rate at the connection
+sock_ops program zyntralium_pace pins the rate at the connection
 callbacks — the same architecture the RECWN lane (Layer 1) proved,
 one layer up. This harness pins the lane LIVE:
 
@@ -32,7 +32,7 @@ one layer up. This harness pins the lane LIVE:
     the instrument is pinned FIRST, the discipline every claims
     harness here carries.
 
-  row 2 — the schema row (live): `zelynic status --print-json`
+  row 2 — the schema row (live): `zyntralium status --print-json`
     names limits[].pacing_rate_bytes == the planted rate on the
     probe's own cgroup row — the schema-v27 surface, the lane's
     commanded value, readable. A pre-v27 object carries no field
@@ -107,7 +107,7 @@ _LIB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
 sys.path.insert(0, _LIB_DIR)
 
 sys.dont_write_bytecode = True  # root-owned pycache guard, docs/MAINTENANCE.md 7
-import zelynic_harness_lib as lib  # noqa: E402
+import zyntralium_harness_lib as lib  # noqa: E402
 
 # The lane geometry mirrors the ecn probe's: the 100kb band is the
 # quota saver's own demo policy, and every bound below derives from it.
@@ -116,7 +116,7 @@ RATE_BPS = 100_000
 PACING_BITS = RATE_BPS * 8  # ss reports pacing_rate in BITS per second
 UPLOAD_BYTES = 3 * 1024 * 1024
 CG_ROOT = "/sys/fs/cgroup"
-CG_NAME = "zelynic-edt-probe"
+CG_NAME = "zyntralium-edt-probe"
 CG_PROCS = os.path.join(CG_ROOT, CG_NAME, "cgroup.procs")
 TCP_UPLOAD_LADDER = [
     ("cloudflare", "https://speed.cloudflare.com/__up"),
@@ -560,7 +560,9 @@ def live_run():
 
         # The payload: the upload leg's own 3 MiB, discarded by the
         # endpoint, dead in the teardown.
-        with tempfile.NamedTemporaryFile(prefix="zelynic-edt-", suffix=".bin", delete=False) as tmp:
+        with tempfile.NamedTemporaryFile(
+            prefix="zyntralium-edt-", suffix=".bin", delete=False
+        ) as tmp:
             tmp.write(b"\0" * UPLOAD_BYTES)
             tmp_path = tmp.name
 
@@ -919,11 +921,11 @@ def self_test():
 
 def main():
     ap = argparse.ArgumentParser(
-        description="zelynic EDT live probe (night-spark-5 — the quota saver's Layer 3)"
+        description="zyntralium EDT live probe (night-spark-5 — the quota saver's Layer 3)"
     )
     ap.add_argument("--self-test", action="store_true", help="instrument lane only, no root")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
-    ap.add_argument("--binary", default=None, help="zelynic binary to drive")
+    ap.add_argument("--binary", default=None, help="zyntralium binary to drive")
     args = ap.parse_args()
     if args.self_test:
         rc = self_test()

@@ -192,7 +192,7 @@ in the tree, runnable rootless wherever the bootstrap pair exists.
   block re-opens the gap until the owner wires the lint as a standing
   lane, the decision the freeze holds open on purpose.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

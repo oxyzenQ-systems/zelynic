@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The brand tier — capability detection and every color escape
-//! zelynic renders (split from the output root by NIGHT-boost-5, the
+//! zyntralium renders (split from the output root by NIGHT-boost-5, the
 //! display.rs precedent for the owner's 500-line cap).
 //!
 //! Ported from the cosmostrix output contract (owner branding rule):
-//! the zelynic brand color is purple #A855F7 (168,85,247), rendered in
+//! the zyntralium brand color is purple #A855F7 (168,85,247), rendered in
 //! whatever color depth the terminal actually supports:
 //!
 //! | Capability | Detection | Brand purple encoding |
@@ -31,7 +31,7 @@
 //! runnable-tip tier (NIGHT-dinner-12).
 //!
 //! NIGHT-dinner-12 (the owner's green-suggestion call): a tip that
-//! QUOTES a command to run (`'zelynic list-apps'`) renders in the
+//! QUOTES a command to run (`'zyntralium list-apps'`) renders in the
 //! status-green "this is what you type" tier instead of white — the
 //! classification lives in [`super::labeled`] (`is_runnable_tip_line`),
 //! the tier semantic is the same one NIGHT-boost-4 gave every

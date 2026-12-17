@@ -600,7 +600,7 @@ finding, each with its own pins. Verdicts:
   line) so no doc pins a stale verdict. The next battery run diffs
   reality against the re-pinned catalog.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

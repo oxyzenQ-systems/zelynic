@@ -218,7 +218,7 @@ The mixed-flow smell the brief warns about does not exist in this
 tree — what exists is a flow already governed by its own laws, and
 this audit found every law still holding.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

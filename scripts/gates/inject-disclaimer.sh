@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC DISCLAIMER INJECTOR (night-dragon-maintenance-3: the
+# ZYNTRALIUM DISCLAIMER INJECTOR (night-dragon-maintenance-3: the
 # placement law, the sibling's mature shape)
 #
 # Guarantees the "documentation disclaimer" note sits at the BOTTOM
@@ -27,7 +27,7 @@
 # file and a second run changes no bytes.
 #
 # Placement law:
-#   - the marker line is `<!-- ZELYNIC-DISCLAIMER -->`, followed by
+#   - the marker line is `<!-- ZYNTRALIUM-DISCLAIMER -->`, followed by
 #     the single HTML comment that closes on the next `-->` line;
 #   - between the closing `-->` and EOF nothing but blank lines may
 #     remain;
@@ -60,12 +60,12 @@ elif [[ $# -gt 0 ]]; then
 fi
 
 # The house marker - the marker line AND the block's first line.
-MARKER="<!-- ZELYNIC-DISCLAIMER -->"
+MARKER="<!-- ZYNTRALIUM-DISCLAIMER -->"
 
 # The canonical block. The leading separator blank line is added at
 # append time, so the heredoc carries the block proper only.
 read -r -d '' BLOCK_TEXT <<'EOF' || true
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 
@@ -96,7 +96,7 @@ INJECTED=0
 RELOCATED=0
 NOT_BOTTOM=0
 
-TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/zelynic-discl.XXXXXX")"
+TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/zyntralium-discl.XXXXXX")"
 trap 'rm -rf "${TMPDIR}"' EXIT
 
 # normalize <file>: strip every disclaimer block from wherever it

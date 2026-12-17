@@ -101,7 +101,7 @@ un-audited remainder is the eBPF kernel side beyond hunt-27's
 capacity/SMP math walk — the honest boundary for a userspace
 hunt; the VM lanes pin its behavior.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

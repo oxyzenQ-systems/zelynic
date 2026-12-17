@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# ZELYNIC INDEX COMPLETENESS CHECK (NIGHT-total-lts-8 followup; the
+# ZYNTRALIUM INDEX COMPLETENESS CHECK (NIGHT-total-lts-8 followup; the
 # living-tree half rides night-audit-3)
 #
 # lts-8's one find: the docs/README.md audits index stopped at the
@@ -26,7 +26,7 @@
 #
 # The living-tree half (night-audit-3, 2026-11-13): the same lie in
 # the map's other sections. docs/README.md calls itself the master
-# index of all zelynic documentation, yet the audits/ check was its
+# index of all zyntralium documentation, yet the audits/ check was its
 # only coverage eyes — and the ungated halves had drifted: the living
 # QUOTA_SAVER_PHYSICS.md and the archived CHANGELOG-V20-ERA.md had no
 # rows while their siblings did. The recipe extends unchanged: every

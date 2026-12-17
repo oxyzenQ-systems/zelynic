@@ -4,7 +4,7 @@
 //! Terminal alternate screen mode — like htop/vim/less.
 //!
 //! Uses the terminal's alternate screen buffer (xterm ESC[?1049h).
-//! Content is rendered on the alt screen; when zelynic exits, the
+//! Content is rendered on the alt screen; when zyntralium exits, the
 //! original screen is restored — no trace left in scrollback.
 //!
 //! NIGHT-improve-7 terminal contract (supersedes the NIGHT-strict-1
@@ -67,7 +67,7 @@
 //! TTY application — raw mode, alt screen, mouse tracking, 50ms
 //! key drains — and it now REFUSES to start when either stdio
 //! stream is not a terminal. The hazard the owner hit live:
-//! `sudo zelynic ee | grep` — stdin stays the real terminal while
+//! `sudo zyntralium ee | grep` — stdin stays the real terminal while
 //! stdout is the pipe, so the old enter path put the REAL terminal
 //! into raw mode (echo off, ISIG off — Ctrl+C dead) while every
 //! alt-screen byte and frame painted into the pipe, and the loop
@@ -232,9 +232,9 @@ pub(crate) fn input_action_from_chunk(buf: &[u8]) -> InputAction {
 /// key). Ctrl+C, ESC, and every
 /// multi-byte escape sequence are drained, never treated as actions.
 /// If a wedged terminal ever swallows the 'q' byte, recovery from
-/// another shell is `pkill zelynic` — the guard (NIGHT-boost-33)
+/// another shell is `pkill zyntralium` — the guard (NIGHT-boost-33)
 /// restores the terminal itself; and since NIGHT-hunt-31 the
-/// in-place recovery is `zelynic --reset-terminal` (the emergency
+/// in-place recovery is `zyntralium --reset-terminal` (the emergency
 /// five-layer reset, see term_reset at the crate root) — no second
 /// shell, no re-opened terminal. `stty sane` stays the manual
 /// fallback.

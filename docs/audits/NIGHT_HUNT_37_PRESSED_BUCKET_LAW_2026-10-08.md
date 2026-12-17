@@ -135,7 +135,7 @@ pinned False), ruff check + format clean, codespell clean. The
 live supermassive legs' green belongs to the next CI run — the
 same run that carried the red.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

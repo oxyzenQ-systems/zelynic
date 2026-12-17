@@ -181,7 +181,7 @@ earned — the freeze holds under a moving registry, the merge
 method matches the ruleset, and the red path cleans up after
 itself.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

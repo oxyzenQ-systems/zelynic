@@ -7,7 +7,7 @@
 //! SAW against what the network interfaces actually MOVED over the
 //! same window, and report the gap instead of hiding it.
 //!
-//! The threat shape: zelynic enforces through cgroup_skb/ingress +
+//! The threat shape: zyntralium enforces through cgroup_skb/ingress +
 //! egress at the cgroup root, which sees every packet the IP stack
 //! moves for a socket in the hierarchy. But a process can move bytes
 //! WITHOUT traversing those hooks — AF_XDP rings drive the NIC

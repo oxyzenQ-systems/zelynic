@@ -55,7 +55,7 @@ pub(crate) fn pluralize<'a>(n: usize, singular: &'a str, plural: &'a str) -> &'a
 /// night-ux-2 (the owner's live-run residue): the enforcement line is
 /// the SAME line for every limited cgroup. The former `(shaping)`
 /// window tag retired for three reasons — it misnamed the mechanism
-/// (zelynic DROPS at the hard cap, a policer's act; "shaping" means
+/// (zyntralium DROPS at the hard cap, a policer's act; "shaping" means
 /// queue-delay smoothing), it was redundant (the accounting line
 /// right below names the drop share, the kernel's own ledger), and
 /// it split identical cgroups into two different wordings in one

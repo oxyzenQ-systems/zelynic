@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # The quota saver's A/B proof (night-netrunner-4, the final polish):
 # the SAME real download (20 MB from the Cloudflare/Vultr-Singapore
 # ladder) and the SAME real upload (Cloudflare's discard endpoint)
 # run twice against one virtual 100 MB ledger — scenario A under a
-# live zelynic limit (the report sibling's machinery: cgroup +
+# live zyntralium limit (the report sibling's machinery: cgroup +
 # strict + the status JSON read before and after, the Layer 4
 # telemetry deltas), scenario B with no enforcement at all (the raw
 # drop-based counterfactual, its cost read off the wire: curl's
@@ -26,10 +26,10 @@
 #
 # Root + cgroup v2 + a full-life binary + curl are required — a
 # missing prerequisite refuses with the reason on stderr (exit 2),
-# never a fabricated line. Every zelynic side effect is cleaned up:
+# never a fabricated line. Every zyntralium side effect is cleaned up:
 # each scenario A leg's limit is removed and its cgroup torn down on
 # every exit path. The run starts from a MEASURED clean slate
-# (night-netrunner-5): `sudo zelynic u --all` before scenario A,
+# (night-netrunner-5): `sudo zyntralium u --all` before scenario A,
 # verified back to zero active rows — a pre-existing limit clamps
 # the leg's sockets and the ledger reads a saving it did not earn
 # (the 99.62% e2e anomaly).

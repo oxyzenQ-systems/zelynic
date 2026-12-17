@@ -29,12 +29,12 @@ use super::target_no_match_error;
 fn no_match_error_head_and_one_tip() {
     let e = target_no_match_error(
         "No cgroup found for 'cg8401' — nothing was limited".to_string(),
-        &["try 'zelynic list-apps' to see live targets".to_string()],
+        &["try 'zyntralium list-apps' to see live targets".to_string()],
     );
     assert_eq!(
         format!("{e}"),
         "No cgroup found for 'cg8401' — nothing was limited\n  \
-         tip: try 'zelynic list-apps' to see live targets"
+         tip: try 'zyntralium list-apps' to see live targets"
     );
 }
 
@@ -50,7 +50,7 @@ fn no_match_error_stacks_tips_in_order() {
         &[
             "list members separate with '::' (single ':' is the cg: prefix and container grammar)"
                 .to_string(),
-            "try 'zelynic list-apps' to see live targets".to_string(),
+            "try 'zyntralium list-apps' to see live targets".to_string(),
         ],
     );
     let msg = format!("{e}");
@@ -58,7 +58,7 @@ fn no_match_error_stacks_tips_in_order() {
         msg,
         "No cgroup found for 'brave:curl' — nothing was limited\n  \
          tip: list members separate with '::' (single ':' is the cg: prefix and container grammar)\n  \
-         tip: try 'zelynic list-apps' to see live targets"
+         tip: try 'zyntralium list-apps' to see live targets"
     );
 }
 
@@ -68,7 +68,7 @@ fn no_match_error_all_sweep_shape() {
     let e = target_no_match_error(
         "No apps found to limit".to_string(),
         &[
-            "try 'zelynic list-apps' to see live targets".to_string(),
+            "try 'zyntralium list-apps' to see live targets".to_string(),
             "system apps need --force-this".to_string(),
         ],
     );

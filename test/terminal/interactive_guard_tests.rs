@@ -4,7 +4,7 @@
 //! Interactive-stdio guard pins (NIGHT-boost-28) — the monitor
 //! refuses to start unless BOTH stdio streams are terminals.
 //!
-//! The hazard these pins hold closed: `sudo zelynic ee | grep` —
+//! The hazard these pins hold closed: `sudo zyntralium ee | grep` —
 //! stdin stays the real terminal while stdout is the pipe, so the
 //! old enter path (tcgetattr on stdin alone) SUCCEEDED, raw-moded
 //! the real terminal (echo off, ISIG off — Ctrl+C dead), pushed

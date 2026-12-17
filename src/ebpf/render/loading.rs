@@ -27,7 +27,7 @@
 //!   limit suggestion — those need a champion the board does not
 //!   have yet), with `identities_unresolved: false`: the identity
 //!   walk has not RUN, which is not the same as having failed;
-//! - the title is the plain `zelynic eagle-eyes` core — the target
+//! - the title is the plain `zyntralium eagle-eyes` core — the target
 //!   count a filtered frame carries is only known after the
 //!   identity resolves, so the title row updates in the first live
 //!   frame instead of guessing here.
@@ -55,7 +55,7 @@ pub(crate) fn loading_frame(interval: Duration, geo: FrameGeometry) -> Vec<Strin
     // title_bar_into twin), the ladder law the ranked view rides.
     let mut bar = pooled_line();
     title_bar_into(
-        "zelynic eagle-eyes",
+        "zyntralium eagle-eyes",
         border::frame_width(full_width),
         &mut bar,
     );

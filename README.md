@@ -9,10 +9,10 @@
 > license - nothing between.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zelynic/main/assets/zelynic-original-logo-2026.png" alt="zelynic logo" width="260">
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zyntralium/main/assets/zyntralium-original-logo-2026.png" alt="zyntralium logo" width="260">
 </p>
 
-<h1 align="center">zelynic</h1>
+<h1 align="center">zyntralium</h1>
 
 <p align="center">
   <strong>Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and silent.</strong>
@@ -49,27 +49,27 @@
      (docs/README.md) owns the class. -->
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zelynic/main/assets/eagle-eyes.png"
-       alt="zelynic eagle-eyes"
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zyntralium/main/assets/eagle-eyes.png"
+       alt="zyntralium eagle-eyes"
        width="800"
        style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zelynic/main/assets/eagle-eyes-depth.png"
-       alt="zelynic eagle-eyes depth"
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zyntralium/main/assets/eagle-eyes-depth.png"
+       alt="zyntralium eagle-eyes depth"
        width="800"
        style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
 
-## Why zelynic?
+## Why zyntralium?
 
-Traditional tools limit interfaces. zelynic limits **applications**.
+Traditional tools limit interfaces. zyntralium limits **applications**.
 
 Brave can be limited to 100 KB/s while Firefox runs at full speed — all on the
 same WiFi interface. No `tc`, no `nftables`, no `LD_PRELOAD`, no daemon.
 
-### What zelynic actually saves
+### What zyntralium actually saves
 
 Measured on the wire: at a 100kb rate limit on a ~1 MB/s link, an eager app
 (autoplay, background sync, streaming) uses 87% less wire than the same app
@@ -80,20 +80,20 @@ The savings is the rate limit itself, not packet rescue. The full physics,
 the measured curve (50kb-1mb), and the peak declaration live in
 [docs/QUOTA_SAVER_PHYSICS.md](docs/QUOTA_SAVER_PHYSICS.md).
 
-### What makes zelynic sharp
+### What makes zyntralium sharp
 
 Every claim below maps to a mechanism that verifies it — the full
 ledger (live proof harness, rootless pins, CI surfaces, and the
 honest residuals) lives in
 [docs/CLAIMS_VERIFICATION.md](docs/CLAIMS_VERIFICATION.md). The
 rows are the scales of the **cosmic dragon arc** — the official
-name for zelynic's entire architectural stack, indexed in
+name for zyntralium's entire architectural stack, indexed in
 [docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md).
 
 | Edge | Detail |
 |------|--------|
 | **Pure eBPF datapath** | Zero intermediaries. The kernel IS the rate limiter. |
-| **Subtree-aware limits** | A limit on a cgroup covers every process spawned beneath it — any depth, born any time, sharing ONE budget (MMSPA, NIGHT-private-research-2). tc/nftables can't see the cgroup tree; zelynic polices it. |
+| **Subtree-aware limits** | A limit on a cgroup covers every process spawned beneath it — any depth, born any time, sharing ONE budget (MMSPA, NIGHT-private-research-2). tc/nftables can't see the cgroup tree; zyntralium polices it. |
 | **Guaranteed fair share** | `--floor 100kb` / `--ceil 300kb`: every subprocess under the target is guaranteed a minimum and capped at a maximum — the floor a PRIORITY (an idle subprocess lends its share back; the pool itself is the lender), the ceiling binding even a lone subprocess. HTB's rate/ceil idiom in a pure eBPF policer (improve-40, schema v24). Per-direction spellings for the asymmetric link: `--floor-download` / `--ceil-upload` bracket one direction's rows only, one spelling per side (improve-40-b). |
 | **Self-expiring limits** | `--during 20d` — a duration from the apply instant (units s, m, h, d, mn, y; bounds 1s..5y): the KERNEL expires the row, no daemon, no cron, drift-free monotonic spans (NIGHT-during, schema v23; the window and date forms are gone — the owner's duration-only revision, rows written by older builds keep their promises). |
 | **RECWN receive-window control** | A policed cgroup's own sockets advertise a rate-shaped receive window (rate x max(measured srtt, 200 ms) — the 200 ms cadence floor extended by the socket's own measured RTT, clamped [2 x MSS, 1 MiB]) — remote TCP senders hold their in-flight bytes down BEFORE the link bills them, the quota saver's Layer 1 (night-spark-2, schema v25; the measured-RTT retune night-T-3, schema v31; the owner's coined name, deliberately not "RWND"; the wire-volume bound machine-checked as the clamp conservation theorem, night-frontier-Z26). |
@@ -101,8 +101,8 @@ name for zelynic's entire architectural stack, indexed in
 | **Pinned bpf_links** | Enforcement survives process exit — no daemon, no battery drain (RAM/CPU/IO measured live, not asserted: the proof harness's footprint claim). |
 | **Fractional precision** | 0.00% measured rate error, sub-byte token accumulation (reproduce: `sudo ./scripts/bench/proof-claims.sh`; math pins: test/ebpf/limiter/math_tests.rs). |
 | **Schema migration** | BPF struct changes auto-detected + auto-cleaned on upgrade. |
-| **Crash recovery** | `zelynic recover` detects + removes orphaned BPF pins. |
-| **Discovery workflow** | `zelynic eagle-eyes` (live box) finds bandwidth hogs — other limiters can't discover. |
+| **Crash recovery** | `zyntralium recover` detects + removes orphaned BPF pins. |
+| **Discovery workflow** | `zyntralium eagle-eyes` (live box) finds bandwidth hogs — other limiters can't discover. |
 | **Box mode** | In-place refresh, clean exit, responsive layout; selection/copy physics documented in the [USAGE FAQ](docs/USAGE.md#faq) (NIGHT-hunt-7, improve-7/8). |
 | **Unified monitor** | `eagle-eyes` runs live until you press `q` — apps ranked by session accumulation, rows persist through quiet frames, rank 1 wears champion red (NIGHT-boost-5). |
 | **Diff-based rendering** | Only changed rows are emitted, batched into one buffered write per repaint; a repaint where nothing changed emits zero bytes from the diff engine (NIGHT-improve-2). The monitor's deliberate guard beat re-paints between refreshes — the anti-selection physics, separate from the diff path. |
@@ -133,7 +133,7 @@ feature graph in CI — the rules and evidence live in the audit doc and
 | `nftables` + `tc` | Mark + shape | Complex setup | No | Integer |
 | `wondershaper` | tc wrapper | Global only | No | Integer |
 | `trickle` | LD_PRELOAD | Dynamic only | No | Integer |
-| **zelynic** | **Pure eBPF** | **Per-cgroup** | **No** | **0.00%*** |
+| **zyntralium** | **Pure eBPF** | **Per-cgroup** | **No** | **0.00%*** |
 
 \* A measurement, not a promise — the proof harness's verdict on the
 tested kernels. Reproduce it: `sudo ./scripts/bench/proof-claims.sh`
@@ -151,13 +151,13 @@ before relying on a limit.
 - Linux kernel 6.6.0+ (the documented floor since
   night-before-newyear-1 — 6.6 LTS, where BTF, ringbuf, the modern
   eBPF helper set, and the verifier's own verified_insns pricing
-  field are all mature; below it `zelynic attach` refuses with the
+  field are all mature; below it `zyntralium attach` refuses with the
   upgrade hint), cgroup v2, root — the full
   matrix and why each piece is needed:
   [docs/KERNEL_COMPATIBILITY.md](docs/KERNEL_COMPATIBILITY.md)
 - Python 3 for the test/benchmark scripts (stdlib only)
 
-Unsure about your kernel? `zelynic doctor` says yes or no with the exact
+Unsure about your kernel? `zyntralium doctor` says yes or no with the exact
 reason — and since NIGHT-dinner-3 it answers the other half of the
 question too: the `Build:` line reports whether the binary itself is
 **full-life** (eBPF objects embedded, ready to enforce) or **half-life**
@@ -172,7 +172,7 @@ matrix and troubleshooting).
 
 ### Install from a release (recommended)
 
-Each release is a flat three-file tarball — `zelynic`, `README.md`,
+Each release is a flat three-file tarball — `zyntralium`, `README.md`,
 `LICENSE`, nothing else: the pure-Rust eBPF objects are embedded in
 the binary, so no toolchain, no clang, no cargo, and no installer is
 needed on the target machine.
@@ -183,14 +183,14 @@ x86-64-v4 (AVX-512, Zen 4/Ice Lake and newer). Pick v3 when in doubt
 — every CPU that can run a release runs v3.
 
 ```bash
-mkdir /tmp/zelynic-rel
+mkdir /tmp/zyntralium-rel
 # v3 runs on any x86_64 machine from ~2013 onward:
-tar -xzf zelynic-vX.Y.Z-linux-amd64-v3-musl.tar.gz -C /tmp/zelynic-rel
+tar -xzf zyntralium-vX.Y.Z-linux-amd64-v3-musl.tar.gz -C /tmp/zyntralium-rel
 # AVX-512 machines (Zen 4/5, Ice Lake and newer): -v4-musl
 
 # user install
-install -Dm755 /tmp/zelynic-rel/zelynic ~/.local/bin/zelynic
-# or: sudo install -Dm755 /tmp/zelynic-rel/zelynic /usr/local/bin/zelynic
+install -Dm755 /tmp/zyntralium-rel/zyntralium ~/.local/bin/zyntralium
+# or: sudo install -Dm755 /tmp/zyntralium-rel/zyntralium /usr/local/bin/zyntralium
 ```
 
 Not sure which baseline your CPU takes? `grep -o 'avx512f'
@@ -199,7 +199,7 @@ else takes v3.
 
 Uninstall is `rm` on the binary — the release payload is that one
 file (the one thing a local install stages beside it,
-`/usr/bin/proof-pack/` — the D4 evidence `zelynic sig` re-verifies —
+`/usr/bin/proof-pack/` — the D4 evidence `zyntralium sig` re-verifies —
 goes with it: `scripts/package/uninstall.sh` removes both; no
 /usr/lib payload, no service, no man page). Building from source?
 `scripts/package/install-on-my-machine.sh` detects the CPU's v3/v4
@@ -216,27 +216,27 @@ published key. Verify before installing — the one-liners live in
 
 ### Install from crates.io
 
-`cargo install zelynic --locked` builds from the published source
+`cargo install zyntralium --locked` builds from the published source
 tarball and lands the **full-featured binary** — monitor and limiter,
 eBPF objects embedded — on a plain **stable toolchain**: no nightly,
 no bpf-linker, no bootstrap ever touches the installing machine:
 
 ```bash
-cargo install zelynic --locked
+cargo install zyntralium --locked
 ```
 
 The eBPF objects ship prebuilt in the crate (`ebpf-prebuilt/`) — the
 same bytes the release tarballs embed, so kernel compatibility is
 identical. The local production aliases `cargo pro-linux-amd64-v3-musl`
 and `cargo pro-linux-amd64-v4-musl` use that same manifest-pinned lane;
-`pro-native-*` remains the source-built development lane. `zelynic -V`
-and `zelynic doctor` identify the build and
+`pro-native-*` remains the source-built development lane. `zyntralium -V`
+and `zyntralium doctor` identify the build and
 the `registry-prebuilt` lane; release artifacts use `release-prebuilt`;
 the dormant lane (eBPF surfaces
 disabled) is the explicit opt-out: `--no-default-features`.
 
 One expectation to carry before checking provenance on a registry
-install: `zelynic sig` there answers 4/6 TAMPERED by design — D5
+install: `zyntralium sig` there answers 4/6 TAMPERED by design — D5
 has no `.git` to verify inside a registry tarball, and D4 finds no
 proof pack beside the lone installed binary. The 6/6 AUTHENTIC lane
 is the release tarball plus its GPG signature; the contract is
@@ -270,15 +270,15 @@ command readies the whole host: the prerequisites, the PATH fix, and
 the flagship binary itself:
 
 ```bash
-git clone https://github.com/oxyzenQ-systems/zelynic.git
-cd zelynic
+git clone https://github.com/oxyzenQ-systems/zyntralium.git
+cd zyntralium
 
 # One-time host setup, COMPLETE: the dated nightly pin from
 # ebpf/rust-toolchain.toml + the bpf-linker 0.11.1 prebuilt into
 # ~/.local/bin (no sudo, no system LLVM) + the PATH fix persisted
 # to ~/.profile + the flagship build — bootstrap ends ready to test:
 ./scripts/dev/bootstrap-ebpf.sh
-# (binary lands in target/x86_64-unknown-linux-musl/pro-native-musl/zelynic)
+# (binary lands in target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium)
 
 # Plain release-profile build (the manual alternative — the BPF
 # objects are built pure-Rust, aya-ebpf nested nightly build in
@@ -293,7 +293,7 @@ performance on the machine it runs on:
 
 ```bash
 # Static linking (musl) — lands in
-# target/x86_64-unknown-linux-musl/pro-native-musl/zelynic
+# target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium
 cargo pro-native-musl
 ```
 
@@ -302,7 +302,7 @@ same optimization tier as release) with `-C target-cpu=native`, and
 reports its build label in the version output:
 
 ```bash
-$ ./target/x86_64-unknown-linux-musl/pro-native-musl/zelynic -V
+$ ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium -V
 Build: local-pro-native-musl (<hash>)
 Build-time: 2026-09-18 01:30Z
 Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
@@ -312,7 +312,7 @@ Depth-matrix: fp=<fingerprint> status=verified anchor=b3:<blake3> layers=d0:mask
 The Signature and Depth-matrix lines materialize at runtime from the
 masked provenance layers (night-signature-advanced-1): the ownership
 claim exists in the artifact only as opaque masked words —
-`strings` over the binary finds no identity — and `zelynic sig`
+`strings` over the binary finds no identity — and `zyntralium sig`
 renders the full six-depth verification report (D0-D3 the
 sibling-tools ladder, D4 object-integrity the eBPF estate's own: the
 embedded kernel programs re-hashed against their build-time digest
@@ -320,7 +320,7 @@ stamps, night-depth-hardening-Z2, and D5 commit-signature: the
 claimed commit verified GPG-signed by the pinned maintainer key,
 night-solid-defense-2).
 
-A native build never clobbers `target/release/zelynic` — the separate
+A native build never clobbers `target/release/zyntralium` — the separate
 profile names keep both binaries side by side. Note: a native binary
 only runs on the CPU family it was compiled for; ship the
 arch-baseline release packages for distribution.
@@ -333,7 +333,7 @@ musl, the same `--features ebpf` flagship contract):
 
 ```bash
 # Static arm64 linking (musl) — lands in
-# target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zelynic
+# target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zyntralium
 cargo pro-native-arm64-musl
 ```
 
@@ -351,8 +351,8 @@ build label that names the shape, and a separate profile per shape so
 nothing clobbers anything:
 
 ```bash
-cargo pro-linux-amd64-v3-musl # target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic
-cargo pro-linux-amd64-v4-musl # target/x86_64-unknown-linux-musl/pro-linux-amd64-v4-musl/zelynic
+cargo pro-linux-amd64-v3-musl # target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium
+cargo pro-linux-amd64-v4-musl # target/x86_64-unknown-linux-musl/pro-linux-amd64-v4-musl/zyntralium
 ```
 
 Each alias injects `-C target-cpu=x86-64-v3` (or `-v4`) plus
@@ -364,9 +364,9 @@ with `grep -o 'avx512f' /proc/cpuinfo`).
 From source, `scripts/dev/bootstrap-ebpf.sh` builds the same alias
 lineage — the static `cargo pro-native-musl` flagship — and verifies
 the binary answers `-V`; land it on PATH with a plain
-`cp target/x86_64-unknown-linux-musl/pro-native-musl/zelynic ~/.local/bin/`.
+`cp target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium ~/.local/bin/`.
 `scripts/package/uninstall.sh` clears kernel enforcement first: while
-BPF pins are still live under `/sys/fs/bpf/zelynic` it runs `u --all`
+BPF pins are still live under `/sys/fs/bpf/zyntralium` it runs `u --all`
 (or prints the exact manual steps when no binary is left) before
 deleting files, so active limits never outlive the tool that can
 remove them.
@@ -380,58 +380,58 @@ Every command, once — options live in `--help`, formats in
 ```bash
 # Limit one app — positional rate sets BOTH download + upload
 # (NIGHT-improve-53: one verb per family; 's' is the short form)
-sudo zelynic strict brave 100kb
+sudo zyntralium strict brave 100kb
 # per-direction
-sudo zelynic strict firefox -d 1mb -u 500kb
+sudo zyntralium strict firefox -d 1mb -u 500kb
 
 # Group limit — several apps share ONE rate; the '::' separator
 # never collides with the single ':' the cg: prefix and the
 # container URIs (docker://nginx) own
-sudo zelynic s brave::curl::pacman 1mb
+sudo zyntralium s brave::curl::pacman 1mb
 
 # Every user app at once (system apps excluded unless --force-this)
-sudo zelynic s --all 500kb
+sudo zyntralium s --all 500kb
 
 # Block apps from the internet entirely — one target or a '::' list
-sudo zelynic block brave
-sudo zelynic b brave::curl
-sudo zelynic b --all
+sudo zyntralium block brave
+sudo zyntralium b brave::curl
+sudo zyntralium b --all
 
 # Live monitor (box mode, q to quit) — apps ranked by consumption,
 # one target opens the deep focus view
-sudo zelynic eagle-eyes --interval 2s
+sudo zyntralium eagle-eyes --interval 2s
 # zoom into one cgroup
-sudo zelynic eagle-eyes 73386
+sudo zyntralium eagle-eyes 73386
 # watch one app, deep view
-sudo zelynic eagle-eyes brave
+sudo zyntralium eagle-eyes brave
 
 # One-shot deep inspection (NIGHT-master-1): what IS this cgroup —
 # user, binary/script, permissions, path, start time, enforcement
-sudo zelynic ee cg:1234 --depth
+sudo zyntralium ee cg:1234 --depth
 # ...with the network-traffic focus window (NIGHT-private-research-3):
 # per-endpoint bytes + kernel window totals, movers ranked first
-sudo zelynic ee cg:1234 --depth --focus 5s
-sudo zelynic ee 12345 --depth --print-json | jq '.targets[0]'
+sudo zyntralium ee cg:1234 --depth --focus 5s
+sudo zyntralium ee 12345 --depth --print-json | jq '.targets[0]'
 
 # Unlock — one app / a group / everything (same verb, same law)
-sudo zelynic unstrict brave
-sudo zelynic u brave::curl
+sudo zyntralium unstrict brave
+sudo zyntralium u brave::curl
 # emergency reset
-sudo zelynic u --all
+sudo zyntralium u --all
 
 # Short aliases (NIGHT-improve-53/54): s b u ee
 # strict brave 100kb
-sudo zelynic s brave 100kb
+sudo zyntralium s brave 100kb
 # eagle-eyes brave --interval 1s
-sudo zelynic ee brave --interval 1s
+sudo zyntralium ee brave --interval 1s
 
 # State: active limits, apps with cgroup IDs, eBPF support
-sudo zelynic status --print-json | jq '.limits[]'
-sudo zelynic list-apps
-sudo zelynic doctor
+sudo zyntralium status --print-json | jq '.limits[]'
+sudo zyntralium list-apps
+sudo zyntralium doctor
 
 # Recover from a crash (clean orphaned BPF pins)
-sudo zelynic recover
+sudo zyntralium recover
 ```
 
 A target that matches nothing is a hard error — red `error:` block,
@@ -485,7 +485,7 @@ see [docs/USAGE.md](docs/USAGE.md) `eagle-eyes`.
 
 ## Limitations (honest)
 
-zelynic is deliberately small and stateless — the full numbered
+zyntralium is deliberately small and stateless — the full numbered
 list, with examples and the exact snapshot rule, lives in
 [USAGE.md](docs/USAGE.md#honest-limitations--read-this). In one
 breath: rules are a snapshot (new apps need a re-run), limits do not
@@ -494,7 +494,7 @@ match several cgroups, rates are decimal SI per direction, monitoring
 surfaces need root too, and status counters are cumulative evidence.
 Closing the terminal is a clean monitor exit (SIGHUP rides q's own
 chain); a monitor can only orphan where the kernel never delivers
-the signal (a detached multiplexer pane) — `pkill zelynic` cleans up.
+the signal (a detached multiplexer pane) — `pkill zyntralium` cleans up.
 
 `status --print-json` has two response shapes (report vs error);
 scripts must handle both. This is deliberate: a corrupt state should
@@ -517,7 +517,7 @@ D26 in docs/INNOVATIONS.md). On the status surface that reads as the ingress
 preserved by the clamp, not by a drop — while the remaining ingress drops
 (non-cooperative senders, rate changes mid-window) still burn quota; the
 honest per-direction reading lives in USAGE's status section. For hard
-download-quota guarantees, shape at the router or close the app; zelynic's
+download-quota guarantees, shape at the router or close the app; zyntralium's
 contract is fair-share and predictable budgets. The full asymmetry is
 limitation #15 in [USAGE.md](docs/USAGE.md#honest-limitations--read-this).
 
@@ -579,12 +579,12 @@ the eyes, the claws — is indexed in
 
 **Boring and silent.**
 
-zelynic is a Linux utility that stays out of the user's way while
+zyntralium is a Linux utility that stays out of the user's way while
 doing serious work underneath. The interface rarely changes. Features don't
 balloon. Every release makes it slightly more stable, slightly faster,
 slightly easier to maintain.
 
-### What zelynic IS
+### What zyntralium IS
 
 - **Single CLI binary** — no daemon, no service, no config file
 - **Pure eBPF** — no tc, no nft, no wrappers
@@ -593,9 +593,9 @@ slightly easier to maintain.
 - **Linux-only at runtime** — the `ebpf` feature is a no-op
   elsewhere; BSD/macOS and Windows are out of scope, ever
 
-### What zelynic will NEVER be — the never-be charter
+### What zyntralium will NEVER be — the never-be charter
 
-zelynic's boundary is part of the product. Every row below is a
+zyntralium's boundary is part of the product. Every row below is a
 permanent refusal, not a paused roadmap item — a contribution that
 crosses one is rejected on sight, however good its implementation.
 The frozen CLI surface and maintenance mode (above) are the same
@@ -612,7 +612,7 @@ smallness that keeps the whole source auditable in one sitting.
 | No game, no gamification (points, streaks, badges, leaderboards) | The ledger reports bytes, not dopamine; a scoreboard rewards watching, not limiting. |
 | No bloat TUI (the minimal focus monitor is the ceiling) | Screens are for reading evidence, not for decoration. |
 | No GUI, no tray app, no desktop integration | One surface, one binary, one terminal. |
-| No REST API, no network listener, no IPC server | A tool that listens is a tool that can be attacked; zelynic talks to its own terminal and to the kernel. |
+| No REST API, no network listener, no IPC server | A tool that listens is a tool that can be attacked; zyntralium talks to its own terminal and to the kernel. |
 | No cloud account, no telemetry, no analytics, no phone-home | The update check runs only when the user asks (`--check-update`) and answers nothing back. |
 | No AI/ML auto-tuning of the datapath | Kernel policy stays deterministic, proven, and explainable; a model in the hot path is unverifiable. |
 | No `config.toml`, no config language, no plugin or scripting engine | CLI options are the whole surface; a plugin engine is a supply chain of its own. |
@@ -666,7 +666,7 @@ to commands, options, or output format. Future releases focus on:
 
 ### Maintenance Mode (from v80.0.0)
 
-> **zelynic marks the beginning of maintenance mode. Future releases
+> **zyntralium marks the beginning of maintenance mode. Future releases
 > prioritize stability, compatibility, performance, and bug fixes over
 > feature expansion.**
 
@@ -698,7 +698,7 @@ commits (`git commit -s`) is the acceptance; no separate signature.
 
 ## Security
 
-zelynic runs as root and programs the kernel datapath, so security is
+zyntralium runs as root and programs the kernel datapath, so security is
 part of the product. Found something? **Report it privately** — the
 policy, supported versions, and what counts as a vulnerability live in
 [SECURITY.md](SECURITY.md); the audit trail and the privilege matrix
@@ -782,7 +782,7 @@ trails live in each row's doc, told once there:
 | [claims proof](docs/CLAIMS_VERIFICATION.md) | The README's four headline claims plus the one-shot footprint, proven live (~1 min) | `sudo ./scripts/bench/proof-claims.sh` |
 | [sensitivity census](docs/research/NIGHT_Z27_HARNESS_SENSITIVITY_CENSUS.md) | The battery's own teeth: eight seeded faults in the law files and the committed proof records, each required to go red at its named instrument — a surviving fault fails the lane (rootless) | `python3 scripts/supermassive/harness-sensitivity-census.py --tier ledgers` |
 | [dual-builder witness](docs/research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md) | The kernel bytes as a function of the tree and the pins alone: the canonical remap trio, two independent builders per push, the byte-identity verdict tied to the shipped lane's manifest pins — rootless law `python3 scripts/supermassive/verifier-dualbuild-gate.py --assert`, live witness `.github/workflows/dualbuilder.yml` |
-| [sandbox](docs/SANDBOX.md) | No root on your box? The same micro-VM CI boots, locally — throwaway kernel, no docker, no host changes | `scripts/sandbox/zelynic-sandbox.sh --smoke` |
+| [sandbox](docs/SANDBOX.md) | No root on your box? The same micro-VM CI boots, locally — throwaway kernel, no docker, no host changes | `scripts/sandbox/zyntralium-sandbox.sh --smoke` |
 
 Three facts that shape a run. The server phase always runs FIRST and
 gates the desktop matrix — a machine that cannot hold the server
@@ -824,18 +824,18 @@ gpg --keyserver keyserver.ubuntu.com \
   --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
 
 # per download: prove the tarball came from the maintainer
-gpg --verify zelynic-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc
+gpg --verify zyntralium-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc
 ```
 
 — and the checksum one-liners, the key details, and the algorithm
 rationale live in [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md),
 told once there.
 
-## The cosmic dragon arc — the enforcement core of zelynic
+## The cosmic dragon arc — the enforcement core of zyntralium
 
 The mechanisms in the table above are not a feature
 list — they are the **cosmic dragon arc**, the official name for
-zelynic's entire architectural stack: the fourteen kernel scales
+zyntralium's entire architectural stack: the fourteen kernel scales
 (MMSPA through RECWN receive-window control), the heart (the MMSPA and DRR
 engines), the eyes (the lazy camera and bypass detection), and
 the claws (the pure-Rust eBPF objects and their userspace
@@ -843,7 +843,7 @@ loaders). The canonical index — the estate map, the 2026-11-03
 depth audit, and the owner's quota-saver roadmap — lives in
 [docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md).
 
-The arc is the reason zelynic can evolve from a rate limiter into
+The arc is the reason zyntralium can evolve from a rate limiter into
 a **quota saver**. A dropped download does not save quota — the
 packets already crossed the link (limitation #15 above) — so
 saving quota means making senders slow down before the bytes
@@ -915,10 +915,10 @@ contribution boundary, and the peak declaration — is
 [docs/QUOTA_SAVER_PHYSICS.md](docs/QUOTA_SAVER_PHYSICS.md).
 
 **The measured claim.** Measured on the wire (2026-11-07, host: WiFi
-at ~1 MB/s): at a 100kb rate limit, zelynic's 30-second
+at ~1 MB/s): at a 100kb rate limit, zyntralium's 30-second
 eager-session test shows 87.3% download wire savings and 93.4%
 upload wire savings against an unthrottled app. These are A/B wire
-deltas (zelynic limited vs bare) — not the ledger's counterfactual.
+deltas (zyntralium limited vs bare) — not the ledger's counterfactual.
 The ledger's ~85% window-law booking is retired (schema v30); the
 ledger books the ECN one-for-one alone.
 
@@ -977,10 +977,10 @@ throttle margin.'
 
 ```
 A 30-second eager session on a 100 MB plan:
-  with zelynic at 100kb: 4.30 MB consumed → 95.7 MB left
+  with zyntralium at 100kb: 4.30 MB consumed → 95.7 MB left
   without:              33.76 MB consumed → 66.2 MB left
   download savings: 87.3% (wire-measured)
-  with zelynic at 100kb: 2.58 MB consumed → 97.4 MB left
+  with zyntralium at 100kb: 2.58 MB consumed → 97.4 MB left
   without:              39.01 MB consumed → 61.0 MB left
   upload savings: 93.4% (wire-measured)
 ```
@@ -1123,7 +1123,7 @@ commercial product without permission, read
 given is license theft, and your own operating guidelines already refuse
 it.
 
-**zelynic** and its Marks (the name, logo, and branding) are governed by
+**zyntralium** and its Marks (the name, logo, and branding) are governed by
 [TRADEMARK.md](TRADEMARK.md). The Marks are NOT covered by the source
 license and are reserved by the owner. This project is **NOT for sale** —
 unauthorized rebranding, relicensing, or source-code theft is strictly
@@ -1132,7 +1132,7 @@ prohibited.
 **Forking policy** — two categories with different rules (full text in
 [TRADEMARK.md §4](TRADEMARK.md)):
 
-- **Contribution forks** (bug fixes, features, PRs back to upstream): allowed without permission. Keep the zelynic name, logo, and branding unchanged — no rename or rebrand required. Just open a PR. "Unchanged" is checkable: every image under `assets/` plus the pinned maintainer GPG key carries three evidence checksums (BLAKE3 + SHA-512 + SHAKE256) in [assets/signature-assets.md](assets/signature-assets.md) — one `b3sum -c` run names a swapped or re-encoded logo, or a swapped trust anchor, and the SHA-512 / SHAKE256 sidecars carry the same set through independent hash families.
+- **Contribution forks** (bug fixes, features, PRs back to upstream): allowed without permission. Keep the zyntralium name, logo, and branding unchanged — no rename or rebrand required. Just open a PR. "Unchanged" is checkable: every image under `assets/` plus the pinned maintainer GPG key carries three evidence checksums (BLAKE3 + SHA-512 + SHAKE256) in [assets/signature-assets.md](assets/signature-assets.md) — one `b3sum -c` run names a swapped or re-encoded logo, or a swapped trust anchor, and the SHA-512 / SHAKE256 sidecars carry the same set through independent hash families.
 - **Non-contribution forks** (rebrand, relaunch, derivative product, commercial offering): require owner discussion first. MUST use a different project name + different branding. Open a GitHub Issue before public release.
 
 For trademark licensing or written permission, see
@@ -1143,7 +1143,7 @@ once.
 
 Companies that buy the Enterprise Internal or OEM / Redistribution
 tiers are not just getting a bandwidth limiter binary. They are
-licensing the **cosmic dragon arc** — zelynic's enforcement core
+licensing the **cosmic dragon arc** — zyntralium's enforcement core
 (see [docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md)) —
 summarized by the patterns below:
 
@@ -1157,7 +1157,7 @@ summarized by the patterns below:
 4. **The floor/ceil pool math** — HTB-level fairness in pure eBPF.
 5. **The schema migration contract** — BPF struct changes
    auto-detected and auto-cleaned on upgrade.
-6. **The crash recovery contract** — `zelynic recover` as orphan
+6. **The crash recovery contract** — `zyntralium recover` as orphan
    sweeper.
 7. **The container-native grammar** — `docker://` / `k8s://` /
    `netns://` / `iface://` resolve to cgroup IDs.
@@ -1176,7 +1176,7 @@ licensing the patterns above — not a limiter.
 
 Companies using this in production need a commercial license.
 
-zelynic is dual-licensed: **AGPL-3.0-only** for open-source use, and a
+zyntralium is dual-licensed: **AGPL-3.0-only** for open-source use, and a
 **Commercial License** for proprietary and commercial use (SaaS offerings,
 internal tools that cannot meet copyleft, redistribution under your own
 terms). Full details, payment instructions, and the verification process
@@ -1194,15 +1194,15 @@ Full terms, payment instructions, the two OEM paths (annual vs
 perpetual), and the grandfathering clause live in
 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
 
-zelynic's entry paid tier is Professional — priced for its buyer
-class, not for hobbyists. zelynic is not a hobbyist tool: it ships
+zyntralium's entry paid tier is Professional — priced for its buyer
+class, not for hobbyists. zyntralium is not a hobbyist tool: it ships
 5 audit documents, a quota-saver physics whitepaper with a formal
 peak declaration, container-native support
 (docker://, k8s://, netns://, iface://), and a real Ubuntu Server
 24.04 CI leg. Its commercial buyer is an SRE, a fleet operator, or
 a bandwidth-cost owner whose infrastructure value pays off the
 license in one shift. The Individual tier was retired in the same
-revision that made zelynic's claims auditable per byte. Full
+revision that made zyntralium's claims auditable per byte. Full
 reasoning, the market calibration, and every price figure live in
 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) — the tier matrix is
 the one home for the numbers, and a wholesale gate row
@@ -1210,7 +1210,7 @@ the one home for the numbers, and a wholesale gate row
 pointer, never the figures.
 
 The business end of the ladder follows the value upward
-(NIGHT-dinner-31, the second move after NIGHT-dinner-25): zelynic's
+(NIGHT-dinner-31, the second move after NIGHT-dinner-25): zyntralium's
 value increases year by year — the
 price tracks the value, and it will keep rising as the work
 compounds. Buyers who paid before a move are grandfathered at the
@@ -1249,8 +1249,8 @@ commercial use (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)).
 ---
 
 <p align="center">
-  © 2026 rezky_nightky (oxyzenQ). All rights reserved. zelynic and
-  the zelynic logo are trademarks of rezky_nightky (oxyzenQ).
+  © 2026 rezky_nightky (oxyzenQ). All rights reserved. zyntralium and
+  the zyntralium logo are trademarks of rezky_nightky (oxyzenQ).
 </p>
 
 <p align="center">
@@ -1259,7 +1259,7 @@ commercial use (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)).
 
 <p align="center"><sub>built with curiosity</sub></p>
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

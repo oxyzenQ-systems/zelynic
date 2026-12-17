@@ -159,7 +159,7 @@ on both lanes, rustfmt clean, header/permission/language gates green,
 the prebuilt parity gate green. LTS-ready from this seat, with the
 full-life lane CI-owned as always.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

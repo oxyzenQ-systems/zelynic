@@ -5,21 +5,21 @@
 
 # Threat Model
 
-This is the honest boundary of what zelynic defends. No marketing
+This is the honest boundary of what zyntralium defends. No marketing
 fluff: each claim below names the mechanism that carries it, and each
 limitation names the adversary it concedes to. Read this before
-trusting zelynic with anything that matters.
+trusting zyntralium with anything that matters.
 
 ## The one-paragraph verdict
 
-zelynic provides application-layer bypass resistance, not host-level
-security. It assumes root is trustworthy. Everything zelynic enforces
+zyntralium provides application-layer bypass resistance, not host-level
+security. It assumes root is trustworthy. Everything zyntralium enforces
 lives in the kernel's eBPF layer (cgroup skb/sock hooks, no tc, no
 nftables, no daemon), so it holds against every attempt to evade it
 from userspace — and falls to anyone who can touch the kernel or the
 root account.
 
-## What zelynic CAN defend against
+## What zyntralium CAN defend against
 
 - **Application-level bypass.** A limited app changing its own
   socket options, using raw syscalls instead of a library, or
@@ -46,28 +46,28 @@ root account.
   userspace surfaces that mutate policy require euid 0 (fail fast,
   no silent downgrade).
 
-## What zelynic CANNOT defend against
+## What zyntralium CANNOT defend against
 
-- **Root access.** Root disables everything zelynic enforces —
+- **Root access.** Root disables everything zyntralium enforces —
   `unstrict --all` is one command, the pinned objects and links are
   root-removable kernel state, and root can unload the loader's
   programs outright. This is by design and unavoidable: on Linux,
   CAP_SYS_ADMIN (or CAP_BPF + CAP_NET_ADMIN, depending on the
-  kernel) outranks any eBPF control plane. zelynic assumes root is
+  kernel) outranks any eBPF control plane. zyntralium assumes root is
   trustworthy; if it is not, nothing in this document holds.
 - **Kernel compromise.** If the kernel is compromised, eBPF is
   compromised: the attacker owns the verifier, the helpers, and the
-  hooks zelynic's verdicts ride. There is no layer below the kernel
+  hooks zyntralium's verdicts ride. There is no layer below the kernel
   for an eBPF product to stand on. A kernel-level rootkit can
-  report the numbers zelynic's ledger expects while the wire carries
+  report the numbers zyntralium's ledger expects while the wire carries
   whatever it wants.
 - **Hardware-level attacks.** DMA attacks, malicious firmware,
   SMM/UEFI implants, and physical taps sit below the kernel entirely.
-  zelynic's accounting reads kernel counters; a NIC or bus that lies
+  zyntralium's accounting reads kernel counters; a NIC or bus that lies
   is invisible to every surface this repo ships.
 - **The host's own userspace after compromise.** A full userspace
   compromise (malicious root-owned process, tampered binary) can
-  rewrite zelynic itself — this repo ships a binary, not a
+  rewrite zyntralium itself — this repo ships a binary, not a
   hypervisor. Verify the artifact (docs/VERIFY_RELEASE.md) and run
   it on a host you actually control.
 
@@ -76,7 +76,7 @@ root account.
 - **Defends:** userspace evasion of rate limits and blocks — any
   app, any language, any library, below the syscall surface.
 - **Does not defend:** anyone with root, a compromised kernel, or
-  hardware access. zelynic provides application-layer bypass
+  hardware access. zyntralium provides application-layer bypass
   resistance, not host-level security. It assumes root is
   trustworthy.
 - **Failure mode:** loud, not silent — a missing pin, an unload, or
@@ -85,7 +85,7 @@ root account.
   the tool never claims enforcement it did not attach. What it
   cannot see is a kernel that lies — that boundary is the one above.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -5,7 +5,7 @@
 
 # Security Policy
 
-zelynic runs as root and programs the kernel's datapath — security is
+zyntralium runs as root and programs the kernel's datapath — security is
 part of the product, not an afterthought. This file is the security
 foundation: how to report, what we support, what counts as a
 vulnerability, and where the audit trail lives.
@@ -32,7 +32,7 @@ reach the maintainer privately.
 
 Please include:
 
-- the affected command/option or code path (`zelynic -V` output helps),
+- the affected command/option or code path (`zyntralium -V` output helps),
 - a minimal reproduction (commands, expected vs. observed),
 - impact assessment — who can trigger it and what it costs.
 
@@ -59,10 +59,10 @@ In scope:
 Out of scope (by design, not neglect):
 
 - **Anything requiring the attacker to already be root.** The operator
-  running zelynic owns the machine; the dangerous-target blocklist is a
+  running zyntralium owns the machine; the dangerous-target blocklist is a
   UX guard against foot-guns, not a containment boundary (renaming a
   binary to dodge it is not a vulnerability).
-- **Rate-limit circumvention by design.** zelynic enforces at cgroup
+- **Rate-limit circumvention by design.** zyntralium enforces at cgroup
   boundaries as documented (see the honest-limitations section of
   [docs/USAGE.md](docs/USAGE.md)); traffic that never crosses a
   limited cgroup is out of the enforcement model.
@@ -85,7 +85,7 @@ Concrete classes we care about, with the current posture of each:
 | Panic surfaces reachable from user input | Pinned by the non-root depth suite (exit 101 asserted absent) |
 | Supply chain (dependency compromise) | 6 direct deps, `cargo audit` + `cargo deny` in CI, chrono banned, every dep justified in [docs/DEPENDENCY_AUDIT.md](docs/DEPENDENCY_AUDIT.md) |
 | Release artifact tampering | SHA-512 + BLAKE3 + SHAKE256 checksums; verify per [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) |
-| AI-agent-swarm abuse (prompt-injected agent fleets looping zelynic surfaces; the ~10k-agent present scaling to 1M+) | Audited and bounded (NIGHT-critical-infra-1) — mutations serialize behind the operation lock with map caps; terminal injection dies at the sanitizer boundaries; the one unbounded surface (the `--check-update` outbound fetch) now runs at most one completed exchange per hour per user (the disclosed cooldown). Full analysis: the AI-Agent-Swarm Threat Model in [docs/SAFETY_ANALYSIS.md](docs/SAFETY_ANALYSIS.md) |
+| AI-agent-swarm abuse (prompt-injected agent fleets looping zyntralium surfaces; the ~10k-agent present scaling to 1M+) | Audited and bounded (NIGHT-critical-infra-1) — mutations serialize behind the operation lock with map caps; terminal injection dies at the sanitizer boundaries; the one unbounded surface (the `--check-update` outbound fetch) now runs at most one completed exchange per hour per user (the disclosed cooldown). Full analysis: the AI-Agent-Swarm Threat Model in [docs/SAFETY_ANALYSIS.md](docs/SAFETY_ANALYSIS.md) |
 
 The full audit trail — findings, verdicts, and accepted risks — lives
 in [docs/SAFETY_ANALYSIS.md](docs/SAFETY_ANALYSIS.md) and is updated
@@ -97,7 +97,7 @@ fluff — lives in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 - Root is required only where the kernel demands it, refused where it
   is a hazard (privilege matrix in SAFETY_ANALYSIS.md).
-- The operation lock lives in a root-only `/run/zelynic/` (0700) —
+- The operation lock lives in a root-only `/run/zyntralium/` (0700) —
   never in world-writable directories.
 - Fail-safe datapath: on any internal error the BPF programs allow the
   packet; enforcement never silently hard-blocks.
@@ -127,14 +127,14 @@ fluff — lives in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## Easy to use, by construction
 
-Security that costs usability gets switched off by users. zelynic keeps
+Security that costs usability gets switched off by users. zyntralium keeps
 the two aligned: no keys, no config, no new workflow steps — the
 hardening is invisible (lock relocation, CI isolation, guards) and the
 one behavioral rule that matters is a clear error message, not a
 foot-gun (`--check-update` tells you to drop sudo instead of failing
 cryptically).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # The E2E depth-stresstest init (night-dragon-maintenance-2): the
 # guest side of .github/workflows/supermassive-e2e.yml, the sibling's
-# supermassive-e2e contract sized to zelynic's own physics.
+# supermassive-e2e contract sized to zyntralium's own physics.
 #
 # The shard selector (night-T-1): the workflow builds ONE initramfs
 # per kernel envelope and every CI shard boots it, naming its slice
-# on the kernel cmdline (zelynic-suite=fast|surface|endurance) — the
+# on the kernel cmdline (zyntralium-suite=fast|surface|endurance) — the
 # wall clock of the lane belongs to the slowest SINGLE suite, never
 # to the sum. The prelude below (kernel floor, surfaces, egress,
 # binary gate, doctor) runs on EVERY boot, selector or not: every
@@ -25,14 +25,14 @@
 # exercised against the REAL alias-built release binary, on two
 # KVM micro-VM legs (the workflow owns them): the low-spec leg
 # boots the documented floor kernel (Alpine's linux-lts 6.6,
-# the oldest kernel zelynic supports since night-before-newyear-1
+# the oldest kernel zyntralium supports since night-before-newyear-1
 # raised the floor
 # off the retired impish 5.13 lane) and the best-spec leg boots the
 # archive's dynamically resolved latest. Both legs run the
 # IDENTICAL suite and the IDENTICAL check depth here — the budget
 # buys headroom, never depth — and both run it in the modes the
 # owner named: the unprivileged USER leg first (the honest refusal
-# contract), then the ROOT legs (zelynic is a root tool —
+# contract), then the ROOT legs (zyntralium is a root tool —
 # README's kernel floor requirement (6.6 LTS+, cgroup v2, root); the
 # enforcement
 # depth belongs to root by design, never to sudo-of-convenience).
@@ -112,7 +112,7 @@ guest_exit() {
 	python3 -c 'import os; os.sync(); os.reboot(os.LINUX_REBOOT_CMD_POWER_OFF)' 2>/dev/null || true
 	while true; do sleep 60; done
 }
-Z=/opt/zelynic
+Z=/opt/zyntralium
 if ! cd "$Z"; then
 	# A PID 1 must never plain-exit (the guest would panic-wedge):
 	# exit through the port device with the verdict already naming
@@ -142,13 +142,13 @@ else
 fi
 # The family witness (night-kernel-matrix-1, the kernel-matrix legs):
 # the cmdline names the family the leg claims to boot
-# (zelynic-kernel-glob=6.8.* on the noble leg, 6.6.* on the Alpine
+# (zyntralium-kernel-glob=6.8.* on the noble leg, 6.6.* on the Alpine
 # LTS floor leg) — uname -r must
 # match it, so a resolver drift fails LOUDLY here instead of quietly
 # testing the wrong kernel and filing a runtime record for a family
 # that never ran. The dynamic best leg names no glob and rides the
 # floor check alone.
-KGLOB=$(sed -n 's/.*zelynic-kernel-glob=\([^ ]*\).*/\1/p' /proc/cmdline)
+KGLOB=$(sed -n 's/.*zyntralium-kernel-glob=\([^ ]*\).*/\1/p' /proc/cmdline)
 if [ -n "${KGLOB}" ]; then
 	# shellcheck disable=SC2254  # the witness MUST glob-match: a quoted
 	# pattern would compare literally and never witness a family
@@ -221,7 +221,7 @@ else
 fi
 # ── the lean prelude: the binary is the one the workflow built ────────
 # The payload shape names itself (the rootfs assembly wrote
-# /opt/zelynic/PAYLOAD-SHAPE beside the binary — the release-tier
+# /opt/zyntralium/PAYLOAD-SHAPE beside the binary — the release-tier
 # alias the from-source law mandates, never a bare cargo release
 # shape). "unknown" means the marker never landed — a rootfs
 # assembly bug, visible in the log, never silent.
@@ -234,13 +234,13 @@ echo "E2E: payload shape: $SHAPE"
 # the binary's -V must carry the checkout's own version, so a stale
 # artifact can never masquerade as the build under test.
 WANT=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$Z/Cargo.toml" | head -1)
-GOT=$(./zelynic -V 2>/dev/null | head -1 || true)
+GOT=$(./zyntralium -V 2>/dev/null | head -1 || true)
 if [ -n "$WANT" ] && printf '%s' "$GOT" | grep -qF "$WANT"; then
 	note "binary gate (-V carries the checkout's $WANT)" PASS
 else
 	note "binary gate (-V '$GOT' vs checkout $WANT)" FAIL
 fi
-if ./zelynic doctor >/dev/null 2>&1; then
+if ./zyntralium doctor >/dev/null 2>&1; then
 	note "doctor (bpf syscall answers on this kernel)" PASS
 else
 	note "doctor (bpf syscall answers on this kernel)" FAIL
@@ -248,7 +248,7 @@ fi
 # ── the suite selector (night-T-1's shard relay) ──────────────────────
 # The workflow's stage job builds ONE initramfs per kernel envelope;
 # each CI shard boots the SAME initrd and names its slice on the
-# kernel cmdline (zelynic-suite=), read here from /proc/cmdline — the
+# kernel cmdline (zyntralium-suite=), read here from /proc/cmdline — the
 # selector rides the boot, never the image. No parameter (the local
 # /init shape) means all five, the canonical order, byte-for-byte
 # the pre-split behavior. An unknown value fails LOUDLY (a red row)
@@ -266,7 +266,7 @@ CMDLINE=$(cat /proc/cmdline)
 # shellcheck disable=SC2086
 for word in $CMDLINE; do
 	case "$word" in
-	zelynic-suite=*) SUITE=${word#zelynic-suite=} ;;
+	zyntralium-suite=*) SUITE=${word#zyntralium-suite=} ;;
 	esac
 done
 case "$SUITE" in
@@ -287,14 +287,14 @@ echo "E2E: suite selector: $SUITE (fast = nonroot + limiter, surface = smoke + q
 case "$SUITE" in
 fast | all)
 	if (cd /tmp && setpriv --reuid=65534 --regid=65534 --clear-groups \
-		"$Z/scripts/depth/nonroot-depth-test.sh" --binary "$Z/zelynic"); then
+		"$Z/scripts/depth/nonroot-depth-test.sh" --binary "$Z/zyntralium"); then
 		note "USER leg - nonroot depth suite (the unprivileged contract)" PASS
 	else
 		note "USER leg - nonroot depth suite (the unprivileged contract)" FAIL
 	fi
 	# 2. The realtime depth stresstest (the owner's words), FULL depth on
 	#    both legs — the budget buys headroom, never depth.
-	if ./scripts/depth/limiter-depth-test.sh --binary "$Z/zelynic"; then
+	if ./scripts/depth/limiter-depth-test.sh --binary "$Z/zyntralium"; then
 		note "ROOT leg - limiter depth stresstest (full, measured + cross-checked)" PASS
 	else
 		note "ROOT leg - limiter depth stresstest (full, measured + cross-checked)" FAIL
@@ -311,7 +311,7 @@ esac
 #    schedule, never out of depth).
 case "$SUITE" in
 endurance | all)
-	if ./scripts/depth/endurance-test.sh --binary "$Z/zelynic"; then
+	if ./scripts/depth/endurance-test.sh --binary "$Z/zyntralium"; then
 		note "ROOT leg - endurance clocks (full churn + monitor soak)" PASS
 	else
 		note "ROOT leg - endurance clocks (full churn + monitor soak)" FAIL
@@ -324,7 +324,7 @@ esac
 #    lane runs, on both kernel ends of the span.
 case "$SUITE" in
 surface | all)
-	if ./scripts/sandbox/smoke-cli.sh --binary "$Z/zelynic"; then
+	if ./scripts/sandbox/smoke-cli.sh --binary "$Z/zyntralium"; then
 		note "ROOT leg - CLI surface smoke (every verb, every guard)" PASS
 	else
 		note "ROOT leg - CLI surface smoke (every verb, every guard)" FAIL
@@ -332,7 +332,7 @@ surface | all)
 	;;
 esac
 # 5. The quota saver's A/B proof (night-netrunner-4, the final
-#    polish): scenario A (zelynic) against the legacy drop-based
+#    polish): scenario A (zyntralium) against the legacy drop-based
 #    counterfactual - the same real download and upload twice over
 #    one virtual 100 MB ledger, the two exact contract lines. This
 #    guest is the one CI lane with cgroup v2 + root + real egress,
@@ -344,7 +344,7 @@ esac
 case "$SUITE" in
 surface | all)
 	QUOTA_LOG=/tmp/quota-ab.log
-	if ./scripts/bench/quota-saver-ab.sh --binary "$Z/zelynic" >"$QUOTA_LOG" 2>&1; then
+	if ./scripts/bench/quota-saver-ab.sh --binary "$Z/zyntralium" >"$QUOTA_LOG" 2>&1; then
 		cat "$QUOTA_LOG"
 		if grep -q '^test download results the internet kuota save total is ' "$QUOTA_LOG" &&
 			grep -q '^test upload results the internet kuota save total is ' "$QUOTA_LOG"; then

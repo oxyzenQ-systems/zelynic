@@ -288,7 +288,7 @@ pub fn classify_exe(
 /// shebang predicates. Best-effort: unreadable yields None.
 /// NIGHT-blade-7: the probe opens with O_NONBLOCK. The argv shebang
 /// classification feeds this function paths derived from
-/// ATTACKER-CONTROLLED argv while zelynic runs as root — a planted
+/// ATTACKER-CONTROLLED argv while zyntralium runs as root — a planted
 /// FIFO made the plain open block forever (open blocks until a
 /// writer appears), hanging the one-shot report. Nonblocking turns
 /// that into an immediate EAGAIN read miss: the FIFO is skipped, the

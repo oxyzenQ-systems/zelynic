@@ -174,7 +174,7 @@ extended harness, not claimed:
   Sunday-class live run is the final proof the lane's newest step
   works where it will actually fire.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -193,7 +193,7 @@ The stress evidence:
   separate lane, and the owner has not asked for one — noted, not
   engineered (the A/B protocol only ever needed like-for-like).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

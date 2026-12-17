@@ -5,12 +5,12 @@
 
 # Stability, LTS, and the nightly eBPF toolchain
 
-> **The one-paragraph answer.** zelynic's eBPF build toolchain — the
+> **The one-paragraph answer.** zyntralium's eBPF build toolchain — the
 > `aya-ebpf` crate family compiled by a pinned nightly rustc and linked
 > by bpf-linker — is experimental software by any honest measure. The
 > product quarantines that experiment at BUILD time: the eBPF objects
 > are cross-compiled, structurally validated, and embedded inside the
-> one release binary. At RUN time a zelynic deployment needs only a
+> one release binary. At RUN time a zyntralium deployment needs only a
 > Linux kernel, root, and the single file — no rustup, no nightly, no
 > bpf-linker, no LLVM, no clang. Production stability therefore does
 > not depend on the experimental half; it depends on the kernel
@@ -24,7 +24,7 @@
 | Layer | What it needs | Stability source |
 |---|---|---|
 | **Runtime (every install)** | kernel 6.6.0+, cgroup v2 unified hierarchy, BPF filesystem, root. One self-contained binary. | The kernel's eBPF UAPI — stable ABI, verified matrix in [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md) |
-| **Release artifacts** | Nothing else. Each tarball is `zelynic` + `LICENSE` + `README.md`; the manifest-pinned eBPF objects ride inside the binary (`include_bytes!`, aligned + structurally validated at build time). | CI embeds the tracked `ebpf-prebuilt/` objects and verifies their manifest/source-tree pins; consumer machines need no eBPF toolchain |
+| **Release artifacts** | Nothing else. Each tarball is `zyntralium` + `LICENSE` + `README.md`; the manifest-pinned eBPF objects ride inside the binary (`include_bytes!`, aligned + structurally validated at build time). | CI embeds the tracked `ebpf-prebuilt/` objects and verifies their manifest/source-tree pins; consumer machines need no eBPF toolchain |
 | **Build from source** | rustup with the stable `1.98.1` pin (userspace), the dated `nightly-2026-09-18` pin (eBPF objects only, nested build in `build.rs`), bpf-linker `0.11.1` prebuilt. | All three installed by one command: `scripts/dev/bootstrap-ebpf.sh` |
 
 The split is deliberate. The userspace binary — the CLI, output
@@ -55,7 +55,7 @@ component continuing to exist:
 
 - Rust could delete the nightly archive, bpf-linker could vanish from
   GitHub, aya could rewrite its API — **every already-downloaded
-  zelynic binary keeps working**, because its BPF programs were
+  zyntralium binary keeps working**, because its BPF programs were
   compiled, embedded, and verified at build time. The binary's
   lifetime is bounded by the kernels it runs on, not by the Rust
   release train.
@@ -65,10 +65,10 @@ component continuing to exist:
   which profile or host compiled them. A native-tune build can never
   produce objects a plain build would not.
 - Recovery state is versioned, not toolchain-bound: the pinned map
-  carries a schema version, and `zelynic recover` repairs or clears
+  carries a schema version, and `zyntralium recover` repairs or clears
   state left by older binaries (see [USAGE.md](USAGE.md)).
 
-This is the sense in which zelynic is production-stable while its eBPF
+This is the sense in which zyntralium is production-stable while its eBPF
 dependencies are not: **stability is a property of what ships, and
 only reviewed, embedded, kernel-verified artifacts ship.**
 
@@ -134,11 +134,11 @@ residual risks, ranked by how likely they are to matter:
    over release; a program the 6.18 kernel accepts can, in principle,
    be rejected by a future kernel's stricter checks. Mitigation: the
    cross-distro matrix ([CROSS_DISTRO_RESULTS.md](CROSS_DISTRO_RESULTS.md))
-   covers the kernels real users run, `zelynic doctor` preflights
+   covers the kernels real users run, `zyntralium doctor` preflights
    load capability before any policy work, and a load failure is a
    loud, branded error with its full cause chain — never a silent
    no-op. Residual cost: on an exotic kernel/config outside the
-   matrix, zelynic may refuse to start. It will not misbehave.
+   matrix, zyntralium may refuse to start. It will not misbehave.
 2. **Dated-nightly aging.** The pin receives no fixes; if a future
    rustup or glibc change breaks the archived toolchain, from-source
    builds stall until the owner re-pins (a deliberate, tested bump).
@@ -148,7 +148,7 @@ residual risks, ranked by how likely they are to matter:
    repair (`scripts/dev/bootstrap-ebpf.sh`, which also detects and
    reinstalls a DAMAGED pin).
 3. **aya upstream evolution.** The `aya`/`aya-ebpf` APIs move fast;
-   a re-pin (limit 2) may require code changes on the zelynic side.
+   a re-pin (limit 2) may require code changes on the zyntralium side.
    The dependency set is minimal and every direct dependency has a
    recorded call-site justification
    ([DEPENDENCY_AUDIT.md](DEPENDENCY_AUDIT.md)), so the surface that
@@ -225,7 +225,7 @@ and the missing 1% fails closed and says so.**
 
 ## The silent-killer inventory (NIGHT-ultimate-2, 2026-09-24)
 
-The owner's question: "is zelynic already for LTS long usage?
+The owner's question: "is zyntralium already for LTS long usage?
 strong, killers but silent?" The audit walked every class of failure
 that could END or DRAIN a months-long deployment quietly, and the
 inventory below is the answer — one killer found and fixed, every
@@ -290,7 +290,7 @@ other class already fenced:
 - **The forever-monitor — FOUND AND FIXED (this audit).** The one
   genuine silent killer: Rust ignores SIGPIPE, and the diff engine
   discarded emission errors with no consequence, so a piped
-  `zelynic eagle-eyes | head -3` left a root process running forever
+  `zyntralium eagle-eyes | head -3` left a root process running forever
   — eBPF attached, `/proc` walks on cadence, every write discarded —
   until reboot, invisible except in `ps`. The diff engine's own
   comment claimed "a short-reader kills the monitor quietly"; the
@@ -305,7 +305,7 @@ other class already fenced:
   is the owner-host battery's lane.
 - **The garbled-terminal pipe entry — PREVENTED (NIGHT-boost-28).**
   The sink-death exit fenced the pipe monitor's RUN; the entry was
-  still open and worse: `sudo zelynic ee | grep` keeps stdin on the
+  still open and worse: `sudo zyntralium ee | grep` keeps stdin on the
   real terminal while stdout is the pipe, so the enter path
   raw-moded the REAL terminal (echo off, ISIG off — Ctrl+C dead)
   while every alt-screen byte and frame painted into the pipe, and
@@ -325,7 +325,7 @@ other class already fenced:
   (test/integration/monitor_guard.rs) hold both layers.
 - **The violent-death terminal wreck — MITIGATED (NIGHT-boost-33).**
   Every clean exit path restores the terminal (AltScreen's Drop),
-  but `kill -9` and `pkill zelynic` run no user code: the process
+  but `kill -9` and `pkill zyntralium` run no user code: the process
   vanished, the terminal stayed raw (echo off, ISIG off, alt screen
   holding the frame) — for a root-held monitor the worst residual
   shape after boost-28: the machine fine, enforcement fine (the
@@ -340,7 +340,7 @@ other class already fenced:
   (the parent's own restore is the authoritative one — the two can
   never race), and the open-failure path leaves the guard in
   restore mode. The child survives the killing itself: its name
-  (`zny-tguard`) does not match `pkill zelynic`, and it leaves the
+  (`zny-tguard`) does not match `pkill zyntralium`, and it leaves the
   process group (setsid) so a group kill cannot reach it either.
   It touches no BPF state, no pins — enforcement continuity is the
   architecture's contract, never the guard's. The pure pins
@@ -360,7 +360,7 @@ other class already fenced:
   the exact read-modify-write the v7 SMP rewrite erased everywhere
   else — so a blocked cgroup with traffic on several CPUs (the
   typical shape: a multi-threaded app someone blocked for eating
-  the network) lost drop increments, and `zelynic rates`/status
+  the network) lost drop increments, and `zyntralium rates`/status
   under-reported the enforcement that was in fact total. Schema v9
   routes the block verdict through the same atomic fetch_add
   (`math::book`) the enforce() path rides, with the SMP-exactness
@@ -506,9 +506,9 @@ walk happened and found the floor solid.
 
 | Symptom | First command | Why |
 |---|---|---|
-| A strict/limit command errors at BPF load | `zelynic doctor` | Preflights kernel eBPF support, cgroup v2, and BPF fs; names the missing piece |
-| Limits behave oddly after a crash / old binary | `zelynic recover` | Repairs or clears pinned state via the schema version |
-| Machine-wide sweep misbehaving | `sudo zelynic u --all` | Full unpin: every limit, link, and map removed in one shot |
+| A strict/limit command errors at BPF load | `zyntralium doctor` | Preflights kernel eBPF support, cgroup v2, and BPF fs; names the missing piece |
+| Limits behave oddly after a crash / old binary | `zyntralium recover` | Repairs or clears pinned state via the schema version |
+| Machine-wide sweep misbehaving | `sudo zyntralium u --all` | Full unpin: every limit, link, and map removed in one shot |
 | A from-source build dies on toolchain errors | `./scripts/dev/bootstrap-ebpf.sh` | Installs/repairs the dated nightly + bpf-linker pair, then builds |
 | Uninstalling while limits are live | `./scripts/package/uninstall.sh` | Clears kernel enforcement BEFORE removing the binary (NIGHT-improve-15) |
 
@@ -527,11 +527,11 @@ The from-source install script, for the record:
 x86-64-v3/v4 level, builds the release-tier musl binary the release
 matrix parity-gates against, and installs it to `/usr/bin` — the one
 install path, by law, no options (night-dragon-maintenance-7, the
-zejtron mature-infra shape). A stale `~/.local/bin/zelynic` is
+zejtron mature-infra shape). A stale `~/.local/bin/zyntralium` is
 removed first so nothing shadows `/usr/bin`, the proof pack is
 staged beside the binary (`/usr/bin/proof-pack/`, the five-member
 D4 evidence the release tarball also ships — night-sig-pack-1,
-without which `zelynic sig` answers TAMPERED by the fail-closed
+without which `zyntralium sig` answers TAMPERED by the fail-closed
 absence law), and the `-V` verdict plus the pack's own D4 row are
 verified at the destination (the battery's phase_green law; the
 full `sig` report is printed, its other depths reported, not
@@ -541,7 +541,7 @@ named miss). The script is the install twin of
 `scripts/package/uninstall.sh` (the table's uninstall row — it
 removes the pack with the binary).
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

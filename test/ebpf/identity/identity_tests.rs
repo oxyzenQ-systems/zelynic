@@ -172,7 +172,7 @@ fn test_all_returns_cached_values() {
 #[test]
 fn test_cgroup_id_from_path_is_the_inode() {
     // NIGHT-hunt-31: the resolver is stat(2), nothing else.
-    let dir = std::env::temp_dir().join("zelynic-h31-inode");
+    let dir = std::env::temp_dir().join("zyntralium-h31-inode");
     fs::create_dir_all(&dir).unwrap();
     let ino = fs::metadata(&dir).unwrap().ino();
     assert_eq!(cgroup_id_from_path(dir.to_str().unwrap()), Some(ino));
@@ -183,7 +183,7 @@ fn test_cgroup_id_from_path_is_the_inode() {
 fn test_cgroup_id_from_path_ignores_decoy_cgroup_id_file() {
     // NIGHT-hunt-31 pin: a decoy cgroup.id file must never override
     // the kernel's numbering — the file does not exist in mainline.
-    let dir = std::env::temp_dir().join("zelynic-h31-decoy");
+    let dir = std::env::temp_dir().join("zyntralium-h31-decoy");
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("cgroup.id"), "999999999\n").unwrap();
     let ino = fs::metadata(&dir).unwrap().ino();
@@ -193,7 +193,7 @@ fn test_cgroup_id_from_path_ignores_decoy_cgroup_id_file() {
 
 #[test]
 fn test_cgroup_id_from_path_missing_dir_is_none() {
-    assert_eq!(cgroup_id_from_path("/nonexistent-zelynic-h31"), None);
+    assert_eq!(cgroup_id_from_path("/nonexistent-zyntralium-h31"), None);
 }
 
 #[test]

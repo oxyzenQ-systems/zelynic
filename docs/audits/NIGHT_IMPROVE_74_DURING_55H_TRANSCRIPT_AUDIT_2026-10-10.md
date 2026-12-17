@@ -100,7 +100,7 @@ rootless grammar pins in `test/ebpf/limiter/during_user_tests.rs`
 `duration_translates_to_a_running_span`) which already pin the
 surfaces section 1-3 walk through.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

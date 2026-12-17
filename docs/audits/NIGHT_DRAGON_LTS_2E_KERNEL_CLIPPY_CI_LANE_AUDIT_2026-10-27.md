@@ -113,7 +113,7 @@ check is the real one, not a host-triple approximation.
   codegen authority; a lint-free check plus a green build is the
   complete kernel-side verdict, and both now run in the same job.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -89,7 +89,7 @@ jobs:
   #
   # The fingerprint is the maintainer's published master key (cosmic
   # dragon identity, shared with the cosmostrix release pipeline — one
-  # identity, one key users import, both projects). If zelynic later
+  # identity, one key users import, both projects). If zyntralium later
   # moves to a project-specific key, this constant is the single place
   # to change.
   # ===========================================================================
@@ -439,7 +439,7 @@ jobs:
           set -euo pipefail
           RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
             cargo pro-linux-amd64-v3-musl --locked
-          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zyntralium -V
 
       - name: Upload validated dependency lane
         if: steps.changes.outputs.changed == 'true'

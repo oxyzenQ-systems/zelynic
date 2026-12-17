@@ -182,7 +182,7 @@ Permissions untouched (the gatekeeper's own `--fix` pass restored
 the clone's umask-drifted 664s to the canonical 644/755), package
 version untouched, no tags.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

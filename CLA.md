@@ -5,7 +5,7 @@
 
 # Contributor License Agreement (CLA)
 
-Thank you for your interest in contributing to **zelynic**, maintained
+Thank you for your interest in contributing to **zyntralium**, maintained
 by **Rezky Cahya Sahputra (rezky_nightky / oxyzenQ)** ("the Owner").
 
 By submitting a pull request, patch, issue comment containing code, or
@@ -22,7 +22,7 @@ royalty-free, irrevocable** license to:
   limited to AGPL-3.0-only, commercial licenses, or any future license
   the Owner chooses.
 
-This grant is necessary because zelynic is dual-licensed
+This grant is necessary because zyntralium is dual-licensed
 (AGPL-3.0-only + Commercial). Without it, the Owner cannot legally
 offer commercial licenses for code that includes your Contribution.
 
@@ -89,7 +89,7 @@ request that needs it.
 
 **Last Updated:** 2026-12-16
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -152,7 +152,7 @@ tree, every touched file restored byte-identical.
   instruments is vacuous today, and the day one goes toothless,
   the lane goes red by name.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

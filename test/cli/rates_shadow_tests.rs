@@ -94,7 +94,7 @@ fn strict_zero_rate_is_refused_with_the_block_pointer() {
         "the minimum must be named, got: {msg}"
     );
     assert!(
-        msg.contains("use 'zelynic block <target>'"),
+        msg.contains("use 'zyntralium block <target>'"),
         "the block intent must be pointed at its own verb, got: {msg}"
     );
 }
@@ -132,11 +132,11 @@ fn force_this_keeps_zero_as_the_documented_escape_hatch() {
 fn per_direction_zero_is_refused_on_both_flags() {
     let err = resolve_rates(None, Some("0kb"), None, false)
         .expect_err("-d 0kb must hit the same refusal");
-    assert!(format!("{err}").contains("use 'zelynic block <target>'"));
+    assert!(format!("{err}").contains("use 'zyntralium block <target>'"));
 
     let err = resolve_rates(None, None, Some("0kb"), false)
         .expect_err("-u 0kb must hit the same refusal");
-    assert!(format!("{err}").contains("use 'zelynic block <target>'"));
+    assert!(format!("{err}").contains("use 'zyntralium block <target>'"));
 
     let rates = resolve_rates(None, Some("0kb"), Some("0kb"), true)
         .expect("--force-this covers the per-direction hatch too");

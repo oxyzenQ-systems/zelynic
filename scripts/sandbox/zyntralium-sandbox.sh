@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
-# zelynic sandbox (NIGHT-think-1) — the local KVM micro-VM that gives
+# zyntralium sandbox (NIGHT-think-1) — the local KVM micro-VM that gives
 # an agent (or an owner) ROOT INSIDE A THROWAWAY KERNEL for depth
 # stresstesting, without waiting for CI and without touching the
 # host: the supermassive batteries, the depth harnesses, any script
@@ -19,13 +19,13 @@
 # give it a kernel of its own.
 #
 # Usage:
-#   scripts/sandbox/zelynic-sandbox.sh --smoke                # one click: the CLI smoke battery (smoke-cli.sh), root, in the VM
-#   scripts/sandbox/zelynic-sandbox.sh --battery             # both supermassive engines, root, in the VM
-#   scripts/sandbox/zelynic-sandbox.sh --run <cmd...>        # any root-requiring command, in the VM
-#   scripts/sandbox/zelynic-sandbox.sh --endurance           # one click: the map-cap exhaustion + monitor soak, in the VM
-#   scripts/sandbox/zelynic-sandbox.sh --limiter             # one click: the flagship limiter depth stress, in the VM
-#   scripts/sandbox/zelynic-sandbox.sh --shell               # interactive root bash on the VM console
-#   scripts/sandbox/zelynic-sandbox.sh --self-test           # rootless preflight + packer self-test
+#   scripts/sandbox/zyntralium-sandbox.sh --smoke                # one click: the CLI smoke battery (smoke-cli.sh), root, in the VM
+#   scripts/sandbox/zyntralium-sandbox.sh --battery             # both supermassive engines, root, in the VM
+#   scripts/sandbox/zyntralium-sandbox.sh --run <cmd...>        # any root-requiring command, in the VM
+#   scripts/sandbox/zyntralium-sandbox.sh --endurance           # one click: the map-cap exhaustion + monitor soak, in the VM
+#   scripts/sandbox/zyntralium-sandbox.sh --limiter             # one click: the flagship limiter depth stress, in the VM
+#   scripts/sandbox/zyntralium-sandbox.sh --shell               # interactive root bash on the VM console
+#   scripts/sandbox/zyntralium-sandbox.sh --self-test           # rootless preflight + packer self-test
 #
 # Options:
 #   --kernel floor|lts|latest|PATH  lts = the newest Ubuntu LTS
@@ -38,7 +38,7 @@
 #                                lane since night-before-newyear-1);
 #                                latest = the archive's newest
 #                                kernel; PATH = a local vmlinuz
-#   --binary PATH                the zelynic payload binary (default:
+#   --binary PATH                the zyntralium payload binary (default:
 #                                the newest repo build — every alias
 #                                output is a candidate; under TCG the
 #                                newest static build wins instead,
@@ -65,7 +65,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-CACHE="${ZELYNIC_SANDBOX_CACHE:-${HOME}/.cache/zelynic-sandbox}"
+CACHE="${ZYNTRALIUM_SANDBOX_CACHE:-${HOME}/.cache/zyntralium-sandbox}"
 
 KERNEL="lts"
 BINARY=""
@@ -157,7 +157,7 @@ done
 # an empty --run used to pack a payload that ran nothing and still
 # reported PASS).
 if [ "${MODE}" = "run" ] && [ $# -eq 0 ]; then
-	die "--run needs a command (e.g. --run ./zelynic status)"
+	die "--run needs a command (e.g. --run ./zyntralium status)"
 fi
 
 # ── self-test: rootless, no VM, no boot ─────────────────────────────────
@@ -245,15 +245,15 @@ if [ -z "${BINARY}" ]; then
 	MUSL_DIR="${REPO_ROOT}/target/x86_64-unknown-linux-musl"
 	if [ -w /dev/kvm ]; then
 		BINARY="$(newest_binary \
-			"${REPO_ROOT}/zelynic" \
-			"${MUSL_DIR}/pro-native-musl/zelynic" \
-			"${MUSL_DIR}/pro-linux-amd64-v3-musl/zelynic" \
-			"${MUSL_DIR}/pro-linux-amd64-v4-musl/zelynic")"
+			"${REPO_ROOT}/zyntralium" \
+			"${MUSL_DIR}/pro-native-musl/zyntralium" \
+			"${MUSL_DIR}/pro-linux-amd64-v3-musl/zyntralium" \
+			"${MUSL_DIR}/pro-linux-amd64-v4-musl/zyntralium")"
 	else
 		BINARY="$(newest_binary \
-			"${MUSL_DIR}/pro-native-musl/zelynic" \
-			"${MUSL_DIR}/pro-linux-amd64-v3-musl/zelynic" \
-			"${MUSL_DIR}/pro-linux-amd64-v4-musl/zelynic")"
+			"${MUSL_DIR}/pro-native-musl/zyntralium" \
+			"${MUSL_DIR}/pro-linux-amd64-v3-musl/zyntralium" \
+			"${MUSL_DIR}/pro-linux-amd64-v4-musl/zyntralium")"
 	fi
 fi
 if [ -n "${BINARY}" ] && [ -x "${BINARY}" ]; then
@@ -275,7 +275,7 @@ if [ -n "${BINARY}" ] && [ -x "${BINARY}" ]; then
 		esac
 	fi
 else
-	die "no zelynic binary — build one (./scripts/setup.sh --skip-heavy) or pass --binary PATH"
+	die "no zyntralium binary — build one (./scripts/setup.sh --skip-heavy) or pass --binary PATH"
 fi
 note "binary: ${BINARY}"
 
@@ -303,10 +303,10 @@ battery)
 # v1 limiter matrix (server phase first, then the desktop matrix),
 # then v2 survival battery. Each engine's exit code is a verdict row.
 set -u
-cd /opt/zelynic
-python3 scripts/supermassive/supermassive-test.py --binary /opt/zelynic/zelynic
+cd /opt/zyntralium
+python3 scripts/supermassive/supermassive-test.py --binary /opt/zyntralium/zyntralium
 v1=$?
-python3 scripts/supermassive/supermassive-test-v2.py --binary /opt/zelynic/zelynic
+python3 scripts/supermassive/supermassive-test-v2.py --binary /opt/zyntralium/zyntralium
 v2=$?
 echo "SANDBOX-RESULT: supermassive v1 - limiter matrix" \
         $([ "$v1" -eq 0 ] && echo PASS || echo FAIL)
@@ -325,8 +325,8 @@ smoke)
 # scripts/sandbox/smoke-cli.sh (git archive HEAD); this payload only
 # invokes it so the mode stays a one-liner.
 set -u
-cd /opt/zelynic
-bash scripts/sandbox/smoke-cli.sh --binary /opt/zelynic/zelynic
+cd /opt/zyntralium
+bash scripts/sandbox/smoke-cli.sh --binary /opt/zyntralium/zyntralium
 EOF
 	;;
 endurance)
@@ -340,8 +340,8 @@ endurance)
 # sampled at 1 Hz — the harness that had no local execution
 # lane until the sandbox could boot on agent boxes.
 set -u
-cd /opt/zelynic
-python3 scripts/depth/endurance-test.py --binary /opt/zelynic/zelynic
+cd /opt/zyntralium
+python3 scripts/depth/endurance-test.py --binary /opt/zyntralium/zyntralium
 rc=$?
 echo "SANDBOX-RESULT: endurance - LTS budget + monitor soak" \
         $([ "$rc" -eq 0 ] && echo PASS || echo FAIL)
@@ -358,8 +358,8 @@ limiter)
 # had no local execution lane until the sandbox could boot on
 # agent boxes.
 set -u
-cd /opt/zelynic
-python3 scripts/depth/limiter-depth-test.py --binary /opt/zelynic/zelynic
+cd /opt/zyntralium
+python3 scripts/depth/limiter-depth-test.py --binary /opt/zyntralium/zyntralium
 rc=$?
 echo "SANDBOX-RESULT: limiter depth - flagship stress" \
         $([ "$rc" -eq 0 ] && echo PASS || echo FAIL)
@@ -371,9 +371,9 @@ shell)
 #!/usr/bin/env bash
 # Interactive root shell on the serial console; exit to end the VM.
 export TERM=linux
-cd /opt/zelynic
-echo "zelynic sandbox — root shell in a throwaway kernel ($(uname -r))"
-echo "repo at /opt/zelynic, binary at /opt/zelynic/zelynic — exit ends the VM."
+cd /opt/zyntralium
+echo "zyntralium sandbox — root shell in a throwaway kernel ($(uname -r))"
+echo "repo at /opt/zyntralium, binary at /opt/zyntralium/zyntralium — exit ends the VM."
 bash -i
 EOF
 	;;
@@ -381,7 +381,7 @@ run)
 	{
 		echo '#!/usr/bin/env bash'
 		echo 'set -u'
-		echo 'cd /opt/zelynic'
+		echo 'cd /opt/zyntralium'
 		# shellcheck disable=SC2016  # the payload expands TERM at ITS runtime
 		echo 'export TERM=${TERM:-dumb}'
 		# Each argument quoted verbatim — no eval, no shell parsing.

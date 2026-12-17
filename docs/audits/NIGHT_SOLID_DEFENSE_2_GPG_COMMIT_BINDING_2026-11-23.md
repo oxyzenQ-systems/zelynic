@@ -170,7 +170,7 @@ still binds it to the key out-of-band (the tag verification), the
 same way D3's fingerprint binds to the published hash. One row, one
 truth, no channel left silently unwitnessed.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

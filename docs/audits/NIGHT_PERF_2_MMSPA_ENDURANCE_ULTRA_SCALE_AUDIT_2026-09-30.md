@@ -258,7 +258,7 @@ documented where its users meet it:
    them proportional to live policies; the LTS budget rows in
    STABILITY.md own the churn evidence.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

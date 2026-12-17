@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 # =============================================================================
-# ZELYNIC VERSION FAMILY SYNC GUARD (night-cafe-mclaren-1)
+# ZYNTRALIUM VERSION FAMILY SYNC GUARD (night-cafe-mclaren-1)
 # =============================================================================
 # Fails when any crate named after the root crate carries a version
 # the root does not — in its manifest, or in any [[package]] entry a
@@ -12,7 +12,7 @@
 # The release lane's own parity tripwire (release.yml) validates the
 # ROOT Cargo.toml against the tag before any compile time is spent;
 # nothing held the SIBLINGS to the same number. The provenance hole
-# NIGHT-bump-2 closed at bump time (zelynic-proofs once rode 0.1.0
+# NIGHT-bump-2 closed at bump time (zyntralium-proofs once rode 0.1.0
 # beside a dragon.1 root) stays closed here at every push: a drifted
 # sibling fails this gate with the heal recipe, instead of shipping a
 # provenance disagreement into a release.

@@ -51,7 +51,7 @@ upgrade (`91aac82d`), and the tools.md rounded-corner pass
 in the owner's private vault by policy, and this record covers every
 committed byte-state, which is the reproducible portion of the trail.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

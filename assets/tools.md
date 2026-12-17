@@ -9,20 +9,20 @@ Local tooling notes for the repo's own assets — the commands the owner
 runs by hand when an asset changes, written down so the next asset pass
 does not re-derive them.
 
-## rounded corners for the logo (assets/zelynic-original-logo-2026.png)
+## rounded corners for the logo (assets/zyntralium-original-logo-2026.png)
 
-The final logo tracks as `assets/zelynic-original-logo-2026.png` and
+The final logo tracks as `assets/zyntralium-original-logo-2026.png` and
 ships 1254x1254; the README renders it at width 260. The raw
 un-rounded master is no longer tracked. For a rounded-square variant
 (68 px corner radius on the master size) — write the composited
 result to a temporary name, then rename it over
-`assets/zelynic-original-logo-2026.png`, so the raw un-rounded
+`assets/zyntralium-original-logo-2026.png`, so the raw un-rounded
 master never lingers as a second file (executed verbatim at the
 2026-11-28 logo pass):
 
 ```sh
-magick raw-master.png \( -size 1254x1254 xc:none -fill white -draw 'roundrectangle 0,0 1253,1253 68,68' \) -alpha off -compose CopyOpacity -composite assets/zelynic-logo-rounded.png
-mv assets/zelynic-logo-rounded.png assets/zelynic-original-logo-2026.png
+magick raw-master.png \( -size 1254x1254 xc:none -fill white -draw 'roundrectangle 0,0 1253,1253 68,68' \) -alpha off -compose CopyOpacity -composite assets/zyntralium-logo-rounded.png
+mv assets/zyntralium-logo-rounded.png assets/zyntralium-original-logo-2026.png
 ```
 
 ## for demo on terminal use this size
@@ -34,7 +34,7 @@ alacritty window at 120 columns by 40 lines:
 alacritty -o "window.dimensions.columns=120" -o "window.dimensions.lines=40"
 ```
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

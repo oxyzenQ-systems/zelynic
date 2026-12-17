@@ -1,9 +1,9 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 # =============================================================================
-# ZELYNIC VERSION MANAGER
+# ZYNTRALIUM VERSION MANAGER
 # =============================================================================
 # Centralized version management — update ALL files from a single command.
 #
@@ -22,8 +22,8 @@
 # DETECTED, never listed — git enumerates the manifests, the [package]
 # blocks are parsed, and the graph falls out. The pre-autodetect
 # script carried the pairs it knew about as literals, and the owner's
-# v80.5.0-dragon.1 run proved the disease: zelynic-proofs rode 0.1.0
-# and zelynic-fuzz rode 0.0.0 beside a dragon.1 root — the exact
+# v80.5.0-dragon.1 run proved the disease: zyntralium-proofs rode 0.1.0
+# and zyntralium-fuzz rode 0.0.0 beside a dragon.1 root — the exact
 # provenance-hole shape NIGHT-improve-67 closed for the ebpf crate,
 # reopened by every workspace the literal list never learned about.
 # The law now: the root crate rides by definition; every OTHER crate
@@ -181,7 +181,7 @@ current_version() {
 
 # night-cafe-mclaren-1: the family prefix is the root crate's own
 # [package] name — DERIVED, never a literal. The pre-mclaren script
-# matched the "zelynic" prefix as a hard-coded string: a renamed root
+# matched the "zyntralium" prefix as a hard-coded string: a renamed root
 # or a ported script would have left that literal stale, the exact
 # disease NIGHT-bump-2 cured for the file list. The law now: the
 # family is whoever the root crate says it is.

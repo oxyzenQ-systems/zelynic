@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 
 """verifier-budget-test.py — the verifier budget ledger's census and gate
 (night-frontier-Z9).
@@ -32,7 +32,7 @@ link metadata the kernel itself keeps.
 
 Identity map (v2):
   * the limiter's four programs — the loader's own pinned files
-    (/sys/fs/bpf/zelynic/<program>): BPF_OBJ_GET on the pin file returns
+    (/sys/fs/bpf/zyntralium/<program>): BPF_OBJ_GET on the pin file returns
     THE program's fd; the pin file name is the loader's own program name;
     bpf_prog_info.id confirms the kernel-side identity;
   * the observer's two programs — session-scoped by design (the lazy
@@ -79,7 +79,7 @@ The laws (each enforced here, validated rootlessly by --self-test):
     budget stays the floor's own gate either way.
 
 Usage:
-  sudo ./scripts/supermassive/verifier-budget-test.sh --binary /opt/zelynic/zelynic
+  sudo ./scripts/supermassive/verifier-budget-test.sh --binary /opt/zyntralium/zyntralium
   ./scripts/supermassive/verifier-budget-test.py --self-test   # rootless ledger audit
   sudo python3 verifier-budget-test.py --envelope floor        # override the derivation
 
@@ -115,8 +115,8 @@ LEDGER_PATH = SCRIPT_DIR / "verifier-budget-ledger.json"
 PROGRAMS = [
     "enforce_dl",
     "enforce_ul",
-    "zelynic_recwn",
-    "zelynic_pace",
+    "zyntralium_recwn",
+    "zyntralium_pace",
     "observe_egress",
     "observe_ingress",
 ]
@@ -124,7 +124,7 @@ ENVELOPES = ("floor", "head")
 HISTORY_KINDS = ("pin", "raise", "lower")
 
 CGROUP_ROOT = Path("/sys/fs/cgroup")
-TEST_CGROUP = CGROUP_ROOT / "zelynic-verifier-budget"
+TEST_CGROUP = CGROUP_ROOT / "zyntralium-verifier-budget"
 APPLY_RATE = "1mb"
 
 # The loader's own pinned program files (src/ebpf/pin.rs): the pin file
@@ -132,10 +132,10 @@ APPLY_RATE = "1mb"
 # THE program's fd — the identity channel that cannot lie about which
 # program is which.
 LIM_PIN_PROGS = {
-    "enforce_dl": "/sys/fs/bpf/zelynic/enforce_dl",
-    "enforce_ul": "/sys/fs/bpf/zelynic/enforce_ul",
-    "zelynic_recwn": "/sys/fs/bpf/zelynic/zelynic_recwn",
-    "zelynic_pace": "/sys/fs/bpf/zelynic/zelynic_pace",
+    "enforce_dl": "/sys/fs/bpf/zyntralium/enforce_dl",
+    "enforce_ul": "/sys/fs/bpf/zyntralium/enforce_ul",
+    "zyntralium_recwn": "/sys/fs/bpf/zyntralium/zyntralium_recwn",
+    "zyntralium_pace": "/sys/fs/bpf/zyntralium/zyntralium_pace",
 }
 
 BPFTOOL_PATH = "/usr/bin/bpftool"
@@ -455,7 +455,7 @@ def bpftool_prog_id(pin_path: str) -> tuple:
 def bpftool_link_rows() -> list:
     """The kernel's link table, read by the staged bpftool (`link show` -
     the exact invocation the claims battery proves on every survival
-    leg, and the surface NIGHT-boost-12's hunt proved carries zelynic's
+    leg, and the surface NIGHT-boost-12's hunt proved carries zyntralium's
     links: `cgroup show` walks only the LEGACY attach list, and the
     schema-v6 attaches ride pinned BPF links it never lists). Returns
     [(attach_word, prog_id), ...] for every row carrying both a prog id
@@ -511,10 +511,10 @@ def census_programs(envelope: str, priced_envelope: bool) -> dict:
     census = {}
     pinned_ids = set()
     try:
-        pin_listing = sorted(os.listdir("/sys/fs/bpf/zelynic"))
+        pin_listing = sorted(os.listdir("/sys/fs/bpf/zyntralium"))
     except OSError as e:
         pin_listing = [f"unlistable: {e}"]
-    print(f"Z9: PIN-DIR /sys/fs/bpf/zelynic holds {pin_listing}")
+    print(f"Z9: PIN-DIR /sys/fs/bpf/zyntralium holds {pin_listing}")
     for prog, pin_path in LIM_PIN_PROGS.items():
         if not os.path.exists(pin_path):
             census[prog] = None
@@ -602,7 +602,7 @@ def setup_cgroup():
     # bpf_skb_cgroup_id() returns (kernfs publishes kn->id as st_ino).
     # No cgroup.id file exists in any mainline kernel (NIGHT-hunt-31 —
     # the trap the first live census run stepped into, the existing
-    # harness's _read_id already knew); this mirrors zelynic's own
+    # harness's _read_id already knew); this mirrors zyntralium's own
     # cgroup_id_from_path, truncated to the u32 the BPF maps key on.
     try:
         cgid = os.stat(TEST_CGROUP).st_ino & 0xFFFFFFFF
@@ -635,7 +635,7 @@ def teardown(member, cgid: int, binary: str, monitor=None) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="the verifier budget ledger's census and gate")
-    parser.add_argument("--binary", default="/opt/zelynic/zelynic")
+    parser.add_argument("--binary", default="/opt/zyntralium/zyntralium")
     parser.add_argument("--ledger", default=str(LEDGER_PATH))
     parser.add_argument(
         "--envelope",
@@ -664,7 +664,7 @@ def main() -> int:
 
     binary = args.binary
     if not Path(binary).exists():
-        fail(f"the zelynic binary is absent at {binary}")
+        fail(f"the zyntralium binary is absent at {binary}")
         return 2
 
     failures = []

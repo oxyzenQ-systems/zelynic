@@ -501,7 +501,7 @@ machinery to believe — every claim carries a file:line, an RFC, or a
 measurement taken during this audit. That is the whole design: the
 boring read, honestly tagged, at the cadence the truth actually has.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

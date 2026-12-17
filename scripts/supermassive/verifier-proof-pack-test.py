@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 
 """verifier-proof-pack-test.py — the proof-carrying release's battery
 probe (night-frontier-Z21, D21 — the sig ladder deepened).
 
 THE CLAIM this probe enforces, live, against the REAL binary the VM
-lane installed at /opt/zelynic/zelynic: the release carries its own
+lane installed at /opt/zyntralium/zyntralium: the release carries its own
 proof pack — the five census/budget/theorem JSONs (Z13 subprogram,
 Z18 atomicity, Z19 ordering, Z9 budget ledger, Z20 theorem ledger) —
-and the binary's own `zelynic sig` D4 row re-verifies the pack it
-finds against the seal its build stamped (`ZELYNIC_PROOF_PACK`). A
+and the binary's own `zyntralium sig` D4 row re-verifies the pack it
+finds against the seal its build stamped (`ZYNTRALIUM_PROOF_PACK`). A
 pack edited after the build, a pack member missing, or a pack the
 release forgot to ship all answer TAMPERED by name.
 
@@ -38,7 +38,7 @@ Exit codes: 0 all phases green, 1 any phase red, 2 setup failure
 (binary or pack missing — reported as FAIL, not a skip).
 
 Usage:
-    python3 scripts/supermassive/verifier-proof-pack-test.py --binary /opt/zelynic/zelynic
+    python3 scripts/supermassive/verifier-proof-pack-test.py --binary /opt/zyntralium/zyntralium
     python3 scripts/supermassive/verifier-proof-pack-test.py --self-test
 """
 
@@ -130,7 +130,7 @@ def canonical_pack_digest(pack_dir: Path) -> str:
 
 
 def sig_output(binary: str) -> tuple[str, int]:
-    """Run `zelynic sig`, return (stdout, exit code)."""
+    """Run `zyntralium sig`, return (stdout, exit code)."""
     proc = subprocess.run(
         [binary, "sig"],
         capture_output=True,
@@ -234,7 +234,7 @@ def run_probe(binary: str) -> int:
     holds the pack; the probe resolves the same way the binary does."""
     exe_dir = Path(binary).resolve().parent
     # The checkout root can BE the exe dir (the VM lanes install the
-    # binary at /opt/zelynic with the archive extracted there), so the
+    # binary at /opt/zyntralium with the archive extracted there), so the
     # walk checks EVERY level starting at exe_dir itself.
     candidates = [exe_dir / "proof-pack"]
     cur = exe_dir
@@ -288,7 +288,7 @@ def self_test() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--binary", default="/opt/zelynic/zelynic")
+    ap.add_argument("--binary", default="/opt/zyntralium/zyntralium")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
     if args.self_test:

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux introspection tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux introspection tool; no other OS is supported.
 #
 # GATE 22: THE FUZZ INCLUDE LAW (night-dragon-maintenance-5, the
-# zejtron estate's gate 18 ported to zelynic's fuzz lane)
+# zejtron estate's gate 18 ported to zyntralium's fuzz lane)
 #
 # fuzz/fuzz_targets/*.rs path-include the parser sources and compile
 # them STANDALONE (the contract documented in fuzz/Cargo.toml): the

@@ -136,7 +136,7 @@ upstream-verifiable stamp, the two byhand rows when the owner accepts
 their blast radius, and the publish decision for
 `v80.5.0-dragon.3` against the `v80.4.0` release.
 
-<!-- ZELYNIC-DISCLAIMER -->
+<!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

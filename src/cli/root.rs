@@ -20,13 +20,13 @@ use crate::cli::surface::Commands;
 // same path), the pre-split file's own shape.
 use super::clap_styles;
 
-/// zelynic — per-app network rate limiter for Linux
+/// zyntralium — per-app network rate limiter for Linux
 ///
 /// Rate-limit and monitor any app's network speed. Pure eBPF, no
 /// daemon.
 #[derive(Parser, Debug)]
 #[command(
-    name = "zelynic",
+    name = "zyntralium",
     version,
     // night-signature-advanced-1: the former `author = "rezky_nightky
     // (oxyzenQ)"` literal here was the identity's last plaintext seat
@@ -56,7 +56,7 @@ pub struct Cli {
     /// from auto-generating its own `--help`/`-h`/`help`
     /// subcommand at every level — this field is the only help FLAG.
     /// The convention door ships explicitly since night-focus-2
-    /// (P6-a): the `help` verb (`zelynic help [topic]`) prints this
+    /// (P6-a): the `help` verb (`zyntralium help [topic]`) prints this
     /// same reference bare, one verb's own help with a topic.
     #[arg(short = 'h', long = "help", global = false)]
     pub help: bool,
@@ -64,7 +64,7 @@ pub struct Cli {
     /// Print complete version and build information
     ///
     /// Global since NIGHT-boost-12: `-V`/`--version` parse at every
-    /// level (`zelynic s brave 550kb -V` prints the banner), closing
+    /// level (`zyntralium s brave 550kb -V` prints the banner), closing
     /// the ambiguous usage where a subcommand-position `-V` died on a
     /// misleading `--verbose` tip — the rescue engine's jaro_ci ties
     /// "V" to verbose and version at exactly 0.714 and broke the tie
@@ -105,7 +105,7 @@ pub struct Cli {
     /// a non-blocking best-effort write so a jammed PTY cannot wedge
     /// the rescue. No privileges required: the rescue touches only
     /// the caller's own terminal. Works blind-typed when the
-    /// terminal shows nothing: `zelynic --reset-terminal` + Enter.
+    /// terminal shows nothing: `zyntralium --reset-terminal` + Enter.
     #[arg(long = "reset-terminal", global = true)]
     pub reset_terminal: bool,
 

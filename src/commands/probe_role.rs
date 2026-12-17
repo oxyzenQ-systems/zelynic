@@ -318,7 +318,7 @@ pub(crate) fn mkdir_quiet(path: &Path) -> bool {
 /// Kill AND reap a probe child, then best-effort remove its transient
 /// cgroup with retries: an unreaped zombie (or its dying socket's css
 /// reference) holds the cgroup alive past a bare rmdir, and a
-/// leftover zelynic-probe-* directory per probe run is exactly the
+/// leftover zyntralium-probe-* directory per probe run is exactly the
 /// residue this tool refuses to leave anywhere else. The retry window
 /// (3 x 100ms) outlives the kernel's teardown of an exited child.
 pub(crate) fn kill_and_reap(child: &mut Child, cgroup: Option<&Path>) {
@@ -346,7 +346,7 @@ pub(crate) fn probe_cgroup_name(role: &str) -> String {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos();
-    format!("zelynic-probe-{role}-{nanos}")
+    format!("zyntralium-probe-{role}-{nanos}")
 }
 
 /// Does one cgroup id carry a row in either direction's policy set
@@ -409,7 +409,7 @@ pub(crate) fn root_cgroup_is_clean(limiter: &crate::ebpf::limiter::Limiter) -> b
     dir_is_clean(limiter, Path::new("/sys/fs/cgroup"))
 }
 
-/// Is zelynic's own cgroup chain free of policies (both directions,
+/// Is zyntralium's own cgroup chain free of policies (both directions,
 /// every ancestor including the root cgroup itself)? The fallback
 /// server placement: a policed server would under-measure every probe
 /// (the vacuous-VERIFIED shape), so the platform refusing the

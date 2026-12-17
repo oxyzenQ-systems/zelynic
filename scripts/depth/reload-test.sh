@@ -1,11 +1,11 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-# OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # Reload test — verifies safe rate change during active traffic.
 #
-# Tests that zelynic can change rates while traffic is flowing
+# Tests that zyntralium can change rates while traffic is flowing
 # without gaps, crashes, or orphaned pins.
 #
 # Tests:
@@ -49,7 +49,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/harness_lib.sh"
 # ENFORCEMENT state only — the same shape crash-recovery and
 # race-condition already use — and teardown() owns the server and
 # the scratch dir, riding the EXIT trap alone.
-TMPD="$(mktemp -d /tmp/zelynic-reload.XXXXXX)"
+TMPD="$(mktemp -d /tmp/zyntralium-reload.XXXXXX)"
 PORT=18731
 SRV_PID=""
 URL="http://127.0.0.1:${PORT}/blob"
@@ -88,7 +88,7 @@ except Exception:
 '
 }
 
-echo "━━━ zelynic Reload Test Suite ━━━"
+echo "━━━ zyntralium Reload Test Suite ━━━"
 echo "Binary: $BINARY"
 
 check_root
@@ -205,7 +205,7 @@ SLEEP_COMM=$(cat /proc/$SLEEP_PID/comm 2>/dev/null || echo "sleep")
 "$BINARY" strict "$SLEEP_COMM" 100kb 2>/dev/null || true
 kill "$SLEEP_PID" 2>/dev/null || true
 "$BINARY" u --all 2>/dev/null
-if [ ! -d "/sys/fs/bpf/zelynic" ] || [ -z "$(ls -A /sys/fs/bpf/zelynic 2>/dev/null)" ]; then
+if [ ! -d "/sys/fs/bpf/zyntralium" ] || [ -z "$(ls -A /sys/fs/bpf/zyntralium 2>/dev/null)" ]; then
 	log_pass "Final state is clean"
 else
 	log_fail "Residual pins remain"

@@ -31,14 +31,14 @@ pub enum Commands {
     ///
     /// Examples:
     ///
-    ///   zelynic strict brave 100kb                   both dl+ul = 100kb
-    ///   zelynic strict brave -d 100kb -u 500kb       per-direction
-    ///   zelynic strict brave::steam::discord 100kb   a group sharing one rate
-    ///   zelynic s cg:1234::1245 100kb                cgroup ids, list form
-    ///   zelynic s docker://nginx 100kb               container target
-    ///   zelynic strict nginx 500kb --per-socket      each connection 500kb
-    ///   zelynic s --all 500kb                        the sweep
-    ///   zelynic s brave 100kb                        short alias form
+    ///   zyntralium strict brave 100kb                   both dl+ul = 100kb
+    ///   zyntralium strict brave -d 100kb -u 500kb       per-direction
+    ///   zyntralium strict brave::steam::discord 100kb   a group sharing one rate
+    ///   zyntralium s cg:1234::1245 100kb                cgroup ids, list form
+    ///   zyntralium s docker://nginx 100kb               container target
+    ///   zyntralium strict nginx 500kb --per-socket      each connection 500kb
+    ///   zyntralium s --all 500kb                        the sweep
+    ///   zyntralium s brave 100kb                        short alias form
     #[command(name = "strict", alias = "s", verbatim_doc_comment)]
     Strict {
         /// Target: a process name (brave), cgroup ID (73386 or
@@ -46,7 +46,7 @@ pub enum Commands {
         /// (docker://nginx) — or a '::'-separated list for the group
         /// lane (brave::steam::discord, cg:1234::1245). Omit it only
         /// on the --all sweep, where a lone positional is the RATE
-        /// (zelynic s --all 500kb).
+        /// (zyntralium s --all 500kb).
         #[arg(value_name = "TARGET", required_unless_present = "all")]
         target: Option<String>,
 
@@ -122,7 +122,7 @@ pub enum Commands {
         /// 1s..5y). After the duration the row lifts itself.
         ///
         /// The KERNEL decides when the window is over — no daemon,
-        /// no cron; every zelynic visit re-stamps the clock bridge.
+        /// no cron; every zyntralium visit re-stamps the clock bridge.
         ///
         /// The value name is the reference table's token (the wording
         /// watchlist's unification law): the flag table says
@@ -200,11 +200,11 @@ pub enum Commands {
     /// like strict's apply — the container gets its own block.
     ///
     /// Examples:
-    ///   zelynic block brave
-    ///   zelynic block brave::curl::pacman
-    ///   zelynic b docker://nginx               # container target
-    ///   zelynic b --all                        # the sweep (see Pro mode)
-    ///   zelynic b brave
+    ///   zyntralium block brave
+    ///   zyntralium block brave::curl::pacman
+    ///   zyntralium b docker://nginx               # container target
+    ///   zyntralium b --all                        # the sweep (see Pro mode)
+    ///   zyntralium b brave
     #[command(name = "block", alias = "b")]
     Block {
         /// Target: a process name, cgroup ID (cg: prefix accepted),
@@ -254,10 +254,10 @@ pub enum Commands {
     /// unstrict-all verb) — every limit on the machine, gone.
     ///
     /// Examples:
-    ///   zelynic unstrict brave
-    ///   zelynic unstrict brave::curl::pacman
-    ///   zelynic u --all                        # emergency reset (see Pro mode)
-    ///   zelynic u brave
+    ///   zyntralium unstrict brave
+    ///   zyntralium unstrict brave::curl::pacman
+    ///   zyntralium u --all                        # emergency reset (see Pro mode)
+    ///   zyntralium u brave
     #[command(name = "unstrict", alias = "u")]
     Unstrict {
         /// Target: process name, cgroup ID (cg: accepted), or
@@ -279,7 +279,7 @@ pub enum Commands {
 
     /// Recover from crash — clean orphaned BPF pins
     ///
-    /// If zelynic was killed (SIGKILL, OOM, power loss) mid-operation,
+    /// If zyntralium was killed (SIGKILL, OOM, power loss) mid-operation,
     /// orphaned pin files may remain. This command detects and removes
     /// them. Safe to run anytime — does nothing if state is clean.
     #[command(name = "recover")]
@@ -384,7 +384,7 @@ pub enum Commands {
     /// owner's cross-tool contract): D0 runtime-identity, D1
     /// embedded-marker, D2 anchor-integrity (the blake3 seal), D3
     /// binary-self-hash (the fingerprint to compare against a
-    /// published release hash), plus zelynic's own D4 object-integrity
+    /// published release hash), plus zyntralium's own D4 object-integrity
     /// (night-depth-hardening-Z2: the embedded eBPF objects re-hashed
     /// against their build-time digest stamps) and D5
     /// commit-signature (night-solid-defense-2: the claimed commit
@@ -399,7 +399,7 @@ pub enum Commands {
     ///
     /// Bare, the same end-to-end reference `--help` prints. With a
     /// topic, that verb's door: `help strict` prints exactly what
-    /// `zelynic strict --help` prints — the same bytes, the same
+    /// `zyntralium strict --help` prints — the same bytes, the same
     /// exit. Short aliases ride (`help s` is `help strict`); the
     /// hidden vocabulary does not (the hunt-Z9 law: what the help
     /// hides, help cannot name).
