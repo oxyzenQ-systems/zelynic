@@ -173,6 +173,37 @@ and each fix is the rename's own truth, not a test weakened:
   occurrence outside them is a protected historical artifact token,
   enumerated above.
 
+## The CI round (the record closed)
+
+The push on the migration commit surfaced two genuine rename trips
+the local seat could not see (no root, no KVM), both caught by the
+lanes designed to catch them, both fixed the same session:
+
+- The forced iface leg of the Container E2E lane: the battery's VRF
+  link name had grown past the kernel's IFNAMSIZ-1 (15) ceiling
+  (zelynic-v3-vrf 14 -> zyntralium-v3-vrf 17), and iproute2 6.x
+  strict netlink policy rejects the over-length attribute. The name
+  is now zyntralium-vrf (14) with a fail-loud assert holding the
+  law (follow-up 1).
+- Both spec legs of the legacy delta battery: the resolver's -V
+  usability gate had narrowed to the current-era banner alone, so
+  the frozen zelynic v11.0.0 legacy side stopped resolving. The
+  gate now accepts both lineage eras (follow-up 2).
+
+One further red in the first round - the engine test's conservation
+probe on the low-spec runner - was the documented busy-hour timing
+class (0 measured rounds of a 369 us connect RTT under contention;
+the same probe green on the best-spec leg of the same run and on
+the resource-contract lane) and rode the fresh rounds green without
+a byte changed for it.
+
+The final state, all 15 push-triggered workflow runs green on the
+closing tree (78844c8): CI, CodeQL, Dual-Builder Bit-Identity
+Witness (D28), Gate-keepers, Miri, Security Audit, Supermassive,
+Supermassive Container E2E, Supermassive E2E, Supermassive Server,
+Supermassive Verify, the realtime resource contract test,
+netrunner-night-C77, Fuzz, and Proofs.
+
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.

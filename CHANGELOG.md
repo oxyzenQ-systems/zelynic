@@ -1512,6 +1512,28 @@ v80.0.0
   the registry rename (the zyntralium crate on crates.io) stays the
   owner's publish-time act.
 
+- **night-masterclass-rebrand-1 follow-ups 1+2: the two CI-caught
+  rename trips, fixed and re-proven green.** The first CI round
+  surfaced what the rootless local seat could not: the forced iface
+  leg of the Container E2E lane caught the battery's VRF link name
+  grown past the kernel's IFNAMSIZ-1 ceiling
+  (zelynic-v3-vrf 14 -> zyntralium-v3-vrf 17; iproute2 6.x strict
+  netlink policy rejects the over-length attribute) - the name is
+  now zyntralium-vrf with a fail-loud assert holding the law - and
+  both spec legs of the legacy delta battery caught the resolver's
+  -V gate narrowed to the current-era banner alone, which stopped
+  the frozen zelynic v11.0.0 legacy side from resolving - the gate
+  now accepts both lineage eras. One low-spec conservation-probe
+  red in the same round read as the documented busy-hour timing
+  class (0 measured rounds under runner contention; the same probe
+  green on the best-spec leg and the resource-contract lane) and
+  rode the fresh rounds green unchanged. The closing state: all 15
+  push-triggered workflow runs green on the final tree (CI, CodeQL,
+  D28 dual-builder, Gate-keepers, Miri, Security Audit, Supermassive
+  with both legacy-delta legs, Container E2E, Supermassive E2E,
+  Server, Verify, the realtime resource-contract lane, netrunner,
+  Fuzz, Proofs).
+
 - **night-depth-cleanup-Z-1 re-verification: the independent
   re-audit, every load-bearing number re-derived from the
   source.** The tell-once sweep was re-run from a clean clone by
