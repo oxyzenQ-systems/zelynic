@@ -575,10 +575,13 @@ jobs:
       - name: The ISA third seat - fresh objects tied to the manifest pins
         run: |
           set -euo pipefail
-          command -v b3sum >/dev/null 2>&1 || {
-            apt-get update -qq
-            apt-get install -y -qq b3sum
-          }
+          # The lane's own digest tool pin (refresh-prebuilt.sh's twin
+          # constant): the arm image carries no preinstalled b3sum and
+          # its apt mirrors answered 100 on the first outing, so the
+          # tool rides cargo — the same install the dual-builder
+          # verdict job runs, the same pin the manifest lane demands.
+          command -v b3sum >/dev/null 2>&1 || \
+            cargo install b3sum --version 1.8.7 --locked
           fail=0
           pin_for() {
             awk -F'"' -v want="$1" '

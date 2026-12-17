@@ -103,14 +103,7 @@ impl Sim {
     /// dead stats row books nothing but the verdict stands; a dead
     /// ring row skips the wrap; a dead rescue lane refuses the
     /// attempt and the pre-ECN drop verdict stands.
-    fn step(
-        &mut self,
-        pol: &Policy,
-        pkt: u32,
-        now: u64,
-        ect: bool,
-        faults: Faults,
-    ) -> Verdict {
+    fn step(&mut self, pol: &Policy, pkt: u32, now: u64, ect: bool, faults: Faults) -> Verdict {
         let v = enforce(
             pol,
             &mut self.bucket,
@@ -197,11 +190,7 @@ fn drive(pol: &Policy, burst: u64, faults: Faults, events: &[(u32, u64, bool)]) 
 /// The comparator: verdict-for-verdict equality plus bucket/debt
 /// state equality, with the divergence NAMED (the teeth shape — a
 /// red must say what moved, the parity lane's own self-test law).
-fn assert_fault_equivalence(
-    healthy: &Trace,
-    faulted: &Trace,
-    label: &str,
-) -> Result<(), String> {
+fn assert_fault_equivalence(healthy: &Trace, faulted: &Trace, label: &str) -> Result<(), String> {
     if healthy.verdicts.len() != faulted.verdicts.len() {
         return Err(format!("{label}: trace lengths differ"));
     }
@@ -269,7 +258,10 @@ fn stats_absence_never_moves_a_verdict() {
         let (_, t_f) = drive(
             &pol,
             burst,
-            Faults { stats_absent: true, ..Faults::NONE },
+            Faults {
+                stats_absent: true,
+                ..Faults::NONE
+            },
             &events,
         );
         assert_fault_equivalence(&t_h, &t_f, "stats-blind")
@@ -277,7 +269,11 @@ fn stats_absence_never_moves_a_verdict() {
         // The healthy row's booking law, aggregated over the stream:
         // the counters partition exactly by class (the kani column
         // law, stream-shaped — one row, many events).
-        let allows = t_h.verdicts.iter().filter(|v| **v == Verdict::Allow).count();
+        let allows = t_h
+            .verdicts
+            .iter()
+            .filter(|v| **v == Verdict::Allow)
+            .count();
         let drops = t_h.verdicts.iter().filter(|v| **v == Verdict::Drop).count();
         let ces = t_h.verdicts.iter().filter(|v| **v == Verdict::Ce).count();
         assert_eq!(
@@ -286,8 +282,7 @@ fn stats_absence_never_moves_a_verdict() {
             "round {round}: the allowed column misparted"
         );
         assert_eq!(
-            sim_h.stats.packets_dropped,
-            drops as u64,
+            sim_h.stats.packets_dropped, drops as u64,
             "round {round}: the drop column misparted"
         );
         assert_eq!(sim_h.stats.ce_marked_packets, ces as u64, "the CE pair");
@@ -324,11 +319,13 @@ fn ring_absence_never_moves_a_verdict() {
         let (sim_f, t_f) = drive(
             &pol,
             burst,
-            Faults { ring_absent: true, ..Faults::NONE },
+            Faults {
+                ring_absent: true,
+                ..Faults::NONE
+            },
             &events,
         );
-        assert_fault_equivalence(&t_h, &t_f, "ring-blind")
-            .unwrap_or_else(|e| panic!("{e}"));
+        assert_fault_equivalence(&t_h, &t_f, "ring-blind").unwrap_or_else(|e| panic!("{e}"));
         // The BOOKING also survived: both runs' rows are identical
         // (the ring never touches the ledger).
         assert_eq!(sim_h.stats.packets_allowed, sim_f.stats.packets_allowed);
@@ -369,7 +366,10 @@ fn dead_rescue_lane_answers_the_pre_ecn_verdict() {
         let (sim_d, t_d) = drive(
             &pol,
             burst,
-            Faults { rescue_dead: true, ..Faults::NONE },
+            Faults {
+                rescue_dead: true,
+                ..Faults::NONE
+            },
             &events,
         );
         // The trajectories are identical up to the first rescue: the
@@ -438,7 +438,11 @@ fn the_comparator_catches_a_coupled_verdict() {
     let mut now = 100_000_000u64;
     for i in 0..32 {
         let pkt = 8_000u32;
-        now += if i < 8 { 1_000_000u64 } else { 1_050_000_000u64 };
+        now += if i < 8 {
+            1_000_000u64
+        } else {
+            1_050_000_000u64
+        };
         // Every fourth event rides non-ECT: a plain drop is the only
         // booking that leaves mass in the dropped column (a rescue
         // RETIRES it — book_rescue's own subtraction), and the
@@ -451,7 +455,10 @@ fn the_comparator_catches_a_coupled_verdict() {
         let (_, t_f) = drive(
             &pol,
             60_000,
-            Faults { stats_absent: true, ..Faults::NONE },
+            Faults {
+                stats_absent: true,
+                ..Faults::NONE
+            },
             &events,
         );
         (t_h, t_f)
@@ -525,7 +532,10 @@ fn fault_posture_edge_vectors() {
     let (_, t_f) = drive(
         &pol,
         60_000,
-        Faults { stats_absent: true, ..Faults::NONE },
+        Faults {
+            stats_absent: true,
+            ..Faults::NONE
+        },
         edges,
     );
     assert_fault_equivalence(&t_h, &t_f, "edge stats-blind").unwrap_or_else(|e| panic!("{e}"));
