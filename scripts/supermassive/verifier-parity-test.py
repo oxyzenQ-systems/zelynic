@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
+# LOC_EXEMPT: one self-contained harness by design, the verifier-budget-test family precedent — the four legs carry their own schedules, the fork/join wire drivers, the interval builder, the comparator laws, and the self-test red team in one file so the lane's every law is readable in one sitting; splitting means a module package, not a script (tracked debt under NIGHT-lts-2, the split is its own NIGHT task)
 
 """verifier-parity-test.py — the twin-parity lane's gate (night-frontier-Z29, D29).
 
