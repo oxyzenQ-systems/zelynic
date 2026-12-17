@@ -215,6 +215,24 @@ mod engine_laws;
 #[path = "clamp_laws.rs"]
 mod clamp_laws;
 
+// night-frontier-Z30 (D30, the fail-open observability-independence
+// theorem): the verdict path's independence from its own bookkeeping,
+// machine-checked for all inputs — the stats-blind enforce (the
+// verdict and the bucket identical whether the stats row is
+// bookable or absent, the row moving exactly its class's columns),
+// the debt lane's cap-refusal (a charge lands only inside the
+// 64 KiB cap and a refusal leaves the word bit-identical — the
+// rescue lane's fail-open), and the rescue booking's exact seven-
+// column law over hostile pre-states. The tiered family's other
+// halves: the rootless fault battery (test/ebpf/limiter/
+// failopen_tests.rs) drives the composed path with the lanes at
+// their failure postures, and the supermassive leg
+// (scripts/supermassive/verifier-failopen-test.py) runs the law on
+// a real kernel with the pinned maps at capacity.
+#[cfg(kani)]
+#[path = "kani_failopen.rs"]
+mod kani_failopen;
+
 // ── The instruments (each cfg-gated; see the module docs).
 
 #[cfg(test)]

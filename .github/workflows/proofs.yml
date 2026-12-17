@@ -396,6 +396,18 @@ jobs:
           - every_plumbing_segment_preserves_the_conservation_account_for_all_states
           - the_one_round_recurrence_composes_for_all_states
           - the_three_round_chain_witnesses_the_accumulation_for_all_states
+          # The night-frontier-Z30 fail-open observability-independence
+          # theorems (D30): the verdict path's independence from its own
+          # bookkeeping, for all inputs — the stats-blind enforce (the
+          # verdict and the bucket identical whether the stats row is
+          # bookable or absent, the row moving exactly its class's
+          # columns), the debt lane's cap-refusal (a charge lands only
+          # inside the 64 KiB cap, a refusal leaves the word
+          # bit-identical), and the rescue booking's exact seven-column
+          # law over hostile pre-states.
+          - enforce_is_stats_blind_for_all_inputs
+          - debt_charge_never_exceeds_the_cap_for_all_states
+          - book_rescue_moves_exactly_its_columns_for_all_states
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, NIGHT-hunt-20 SHA pin

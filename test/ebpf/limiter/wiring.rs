@@ -112,3 +112,17 @@ mod hist_tests;
 #[cfg(test)]
 #[path = "selfcost_core_tests.rs"]
 mod selfcost_core_tests;
+
+// night-frontier-Z30 (D30, the fail-open observability-independence
+// family): the rootless fault-equivalence battery — the composed
+// verdict path (enforce, the debt pair, the ring wrap) driven with
+// the observability lanes forced to their failure postures (the
+// None-seam stats insert, the skipped ring wrap, the dead rescue
+// lane), verdict-for-verdict against the healthy lane, with the
+// comparator's own teeth pinned by a coupled-mock probe. The kani
+// for-all tier rides proofs/src/kani_failopen.rs; the real-kernel
+// leg rides scripts/supermassive/verifier-failopen-test.py. The
+// cores are the siblings' single inclusions (the duplicate-mod law).
+#[cfg(test)]
+#[path = "failopen_tests.rs"]
+mod failopen_tests;

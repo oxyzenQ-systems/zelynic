@@ -22,8 +22,11 @@
 // The production WRITE protocol, compiled into this test module: the
 // SAME file the BPF object builds. Only the test tree reaches across
 // trees (the gate-tree discipline, the math_tests precedent).
+// night-frontier-Z30 (D30): pub(super) so the sibling failopen
+// battery reuses this single inclusion (the duplicate-mod law —
+// one copy per test binary, the math_smp_tests precedent).
 #[path = "../../../ebpf/src/rate_ring.rs"]
-mod ebpf_rate_ring;
+pub(super) mod ebpf_rate_ring;
 
 use self::ebpf_rate_ring::{RING_SLOTS, RING_WINDOW_NS, RateRing, ring_book};
 use crate::ebpf::limiter::rate_ring::{
