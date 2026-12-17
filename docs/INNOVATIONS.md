@@ -3185,18 +3185,43 @@ mutant (R10): a one-byte shift of the skb-overhead law — the
 datagram-header constant the whole verdict arithmetic rides —
 must turn the parity laws red.
 
-**The physics notes the lane's first design had to earn:** the
-hook books skb->len, the FULL datagram (IPv4 20 + UDP 8 above the
-payload — loopback carries no L2 header), so every skb stays at
-or under the 65,536 loopback MTU or the hooks would see fragments
-instead of datagrams; the RECWN and pacing primes stamp their
-socket hints on the policed path, but the sock_ops dispatch is
-TCP-only by construction, so a UDP lane's sockets are never
+**The physics notes the lane's first design had to earn (the live
+runs taught three of them):** the hook books skb->len, the FULL
+datagram (IPv4 20 + UDP 8 above the payload — loopback carries no
+L2 header), and the wire's true payload cap is 65,507 bytes — the
+IPv4 total-length field tops at 65,535, one byte UNDER the 65,536
+loopback MTU, so the MTU-exact skb == burst birth event is
+physically impossible on IPv4 and lives in the law vectors only;
+an EGRESS drop propagates out of ip_output's
+BPF_CGROUP_RUN_PROG run and lands in the sender's own sendto as
+EPERM — the sender FEELS the drop, a physics fact this lane is the
+first in the estate to book (the ul leg's sender treats EPERM as
+the verdict outcome it is); the RECWN and pacing primes stamp
+their socket hints on the policed path, but the sock_ops dispatch
+is TCP-only by construction, so a UDP lane's sockets are never
 clamped and the primes stay side effects without verdicts; UDP
 itself is the determinism choice (no retransmission noise, no
 congestion control second-guessing the schedule); and the
-schedules' ring tails keep every second of each leg's span
-covered so the 8-slot alignment stays knowable.
+schedules' ring tails keep every second of each leg's span covered
+so the 8-slot alignment stays knowable.
+
+**The arming record:** the ledger landed in census posture
+(armed:false, MASS-PARITY-CENSUS rows) and armed at supermassive
+run 50114099355 — both kernel envelopes, all four legs, 81/81
+events certain, gray 0, zero per-event or counter mismatches: dl
+26/26, ul 26/26, ecn 19/19, boundary 10/10, with the interval
+budgets pinned at the dropped-event allowance's construction
+headroom (3 ms against the 2.05-2.10 ms watched; the ul leg's
+send-clock pairs at 213 µs against a 400 µs budget). The landing's
+own catches (the out-hunt): the counter law refused the first
+run's vacuous pass (the receiver's socket was parent-created, and
+sk_cgroup pins at creation — the policed path never engaged; the
+join-before-create law the ecn-probe already wrote, violated by
+the first draft and caught by the lane's own mixture of laws), and
+the mixture law refused the boundary leg's all-allows run (the
+birth event's resize left the trickle trail unbroken — the
+schedule now carries its full hand-summed token trail in the
+comment, twin-verified before landing).
 
 **The honest limits, stated plainly.** The lane proves the
 group-budget path — the arithmetic every other lane rides through
