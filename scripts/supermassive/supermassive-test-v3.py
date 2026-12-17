@@ -1476,7 +1476,17 @@ def test_iface_e2e(force=False):
             "no ip tool — the resolver error depth (stage 4) is the CI-verifiable core",
         )
         return True
-    vrf_name = "zyntralium-v3-vrf"
+    # IFNAMSIZ is 16 including the NUL: a link name over 15 chars dies
+    # at `ip link add` under iproute2 6.x strict netlink policy
+    # ("Attribute failed policy validation") instead of a readable
+    # name-too-long error — the zelynic-v3-vrf (14, fit) ->
+    # zyntralium-v3-vrf (17, over) rename trip, CI-caught on the
+    # forced iface leg (night-masterclass-rebrand-1 follow-up 1).
+    # The guard holds the law so the next brand move cannot re-trip it.
+    vrf_name = "zyntralium-vrf"
+    assert len(vrf_name) <= 15, (
+        f"vrf link name {vrf_name!r} exceeds IFNAMSIZ-1 (15) — ip link add dies"
+    )
     domain_cgroup = None
     workload = None
     try:
