@@ -69,7 +69,7 @@ def names_after_attr(path: Path, attr_re) -> list:
     text = path.read_text(encoding="utf-8")
     names = []
     for m in attr_re.finditer(text):
-        rest = text[m.end():]
+        rest = text[m.end() :]
         nm = re.match(r"\s*fn ([a-z0-9_]+)\(", rest)
         if nm:
             names.append(nm.group(1))
@@ -129,9 +129,7 @@ def cross_counts(ledger: dict) -> dict:
 
     workflow = PROOF_WORKFLOW.read_text(encoding="utf-8")
     workflow_rows = set(re.findall(r"- ([a-z0-9_]{20,})\n", workflow))
-    rows["harnesses_missing_from_workflow"] = sorted(
-        set(kani_ledger) - workflow_rows
-    )
+    rows["harnesses_missing_from_workflow"] = sorted(set(kani_ledger) - workflow_rows)
 
     live = LIVE_SCRIPT.read_text(encoding="utf-8")
     live_legs = set(re.findall(r'"([a-z]+)"\)', live)) & {"saturated", "absent"}
@@ -141,7 +139,9 @@ def cross_counts(ledger: dict) -> dict:
 
     init = INIT_SCRIPT.read_text(encoding="utf-8")
     if "verifier-failopen-test.py" not in init:
-        rows["init_missing_rows"] = ["the supermassive-init verifier battery does not run the live legs"]
+        rows["init_missing_rows"] = [
+            "the supermassive-init verifier battery does not run the live legs"
+        ]
     else:
         rows["init_missing_rows"] = []
     if "verifier-failopen-gate.py" not in init:

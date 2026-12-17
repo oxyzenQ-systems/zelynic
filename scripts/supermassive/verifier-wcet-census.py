@@ -93,8 +93,10 @@ REPO_ROOT = SCRIPT_DIR.parents[1]
 LEDGER_PATH = SCRIPT_DIR / "verifier-wcet-ledger.json"
 ATOMIC_SHAPE_PATH = SCRIPT_DIR / "verifier-atomic-shape.json"
 BUDGET_LEDGER_PATH = SCRIPT_DIR / "verifier-budget-ledger.json"
-OBJECTS = (REPO_ROOT / "ebpf-prebuilt" / "zyntralium-limiter.o",
-           REPO_ROOT / "ebpf-prebuilt" / "zyntralium-observer.o")
+OBJECTS = (
+    REPO_ROOT / "ebpf-prebuilt" / "zyntralium-limiter.o",
+    REPO_ROOT / "ebpf-prebuilt" / "zyntralium-observer.o",
+)
 CONSTS_PATH = REPO_ROOT / "src" / "ebpf" / "render" / "verdict_bound.rs"
 
 # The frozen BPF ISA spellings this decoder consumes (the Z18 census's
@@ -170,7 +172,13 @@ def dis(data: bytes) -> list:
 
 def is_cond_jump(op: int) -> bool:
     return (op & 0x07) in (0x05, 0x06) and (op & 0xF0) in (
-        0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70,
+        0x10,
+        0x20,
+        0x30,
+        0x40,
+        0x50,
+        0x60,
+        0x70,
     )
 
 
@@ -191,9 +199,7 @@ def walk_object(path: Path) -> dict:
         funcs = {}
         for s in symtab.iter_symbols():
             if s["st_info"]["type"] == "STT_FUNC" and s["st_size"] > 0:
-                funcs.setdefault(s["st_shndx"], []).append(
-                    (s.name, s["st_value"], s["st_size"])
-                )
+                funcs.setdefault(s["st_shndx"], []).append((s.name, s["st_value"], s["st_size"]))
 
         reloc_by_sec = {}
         for sec in elf.iter_sections():
@@ -231,7 +237,7 @@ def walk_object(path: Path) -> dict:
             shape = Counter()
             exits = 0
             backs = 0
-            for (i, op, ds, off, imm) in sub:
+            for i, op, ds, off, imm in sub:
                 shape[hex(op)] += 1
                 if op == OP_LDIMM64:
                     shape["ldimm64"] += 1
@@ -268,9 +274,7 @@ def walk_object(path: Path) -> dict:
                                     f"(addend {imm} -> {target_off})"
                                 )
                         else:
-                            raise RuntimeError(
-                                f"{prog_name}: call at {i} names {sym.name!r}"
-                            )
+                            raise RuntimeError(f"{prog_name}: call at {i} names {sym.name!r}")
                         b2b[target] += 1
                     else:
                         raise RuntimeError(
@@ -284,7 +288,7 @@ def walk_object(path: Path) -> dict:
                 # or behind its own site (the bounded retry loops and
                 # the merged-epilogue gotos — the WCET refusal's own
                 # exhibits, counted, never interpreted).
-            for (i, op, ds, off, imm) in sub:
+            for i, op, ds, off, imm in sub:
                 if op == OP_JA or is_cond_jump(op):
                     if i + 1 + off <= i:
                         backs += 1
@@ -320,7 +324,6 @@ def atomic_reconciliation(census: dict) -> list:
     errors = []
     shape = json.loads(ATOMIC_SHAPE_PATH.read_text(encoding="utf-8"))
     for obj, rows in shape["objects"].items():
-        prog_names = dict(PROGRAMS.get(obj, ()))
         for sec, counts in rows["sections"].items():
             pinned = sum(counts.values())
             mine = 0
@@ -368,8 +371,7 @@ def consts_publication(census: dict) -> list:
                 continue
             if int(m.group(1)) != got[field]:
                 errors.append(
-                    f"{prog_upper}_{suffix} publishes {m.group(1)}, "
-                    f"the object carries {got[field]}"
+                    f"{prog_upper}_{suffix} publishes {m.group(1)}, the object carries {got[field]}"
                 )
     return errors
 
@@ -456,8 +458,9 @@ def live_publication(census: dict, binary: str) -> int:
     """The --live row: the INSTALLED binary's status document carries
     the verdict_bound block, and its figures equal the object walk —
     the bytes the estate ships are the bytes the binary names."""
-    proc = subprocess.run([binary, "status", "--print-json"],
-                          capture_output=True, text=True, timeout=60)
+    proc = subprocess.run(
+        [binary, "status", "--print-json"], capture_output=True, text=True, timeout=60
+    )
     if proc.returncode != 0:
         fail(f"status --print-json failed on the live leg: {proc.stderr.strip()[:200]}")
         return 1
@@ -507,15 +510,16 @@ def self_test() -> int:
     stream = b"".join(
         struct.pack("<BBhi", op, 0, off, imm)
         for (op, off, imm) in (
-            (OP_LDIMM64, 0, 0), (OP_JA, 1, 0), (OP_EXIT, 0, 0),
+            (OP_LDIMM64, 0, 0),
+            (OP_JA, 1, 0),
+            (OP_EXIT, 0, 0),
             (0x15, -1, 0),  # jeq64 backward
             (OP_ATOMIC_DW, 0, 0),
         )
     )
     recs = dis(stream)
     if len(recs) != 4:
-        print(f"FAIL: the decoder answered {len(recs)} records for the "
-              "ldimm64-companion vector")
+        print(f"FAIL: the decoder answered {len(recs)} records for the ldimm64-companion vector")
         return 1
     if recs[0][0] != 0 or recs[1][0] != 2 or recs[3][0] != 4:
         print("FAIL: the decoder's indices skipped a slot they should not")
@@ -542,16 +546,25 @@ def self_test() -> int:
         }
     }
     for bad_ledger in (
-        {"census": {"zyntralium-limiter.o": {"programs": {"enforce_dl": {"insns": 9}},
-                                             "callees": {}}}},
+        {
+            "census": {
+                "zyntralium-limiter.o": {"programs": {"enforce_dl": {"insns": 9}}, "callees": {}}
+            }
+        },
         {"census": {"zyntralium-limiter.o": {"programs": {}, "callees": {}}}},
     ):
         rows = diff_rows(mine, bad_ledger)
         if not rows:
             print("FAIL: the comparator passed a mutated ledger — it is decorative")
             return 1
-    good = diff_rows(mine, {"census": {"zyntralium-limiter.o": {
-        "programs": {"enforce_dl": {"insns": 10}}, "callees": {}}}})
+    good = diff_rows(
+        mine,
+        {
+            "census": {
+                "zyntralium-limiter.o": {"programs": {"enforce_dl": {"insns": 10}}, "callees": {}}
+            }
+        },
+    )
     if good:
         print(f"FAIL: the comparator reddened a clean census: {good}")
         return 1

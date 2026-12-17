@@ -204,7 +204,21 @@ fn debt_charge_never_exceeds_the_cap_for_all_states() {
 /// this theorem is the for-all wall against it.
 #[kani::proof]
 fn book_rescue_moves_exactly_its_columns_for_all_states() {
-    let before: LimiterStats = kani::any();
+    // Field-wise symbolism (the Arbitrary note): LimiterStats is a
+    // PRODUCTION repr(C) row — kani's derive never touches the law
+    // bytes, so the hostile pre-state is built one symbolic u64 at a
+    // time, the same totality over all seventy-two bytes.
+    let before = LimiterStats {
+        packets_allowed: kani::any(),
+        packets_dropped: kani::any(),
+        bytes_allowed: kani::any(),
+        bytes_dropped: kani::any(),
+        ce_marked_packets: kani::any(),
+        ce_marked_bytes: kani::any(),
+        bytes_saved_by_edt: kani::any(),
+        bytes_saved_by_ecn: kani::any(),
+        measured_srtt_us: kani::any(),
+    };
     let len: u32 = kani::any();
     let mut row = before;
     math_core::book_rescue(&mut row, len);

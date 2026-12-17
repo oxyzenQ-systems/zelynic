@@ -29,7 +29,7 @@
 //! must be CAUGHT by the same comparator that passes the production
 //! cores, or the battery is decorative.
 
-use super::ecn_tests::ebpf_ecn::{ECN_DEBT_CAP, debt_charge, debt_pay};
+use super::ecn_tests::ebpf_ecn::{debt_charge, debt_pay};
 use super::math_tests::ebpf_math::{Bucket, LimiterStats, Policy, book_rescue, enforce};
 use super::rate_ring_tests::ebpf_rate_ring::{RateRing, ring_book};
 
@@ -262,11 +262,16 @@ fn stats_absence_never_moves_a_verdict() {
         for _ in 0..96 {
             let pkt = (rng.next() % 70_000) as u32;
             now += rng.next() % 3_000_000_000;
-            let ect = rng.next() % 2 == 0;
+            let ect = rng.next().is_multiple_of(2);
             events.push((pkt, now, ect));
         }
-        let (sim_h, t_h) = drive(&pol, burst, Faults::NONE, &events);
-        let (_, t_f) = drive(&pol, burst, Faults { stats_absent: true, ..Faults::NONE }, &events);
+        let (_, t_h) = drive(&pol, burst, Faults::NONE, &events);
+        let (_, t_f) = drive(
+            &pol,
+            burst,
+            Faults { stats_absent: true, ..Faults::NONE },
+            &events,
+        );
         assert_fault_equivalence(&t_h, &t_f, "stats-blind")
             .unwrap_or_else(|e| panic!("round {round}: {e}"));
         // The healthy row's booking law, aggregated over the stream:
@@ -313,10 +318,15 @@ fn ring_absence_never_moves_a_verdict() {
         for _ in 0..64 {
             let pkt = (rng.next() % 70_000) as u32;
             now += rng.next() % 4_000_000_000;
-            events.push((pkt, now, rng.next() % 2 == 0));
+            events.push((pkt, now, rng.next().is_multiple_of(2)));
         }
         let (sim_h, t_h) = drive(&pol, burst, Faults::NONE, &events);
-        let (sim_f, t_f) = drive(&pol, burst, Faults { ring_absent: true, ..Faults::NONE }, &events);
+        let (sim_f, t_f) = drive(
+            &pol,
+            burst,
+            Faults { ring_absent: true, ..Faults::NONE },
+            &events,
+        );
         assert_fault_equivalence(&t_h, &t_f, "ring-blind")
             .unwrap_or_else(|e| panic!("{e}"));
         // The BOOKING also survived: both runs' rows are identical
@@ -353,10 +363,15 @@ fn dead_rescue_lane_answers_the_pre_ecn_verdict() {
         for _ in 0..96 {
             let pkt = (rng.next() % 70_000) as u32;
             now += rng.next() % 2_000_000_000;
-            events.push((pkt, now, rng.next() % 2 == 0));
+            events.push((pkt, now, rng.next().is_multiple_of(2)));
         }
         let (sim_h, t_h) = drive(&pol, burst, Faults::NONE, &events);
-        let (sim_d, t_d) = drive(&pol, burst, Faults { rescue_dead: true, ..Faults::NONE }, &events);
+        let (sim_d, t_d) = drive(
+            &pol,
+            burst,
+            Faults { rescue_dead: true, ..Faults::NONE },
+            &events,
+        );
         // The trajectories are identical up to the first rescue: the
         // two lanes differ only where the healthy one charges its
         // debt word (the marked packet never spent tokens — the
@@ -383,7 +398,6 @@ fn dead_rescue_lane_answers_the_pre_ecn_verdict() {
         // ecn_tests' cap vectors; this stream law owns the DEAD-lane
         // posture, the kernel's map-miss truth the kani tier cannot
         // reach. No fourth verdict class exists in either posture.
-        let _ = &sim_h;
     }
 }
 
@@ -415,7 +429,12 @@ fn the_comparator_catches_a_coupled_verdict() {
     }
     let (t_h, t_f) = {
         let (_, t_h) = drive(&pol, 60_000, Faults::NONE, &events);
-        let (_, t_f) = drive(&pol, 60_000, Faults { stats_absent: true, ..Faults::NONE }, &events);
+        let (_, t_f) = drive(
+            &pol,
+            60_000,
+            Faults { stats_absent: true, ..Faults::NONE },
+            &events,
+        );
         (t_h, t_f)
     };
     assert!(
@@ -484,7 +503,12 @@ fn fault_posture_edge_vectors() {
         (1, 12_000_000_000, false),     // the long-gap rearm (idle-capped)
     ];
     let (_, t_h) = drive(&pol, 60_000, Faults::NONE, edges);
-    let (_, t_f) = drive(&pol, 60_000, Faults { stats_absent: true, ..Faults::NONE }, edges);
+    let (_, t_f) = drive(
+        &pol,
+        60_000,
+        Faults { stats_absent: true, ..Faults::NONE },
+        edges,
+    );
     assert_fault_equivalence(&t_h, &t_f, "edge stats-blind").unwrap_or_else(|e| panic!("{e}"));
     // The named shapes: the birth allows, the starvation drops, and
     // the burst-capped stock refuses the oversize and the

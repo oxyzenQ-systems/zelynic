@@ -162,9 +162,22 @@ def bpftool_update(pin: Path, key: int, value_hex: str) -> bool:
     """One row update through the kernel's own tool; False on
     E2BIG (the fullness word), raises on every other error."""
     proc = subprocess.run(
-        [BPFTOOL, "map", "update", "pinned", str(pin), "key", "hex", hex_key_u32(key),
-         "value", "hex", value_hex],
-        capture_output=True, text=True, timeout=30,
+        [
+            BPFTOOL,
+            "map",
+            "update",
+            "pinned",
+            str(pin),
+            "key",
+            "hex",
+            hex_key_u32(key),
+            "value",
+            "hex",
+            value_hex,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     if proc.returncode == 0:
         return True
@@ -181,10 +194,7 @@ def bpftool_batch(pin: Path, keys, value_hex: str, workdir: Path) -> bool:
     batch = workdir / f"batch-{pin.name}.txt"
     with batch.open("w") as f:
         for key in keys:
-            f.write(
-                f"map update pinned {pin} key hex {hex_key_u32(key)} "
-                f"value hex {value_hex}\n"
-            )
+            f.write(f"map update pinned {pin} key hex {hex_key_u32(key)} value hex {value_hex}\n")
     proc = subprocess.run(
         [BPFTOOL, "batch", str(batch)], capture_output=True, text=True, timeout=300
     )
@@ -198,23 +208,24 @@ def fill_to_capacity(pin: Path, occupied: int, capacity: int, workdir: Path) -> 
     never a trusted constant), starting past the occupied slots the
     leg's own member already holds. Returns the junk row count."""
     keys = [JUNK_KEY_BASE + i for i in range(max(capacity - occupied, 0) + 64)]
-    if bpftool_batch(pin, keys, STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX,
-                     workdir):
+    if bpftool_batch(
+        pin, keys, STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX, workdir
+    ):
         filled = len(keys)
     else:
         # The batch met capacity early (or the syntax is old): the
         # per-row fill is the same law, one fork at a time.
         filled = 0
         for key in keys:
-            if not bpftool_update(pin, key,
-                                  STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX):
+            if not bpftool_update(
+                pin, key, STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX
+            ):
                 break
             filled += 1
     # The fullness PROOF: one more insert must answer E2BIG — a fill
     # that stopped for any other reason is not saturation.
     probe = JUNK_KEY_BASE + 100_000
-    if bpftool_update(pin, probe,
-                      STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX):
+    if bpftool_update(pin, probe, STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX):
         raise RuntimeError(f"{pin} accepted a row past its fill — the map is not full")
     info(f"{pin.name}: full with {filled} junk rows (+ {occupied} live)")
     return filled
@@ -223,8 +234,9 @@ def fill_to_capacity(pin: Path, occupied: int, capacity: int, workdir: Path) -> 
 # ── the wire driver ──────────────────────────────────────────────────────
 
 
-def receiver_child(cgroup_procs: str, port_r: int, port_w: int, deadline_pipe_r: int,
-                   log_path: str):
+def receiver_child(
+    cgroup_procs: str, port_r: int, port_w: int, deadline_pipe_r: int, log_path: str
+):
     """The download leg's receiver: join the cgroup FIRST, then bind
     the socket (sk_cgroup pins at creation — the ecn-probe join
     law), report the port, then drain eagerly until the parent's
@@ -282,8 +294,7 @@ def drive_download_window(cgroup_dir: Path, workdir: Path) -> dict:
         if pid == 0:
             os.close(port_r)
             os.close(dl_w)
-            receiver_child(str(cgroup_dir / "cgroup.procs"), port_r, port_w, dl_r,
-                           str(log_path))
+            receiver_child(str(cgroup_dir / "cgroup.procs"), port_r, port_w, dl_r, str(log_path))
         children.append(pid)
         os.close(port_w)
         os.close(dl_r)
@@ -393,9 +404,7 @@ def leg_saturated(binary: str, workdir: Path) -> None:
         if row is None:
             raise RuntimeError("the saturated member has no status row after apply")
         if row.get("bytes_allowed", 0) == 0:
-            raise RuntimeError(
-                "the saturated member's probe booked nothing — the row is not live"
-            )
+            raise RuntimeError("the saturated member's probe booked nothing — the row is not live")
         # The baseline the post-drive booking law reads: the probe's
         # own booked mass, captured BEFORE the saturation (the
         # booking-survives law must prove the drive's bookings moved
@@ -455,16 +464,13 @@ def leg_absent(binary: str, workdir: Path) -> None:
         band_check(census, "absent")
         row = row_for(status_limits(binary), cid)
         if row is None:
-            raise RuntimeError(
-                "the absent member's policy row is missing — the limit is not live"
-            )
+            raise RuntimeError("the absent member's policy row is missing — the limit is not live")
         # THE honest absence: the row is present (the policy is
         # enforced), the counters read zero (the unwrap_or(0)
         # family's own honesty), and the wire delivered at the band
         # — enforcement alive with the booking dead, nothing
         # fabricated in either direction.
-        for field in ("bytes_allowed", "bytes_dropped", "packets_allowed",
-                      "packets_dropped"):
+        for field in ("bytes_allowed", "bytes_dropped", "packets_allowed", "packets_dropped"):
             if row.get(field, 0) != 0:
                 raise RuntimeError(
                     f"the absent member's {field} reads {row.get(field)} — "
@@ -574,10 +580,12 @@ def self_test() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--binary", default="/opt/zyntralium/zyntralium",
-                    help="the installed zyntralium binary")
-    ap.add_argument("--self-test", action="store_true",
-                    help="the rootless audit (no root, no kernel)")
+    ap.add_argument(
+        "--binary", default="/opt/zyntralium/zyntralium", help="the installed zyntralium binary"
+    )
+    ap.add_argument(
+        "--self-test", action="store_true", help="the rootless audit (no root, no kernel)"
+    )
     args = ap.parse_args()
     if args.self_test:
         return self_test()

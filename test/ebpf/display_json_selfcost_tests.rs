@@ -66,13 +66,32 @@ fn json_verdict_bound_block_carries_the_static_census() {
     let text = json.to_json();
     let doc = crate::json::Value::parse_str(&text).expect("the document parses");
     let block = &doc["verdict_bound"];
-    for (prog, insns, backs) in [("enforce_dl", 3094u64, 53u64), ("enforce_ul", 3051u64, 48u64)] {
-        assert_eq!(block[prog]["insns"].as_u64(), Some(insns), "the static mass");
+    for (prog, insns, backs) in [
+        ("enforce_dl", 3094u64, 53u64),
+        ("enforce_ul", 3051u64, 48u64),
+    ] {
+        assert_eq!(
+            block[prog]["insns"].as_u64(),
+            Some(insns),
+            "the static mass"
+        );
         assert_eq!(block[prog]["exits"].as_u64(), Some(1), "the merged exit");
-        assert_eq!(block[prog]["back_edges"].as_u64(), Some(backs), "the loop census");
+        assert_eq!(
+            block[prog]["back_edges"].as_u64(),
+            Some(backs),
+            "the loop census"
+        );
         assert_eq!(block[prog]["atomic_dw"].as_u64(), Some(109), "the Z18 tie");
-        assert_eq!(block[prog]["helper_calls"].as_u64(), Some(81), "the helper census");
-        assert_eq!(block[prog]["b2b_calls"].as_u64(), Some(15), "the callee census");
+        assert_eq!(
+            block[prog]["helper_calls"].as_u64(),
+            Some(81),
+            "the helper census"
+        );
+        assert_eq!(
+            block[prog]["b2b_calls"].as_u64(),
+            Some(15),
+            "the callee census"
+        );
     }
 }
 
