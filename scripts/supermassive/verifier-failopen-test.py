@@ -297,7 +297,10 @@ def drive_download_window(cgroup_dir: Path, workdir: Path) -> dict:
     try:
         pid = os.fork()
         if pid == 0:
-            os.close(port_r)
+            # The read ends are the CHILD's to close (receiver_child
+            # owns port_r's close itself - a double close is the EBADF
+            # the first live run's traceback named); the write ends
+            # survive long enough for the child's own writes.
             os.close(dl_w)
             receiver_child(str(cgroup_dir / "cgroup.procs"), port_r, port_w, dl_r, str(log_path))
         children.append(pid)
