@@ -117,21 +117,21 @@ def schedule_dl():
     at 1 s, stock capped at burst), then the capped-burst allow and
     a steady tail."""
     head = [
-        (0, 59_972, False),    # allow: the birth, skb == 60,000
-        (50, 45_972, False),   # drop: tokens ~45,000 vs 46,000
+        (0, 59_972, False),  # allow: the birth, skb == 60,000
+        (50, 45_972, False),  # drop: tokens ~45,000 vs 46,000
         (150, 54_472, False),  # allow: tokens ~55,000 vs 54,500
-        (200, 4_472, False),   # allow: tokens ~5,500 vs 4,500
-        (250, 6_572, False),   # drop: tokens ~6,000 vs 6,600
-        (300, 1_500, False),   # allow
-        (350, 3_000, False),   # allow
+        (200, 4_472, False),  # allow: tokens ~5,500 vs 4,500
+        (250, 6_572, False),  # drop: tokens ~6,000 vs 6,600
+        (300, 1_500, False),  # allow
+        (350, 3_000, False),  # allow
         (400, 59_972, False),  # drop: tokens ~16,000 vs 60,000
     ]
     # The idle cap: 1.05 s of silence, then the stock is at burst.
     cap = [
         (1_450, 59_972, False),  # allow: stock 100,000 vs 60,000
         (1_500, 39_972, False),  # allow: stock ~45,000 vs 40,000
-        (1_550, 5_972, False),   # drop: stock ~5,500 vs 6,000
-        (1_600, 1_000, False),   # allow
+        (1_550, 5_972, False),  # drop: stock ~5,500 vs 6,000
+        (1_600, 1_000, False),  # allow
     ]
     return head + cap + _tail_allow(250, 14, 1_000, 1_800)
 
@@ -147,12 +147,12 @@ def schedule_ecn():
     the cap-full drop, the allow-path pay, and a non-ECT tail for
     the ring coverage (mirrors the law vector C with live margins)."""
     head = [
-        (0, 59_972, False),    # allow: the birth
-        (100, 60_000, True),   # CE: tokens ~50,000 vs 60,028, debt 60,028
-        (120, 60_000, True),   # drop: charge 120,056 > 65,536 (cap-full)
-        (300, 60_000, True),   # allow: tokens ~70,000; pay ~10,000
-        (400, 60_000, True),   # drop: tokens ~20,000
-        (500, 60_000, True),   # drop: tokens ~30,000
+        (0, 59_972, False),  # allow: the birth
+        (100, 60_000, True),  # CE: tokens ~50,000 vs 60,028, debt 60,028
+        (120, 60_000, True),  # drop: charge 120,056 > 65,536 (cap-full)
+        (300, 60_000, True),  # allow: tokens ~70,000; pay ~10,000
+        (400, 60_000, True),  # drop: tokens ~20,000
+        (500, 60_000, True),  # drop: tokens ~30,000
         (1_000, 60_000, True),  # allow: tokens ~80,000; pay ~20,000
     ]
     return head + _tail_allow(250, 12, 1_000, 1_200)
@@ -164,12 +164,12 @@ def schedule_boundary():
     wide-margin trickle verdicts (the drift at 1 kb/s is a fifth of
     a byte per 200 µs — margins of 100+ bytes are epochs)."""
     head = [
-        (0, 65_508, False),    # allow: skb 65,536 == the floor burst
+        (0, 65_508, False),  # allow: skb 65,536 == the floor burst
         (1_200, 1_500, False),  # drop: tokens 1,000 vs 1,528
-        (2_200, 900, False),   # allow: tokens ~2,000 vs 928
+        (2_200, 900, False),  # allow: tokens ~2,000 vs 928
         (3_200, 1_900, False),  # drop: tokens ~2,100 vs 1,928
-        (4_200, 900, False),   # allow: tokens ~3,100 vs 928
-        (5_200, 900, False),   # allow: tokens ~4,100 vs 928
+        (4_200, 900, False),  # allow: tokens ~3,100 vs 928
+        (5_200, 900, False),  # allow: tokens ~4,100 vs 928
     ]
     return head + _tail_allow(1_000, 2, 500, 6_200)
 
@@ -215,8 +215,12 @@ def validate_ledger(ledger: dict) -> list:
             continue
         for field in ("gray_budget", "interval_ns_budget", "certain_events_min"):
             value = row.get(field)
-            if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value < 0):
-                errors.append(f"legs.{name}.{field} must be null or a non-negative int, got {value!r}")
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, int) or value < 0
+            ):
+                errors.append(
+                    f"legs.{name}.{field} must be null or a non-negative int, got {value!r}"
+                )
         history = row.get("history")
         if not isinstance(history, list):
             errors.append(f"legs.{name}: history must be a list")
@@ -350,9 +354,7 @@ def sender_child(cgroup_procs: str, port: int, events, log_path: str, t0_pipe_r:
 
 
 def run_zyn(binary: str, argv, timeout: int = 60):
-    return subprocess.run(
-        [binary, *argv], capture_output=True, text=True, timeout=timeout
-    )
+    return subprocess.run([binary, *argv], capture_output=True, text=True, timeout=timeout)
 
 
 def status_limits(binary: str):
@@ -396,7 +398,10 @@ def drive_leg(leg: str, spec: dict, binary: str, workdir: Path):
         if proc.returncode != 0:
             raise RuntimeError(f"apply {target} {spec['rate']} failed: {proc.stderr.strip()[:200]}")
         sched = spec["sched"]()
-        events = [(i + 1, int(off) * 1_000_000, payload, ect) for i, (off, payload, ect) in enumerate(sched)]
+        events = [
+            (i + 1, int(off) * 1_000_000, payload, ect)
+            for i, (off, payload, ect) in enumerate(sched)
+        ]
         last_offset = events[-1][1]
         port = 41000 + (hash(leg) % 1000)
         if spec["ingress"]:
@@ -411,8 +416,10 @@ def drive_leg(leg: str, spec: dict, binary: str, workdir: Path):
                 receiver_loop(rsock, mono_ns() + (last_offset // 1_000_000) + 3_000, r)
                 with open(child_log, "w") as f:
                     json.dump(
-                        {"recv_ns": {str(k): v for k, v in r.recv_ns.items()},
-                         "recv_tos": {str(k): v for k, v in r.recv_tos.items()}},
+                        {
+                            "recv_ns": {str(k): v for k, v in r.recv_ns.items()},
+                            "recv_tos": {str(k): v for k, v in r.recv_tos.items()},
+                        },
                         f,
                     )
                 os._exit(0)
@@ -492,9 +499,7 @@ def build_twin_input(leg: str, spec: dict, events, log: WireLog):
     observed arrival latency, floored at 2 ms).
     """
     latencies = [
-        log.recv_ns[seq] - log.send_pre[seq]
-        for seq, _, _, _ in events
-        if seq in log.recv_ns
+        log.recv_ns[seq] - log.send_pre[seq] for seq, _, _, _ in events if seq in log.recv_ns
     ]
     allowance = max((max(latencies) * 2) if latencies else 0, 2_000_000)
     twin_events = []
@@ -521,7 +526,10 @@ def run_twin(twin: str, doc: dict, workdir: Path, leg: str):
     env["ZYNTRALIUM_PARITY_OUTPUT"] = str(out_path)
     proc = subprocess.run(
         [twin, "replay::parity_lane_replay", "--exact", "--test-threads=1", "-q"],
-        capture_output=True, text=True, timeout=120, env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env=env,
     )
     if proc.returncode != 0:
         raise RuntimeError(f"the twin replay failed for leg {leg}: {proc.stderr.strip()[:300]}")
@@ -557,9 +565,13 @@ def compare_events(leg: str, events, log: WireLog, twin_out: dict):
         arrived, ce = kernel_truth(seq, log)
         verdict = pred["verdict"]
         if verdict == "allow" and not (arrived and not ce):
-            mismatches.append(f"seq {seq}: predicted allow, the wire says {'ce' if ce else 'absent'}")
+            mismatches.append(
+                f"seq {seq}: predicted allow, the wire says {'ce' if ce else 'absent'}"
+            )
         elif verdict == "ce" and not (arrived and ce):
-            mismatches.append(f"seq {seq}: predicted ce, the wire says {'plain' if arrived else 'absent'}")
+            mismatches.append(
+                f"seq {seq}: predicted ce, the wire says {'plain' if arrived else 'absent'}"
+            )
         elif verdict == "drop" and arrived:
             mismatches.append(f"seq {seq}: predicted drop, the wire says delivered")
     return mismatches, certain, gray
@@ -589,9 +601,7 @@ def compare_counters(leg: str, row: dict, twin_out: dict):
             problems.append(f"{field}: the status row carries no int ({measured!r})")
             continue
         if not (lo <= measured <= lo + width):
-            problems.append(
-                f"{field}: measured {measured} outside the hull [{lo}, {lo + width}]"
-            )
+            problems.append(f"{field}: measured {measured} outside the hull [{lo}, {lo + width}]")
     return problems
 
 
@@ -604,7 +614,7 @@ def compare_ring(leg: str, row: dict, twin_out: dict, read_ns: int):
     direction = "upload" if leg == "ul" else "download"
     ring = row.get("rate_ring")
     if not isinstance(ring, dict):
-        return [f"rate_ring: the status row carries no ring"]
+        return ["rate_ring: the status row carries no ring"]
     side = ring.get(direction)
     if not isinstance(side, dict):
         return [f"rate_ring.{direction}: the status row carries no series"]
@@ -745,8 +755,12 @@ def self_test() -> int:
         "schema": 1,
         "armed": False,
         "legs": {
-            name: {"gray_budget": None, "interval_ns_budget": None,
-                   "certain_events_min": None, "history": []}
+            name: {
+                "gray_budget": None,
+                "interval_ns_budget": None,
+                "certain_events_min": None,
+                "history": [],
+            }
             for name in LEG_NAMES
         },
     }
@@ -758,21 +772,54 @@ def self_test() -> int:
             armed_legs[name] = base["legs"][name]
         else:
             armed_legs[name] = {
-                "gray_budget": 0, "interval_ns_budget": 0,
+                "gray_budget": 0,
+                "interval_ns_budget": 0,
                 "certain_events_min": 1,
                 "history": [{"kind": "pin", "source": "t", "reason": "t"}],
             }
-    check("armed with null budgets fails", bool(validate_ledger({**base, "armed": True, "legs": armed_legs})))
-    check("a missing leg fails", bool(validate_ledger({
-        **base, "legs": {k: v for k, v in base["legs"].items() if k != "ul"},
-    })))
-    check("a bad budget type fails", bool(validate_ledger({
-        **base, "legs": {**base["legs"], "dl": {**base["legs"]["dl"], "gray_budget": "0"}},
-    })))
-    check("history without a pin opening fails", bool(validate_ledger({
-        **base, "legs": {**base["legs"], "dl": {**base["legs"]["dl"], "history": [
-            {"kind": "raise", "source": "t", "reason": "t"}]}},
-    })))
+    check(
+        "armed with null budgets fails",
+        bool(validate_ledger({**base, "armed": True, "legs": armed_legs})),
+    )
+    check(
+        "a missing leg fails",
+        bool(
+            validate_ledger(
+                {
+                    **base,
+                    "legs": {k: v for k, v in base["legs"].items() if k != "ul"},
+                }
+            )
+        ),
+    )
+    check(
+        "a bad budget type fails",
+        bool(
+            validate_ledger(
+                {
+                    **base,
+                    "legs": {**base["legs"], "dl": {**base["legs"]["dl"], "gray_budget": "0"}},
+                }
+            )
+        ),
+    )
+    check(
+        "history without a pin opening fails",
+        bool(
+            validate_ledger(
+                {
+                    **base,
+                    "legs": {
+                        **base["legs"],
+                        "dl": {
+                            **base["legs"]["dl"],
+                            "history": [{"kind": "raise", "source": "t", "reason": "t"}],
+                        },
+                    },
+                }
+            )
+        ),
+    )
 
     # The comparator red team: a healthy pair passes, each seeded
     # fault goes red.
@@ -789,8 +836,14 @@ def self_test() -> int:
             {"seq": 2, "verdict": "allow", "certain": True, "lo": "allow", "hi": "allow"},
             {"seq": 3, "verdict": "drop", "certain": True, "lo": "drop", "hi": "drop"},
         ],
-        "certain": {"allowed_packets": 2, "allowed_bytes": 256, "dropped_packets": 1,
-                    "dropped_bytes": 128, "ce_packets": 0, "ce_bytes": 0},
+        "certain": {
+            "allowed_packets": 2,
+            "allowed_bytes": 256,
+            "dropped_packets": 1,
+            "dropped_bytes": 128,
+            "ce_packets": 0,
+            "ce_bytes": 0,
+        },
         "gray_count": 0,
         "gray_delivered_bytes_hi": 0,
         "windows_lo": [[10, 384], [11, 384]],
@@ -817,24 +870,33 @@ def self_test() -> int:
     m, c_, g = compare_events("dl", events, healthy_log, gray_out)
     check("a gray event is excluded and counted", not m and g == 1 and c_ == 2)
 
-    healthy_row = {"packets_allowed": 2, "bytes_allowed": 256, "packets_dropped": 1,
-                   "bytes_dropped": 128, "ce_marked_packets": 0, "ce_marked_bytes": 0}
+    healthy_row = {
+        "packets_allowed": 2,
+        "bytes_allowed": 256,
+        "packets_dropped": 1,
+        "bytes_dropped": 128,
+        "ce_marked_packets": 0,
+        "ce_marked_bytes": 0,
+    }
     check("the healthy counters pass", not compare_counters("dl", healthy_row, healthy_twin))
     drifted = dict(healthy_row, packets_allowed=3)
     check("counter drift goes red", bool(compare_counters("dl", drifted, healthy_twin)))
     hull_row = dict(healthy_row, packets_allowed=3, packets_dropped=0)
-    check("the gray hull admits the in-between", not compare_counters(
-        "dl", hull_row, gray_out))
+    check("the gray hull admits the in-between", not compare_counters("dl", hull_row, gray_out))
 
     healthy_ring_row = {
-        "rate_ring": {"download": {
-            "bytes": [0, 0, 0, 0, 0, 0, 384, 384],
-            "live_samples": 2,
-            "peak_bytes": 384,
-        }},
+        "rate_ring": {
+            "download": {
+                "bytes": [0, 0, 0, 0, 0, 0, 384, 384],
+                "live_samples": 2,
+                "peak_bytes": 384,
+            }
+        },
     }
     read_ns = (11 + 1) * 1_000_000_000 - 1
-    check("the healthy ring passes", not compare_ring("dl", healthy_ring_row, healthy_twin, read_ns))
+    check(
+        "the healthy ring passes", not compare_ring("dl", healthy_ring_row, healthy_twin, read_ns)
+    )
     bad_ring = json.loads(json.dumps(healthy_ring_row))
     bad_ring["rate_ring"]["download"]["bytes"][6] = 999
     check("a drifted ring slot goes red", bool(compare_ring("dl", bad_ring, healthy_twin, read_ns)))
@@ -847,13 +909,19 @@ def self_test() -> int:
     log2.recv_ns = {1: 5_400}
     ev2 = [(1, 0, 100, False), (2, 0, 100, False)]
     doc = build_twin_input("dl", spec, ev2, log2)
-    check("the arrived ingress interval spans send-to-recv",
-          doc["events"][0]["lo_ns"] == 5_000 and doc["events"][0]["hi_ns"] == 5_400)
-    check("the dropped ingress interval carries the allowance",
-          doc["events"][1]["hi_ns"] >= 9_100 + 2_000_000)
+    check(
+        "the arrived ingress interval spans send-to-recv",
+        doc["events"][0]["lo_ns"] == 5_000 and doc["events"][0]["hi_ns"] == 5_400,
+    )
+    check(
+        "the dropped ingress interval carries the allowance",
+        doc["events"][1]["hi_ns"] >= 9_100 + 2_000_000,
+    )
     doc_e = build_twin_input("ul", {"ingress": False, "rate": "100kb"}, ev2, log2)
-    check("the egress interval is the send clock pair",
-          doc_e["events"][0]["lo_ns"] == 5_000 and doc_e["events"][0]["hi_ns"] == 5_100)
+    check(
+        "the egress interval is the send clock pair",
+        doc_e["events"][0]["lo_ns"] == 5_000 and doc_e["events"][0]["hi_ns"] == 5_100,
+    )
 
     for name in failures:
         print(f"SELF-TEST FAIL: {name}")
