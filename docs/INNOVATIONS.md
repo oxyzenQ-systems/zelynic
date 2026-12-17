@@ -3107,6 +3107,123 @@ article of faith into a machine-checked fact. The full record
 lives in
 [docs/research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md](research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md).
 
+## night-frontier-Z29 — the twin-parity lane (D29): the shipped object's verdicts, proven equal to the userspace twin's, per event
+
+The ask (the owner's approved research, 2026-12-17): the pure cores
+(`math.rs`, `ecn.rs`, `rate_ring.rs`, ...) are `#[path]`-compiled
+into BOTH trees — the bpfel object the kernel verifies and the
+native test binary the laws pin — and nothing anywhere proved the
+two compilations of the SAME source answer a verdict question
+identically. Kani proves the twin's laws (D17/D25/D26), the
+supermassive battery proves the OBJECT's bands (the engine legs,
+the MMSPA delta), and the seam between them — same source,
+different codegen — was trust. That seam is the D7 failure class
+in miniature: silent, arriving without any code misbehaving, and
+widest exactly when a toolchain pin bump or a kernel floor raise
+recompiles one side of it.
+
+**The instrument.** A standalone test target
+(`test/parity_lane/`, `[[test]] parity_lane` — its own target on
+purpose: the lane builds DORMANT, `--no-default-features`, no
+aya, no nested eBPF nightly, so the supermassive stage job
+compiles it for the musl VM rootfs beside the release payload
+without paying the toolchain a second time) whose engine
+`#[path]`-includes the SAME core files the object builds and
+replays the GROUP-BUDGET verdict path call-for-call — the
+`app::app` shared-bucket lane `enforce.rs` runs through plain
+`math::enforce` (the bucket birth law, the token law, the ECN
+debt pair, the ring booking, the stats booking; the legacy FCFS
+shape the group lane documents). The supermassive verifier
+battery (both kernel envelopes — the 6.6 LTS floor and the
+resolved head) drives four live legs — ingress, egress, the ECT
+rescue, the trickle floor — each a fresh cgroup pair and a fresh
+apply, a loopback UDP schedule of hand-margined events, the wire
+truth read from the receiver's arrival log and `IP_RECVTOS` cmsg,
+and the twin invoked in-VM on the OBSERVED clocks. The verdict:
+per event, exact, or the leg fails.
+
+**The certainty contract (the physics the comparison rides).** A
+loopback datagram's hook time is bounded by construction: egress
+inside the sender's own `[pre-sendto, post-sendto]` clock pair,
+ingress inside `[pre-sendto, recvmsg-return]` (a dropped datagram
+books no recv clock — its hi end carries the measured latency
+allowance, twice the widest observed arrival latency). The twin
+evaluates every event at BOTH endpoints through CROSSED stamps —
+the lo sim measures its refill credit from the previous event's
+HI endpoint, the hi sim from its LO — the sound hull over every
+admissible timeline (a same-endpoint pair would sit INSIDE the
+true credit range and could certify a verdict the crossed
+extremes refute). A verdict is CERTAIN only when both endpoints
+agree; a straddling event is GRAY, excluded from the per-event
+comparison, its post-event state widened to the sound hull (the
+lowest post-branch stock to the highest pre-branch stock), and
+counted against the ledger's gray budget. The schedules are built
+with margins that dwarf the measured interval widths — rate-time
+in the hundreds of bytes against intervals in the tens of
+microseconds — and BOTH numbers are pinned per leg in the parity
+ledger.
+
+**The laws.** The per-event law (every CERTAIN event's kernel
+truth — arrival, CE marking — equals the twin's verdict) and the
+counter law (the status row's six ledger words inside the
+certain-plus-gray hull, exact equality at gray zero) ARM AT
+LANDING, census mode included — parity is the lane's whole point,
+not a budgeted number. The ring law compares the status row's
+rate-ring series against the twin's per-second delivered series
+wherever the 8-slot window alignment is knowable (a coverage gap
+makes positions unknowable and is skipped, never guessed). The
+hygiene law (the idle member books zero) and the mixture law
+(both verdict classes proven, the ECN leg must deliver a CE mark)
+kill the vacuous pass. The gray, interval, and certain-event
+budgets ride the ledger's armed flag — `MASS-PARITY-CENSUS` rows
+while false, the Z9 census posture, no half-armed state — and the
+gate's `--self-test` (eighteen rootless checks) proves the ledger
+audit's negative probes and the comparator's red team (a flipped
+verdict, a missing prediction, counter drift, a drifted ring
+slot) before any kernel is involved. The census grows its TENTH
+mutant (R10): a one-byte shift of the skb-overhead law — the
+datagram-header constant the whole verdict arithmetic rides —
+must turn the parity laws red.
+
+**The physics notes the lane's first design had to earn:** the
+hook books skb->len, the FULL datagram (IPv4 20 + UDP 8 above the
+payload — loopback carries no L2 header), so every skb stays at
+or under the 65,536 loopback MTU or the hooks would see fragments
+instead of datagrams; the RECWN and pacing primes stamp their
+socket hints on the policed path, but the sock_ops dispatch is
+TCP-only by construction, so a UDP lane's sockets are never
+clamped and the primes stay side effects without verdicts; UDP
+itself is the determinism choice (no retransmission noise, no
+congestion control second-guessing the schedule); and the
+schedules' ring tails keep every second of each leg's span
+covered so the 8-slot alignment stays knowable.
+
+**The honest limits, stated plainly.** The lane proves the
+group-budget path — the arithmetic every other lane rides through
+`refill_window`/`try_consume`, not the DRR/CAKE compositions
+above it (their cascade is the lane's growth rung, named here so
+the next maintainer knows where the ladder continues). The twin's
+orchestration mirrors `enforce.rs`'s group-lane order by review —
+the kernel's composition cannot be `#[path]`-shared — pinned by
+the hand-summed law vectors and by the parity verdict itself (a
+mirror that drifts from the object fails the lane, never passes
+it). The depth histogram's sampled aggregates are out of scope by
+physics: the 1-in-1024 per-CPU sampler is nondeterministic by
+design, and parity over a sample set would be parity with noise.
+And certainty is a measured-physics contract — margins dwarf the
+pinned interval budgets, and the ledger holds both numbers per
+leg, per envelope.
+
+**Why never-done:** differential testing exists in the literature
+(TCP stacks, parser fuzzers), but a CI-gated
+kernel-object-versus-userspace-twin verdict lane — same source,
+two codegens, per-event exactness on nanosecond interval bounds,
+armed on both kernel envelopes — requires an estate whose cores
+are pure enough to compile twice and whose honesty culture would
+rather carry a gray column than fake a certainty. The prerequisite
+IS the architecture; the lane is the proof the prerequisite was
+worth building.
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,
