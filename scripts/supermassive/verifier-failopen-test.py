@@ -271,7 +271,7 @@ def receiver_child(
             if not ready:
                 continue
             try:
-                payload, _flags, _addr = rsock.recvmsg(70_000, 0)
+                payload, _cmsgs, _flags, _addr = rsock.recvmsg(70_000, 0)
             except BlockingIOError:
                 continue
             packets += 1
