@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "armed": true,
+  "law": {
+    "what": "The fail-open observability-independence law (night-frontier-Z30, D30): no observability lane may move a verdict. The pinned stats ledger, the rate rings, the depth histogram, and the rescue booking are BOOKKEEPING; the token verdict is ENFORCEMENT; and the two are provably independent. Pinned in three tiers: the for-all tier (proofs/src/kani_failopen.rs - the stats-blind enforce, the debt lane's cap-refusal, the rescue booking's exact seven-column law, all machine-checked by the proofs lane's one-harness matrix), the rootless fault battery (test/ebpf/limiter/failopen_tests.rs - the composed verdict path driven with the lanes forced to their failure postures, verdict-for-verdict against the healthy lane, with a coupled-mock probe proving the comparator's own teeth), and the live legs (verifier-failopen-test.py - the pinned maps at capacity on a real kernel, the band holding with the booking alive for the pre-existing row and dead for the row that can never exist).",
+    "absolute_law": "This lane's laws are absolute, not budgeted: the band check, the booking-survives check, and the honest-absence check are pass/fail on every run (the parity lane's per-event law posture, not the gray-budget posture) - there is no census deferral because there is nothing measured to pin. The saturation itself is proven per run (one more insert past the fill must answer E2BIG), never trusted from the capacity constant.",
+    "anti_gimmick_law": "A leg that cannot fail is decorative: the saturated leg's row must book PAST its probe baseline under the fill (an existing row's write lane, never the probe's leftovers), the absent leg's delivered mass must sit inside the band AND above the anti-vacuous floor (a dead pipe fails loudly), and the absent member's counters must read exactly zero while the wire delivered (the unwrap_or(0) family's honesty - a full map fabricates nothing in either direction)."
+  },
+  "legs": {
+    "saturated": {
+      "law": "The member whose stats row predates the saturation: apply with the probe ON (the row books, the probe green), fill cgroup_limiter_stats and both rate_ring maps to capacity (bpftool, E2BIG proven), drive a paced 3 s UDP window at 1mb: the delivered mass sits under the honest cap (burst + rate x window, slack-added) and above the anti-vacuous floor, and the member's row booked past its probe baseline - enforcement and the member's own bookkeeping both alive under full maps.",
+      "history": [
+        {
+          "kind": "pin",
+          "source": "the landing commit's own lane (night-frontier-Z30): the leg's laws are absolute band/booking assertions, armed at landing",
+          "reason": "the D30 kernel tier's first leg - the saturated-observability posture the kani and rootless tiers cannot reach (real pinned maps, real capacity, real E2BIG)"
+        }
+      ]
+    },
+    "absent": {
+      "law": "The member whose row can never exist: with the stats map still at capacity (proven again before the drive), apply --no-test (the tool's own probe refuses to read counter evidence a full map cannot write - the honest refusal), drive the same window: the delivered mass sits inside the band (enforcement ALIVE with the booking DEAD - the fail-open exhibit), the status row is PRESENT with all four counters at zero (the policy is live, the numbers are honestly absent, nothing fabricated), and the saturation held for the whole drive.",
+      "history": [
+        {
+          "kind": "pin",
+          "source": "the landing commit's own lane (night-frontier-Z30): the leg's laws are absolute band/absence assertions, armed at landing",
+          "reason": "the D30 kernel tier's second leg - the honest-absence posture: the one the None-seam carries at the core, proven here where a real operator surface reads it"
+        }
+      ]
+    }
+  },
+  "kani_harnesses": [
+    "enforce_is_stats_blind_for_all_inputs",
+    "debt_charge_never_exceeds_the_cap_for_all_states",
+    "book_rescue_moves_exactly_its_columns_for_all_states"
+  ],
+  "rootless_battery": "test/ebpf/limiter/failopen_tests.rs",
+  "rootless_laws": [
+    "stats_absence_never_moves_a_verdict",
+    "ring_absence_never_moves_a_verdict",
+    "dead_rescue_lane_answers_the_pre_ecn_verdict",
+    "the_comparator_catches_a_coupled_verdict",
+    "fault_posture_edge_vectors"
+  ]
+}
