@@ -1043,6 +1043,27 @@ lands as an artifact on every run, success or failure, and the rows
 print into the step summary, so the Actions history reads as the
 longitudinal resource ledger.
 
+## night-frontier-Z30 — the certified-nanosecond depth's A/B posture (2026-12-18)
+
+The Z30 changes touch ZERO datapath bytes — the whole depth is
+proofs, tests, battery scripts, display wiring, and docs, and the
+objects are byte-identical by construction. The honest A/B for a
+byte-identical object is the identity itself, and three lanes
+witness it per push: the dual-builder bit-identity witness (both
+x86_64 seats), the new ISA third seat (the aarch64 builder tied to
+the same manifest pins — D32), and the Z9 verifier budget ledger
+(the verified_insns pins unchanged: the walk price of the shipped
+programs is the same number the pre-Z30 tree carried, so the
+verifier's own headroom moved not one state). The runtime cost
+story GAINS its static half instead of moving its measured half:
+the `verdict_bound` block publishes the census (enforce_dl 3094 /
+enforce_ul 3051 static insns, the loop and exit shapes, the call
+censuses) beside the mirror's measured distribution, and the walk
+multiplier (46.29x / 44.12x against the D7 head pins) names the
+decomposition the budget ledger rides on. The WCET refusal is part
+of the posture, not a gap in it: no per-path worst-case number is
+claimed for the bytes, because the bytes cannot carry one.
+
 ## BPF Instruction Budget
 
 ```bash

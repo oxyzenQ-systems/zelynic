@@ -62,6 +62,28 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z30: the certified nanosecond verdict — the
+  fail-open observability-independence theorem (D30), the static
+  instruction census and the WCET refusal (D31), the ISA third seat
+  (D32).** No observability lane may move a verdict, pinned as a
+  for-all theorem (three kani harnesses over the same bytes the
+  object builds: the stats-blind enforce, the debt cap-refusal,
+  the rescue booking's exact columns), a rootless fault battery
+  (the composed path under every failure posture, the comparator's
+  teeth proven by a coupled mock), and a supermassive leg on both
+  kernel envelopes with the pinned maps at capacity — real E2BIG,
+  the saturated member still booking, the fresh member enforcing
+  at the band with counters honestly zero. The shipped bytes' own
+  static census is pinned in a gated ledger and PUBLISHED by the
+  binary as the `verdict_bound` JSON block on both machine-scope
+  surfaces (enforce_dl 3094 / enforce_ul 3051 insns, the merged
+  exit, the loop/RMW/call censuses; no schema bump — display-only,
+  the additive precedent), held by a three-way lock (object,
+  ledger, the binary's constants) with the certified per-path WCET
+  honestly REFUSED and the refusal's reopen levers named. The
+  aarch64 builder joins the committed-lane tie — a third seat, a
+  different architecture, the same kernel bytes, per push.
+
 - **night-art-1: the README demo captures refreshed — the owner-host
   capture session landed, every evidence lane with it.** The two
   demo screenshots (eagle-eyes.png, eagle-eyes-depth.png) are fresh

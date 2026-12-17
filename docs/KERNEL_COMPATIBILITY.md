@@ -154,6 +154,24 @@ Standard BPF map types. Used for:
 - `cgroup_limiter_stats` (HASH, 1024 entries)
 - `rate_ring_dl/ul` (HASH, 1024 entries)
 
+### The ISA third seat — the aarch64 builder tied to the committed lane (night-frontier-Z30, D32)
+
+The bpfel eBPF objects are ISA-agnostic by claim: BPF bytecode is
+BPF bytecode whatever the host's compiler runs on. Since
+night-frontier-Z30 the claim is a per-push WITNESS — ci.yml's
+musl-arm64 job (ubuntu-26.04-arm silicon) builds the two objects
+through the same one-writer pipeline (the dated nightly pin, the
+bpf-linker aarch64 prebuilt, build.rs's nested build and the
+canonical remap trio) and ties them to ebpf-prebuilt/manifest.toml
+with the same committed-lane comparison the dual-builder witness
+runs on its x86_64 pair: a third builder, a different architecture,
+the same kernel bytes, or the lane goes red with both digests
+named. The kernel envelope contract (the 6.6 LTS floor + the
+resolved head, the KVM micro-VM legs) remains the x86_64 lane's —
+an arm64 kernel envelope lane is the named growth rung, not a
+silent gap: the rootless law cores and the cross-compiled test
+binaries already run natively on the arm seat every push.
+
 ### `BPF_MAP_TYPE_LRU_HASH` + `BPF_MAP_TYPE_SK_STORAGE` — kernel 4.10+ / 5.2+ (both under the 6.6 floor)
 
 The aged and socket-bound families the observer, MMSPA, flow, DRR,

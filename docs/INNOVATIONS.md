@@ -3249,6 +3249,141 @@ rather carry a gray column than fake a certainty. The prerequisite
 IS the architecture; the lane is the proof the prerequisite was
 worth building.
 
+## night-frontier-Z30 — the certified nanosecond verdict: the fail-open theorem (D30), the static census and the WCET refusal (D31), the ISA third seat (D32)
+
+The arc the Z22 mirror opened — the datapath that publishes its own
+per-packet cost — left two questions unpinned and one axis unwitnessed.
+The Z30 depth closes all three, in the direction the estate's own
+law demands: not one new mechanism, one new surface — the EXISTING
+instruments, made theorems, censuses, and witnesses.
+
+**D30 — the fail-open observability-independence theorem.** The
+estate's standing posture — every observability lane fails open (a
+lost stats insert, a full map, a missed ring row, an unsampled
+packet must never move a verdict) — lived as prose in the
+datapath's own comments and as examples in the rootless pins. Three
+tiers turn it into law over the same bytes the object builds. The
+for-all tier (`proofs/src/kani_failopen.rs`, three theorems on the
+one-harness matrix): the stats-blind enforce — for EVERY (policy,
+bucket, packet, clock) in the hostile domain the verdict and the
+post-verdict bucket are identical whether the stats row is bookable
+or absent, and the bookable row moves exactly its class's columns
+(the CE tail, the saved words, the srtt ratchet untouched); the
+debt lane's cap-refusal — a charge lands only inside the 64 KiB
+cap and lands exactly, a refusal leaves the word bit-identical,
+never a fourth verdict class; and the rescue booking's exact
+seven-column law over hostile pre-states. The rootless fault
+battery (`test/ebpf/limiter/failopen_tests.rs`): the composed
+verdict path (enforce, the debt pair, the ring wrap — the twin's
+group-lane shape) driven with the lanes forced to their failure
+postures, verdict-for-verdict against the healthy lane across
+randomized adversarial streams and hand edges, with the rescue
+fallback's lawful trajectory divergence stated and bounded
+honestly — and the comparator's own teeth pinned: a coupled mock
+(a verdict that consults its own bookkeeping) must be caught, or
+the battery is decorative. The live tier
+(`scripts/supermassive/verifier-failopen-test.py`, both kernel
+envelopes): the pinned maps at CAPACITY — cgroup_limiter_stats and
+both rate rings, filled with bpftool junk rows until the kernel
+answers E2BIG (the saturation proven per run, never trusted from
+the constant) — and two members: the saturated leg (apply with the
+probe ON, the row books, a paced 3 s UDP window at 1mb — the band
+holds AND the row keeps booking past its probe baseline:
+enforcement and bookkeeping both alive under full maps) and the
+absent leg (apply `--no-test` — the tool's own probe refuses to
+read counter evidence a full map cannot write, the honest refusal —
+the band holds with the booking DEAD, the status row PRESENT with
+all four counters at zero, the unwrap_or(0) family's own honesty,
+nothing fabricated in either direction). The family's lockstep
+gate (`verifier-failopen-gate.py`, the Z20 shape) holds ledger,
+tree, and every lane in both directions — a harness renamed, a
+battery law dropped, a workflow row deleted, or an init.sh row
+removed is a red row, never a silent pass. Why never-done: no
+per-app limiter in the class carries a machine-checked
+independence theorem between its enforcement and its bookkeeping —
+the posture exists everywhere as intent, nowhere else as a for-all
+theorem plus a fault battery plus a capacity-saturated kernel leg,
+and the third tier (real maps, real E2BIG, the binary's own
+surfaces) is the one no whitepaper can fake.
+
+**D31 — the static instruction census and the WCET refusal.** The
+estate priced its verifier walk (Z9, verified_insns) and measured
+its runtime cost (Z22/Z24, the mirror); nothing pinned what the
+shipped bytes themselves carry. The census
+(`scripts/supermassive/verifier-wcet-census.py`) is a raw ELF walk
+over the two prebuilt objects — pyelftools for the sections and
+relocations, a hand-rolled 8-byte BPF insn decoder (the frozen ISA,
+no disassembler), the b2b call targets resolved through the
+R_BPF_64_32 relocs (func symbols by st_value, section symbols by
+the addend rule target=(imm+1)*8 — the rule the first walk
+verified against the shipped bytes: call@778, imm 1146, .text
+9176 = selfcost_tail). Pinned in
+`scripts/supermassive/verifier-wcet-ledger.json` (the Z9 growth
+law verbatim — any drift is a red row, a raise names its number
+and reason): per program the exact static mass (enforce_dl 3094,
+enforce_ul 3051, recwn 74, pace 52, the observers 58 each), the
+exit and loop shapes (ONE merged exit per program — the verdict
+register arrives by dataflow, never a folded constant; 53 back
+edges dl, 48 ul — the bounded init-retry loops and the
+merged-epilogue gotos), the helper census by id (81 helper sites
+per enforcement program: the map family, the clock, the cgroup
+and cookie attributions, the QUIC header reads, the CE setter,
+the sk_storage prime), the b2b census by callee (15 sites:
+hist_record, quic_flow_key, ring_verdict, ecn_rescue,
+selfcost_tail, the compiler builtins), and the callee masses of
+the .text family. The Z18 reconciliation: this census's atomic-DW
+counts equal the committed atomic shape's populations (109/109
+per enforcement section, 3 per observer) — two independent
+instruments meeting at a number, neither able to drift while the
+other holds. The decomposition (the D7 tie): the walk multiplier —
+the verifier's own price over the static mass, 46.29x dl / 44.12x
+ul against the head envelope's 143228/134599 pins — the one
+number that names how much headroom a verified_insns raise really
+leaves, recomputed beside the D7 ledger every run. The publication:
+the `verdict_bound` block on both machine-scope JSON surfaces
+(`status --print-json`, `ee <target> --depth --print-json`) — one
+writer, two documents, numeric-only, always present (a property
+of the binary, never of a session), additive at the tail, NO
+schema bump (display-only, the endpoint-rate/self_cost additive
+precedent; no map byte moves) — and the THREE-WAY LOCK: the object
+the census walks, the ledger the battery gates, and the constants
+the binary publishes (src/ebpf/render/verdict_bound.rs) all name
+the same numbers, all asserted per push, the live publication row
+checking the INSTALLED binary's own status document against the
+object walk. **The WCET refusal, recorded as a finding** (the
+obvious prize — a certified per-path worst-case instruction bound
+— is refused for the current bytes, and the refusal is the
+honesty): the verdict programs carry bounded retry loops whose
+bounds live in the VERIFIER's proof, not in the ELF, and the
+merged single exit makes every return path dataflow-carried, so a
+longest-path bound would either ignore loop iterations it cannot
+count or invent a number the bytes do not state. The reopen levers
+are named: a loop-free reshape of the object, or a kernel lane
+that exposes the verifier's proven loop bounds. Until one lands,
+the runtime envelope stays the mirror's measured distribution, the
+static mass stays what the census pins, and no claim is made the
+bytes cannot carry. Why never-done: every "WCET for eBPF" story in
+the literature leans on the verifier's walk count as if it were a
+per-path cost (it is a state-exploration price, 46x the static
+mass here) or hand-waves loop bounds; the estate instead pins what
+the bytes state exactly, publishes it from the binary itself, and
+refuses the rest with the refusal machine-audited.
+
+**D32 — the ISA third seat.** The dual-builder witness (Z28) proved
+the objects a function of the tree and the pins alone across two
+seats of the same architecture; the estate's own musl-arm64 job has
+built on aarch64 silicon every push, and nothing tied THAT seat's
+bytes to the committed lane. The Z30 rider closes the axis: the
+same committed-lane tie (b3sum against ebpf-prebuilt/manifest.toml)
+now runs on the arm seat against the objects its own one-writer
+pipeline just built — a third builder, a different architecture,
+the same kernel bytes, per push. The bpfel object is ISA-agnostic
+by claim; this row makes the claim a witness. The honest boundary
+stays the dual-builder witness's own: hosted-arm-fleet silicon,
+the supermassive kernel envelope pair (6.6 LTS + head) remains the
+x86_64 VM lane's contract until an arm64 kernel lane is
+commissioned — named, not hidden.
+
 ## The Quota Saver — the Workload-Conditional Claim
 
 The fourteenth, fifteenth, and sixteenth entries above (RECWN, ECN,
