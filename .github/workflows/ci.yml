@@ -560,6 +560,47 @@ jobs:
           cargo build --locked --target aarch64-unknown-linux-musl --features ebpf
           ./target/aarch64-unknown-linux-musl/debug/zyntralium -V
 
+      # night-frontier-Z30 (D32): the ISA third seat — the same
+      # committed-lane tie dualbuilder.yml's verdict runs, proven on
+      # aarch64 silicon. The bpfel object is ISA-agnostic by claim
+      # (BPF bytecode is BPF bytecode whatever the host compiles
+      # it); this row makes the claim a per-push witness: the
+      # objects the arm seat just built through the same one-writer
+      # pipeline (build.rs's nested build, the pinned nightly, the
+      # bpf-linker aarch64 prebuilt) must equal the manifest's
+      # pinned bytes byte for byte — a third builder, a different
+      # architecture, the same kernel bytes. A red here is a real
+      # finding (the build is not a pure function of the pins after
+      # all), never a flake to retry.
+      - name: The ISA third seat - fresh objects tied to the manifest pins
+        run: |
+          set -euo pipefail
+          command -v b3sum >/dev/null 2>&1 || {
+            apt-get update -qq
+            apt-get install -y -qq b3sum
+          }
+          fail=0
+          pin_for() {
+            awk -F'"' -v want="$1" '
+              /^name = / { name = $2 }
+              name == want && /^blake3 = / { print $2; exit }
+            ' ebpf-prebuilt/manifest.toml
+          }
+          for name in zyntralium-limiter zyntralium-observer; do
+            built="ebpf/target/bpfel-unknown-none/release/${name}"
+            test -f "${built}"
+            got="$(b3sum "${built}" | awk '{print $1}')"
+            want="$(pin_for "${name}")"
+            if [ "${got}" = "${want}" ]; then
+              echo "  ${name}: the aarch64 seat reproduces the committed lane's bytes (blake3 ${got})"
+            else
+              echo "::error::${name}: the aarch64 seat's fresh bytes are NOT the committed lane's"
+              echo "::error::blake3 fresh ${got} vs manifest ${want}"
+              fail=1
+            fi
+          done
+          [ "${fail}" -eq 0 ] || exit 1
+
       # The alias itself is the contract under test: profile, feature
       # set, target, and the ZYNTRALIUM_BUILD label all come from the alias
       # definition in .cargo/config.toml. RUSTFLAGS leads with -D
