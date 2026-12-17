@@ -31,8 +31,17 @@ pub fn handle_status(json: bool) -> Result<()> {
             // S1: the hand-written lane — the clean verdict is a
             // fixed document, so the writer IS the literal. Same
             // bytes the json! macro emitted before the derive stack
-            // left the graph.
-            print_json("{\"watchdog\":\"clean\",\"active_limits\":0,\"limits\":[]}");
+            // left the graph. night-frontier-Z30 (D31): the static
+            // census rides the clean doc's tail through the ONE
+            // writer the pinned doc uses — the block is a property
+            // of the binary (always present, never session-scoped),
+            // and a clean estate reads it too, composed rather than
+            // duplicated so the three-way lock holds one writer.
+            let mut doc = String::from("{\"watchdog\":\"clean\",\"active_limits\":0,\"limits\":[]");
+            doc.push_str(",\"verdict_bound\":");
+            crate::ebpf::render::write_verdict_bound_json(&mut doc);
+            doc.push('}');
+            print_json(&doc);
         } else {
             // NIGHT-engrave-5: the clean verdict carries the flagship
             // chrome (title bar, breathing gap, stamp) — one grey

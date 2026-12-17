@@ -54,11 +54,15 @@ band checker's red team).
 """
 
 import argparse
+import ctypes
+import errno
 import json
 import os
+import platform
 import select
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -67,7 +71,6 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 LEDGER_PATH = SCRIPT_DIR / "verifier-failopen-ledger.json"
 CG_ROOT = Path("/sys/fs/cgroup")
-BPFTOOL = "/usr/bin/bpftool"
 PIN_DIR = Path("/sys/fs/bpf/zyntralium")
 PIN_STATS = PIN_DIR / "cgroup_limiter_stats"
 PIN_RING_DL = PIN_DIR / "rate_ring_dl"
@@ -89,8 +92,8 @@ JUNK_KEY_BASE = 0x4000_0000
 # x 16 bytes). A junk row is the all-zero value — a row keyed by a
 # cgroup no policy names, invisible to every reader, dead weight on
 # purpose.
-STATS_VALUE_HEX = "00" * 72
-RING_VALUE_HEX = "00" * 128
+STATS_VALUE_BYTES = b"\x00" * 72
+RING_VALUE_BYTES = b"\x00" * 128
 
 # The wire window: rate 1mb (decimal SI), a 3 s drive, a 1000-byte
 # payload. The burst the apply path writes at 1mb is 1,000,000 bytes
@@ -151,77 +154,66 @@ def row_for(limits, cgroup_id: int):
 # ── the saturation machinery ─────────────────────────────────────────────
 
 
-def hex_key_u32(key: int) -> str:
-    """The key bytes in memory order (little-endian u32), the form
-    `bpftool map update key hex` consumes — byte for byte, never
-    the big-endian hex the value's own spelling suggests."""
-    return "".join(f"{(key >> (8 * i)) & 0xFF:02x}" for i in range(4))
+# The kernel's own channel (the budget script's own law: no display
+# tool's mercy - the fill runs the bpf() syscall itself). The syscall
+# numbers are the stable per-arch assignments; the commands and the
+# attr layouts are the frozen UAPI (include/uapi/linux/bpf.h): OBJ_GET
+# (7) opens the pinned map's fd, MAP_UPDATE_ELEM (2) writes one row,
+# E2BIG is the fullness word the kernel itself answers with - the
+# bpftool grammar wars of the first live run (the staged tool's value
+# spelling) die with the tool: the syscall has no grammar.
+BPF_SYSCALL_NR = {"x86_64": 321, "aarch64": 280}
+BPF_MAP_UPDATE_ELEM = 2
+BPF_OBJ_GET = 7
+BPF_ANY = 0
+ATTR_SIZE = 128
+
+_libc = ctypes.CDLL(None, use_errno=True)
+_fd_cache: dict = {}
 
 
-# The value-spelling calibration (the budget script's own pattern:
-# the staged bpftool's grammar is a seat property, never a law) —
-# modern tools spell the hex pair `value hex V`, older ones take
-# the bytes directly after `value`. The first update probes both
-# shapes and the working one rides the whole leg; a calibrated
-# shape failing afterward is a real error, never a fallback.
-_VALUE_SHAPE = None
+def _bpf(cmd: int, attr: bytes) -> int:
+    """One bpf() syscall (the budget script's own shape): the return
+    value, OSError carrying the kernel's errno on failure."""
+    nr = BPF_SYSCALL_NR.get(platform.machine())
+    if nr is None:
+        raise OSError(f"no bpf syscall number pinned for {platform.machine()}")
+    buf = ctypes.create_string_buffer(ATTR_SIZE)
+    ctypes.memmove(buf, attr, len(attr))
+    rc = _libc.syscall(ctypes.c_long(nr), ctypes.c_int(cmd), buf, ctypes.c_int(ATTR_SIZE))
+    if rc < 0:
+        err = ctypes.get_errno()
+        raise OSError(err, os.strerror(err))
+    return int(rc)
 
 
-def bpftool_update(pin: Path, key: int, value_hex: str) -> bool:
-    """One row update through the kernel's own tool; False on
-    E2BIG (the fullness word), raises on every other error."""
-    global _VALUE_SHAPE
-    key_hex = hex_key_u32(key)
-    if _VALUE_SHAPE is None:
-        attempts = [["value", "hex", value_hex], ["value", value_hex]]
-    else:
-        attempts = [
-            ["value", "hex", value_hex] if _VALUE_SHAPE == "value hex" else ["value", value_hex]
-        ]
-    blob = ""
-    for value_argv in attempts:
-        proc = subprocess.run(
-            [
-                BPFTOOL,
-                "map",
-                "update",
-                "pinned",
-                str(pin),
-                "key",
-                "hex",
-                key_hex,
-                *value_argv,
-            ],
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        shape = "value hex" if value_argv[1] == "hex" else "value"
-        if proc.returncode == 0:
-            _VALUE_SHAPE = shape
-            return True
-        blob = proc.stderr + proc.stdout
-        if "full" in blob or "E2BIG" in blob or "No space left" in blob:
-            _VALUE_SHAPE = shape
+def map_fd(pin: Path) -> int:
+    """The pinned map's fd through BPF_OBJ_GET (the pin path is the
+    loader's own identity channel), cached per pin for the fill."""
+    cached = _fd_cache.get(str(pin))
+    if cached is not None:
+        return cached
+    path_b = ctypes.create_string_buffer(str(pin).encode(), len(str(pin)) + 1)
+    attr = struct.pack("<QII", ctypes.addressof(path_b), 0, 0)
+    fd = _bpf(BPF_OBJ_GET, attr)
+    _fd_cache[str(pin)] = fd
+    return fd
+
+
+def map_update_row(pin: Path, key: int, value: bytes) -> bool:
+    """One row write through MAP_UPDATE_ELEM; False on E2BIG (the
+    kernel's own fullness word), raises on every other error."""
+    fd = map_fd(pin)
+    kb = ctypes.create_string_buffer(struct.pack("<I", key), 4)
+    vb = ctypes.create_string_buffer(value, len(value))
+    attr = struct.pack("<IIQQQ", fd, 0, ctypes.addressof(kb), ctypes.addressof(vb), BPF_ANY)
+    try:
+        _bpf(BPF_MAP_UPDATE_ELEM, attr)
+        return True
+    except OSError as e:
+        if e.errno == errno.E2BIG:
             return False
-        if _VALUE_SHAPE is not None:
-            break
-    raise RuntimeError(f"bpftool update on {pin} failed: {blob.strip()[:200]}")
-
-
-def bpftool_batch(pin: Path, keys, value_hex: str, workdir: Path) -> bool:
-    """The fast path: one batch file of updates. bpftool aborts the
-    batch at the first failure, so a capacity miscount falls to the
-    per-row fill; True when the whole batch landed."""
-    batch = workdir / f"batch-{pin.name}.txt"
-    with batch.open("w") as f:
-        for key in keys:
-            f.write(f"map update pinned {pin} key hex {hex_key_u32(key)} value hex {value_hex}\n")
-    proc = subprocess.run(
-        [BPFTOOL, "batch", str(batch)], capture_output=True, text=True, timeout=300
-    )
-    batch.unlink(missing_ok=True)
-    return proc.returncode == 0
+        raise
 
 
 def fill_to_capacity(pin: Path, occupied: int, capacity: int, workdir: Path) -> int:
@@ -229,26 +221,17 @@ def fill_to_capacity(pin: Path, occupied: int, capacity: int, workdir: Path) -> 
     fill-until-E2BIG law: the capacity is the kernel's own answer,
     never a trusted constant), starting past the occupied slots the
     leg's own member already holds. Returns the junk row count."""
-    keys = [JUNK_KEY_BASE + i for i in range(max(capacity - occupied, 0) + 64)]
-    if bpftool_batch(
-        pin, keys, STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX, workdir
-    ):
-        filled = len(keys)
-    else:
-        # The batch met capacity early (or the syntax is old): the
-        # per-row fill is the same law, one fork at a time.
-        filled = 0
-        for key in keys:
-            if not bpftool_update(
-                pin, key, STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX
-            ):
-                break
-            filled += 1
-    # The fullness PROOF: one more insert must answer E2BIG — a fill
-    # that stopped for any other reason is not saturation.
-    probe = JUNK_KEY_BASE + 100_000
-    if bpftool_update(pin, probe, STATS_VALUE_HEX if "stats" in pin.name else RING_VALUE_HEX):
-        raise RuntimeError(f"{pin} accepted a row past its fill — the map is not full")
+    value = STATS_VALUE_BYTES if "stats" in pin.name else RING_VALUE_BYTES
+    filled = 0
+    key = JUNK_KEY_BASE
+    while map_update_row(pin, key, value):
+        filled += 1
+        key += 1
+    # The fullness PROOF: one more insert on a fresh key must answer
+    # E2BIG - a fill that stopped for any other reason is not
+    # saturation.
+    if map_update_row(pin, JUNK_KEY_BASE + 100_000, value):
+        raise RuntimeError(f"{pin} accepted a row past its fill - the map is not full")
     info(f"{pin.name}: full with {filled} junk rows (+ {occupied} live)")
     return filled
 
@@ -480,7 +463,7 @@ def leg_absent(binary: str, workdir: Path) -> None:
             )
         # The saturation still holds (the saturated leg's fill, this
         # leg's precondition — proven, not assumed).
-        if bpftool_update(PIN_STATS, JUNK_KEY_BASE + 200_000, STATS_VALUE_HEX):
+        if map_update_row(PIN_STATS, JUNK_KEY_BASE + 200_000, STATS_VALUE_BYTES):
             raise RuntimeError("the stats map lost its saturation between legs")
         census = drive_download_window(cdir, workdir)
         band_check(census, "absent")
@@ -573,13 +556,20 @@ def self_test() -> int:
         for e in errors:
             print(f"FAIL: failopen ledger: {e}")
         return 1
-    # The key form: little-endian u32 in memory order.
-    if hex_key_u32(0x4000_0001) != "01000040":
-        print(f"FAIL: the junk key form is wrong: {hex_key_u32(0x4000_0001)}")
+    # The key form: little-endian u32 in memory order (the packed
+    # struct the syscall channel hands the kernel).
+    if struct.pack("<I", 0x4000_0001) != b"\x01\x00\x00\x40":
+        print("FAIL: the junk key packing is wrong")
         return 1
     # The value sizes: the schema's own rows.
-    if len(STATS_VALUE_HEX) != 72 * 2 or len(RING_VALUE_HEX) != 128 * 2:
+    if len(STATS_VALUE_BYTES) != 72 or len(RING_VALUE_BYTES) != 128:
         print("FAIL: the junk row sizes drifted from the schema rows")
+        return 1
+    # The attr layout: the frozen UAPI update shape (u32 fd, pad,
+    # three aligned-u64 words - 32 bytes).
+    probe = struct.pack("<IIQQQ", 7, 0, 0x1000, 0x2000, 0)
+    if len(probe) != 32 or struct.unpack_from("<I", probe, 8)[0] != 0x1000:
+        print("FAIL: the update attr layout drifted from the UAPI")
         return 1
     # The band checker's red team: a fabricated over-cap delivery
     # and a vacuous near-zero delivery must both redden.
