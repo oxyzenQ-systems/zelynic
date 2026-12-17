@@ -375,15 +375,26 @@ def run_side_binary(binary, args, timeout=30):
 
 
 def _legacy_banner(cand):
-    """The -V usability gate: (banner, None) for a usable zyntralium,
-    (None, reason) when it exists but does not answer like one."""
+    """The -V usability gate: (banner, None) for a usable zyntralium
+    lineage binary, (None, reason) when it exists but does not answer
+    like one. BOTH eras answer here: the delta battery's legacy side
+    is by definition a pre-rebrand artifact, and every zelynic-era
+    release (v11.0.0 and the whole line) prints the zelynic banner
+    while rebrand-era releases print the zyntralium one
+    (night-masterclass-rebrand-1 follow-up 2: the blanket rename had
+    narrowed this arm to the current-era banner alone and the frozen
+    v11 binary stopped resolving — CI-caught on both spec legs)."""
     rc, stdout, _ = run_side_binary(cand, ["-V"])
     if rc != 0:
         return None, f"{cand}: -V exited {rc} — not a usable zyntralium"
     first = (stdout or "").strip().splitlines()
     first = first[0] if first else ""
-    if "zyntralium" not in first.lower() and "version" not in first.lower():
-        return None, f"{cand}: -V output not a zyntralium banner ({first[:60]})"
+    if (
+        "zyntralium" not in first.lower()
+        and "zelynic" not in first.lower()
+        and "version" not in first.lower()
+    ):
+        return None, f"{cand}: -V output not a zyntralium-lineage banner ({first[:60]})"
     return first, None
 
 
