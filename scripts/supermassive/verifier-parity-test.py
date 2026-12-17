@@ -71,6 +71,7 @@ import argparse
 import json
 import os
 import select
+import signal
 import socket
 import struct
 import subprocess
@@ -307,7 +308,7 @@ def receiver_loop(sock, deadline_ns, log: WireLog):
         if not ready:
             return
         try:
-            payload, _addr, _flags, cmsgs = sock.recvmsg(70_000, 1024)
+            payload, cmsgs, _flags, _addr = sock.recvmsg(70_000, 1024)
         except BlockingIOError:
             continue
         now = mono_ns()
@@ -393,6 +394,7 @@ def drive_leg(leg: str, spec: dict, binary: str, workdir: Path):
     target = f"cg:{id_a}::{id_b}"
     log = WireLog()
     child_log = workdir / f"{leg}-sender.json"
+    children = []
     try:
         proc = run_zyn(binary, ["s", target, spec["rate"], "--no-test"])
         if proc.returncode != 0:
@@ -405,25 +407,54 @@ def drive_leg(leg: str, spec: dict, binary: str, workdir: Path):
         last_offset = events[-1][1]
         port = 41000 + (hash(leg) % 1000)
         if spec["ingress"]:
-            # The receiver joins member A; the gate (unpoliced) sends.
-            rsock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            rsock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, RCVBUF)
-            rsock.setsockopt(socket.SOL_IP, socket.IP_RECVTOS, 1)
-            rsock.bind(("127.0.0.1", port))
+            # The receiver joins member A FIRST and creates its own
+            # socket inside it (sk_cgroup pins at creation - the
+            # ecn-probe join law: a socket born outside the policed
+            # cgroup never gets policed, the exact vacuous-pass shape
+            # the counter law caught on the first live run). The
+            # child binds an OS-assigned port, hands it to the parent
+            # through one pipe, and reads T0 back through the other;
+            # its receive deadline is T0-anchored (the first run's
+            # deadline mixed units and the receiver exited before the
+            # first datagram - the per-event law caught that too).
+            port_r, port_w = os.pipe()
+            t0_r, t0_w = os.pipe()
             recv_pid = os.fork()
             if recv_pid == 0:
-                r = WireLog()
-                receiver_loop(rsock, mono_ns() + (last_offset // 1_000_000) + 3_000, r)
-                with open(child_log, "w") as f:
-                    json.dump(
-                        {
-                            "recv_ns": {str(k): v for k, v in r.recv_ns.items()},
-                            "recv_tos": {str(k): v for k, v in r.recv_tos.items()},
-                        },
-                        f,
-                    )
-                os._exit(0)
+                os.close(port_r)
+                os.close(t0_w)
+                try:
+                    with open(str(dir_a / "cgroup.procs"), "w") as f:
+                        f.write(str(os.getpid()))
+                    rsock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                    rsock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, RCVBUF)
+                    rsock.setsockopt(socket.SOL_IP, socket.IP_RECVTOS, 1)
+                    rsock.bind(("127.0.0.1", 0))
+                    os.write(port_w, str(rsock.getsockname()[1]).encode())
+                    os.close(port_w)
+                    t0 = struct.unpack("<Q", os.read(t0_r, 8))[0]
+                    os.close(t0_r)
+                    r = WireLog()
+                    receiver_loop(rsock, t0 + last_offset + 3_000_000_000, r)
+                    with open(child_log, "w") as f:
+                        json.dump(
+                            {
+                                "recv_ns": {str(k): v for k, v in r.recv_ns.items()},
+                                "recv_tos": {str(k): v for k, v in r.recv_tos.items()},
+                            },
+                            f,
+                        )
+                    os._exit(0)
+                except BaseException:
+                    os._exit(3)
+            children.append(recv_pid)
+            os.close(port_w)
+            os.close(t0_r)
+            port = int(os.read(port_r, 16).decode())
+            os.close(port_r)
             t0 = mono_ns() + 300_000_000
+            os.write(t0_w, struct.pack("<Q", t0))
+            os.close(t0_w)
             ssock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             for seq, offset_ns, payload, ect in events:
                 target_ns = t0 + offset_ns
@@ -442,13 +473,13 @@ def drive_leg(leg: str, spec: dict, binary: str, workdir: Path):
                 log.send_post[seq] = post
             ssock.close()
             _, status = os.waitpid(recv_pid, 0)
+            children.remove(recv_pid)
             if status != 0:
                 raise RuntimeError(f"the {leg} receiver child exited {status}")
             with open(child_log) as f:
                 child = json.load(f)
             log.recv_ns = {int(k): v for k, v in child["recv_ns"].items()}
             log.recv_tos = {int(k): v for k, v in child["recv_tos"].items()}
-            rsock.close()
         else:
             # The egress leg: the sender joins member A; the gate
             # (unpoliced) receives.
@@ -466,8 +497,10 @@ def drive_leg(leg: str, spec: dict, binary: str, workdir: Path):
             os.close(pipe_r)
             os.write(pipe_w, struct.pack("<Q", t0))
             os.close(pipe_w)
+            children.append(send_pid)
             receiver_loop(rsock, t0 + last_offset + 3_000_000_000, log)
             _, status = os.waitpid(send_pid, 0)
+            children.remove(send_pid)
             if status != 0:
                 raise RuntimeError(f"the {leg} sender child exited {status}")
             with open(child_log) as f:
@@ -482,9 +515,35 @@ def drive_leg(leg: str, spec: dict, binary: str, workdir: Path):
         if row_a is None:
             raise RuntimeError(f"the status document carries no row for member A (cg:{id_a})")
     finally:
+        # The teardown never masks the leg's own verdict: a child
+        # still mid-schedule (the first live run's crash class) is
+        # killed and reaped FIRST, the policy rows go second, and
+        # the directories last with a short retry — an ephemeral-VM
+        # leftover is a loud warning, never a silent pass.
+        for pid in list(children):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        for pid in list(children):
+            try:
+                os.waitpid(pid, 0)
+            except ChildProcessError:
+                pass
+            children.remove(pid)
         run_zyn(binary, ["u", target])
-        dir_a.rmdir()
-        dir_b.rmdir()
+        for d in (dir_a, dir_b):
+            for _attempt in range(3):
+                try:
+                    d.rmdir()
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            else:
+                print(
+                    f"Z29: WARNING - {d} could not be removed (a member "
+                    "still lives); the VM is ephemeral, the verdict stands"
+                )
     return events, log, row_a, row_b
 
 
@@ -900,6 +959,27 @@ def self_test() -> int:
     bad_ring = json.loads(json.dumps(healthy_ring_row))
     bad_ring["rate_ring"]["download"]["bytes"][6] = 999
     check("a drifted ring slot goes red", bool(compare_ring("dl", bad_ring, healthy_twin, read_ns)))
+
+    # The wire-loop unit: a real loopback datagram through
+    # receiver_loop (the first live run's crash class - the recvmsg
+    # return order - pinned rootlessly so it can never ride again:
+    # a socket pair, an ECT-marked send, the loop drains it and the
+    # seq and TOS must both book).
+    wa = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    wa.setsockopt(socket.SOL_IP, socket.IP_RECVTOS, 1)
+    wa.bind(("127.0.0.1", 0))
+    wport = wa.getsockname()[1]
+    wb = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    wb.setsockopt(socket.IPPROTO_IP, socket.IP_TOS, ECT0)
+    wb.sendto(make_datagram(7, 100), ("127.0.0.1", wport))
+    wlog = WireLog()
+    receiver_loop(wa, mono_ns() + 300_000_000, wlog)
+    check(
+        "the loopback wire unit books seq and TOS",
+        7 in wlog.recv_ns and wlog.recv_tos.get(7) == ECT0,
+    )
+    wa.close()
+    wb.close()
 
     # The interval builder: egress tight, ingress arrived/dropped.
     spec = {"ingress": True, "rate": "100kb"}
