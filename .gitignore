@@ -70,3 +70,4 @@ scripts/labs-exp/zelynic-fixed-cli-hardening-1
 # checksum sidecars, the MMSPA A/B counterfactual) is tracked at
 # legacy-for-test/ — see legacy-for-test/VENDOR.md.
 /legacy/zelynic
+BRAND_ORIGIN.md.ots.bak
