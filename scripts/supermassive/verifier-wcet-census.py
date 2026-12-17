@@ -469,6 +469,12 @@ def live_publication(census: dict, binary: str) -> int:
     except ValueError as e:
         fail(f"the status document is not JSON: {e}")
         return 1
+    if not isinstance(doc.get("limits"), list):
+        fail(
+            "the status document is the ERROR shape (no limits array) - "
+            "the live row must read a live report, never a stale-pin error"
+        )
+        return 1
     block = doc.get("verdict_bound")
     if not isinstance(block, dict):
         fail("the status document carries no verdict_bound block — the publication is missing")

@@ -158,32 +158,54 @@ def hex_key_u32(key: int) -> str:
     return "".join(f"{(key >> (8 * i)) & 0xFF:02x}" for i in range(4))
 
 
+# The value-spelling calibration (the budget script's own pattern:
+# the staged bpftool's grammar is a seat property, never a law) —
+# modern tools spell the hex pair `value hex V`, older ones take
+# the bytes directly after `value`. The first update probes both
+# shapes and the working one rides the whole leg; a calibrated
+# shape failing afterward is a real error, never a fallback.
+_VALUE_SHAPE = None
+
+
 def bpftool_update(pin: Path, key: int, value_hex: str) -> bool:
     """One row update through the kernel's own tool; False on
     E2BIG (the fullness word), raises on every other error."""
-    proc = subprocess.run(
-        [
-            BPFTOOL,
-            "map",
-            "update",
-            "pinned",
-            str(pin),
-            "key",
-            "hex",
-            hex_key_u32(key),
-            "value",
-            "hex",
-            value_hex,
-        ],
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    if proc.returncode == 0:
-        return True
-    blob = proc.stderr + proc.stdout
-    if "full" in blob or "E2BIG" in blob or "No space left" in blob:
-        return False
+    global _VALUE_SHAPE
+    key_hex = hex_key_u32(key)
+    if _VALUE_SHAPE is None:
+        attempts = [["value", "hex", value_hex], ["value", value_hex]]
+    else:
+        attempts = [
+            ["value", "hex", value_hex] if _VALUE_SHAPE == "value hex" else ["value", value_hex]
+        ]
+    blob = ""
+    for value_argv in attempts:
+        proc = subprocess.run(
+            [
+                BPFTOOL,
+                "map",
+                "update",
+                "pinned",
+                str(pin),
+                "key",
+                "hex",
+                key_hex,
+                *value_argv,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        shape = "value hex" if value_argv[1] == "hex" else "value"
+        if proc.returncode == 0:
+            _VALUE_SHAPE = shape
+            return True
+        blob = proc.stderr + proc.stdout
+        if "full" in blob or "E2BIG" in blob or "No space left" in blob:
+            _VALUE_SHAPE = shape
+            return False
+        if _VALUE_SHAPE is not None:
+            break
     raise RuntimeError(f"bpftool update on {pin} failed: {blob.strip()[:200]}")
 
 
@@ -486,11 +508,14 @@ def leg_absent(binary: str, workdir: Path) -> None:
 
 
 def teardown_member(binary: str, cdir: Path) -> None:
-    """The teardown never masks the verdict (the parity lane's own
-    law): the member's policy goes first, then the directory with a
-    short retry — an ephemeral-VM leftover is a loud warning, never
+    """The teardown never masks the verdict, and the leg's own
+    saturation makes the WHOLE estate the honest teardown unit:
+    `u --all` drops every pin (the junk rows die with the maps they
+    ride — a saturated map left pinned would leak its fullness into
+    every later row's applies), then the directory goes with a
+    short retry. An ephemeral-VM leftover is a loud warning, never
     a silent pass."""
-    run_zyn(binary, ["u", f"cg:{os.stat(cdir).st_ino}"])
+    run_zyn(binary, ["u", "--all"])
     for _attempt in range(3):
         try:
             cdir.rmdir()

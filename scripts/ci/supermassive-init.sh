@@ -779,45 +779,11 @@ verifier | all)
 	# no kernel, no solver), it rides the verifier battery beside
 	# the Z20/Z23/Z25/Z26 gates so the five theorem statements and
 	# the walk verdict share one lane.
-	# night-frontier-Z30: the fail-open observability-independence
-	# family's lockstep gate (D30) - the committed scripts/supermassive/
-	# verifier-failopen-ledger.json is asserted against the tree in
-	# both directions: every ledger row names an instrument that
-	# exists (the kani harnesses in proofs/src/kani_failopen.rs, the
-	# rootless laws in test/ebpf/limiter/failopen_tests.rs, the live
-	# legs in verifier-failopen-test.py), every instrument carries
-	# its row (a new witness is a review event, never a silent
-	# pass), and every lane that RUNS the family lists it (the
-	# proofs workflow's one-harness matrix - a theorem not run is a
-	# theorem not held). Rootless by nature (a JSON/tree cross-walk,
-	# no kernel, no solver), it rides the verifier battery beside
-	# the Z20/Z23/Z25/Z26 gates so the five theorem statements and
-	# the walk verdict share one lane.
 	if python3 scripts/supermassive/verifier-failopen-gate.py \
 		--assert; then
 		note "failopen ledger - lockstep with the tree (night-frontier-Z30)" PASS
 	else
 		note "failopen ledger - lockstep with the tree (night-frontier-Z30)" FAIL
-	fi
-	# night-frontier-Z30 (D30): the fail-open law's live legs - the
-	# real-kernel tier of the observability-independence family. The
-	# pinned maps at CAPACITY (cgroup_limiter_stats and both rate
-	# rings, filled with bpftool junk rows until the kernel answers
-	# E2BIG - the saturation is proven per run, never trusted), two
-	# members: the saturated leg (apply with the probe on, the row
-	# books, drive a paced 3 s UDP window at 1mb - the band holds
-	# AND the row keeps booking past its probe baseline) and the
-	# absent leg (apply --no-test - the tool's own probe refuses to
-	# read counter evidence a full map cannot write, the honest
-	# refusal - the band holds with the booking DEAD, the status row
-	# present with counters at zero, nothing fabricated). The law:
-	# no observability lane may move a verdict, proven here at the
-	# one posture the kani and rootless tiers cannot reach.
-	if python3 scripts/supermassive/verifier-failopen-test.py \
-		--binary /opt/zyntralium/zyntralium; then
-		note "fail-open legs - verdicts under saturated bookkeeping (night-frontier-Z30)" PASS
-	else
-		note "fail-open legs - verdicts under saturated bookkeeping (night-frontier-Z30)" FAIL
 	fi
 	# night-frontier-Z30 (D31): the verdict path's static instruction
 	# census - the raw ELF walk over the two prebuilt objects (no
@@ -855,6 +821,26 @@ verifier | all)
 		note "verdict_bound publication - the binary names its own mass (night-frontier-Z30)" PASS
 	else
 		note "verdict_bound publication - the binary names its own mass (night-frontier-Z30)" FAIL
+	fi
+	# night-frontier-Z30 (D30): the fail-open law's live legs - the
+	# real-kernel tier of the observability-independence family. The
+	# pinned maps at CAPACITY (cgroup_limiter_stats and both rate
+	# rings, filled with bpftool junk rows until the kernel answers
+	# E2BIG - the saturation is proven per run, never trusted), two
+	# members: the saturated leg (apply with the probe on, the row
+	# books, drive a paced 3 s UDP window at 1mb - the band holds
+	# AND the row keeps booking past its probe baseline) and the
+	# absent leg (apply --no-test - the tool's own probe refuses to
+	# read counter evidence a full map cannot write, the honest
+	# refusal - the band holds with the booking DEAD, the status row
+	# present with counters at zero, nothing fabricated). The law:
+	# no observability lane may move a verdict, proven here at the
+	# one posture the kani and rootless tiers cannot reach.
+	if python3 scripts/supermassive/verifier-failopen-test.py \
+		--binary /opt/zyntralium/zyntralium; then
+		note "fail-open legs - verdicts under saturated bookkeeping (night-frontier-Z30)" PASS
+	else
+		note "fail-open legs - verdicts under saturated bookkeeping (night-frontier-Z30)" FAIL
 	fi
 	;;
 esac
