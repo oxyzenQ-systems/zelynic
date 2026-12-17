@@ -265,7 +265,7 @@ fn stats_absence_never_moves_a_verdict() {
             let ect = rng.next().is_multiple_of(2);
             events.push((pkt, now, ect));
         }
-        let (_, t_h) = drive(&pol, burst, Faults::NONE, &events);
+        let (sim_h, t_h) = drive(&pol, burst, Faults::NONE, &events);
         let (_, t_f) = drive(
             &pol,
             burst,
@@ -365,7 +365,7 @@ fn dead_rescue_lane_answers_the_pre_ecn_verdict() {
             now += rng.next() % 2_000_000_000;
             events.push((pkt, now, rng.next().is_multiple_of(2)));
         }
-        let (sim_h, t_h) = drive(&pol, burst, Faults::NONE, &events);
+        let (_, t_h) = drive(&pol, burst, Faults::NONE, &events);
         let (sim_d, t_d) = drive(
             &pol,
             burst,
