@@ -4,9 +4,11 @@
 //! charger-core-3a: rootless pins for the in-kernel time-series
 //! ring — the window WRITE protocol (ebpf/src/rate_ring.rs, the same
 //! file the BPF object builds, wired below with #[path]) and the
-//! userspace READ derivation (src/ebpf/limiter/rate_ring.rs, the
-//! module that wires THIS file). Every pin maps to a documented
-//! contract in those modules:
+//! userspace READ derivation (src/ebpf/limiter/rate_ring.rs; the
+//! registration itself lives in test/ebpf/limiter/wiring.rs since
+//! night-frontier-Z30 — the fail-open battery's sibling reach, the
+//! duplicate-mod law one copy per test binary). Every pin maps to a
+//! documented contract in those modules:
 //!
 //!  * same-window accumulation — the common case is one fetch_add;
 //!  * boundary crossing — the stamp CAS + byte swap pair starts a

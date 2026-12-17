@@ -235,10 +235,12 @@ impl Limiter {
 }
 
 // The rootless pins: the pure WRITE protocol (the shared core) plus
-// this module's derivation. Wired here, not in mod.rs, so the
-// 500-LOC owner cap on that file stays untouched — the docker_tests
-// sibling-split lineage (test/ebpf/identity/docker_tests.rs under
-// docker.rs) applied one feature over.
-#[cfg(test)]
-#[path = "../../../test/ebpf/limiter/rate_ring_tests.rs"]
-mod rate_ring_tests;
+// this module's derivation. night-frontier-Z30 (D30) moved the
+// registration into test/ebpf/limiter/wiring.rs beside the whole
+// limiter test family: the fail-open observability battery reuses
+// this single #[path] inclusion through the sibling reach (the
+// duplicate-mod law — one copy of each core per test binary), and a
+// registration outside the wiring tree would put the reach outside
+// the family. The 500-LOC owner cap on that file stays untouched —
+// the docker_tests sibling-split lineage (test/ebpf/identity/
+// docker_tests.rs under docker.rs) applied one feature over.

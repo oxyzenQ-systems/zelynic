@@ -113,6 +113,17 @@ mod hist_tests;
 #[path = "selfcost_core_tests.rs"]
 mod selfcost_core_tests;
 
+// charger-core-3a: the ring's rootless pins — the WRITE protocol
+// (the shared core) plus the userspace derivation. Registered here
+// since night-frontier-Z30 (D30): the fail-open observability
+// battery below reaches this single #[path] inclusion through the
+// sibling law (the duplicate-mod discipline — one copy of the core
+// per test binary), which the registration's old seat (under
+// src/ebpf/limiter/rate_ring.rs) put outside the family's reach.
+#[cfg(test)]
+#[path = "rate_ring_tests.rs"]
+mod rate_ring_tests;
+
 // night-frontier-Z30 (D30, the fail-open observability-independence
 // family): the rootless fault-equivalence battery — the composed
 // verdict path (enforce, the debt pair, the ring wrap) driven with
