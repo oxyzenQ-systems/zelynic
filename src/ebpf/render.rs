@@ -111,6 +111,11 @@ mod loading;
 mod rank;
 mod report;
 mod selfcost_section;
+mod verdict_bound;
+// night-frontier-Z30 (D31): the static census's one writer, re-
+// exported for the status surface (one block, two documents, one
+// wire law — the selfcost family's own discipline).
+pub(crate) use verdict_bound::write_verdict_bound_json;
 mod sentences;
 // night-improve-58: the eagle-eyes scroll state (the six-key
 // contract the ranked frame's two sections answer to).

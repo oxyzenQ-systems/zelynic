@@ -37,9 +37,43 @@ fn json_self_cost_block_rides_null_while_absent() {
         "the inert fixture's lane stays absent (the pin's own sanity)"
     );
     assert!(
-        text.ends_with(",\"self_cost\":null}"),
-        "the mirror block rides last in the null form"
+        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15}}"),
+        "the mirror block rides before the static census, the bound last"
     );
+}
+
+/// night-frontier-Z30 (D31): the status surface's static census pins —
+/// the verdict_bound block the binary always carries (a property of
+/// the bytes it embeds, never of a session), its figures exactly the
+/// census walk pins, the ledger holds, and the verifier battery
+/// asserts against the shipped object (the three-way lock's
+/// test-tree side).
+#[test]
+fn json_verdict_bound_block_carries_the_static_census() {
+    let json = status_json(
+        &[],
+        &[],
+        &[],
+        &IdentityMap::new(),
+        Some(0),
+        &RingReads::absent(),
+        &[],
+        &inert_recwn(),
+        None,
+        0,
+        0,
+    );
+    let text = json.to_json();
+    let doc = crate::json::Value::parse_str(&text).expect("the document parses");
+    let block = &doc["verdict_bound"];
+    for (prog, insns, backs) in [("enforce_dl", 3094u64, 53u64), ("enforce_ul", 3051u64, 48u64)] {
+        assert_eq!(block[prog]["insns"].as_u64(), Some(insns), "the static mass");
+        assert_eq!(block[prog]["exits"].as_u64(), Some(1), "the merged exit");
+        assert_eq!(block[prog]["back_edges"].as_u64(), Some(backs), "the loop census");
+        assert_eq!(block[prog]["atomic_dw"].as_u64(), Some(109), "the Z18 tie");
+        assert_eq!(block[prog]["helper_calls"].as_u64(), Some(81), "the helper census");
+        assert_eq!(block[prog]["b2b_calls"].as_u64(), Some(15), "the callee census");
+    }
 }
 
 /// The sampled block shares the depth doc's exact wire law (one

@@ -805,6 +805,43 @@ verifier | all)
         else
                 note "fail-open legs - verdicts under saturated bookkeeping (night-frontier-Z30)" FAIL
         fi
+        # night-frontier-Z30 (D31): the verdict path's static instruction
+        # census - the raw ELF walk over the two prebuilt objects (no
+        # kernel, no disassembler: the frozen 8-byte BPF insn record
+        # decoded in place, the b2b call targets resolved through the
+        # relocations, the addend rule the first walk verified against
+        # the shipped bytes). The mass law (per program: the exact static
+        # count, exits, ja/cjmp/back-edge/atomic-DW/ldimm64 shapes), the
+        # call law (the helper census by id, the b2b census by callee),
+        # the callee law (the .text family's masses), the Z18
+        # reconciliation (this census's atomic-DW counts equal the
+        # committed atomic shape's populations - the two instruments
+        # meet at a number), and the publication law (the Rust constants
+        # the binary publishes equal the object walk - the three-way
+        # lock: object, ledger, and the binary's own words). The WCET
+        # refusal is recorded in the ledger with its reopen levers: the
+        # verdict programs carry bounded retry loops whose bounds live in
+        # the verifier's proof, not in the ELF, and the longest-path
+        # bound is refused until a loop-free reshape or a kernel lane
+        # that exposes them.
+        if python3 scripts/supermassive/verifier-wcet-census.py \
+                --assert; then
+                note "static census - the shipped bytes' own inventory (night-frontier-Z30)" PASS
+        else
+                note "static census - the shipped bytes' own inventory (night-frontier-Z30)" FAIL
+        fi
+        # night-frontier-Z30 (D31): the publication check, LIVE - the
+        # binary this leg installed must publish its own static mass on
+        # the status surface, and the figures must equal the object walk
+        # (the bytes the estate ships are the bytes the binary names; a
+        # drifted constant or a missing block is the JSON-shaped lie the
+        # row exists to catch).
+        if python3 scripts/supermassive/verifier-wcet-census.py \
+                --live --binary /opt/zyntralium/zyntralium; then
+                note "verdict_bound publication - the binary names its own mass (night-frontier-Z30)" PASS
+        else
+                note "verdict_bound publication - the binary names its own mass (night-frontier-Z30)" FAIL
+        fi
         ;;
 esac
 

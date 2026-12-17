@@ -265,13 +265,19 @@ impl StatusJson {
             out.push_str(",\"recwn_limits\":");
             recwn.write_json(out);
         }
-        // night-frontier-Z22: the mirror's block riding last (the
-        // additive law — scripts predating the field ignore it).
+        // night-frontier-Z22: the mirror's block (the additive law —
+        // scripts predating the field ignore it), then the Z30
+        // static census riding the true tail: the verdict_bound
+        // block is a property of the BINARY (always present, never
+        // session-scoped), so it sits after the measured half
+        // rather than inside it.
         out.push_str(",\"self_cost\":");
         match &self.self_cost {
             Some(cost) => cost.write_json(out),
             None => out.push_str("null"),
         }
+        out.push_str(",\"verdict_bound\":");
+        crate::ebpf::render::write_verdict_bound_json(out);
         out.push('}');
     }
 

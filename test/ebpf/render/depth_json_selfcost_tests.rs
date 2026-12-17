@@ -23,15 +23,35 @@ fn json_self_cost_block_is_null_while_absent() {
     let doc = depth_doc_json(&[report_fixture(Enforcement::Unlimited)], &[], None, None);
     let text = doc.to_json();
     assert!(
-        text.contains("\"self_cost\":null"),
-        "the absent mirror block renders as null"
+        text.contains("\"self_cost\":null,\"verdict_bound\":{"),
+        "the absent mirror block renders as null, the static census follows"
     );
-    // The ride-last law, byte-pinned: the block is the document's
-    // final key and the absent block is exactly the null form.
+    // The ride-last law, byte-pinned: the static census is the
+    // document's final key (night-frontier-Z30, the additive law —
+    // the bound is a binary property, always present), and the
+    // absent measured block is exactly the null form before it.
     assert!(
-        text.ends_with(",\"self_cost\":null}"),
-        "the mirror block rides last in the null form"
+        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15}}"),
+        "the static census rides the depth doc's true tail"
     );
+}
+
+/// night-frontier-Z30 (D31): the depth document's static census pins —
+/// the SAME writer the status surface rides (one block, two
+/// documents, one wire law), the figures the census walk pins and
+/// the ledger holds.
+#[test]
+fn json_verdict_bound_block_carries_the_static_census() {
+    let doc = depth_doc_json(&[report_fixture(Enforcement::Unlimited)], &[], None, None);
+    let text = doc.to_json();
+    let parsed = crate::json::Value::parse_str(&text).expect("the document parses");
+    let block = &parsed["verdict_bound"];
+    assert_eq!(block["enforce_dl"]["insns"].as_u64(), Some(3094));
+    assert_eq!(block["enforce_ul"]["insns"].as_u64(), Some(3051));
+    assert_eq!(block["enforce_dl"]["back_edges"].as_u64(), Some(53));
+    assert_eq!(block["enforce_ul"]["back_edges"].as_u64(), Some(48));
+    assert_eq!(block["enforce_dl"]["atomic_dw"].as_u64(), Some(109));
+    assert_eq!(block["enforce_ul"]["b2b_calls"].as_u64(), Some(15));
 }
 
 /// The sampled block's wire shape, byte-pinned through the parse

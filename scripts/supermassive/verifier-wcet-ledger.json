@@ -1,0 +1,196 @@
+{
+ "armed": true,
+ "census": {
+  "zyntralium-limiter.o": {
+   "callees": {
+    "bcmp": {
+     "insns": 16
+    },
+    "ecn_rescue": {
+     "insns": 84
+    },
+    "hist_record": {
+     "insns": 292
+    },
+    "memcmp": {
+     "insns": 16
+    },
+    "memcpy": {
+     "insns": 11
+    },
+    "memmove": {
+     "insns": 25
+    },
+    "memset": {
+     "insns": 8
+    },
+    "quic_flow_key": {
+     "insns": 717
+    },
+    "ring_verdict": {
+     "insns": 54
+    },
+    "selfcost_tail": {
+     "insns": 151
+    }
+   },
+   "programs": {
+    "enforce_dl": {
+     "atomic_dw": 109,
+     "b2b": {
+      "ecn_rescue": 3,
+      "hist_record": 1,
+      "memset": 5,
+      "quic_flow_key": 2,
+      "ring_verdict": 3,
+      "selfcost_tail": 1
+     },
+     "back_edges": 53,
+     "cjmp": 419,
+     "exits": 1,
+     "helpers": {
+      "1": 56,
+      "107": 1,
+      "2": 17,
+      "3": 1,
+      "46": 1,
+      "5": 2,
+      "79": 1,
+      "83": 1,
+      "97": 1
+     },
+     "insns": 3094,
+     "ja": 88,
+     "ldimm64": 118
+    },
+    "enforce_ul": {
+     "atomic_dw": 109,
+     "b2b": {
+      "ecn_rescue": 3,
+      "hist_record": 1,
+      "memset": 5,
+      "quic_flow_key": 2,
+      "ring_verdict": 3,
+      "selfcost_tail": 1
+     },
+     "back_edges": 48,
+     "cjmp": 412,
+     "exits": 1,
+     "helpers": {
+      "1": 56,
+      "107": 1,
+      "2": 17,
+      "3": 1,
+      "46": 1,
+      "5": 2,
+      "79": 1,
+      "83": 1,
+      "97": 1
+     },
+     "insns": 3051,
+     "ja": 87,
+     "ldimm64": 118
+    },
+    "zyntralium_pace": {
+     "atomic_dw": 0,
+     "b2b": {},
+     "back_edges": 0,
+     "cjmp": 11,
+     "exits": 1,
+     "helpers": {
+      "1": 1,
+      "107": 1,
+      "49": 1,
+      "59": 1
+     },
+     "insns": 52,
+     "ja": 1,
+     "ldimm64": 4
+    },
+    "zyntralium_recwn": {
+     "atomic_dw": 0,
+     "b2b": {},
+     "back_edges": 0,
+     "cjmp": 13,
+     "exits": 1,
+     "helpers": {
+      "1": 1,
+      "107": 1,
+      "49": 1,
+      "59": 1
+     },
+     "insns": 74,
+     "ja": 2,
+     "ldimm64": 7
+    }
+   }
+  },
+  "zyntralium-observer.o": {
+   "callees": {
+    "bcmp": {
+     "insns": 16
+    },
+    "memcmp": {
+     "insns": 16
+    },
+    "memcpy": {
+     "insns": 11
+    },
+    "memmove": {
+     "insns": 25
+    },
+    "memset": {
+     "insns": 8
+    }
+   },
+   "programs": {
+    "observe_egress": {
+     "atomic_dw": 3,
+     "b2b": {},
+     "back_edges": 4,
+     "cjmp": 7,
+     "exits": 1,
+     "helpers": {
+      "1": 4,
+      "2": 2,
+      "46": 1,
+      "79": 1
+     },
+     "insns": 58,
+     "ja": 2,
+     "ldimm64": 6
+    },
+    "observe_ingress": {
+     "atomic_dw": 3,
+     "b2b": {},
+     "back_edges": 4,
+     "cjmp": 7,
+     "exits": 1,
+     "helpers": {
+      "1": 4,
+      "2": 2,
+      "46": 1,
+      "79": 1
+     },
+     "insns": 58,
+     "ja": 2,
+     "ldimm64": 6
+    }
+   }
+  }
+ },
+ "history": [
+  {
+   "kind": "pin",
+   "reason": "the D31 landing pin - the static half of the verdict-path cost story, published by the binary, gated by the battery, refused where the bytes refuse it",
+   "source": "the landing commit's own walk (night-frontier-Z30): the census derives deterministically from the committed objects - the same walk on any seat with the pins answers the same numbers, the dual-builder witness's own law"
+  }
+ ],
+ "law": {
+  "growth_law": "Any drift between the object walk and this ledger is a red row (the Z9 growth law verbatim): a change to the verdict path changes the static mass, and the raise names its number and reason in the row's history - the mass is a review event, never a silent pass. A new program or callee without a ledger row fails the completeness direction; a ledger row naming nothing fails the other.",
+  "wcet_refusal": "The certified per-path worst-case instruction bound is REFUSED for the current bytes, and the refusal is recorded as a finding: the verdict programs carry bounded retry loops (53 back edges on enforce_dl, 48 on enforce_ul - the init-race re-lookup family and the merged-epilogue gotos, whose bounds live in the verifier's proof, not in the ELF) and a single merged exit per program (the verdict register arrives by dataflow, never a folded constant), so a longest-path bound would either ignore loop iterations it cannot count or invent a number the bytes do not state. The runtime envelope stays the mirror's measured distribution (night-frontier-Z22/Z24); the walk multiplier (the verifier's own price over this mass) stays a derived fact the census recomputes beside the D7 pins - 46.29x dl / 44.12x ul against the head envelope's 143228/134599 at the landing. The reopen levers, named: a loop-free reshape of the object, or a kernel lane that exposes the verifier's proven loop bounds.",
+  "what": "The verdict path's static instruction census, pinned from the shipped bytes (night-frontier-Z30, D31): the exact per-program static mass, exit and loop shapes, the helper census by id, the b2b call census by resolved callee, and the per-callee masses of the .text family \u2014 the numbers the verifier-wcet-census.py walk derives from the two prebuilt objects (the byte-identical-by-construction lane the dual-builder witness ties to the manifest pins). The companion publication (src/ebpf/render/verdict_bound.rs -> the verdict_bound JSON block on both machine-scope surfaces) carries the two enforcement programs' figures, and the three-way lock holds: object <-> this ledger <-> the binary's own constants, asserted per push by the verifier battery's census row.",
+  "z18_reconciliation": "This census's per-section atomic-DW counts equal the committed verifier-atomic-shape.json populations, object for object, section for section (the two instruments meet at a number; neither can drift while the other holds)."
+ },
+ "schema": 1
+}

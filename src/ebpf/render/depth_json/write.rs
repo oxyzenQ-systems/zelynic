@@ -37,6 +37,11 @@ impl DepthDocJson {
             Some(cost) => cost.write_json(out),
             None => out.push_str("null"),
         }
+        // night-frontier-Z30 (D31): the static census beside the
+        // measured half — the same writer the status surface rides
+        // (one block, two documents, one wire law), always present.
+        out.push_str(",\"verdict_bound\":");
+        super::super::verdict_bound::write_verdict_bound_json(out);
         out.push('}');
     }
 
