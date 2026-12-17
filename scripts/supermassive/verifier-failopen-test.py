@@ -445,7 +445,7 @@ def leg_saturated(binary: str, workdir: Path) -> None:
             "and bookkeeping both alive"
         )
     finally:
-        teardown_policy(binary, cdir)
+        teardown_estate(binary, cdir)
 
 
 def leg_absent(binary: str, workdir: Path) -> None:
@@ -464,10 +464,20 @@ def leg_absent(binary: str, workdir: Path) -> None:
             raise RuntimeError(
                 f"the absent leg's apply (--no-test) failed: {proc.stderr.strip()[:200]}"
             )
-        # The saturation still holds (the saturated leg's fill, this
-        # leg's precondition — proven, not assumed).
+        # The leg saturates its OWN estate (self-contained, the two-
+        # leg contract's other half): the apply rides a clean map set,
+        # and the fill lands BEFORE B's first policed packet - the
+        # stats row that packet would create can then never exist,
+        # which is the exhibit itself. The probe's refusal already
+        # named the same truth (--no-test: no counter evidence a
+        # full map cannot write).
+        fill_to_capacity(PIN_STATS, occupied=0, capacity=CAP_STATS, workdir=workdir)
+        fill_to_capacity(PIN_RING_DL, occupied=0, capacity=CAP_RING, workdir=workdir)
+        fill_to_capacity(PIN_RING_UL, occupied=0, capacity=CAP_RING, workdir=workdir)
+        # The fullness PROOF for this leg's own fill: one more insert
+        # on a fresh key must answer E2BIG.
         if map_update_row(PIN_STATS, JUNK_KEY_BASE + 200_000, STATS_VALUE_BYTES):
-            raise RuntimeError("the stats map lost its saturation between legs")
+            raise RuntimeError("the stats map lost its own saturation mid-leg")
         census = drive_download_window(cdir, workdir)
         band_check(census, "absent")
         row = row_for(status_limits(binary), cid)
@@ -491,26 +501,6 @@ def leg_absent(binary: str, workdir: Path) -> None:
         )
     finally:
         teardown_estate(binary, cdir)
-
-
-def teardown_policy(binary: str, cdir: Path) -> None:
-    """The saturated leg's teardown: the member's POLICY goes, the
-    SATURATION STAYS — the absent leg's precondition is the full
-    map the saturated leg leaves behind (its row can never exist:
-    the whole point), so the pins and the junk rows survive between
-    the legs by design. The directory goes with a short retry; an
-    ephemeral-VM leftover is a loud warning, never a silent pass."""
-    run_zyn(binary, ["u", f"cg:{os.stat(cdir).st_ino}"])
-    for _attempt in range(3):
-        try:
-            cdir.rmdir()
-            return
-        except OSError:
-            time.sleep(0.1)
-    print(
-        f"Z30: WARNING - {cdir} could not be removed (a member still "
-        "lives); the VM is ephemeral, the verdict stands"
-    )
 
 
 def teardown_estate(binary: str, cdir: Path) -> None:
