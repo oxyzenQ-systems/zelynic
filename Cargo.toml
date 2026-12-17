@@ -314,6 +314,19 @@ ebpf = ["aya"]
 name = "integration"
 path = "test/integration/main.rs"
 
+# The twin-parity lane's own target (night-frontier-Z29, D29): a
+# SECOND test target on purpose — the lane must build DORMANT
+# (--no-default-features: no aya, no nested eBPF nightly) so the
+# supermassive stage job can compile it for the musl VM rootfs
+# beside the release payload without paying the eBPF toolchain a
+# second time. The target #[path]-includes the same ebpf/src pure
+# cores the shipped object builds; its law tests run in every
+# `cargo test`, and its replay entry (parity_lane_replay) is the
+# in-VM instrument the verifier battery drives.
+[[test]]
+name = "parity_lane"
+path = "test/parity_lane/main.rs"
+
 # Test-tree parse lane (NIGHT-dinner-6's E1 rider, 2026-09-28):
 # aya-obj is the parse-only BPF ELF reader — the exact parser crate
 # compiled into aya 0.16.0 (night-enhance-1: the pairing moved with
