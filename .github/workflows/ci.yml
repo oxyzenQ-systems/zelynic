@@ -609,25 +609,25 @@ jobs:
             # name walk).
             dump_text() {
               python3 - "$1" "$2" <<'PY'
-              import struct, sys
-              data = open(sys.argv[1], "rb").read()
-              assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1
-              (shoff,) = struct.unpack_from("<Q", data, 0x28)
-              shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x3A)
-              sections = []
-              for i in range(shnum):
-                  off = shoff + i * shentsize
-                  nameoff, _t, _f, _a, offset, size = struct.unpack_from("<IIQQQQ", data, off)
-                  sections.append((nameoff, offset, size))
-              so, ss = sections[shstrndx][1], sections[shstrndx][2]
-              strtab = data[so:so+ss]
-              for nameoff, offset, size in sections:
-                  end = strtab.index(b"\x00", nameoff)
-                  if strtab[nameoff:end] == b".text":
-                      open(sys.argv[2], "wb").write(data[offset:offset+size])
-                      sys.exit(0)
-              sys.exit(1)
-              PY
+          import struct, sys
+          data = open(sys.argv[1], "rb").read()
+          assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1
+          (shoff,) = struct.unpack_from("<Q", data, 0x28)
+          shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x3A)
+          sections = []
+          for i in range(shnum):
+              off = shoff + i * shentsize
+              nameoff, _t, _f, _a, offset, size = struct.unpack_from("<IIQQQQ", data, off)
+              sections.append((nameoff, offset, size))
+          so, ss = sections[shstrndx][1], sections[shstrndx][2]
+          strtab = data[so:so+ss]
+          for nameoff, offset, size in sections:
+              end = strtab.index(b"\x00", nameoff)
+              if strtab[nameoff:end] == b".text":
+                  open(sys.argv[2], "wb").write(data[offset:offset+size])
+                  sys.exit(0)
+          sys.exit(1)
+          PY
             }
             dump_text "${built}" "${arm_text}"
             dump_text "${committed}" "${x86_text}"
@@ -636,7 +636,8 @@ jobs:
             rm -f "${arm_text}" "${x86_text}"
             if [ "${got}" = "${want}" ]; then
               size="$(stat -c %s "${built}")"
-              echo "  ${name}: the aarch64 seat reproduces the committed lane's KERNEL BYTES (.text blake3 ${got}, object ${size} B)"
+              echo "  ${name}: the aarch64 seat reproduces the committed lane's"
+              echo "    KERNEL BYTES (.text blake3 ${got}, object ${size} B)"
             else
               echo "::error::${name}: the aarch64 seat's .text bytes are NOT the committed lane's"
               echo "::error::blake3 fresh ${got} vs committed ${want}"
