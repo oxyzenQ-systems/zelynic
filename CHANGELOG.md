@@ -81,12 +81,17 @@ v80.0.0
   the additive precedent), held by a three-way lock (object,
   ledger, the binary's constants) with the certified per-path WCET
   honestly REFUSED and the refusal's reopen levers named. The
-  aarch64 builder joins the ISA witness — a third seat, a different
-  architecture, tying the KERNEL BYTES (.text) to the committed
-  lane per push; the first witness run measured the whole-object
-  bytes differing (the wrapper sections are seat-dependent — both
-  digests recorded in the ledger entry), so the tie answers the
-  ISA question where it lives and the wrapper rides as census.
+  aarch64 builder joins the ISA third seat — its own micro-split
+  job on arm silicon building the objects through the one-writer
+  pipeline and censusing the .text sections against the committed
+  lane per push. The witness measured the honest answer instead of
+  confirming the claim: the seats differ at BOTH the wrapper
+  (seat-dependent DWARF/BTF/layout) and the instruction stream
+  itself (the codegen is seat-dependent — limiter .text blake3
+  9e2e411c... vs the committed 3bc1fc30...), so the equality gate
+  is refused (a permanent red would be a lie) and the census rides
+  drift-visible, the finding and its reopen lever recorded in the
+  INNOVATIONS D32 entry.
 
 - **night-art-1: the README demo captures refreshed — the owner-host
   capture session landed, every evidence lane with it.** The two
