@@ -81,8 +81,12 @@ v80.0.0
   the additive precedent), held by a three-way lock (object,
   ledger, the binary's constants) with the certified per-path WCET
   honestly REFUSED and the refusal's reopen levers named. The
-  aarch64 builder joins the committed-lane tie — a third seat, a
-  different architecture, the same kernel bytes, per push.
+  aarch64 builder joins the ISA witness — a third seat, a different
+  architecture, tying the KERNEL BYTES (.text) to the committed
+  lane per push; the first witness run measured the whole-object
+  bytes differing (the wrapper sections are seat-dependent — both
+  digests recorded in the ledger entry), so the tie answers the
+  ISA question where it lives and the wrapper rides as census.
 
 - **night-art-1: the README demo captures refreshed — the owner-host
   capture session landed, every evidence lane with it.** The two

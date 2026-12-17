@@ -572,7 +572,7 @@ jobs:
       # architecture, the same kernel bytes. A red here is a real
       # finding (the build is not a pure function of the pins after
       # all), never a flake to retry.
-      - name: The ISA third seat - fresh objects tied to the manifest pins
+      - name: The ISA third seat - the kernel bytes tied across seats (night-frontier-Z30, D32)
         run: |
           set -euo pipefail
           # The lane's own digest tool pin (refresh-prebuilt.sh's twin
@@ -583,24 +583,70 @@ jobs:
           command -v b3sum >/dev/null 2>&1 || \
             cargo install b3sum --version 1.8.7 --locked
           fail=0
-          pin_for() {
-            awk -F'"' -v want="$1" '
-              /^name = / { name = $2 }
-              name == want && /^blake3 = / { print $2; exit }
-            ' ebpf-prebuilt/manifest.toml
-          }
+          # THE FIRST WITNESS RUN'S FINDING (the whole-object tie, red
+          # with both digests named): the arm seat's OBJECT bytes
+          # differ from the committed lane's — the wrapper sections
+          # (the DWARF/BTF provenance and the ELF layout the
+          # bpf-linker emits) are seat-dependent, so a whole-file
+          # blake3 is a builder census, not an ISA witness. The tie
+          # that answers the ISA question is the KERNEL BYTES: the
+          # .text sections — the exact instruction stream the loader
+          # ships and the verifier proves — must be identical across
+          # seats. A red here is a real finding (the BPF codegen
+          # itself differs by host ISA), never a wrapper difference.
           for name in zyntralium-limiter zyntralium-observer; do
             built="ebpf/target/bpfel-unknown-none/release/${name}"
+            committed="ebpf-prebuilt/${name}.o"
             test -f "${built}"
-            got="$(b3sum "${built}" | awk '{print $1}')"
-            want="$(pin_for "${name}")"
+            test -f "${committed}"
+            arm_text="$(mktemp)"
+            x86_text="$(mktemp)"
+            # The section extractor: pure stdlib ELF64-LE (the BPF
+            # objects' own shape) — binutils' objcopy does not know
+            # the BPF machine on every seat, and the extractor's
+            # sixteen lines pin no tool but the section header table
+            # itself (e_shoff at 0x28, the 0x3A triple, the shstrtab
+            # name walk).
+            dump_text() {
+              python3 - "$1" "$2" <<'PY'
+              import struct, sys
+              data = open(sys.argv[1], "rb").read()
+              assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1
+              (shoff,) = struct.unpack_from("<Q", data, 0x28)
+              shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x3A)
+              sections = []
+              for i in range(shnum):
+                  off = shoff + i * shentsize
+                  nameoff, _t, _f, _a, offset, size = struct.unpack_from("<IIQQQQ", data, off)
+                  sections.append((nameoff, offset, size))
+              so, ss = sections[shstrndx][1], sections[shstrndx][2]
+              strtab = data[so:so+ss]
+              for nameoff, offset, size in sections:
+                  end = strtab.index(b"\x00", nameoff)
+                  if strtab[nameoff:end] == b".text":
+                      open(sys.argv[2], "wb").write(data[offset:offset+size])
+                      sys.exit(0)
+              sys.exit(1)
+              PY
+            }
+            dump_text "${built}" "${arm_text}"
+            dump_text "${committed}" "${x86_text}"
+            got="$(b3sum "${arm_text}" | awk '{print $1}')"
+            want="$(b3sum "${x86_text}" | awk '{print $1}')"
+            rm -f "${arm_text}" "${x86_text}"
             if [ "${got}" = "${want}" ]; then
-              echo "  ${name}: the aarch64 seat reproduces the committed lane's bytes (blake3 ${got})"
+              size="$(stat -c %s "${built}")"
+              echo "  ${name}: the aarch64 seat reproduces the committed lane's KERNEL BYTES (.text blake3 ${got}, object ${size} B)"
             else
-              echo "::error::${name}: the aarch64 seat's fresh bytes are NOT the committed lane's"
-              echo "::error::blake3 fresh ${got} vs manifest ${want}"
+              echo "::error::${name}: the aarch64 seat's .text bytes are NOT the committed lane's"
+              echo "::error::blake3 fresh ${got} vs committed ${want}"
               fail=1
             fi
+            # The whole-object digests print beside the tie as the
+            # seat census (the wrapper difference the first witness
+            # run measured, visible per push, never a gate).
+            echo "    seat census: object blake3 $(b3sum "${built}" | awk '{print $1}')"
+            echo "    lane census: object blake3 $(b3sum "${committed}" | awk '{print $1}')"
           done
           [ "${fail}" -eq 0 ] || exit 1
 

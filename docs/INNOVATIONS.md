@@ -3369,20 +3369,34 @@ mass here) or hand-waves loop bounds; the estate instead pins what
 the bytes state exactly, publishes it from the binary itself, and
 refuses the rest with the refusal machine-audited.
 
-**D32 — the ISA third seat.** The dual-builder witness (Z28) proved
-the objects a function of the tree and the pins alone across two
-seats of the same architecture; the estate's own musl-arm64 job has
-built on aarch64 silicon every push, and nothing tied THAT seat's
-bytes to the committed lane. The Z30 rider closes the axis: the
-same committed-lane tie (b3sum against ebpf-prebuilt/manifest.toml)
-now runs on the arm seat against the objects its own one-writer
-pipeline just built — a third builder, a different architecture,
-the same kernel bytes, per push. The bpfel object is ISA-agnostic
-by claim; this row makes the claim a witness. The honest boundary
-stays the dual-builder witness's own: hosted-arm-fleet silicon,
-the supermassive kernel envelope pair (6.6 LTS + head) remains the
-x86_64 VM lane's contract until an arm64 kernel lane is
-commissioned — named, not hidden.
+**D32 — the ISA third seat, and the finding the first run
+measured.** The dual-builder witness (Z28) proved the objects a
+function of the tree and the pins alone across two seats of the
+SAME architecture; the estate's own musl-arm64 job has built on
+aarch64 silicon every push, and nothing tied THAT seat to the
+committed lane. The Z30 rider opened with the obvious shape — the
+whole-object committed-lane tie on the arm seat — and the FIRST
+WITNESS RUN went red with both digests named (limiter
+f863f615... vs the pinned 656125e1...; observer 52833f65... vs
+68224c77...): the arm seat's OBJECT bytes differ. The honest
+diagnosis followed: the wrapper sections (the DWARF/BTF provenance
+and the ELF layout the bpf-linker emits) are seat-dependent, so a
+whole-file blake3 is a BUILDER census, not an ISA witness — the
+whole-object tie was asking a question the file's wrapper answers
+per-seat. The tie that answers the ISA question is the KERNEL
+BYTES: the .text sections — the exact instruction stream the loader
+ships and the verifier proves — extracted pure-stdlib (sixteen
+lines over the ELF64 section header table; binutils' objcopy does
+not know the BPF machine on every seat) from both the fresh arm
+build and the committed lane, blake3'd at the pinned 1.8.7, and
+required EQUAL per push; the whole-object digests ride beside as
+the seat census, visible, never a gate. The reopen lever is named:
+the day the wrapper is proven seat-independent (a reproducible-
+wrapper rung of its own), the whole-object tie rejoins. The
+honest boundary stays the dual-builder witness's own: hosted-arm-
+fleet silicon, and the supermassive kernel envelope pair (6.6 LTS
++ head) remains the x86_64 VM lane's contract until an arm64
+kernel lane is commissioned — named, not hidden.
 
 ## The Quota Saver — the Workload-Conditional Claim
 

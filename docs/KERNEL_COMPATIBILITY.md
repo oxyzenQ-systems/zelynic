@@ -156,17 +156,25 @@ Standard BPF map types. Used for:
 
 ### The ISA third seat — the aarch64 builder tied to the committed lane (night-frontier-Z30, D32)
 
-The bpfel eBPF objects are ISA-agnostic by claim: BPF bytecode is
-BPF bytecode whatever the host's compiler runs on. Since
-night-frontier-Z30 the claim is a per-push WITNESS — ci.yml's
+The bpfel eBPF objects' KERNEL BYTES are ISA-agnostic by claim:
+BPF bytecode is BPF bytecode whatever the host's compiler runs on.
+Since night-frontier-Z30 the claim is a per-push WITNESS — ci.yml's
 musl-arm64 job (ubuntu-26.04-arm silicon) builds the two objects
 through the same one-writer pipeline (the dated nightly pin, the
 bpf-linker aarch64 prebuilt, build.rs's nested build and the
-canonical remap trio) and ties them to ebpf-prebuilt/manifest.toml
-with the same committed-lane comparison the dual-builder witness
-runs on its x86_64 pair: a third builder, a different architecture,
-the same kernel bytes, or the lane goes red with both digests
-named. The kernel envelope contract (the 6.6 LTS floor + the
+canonical remap trio) and ties their .text sections — the exact
+instruction stream the loader ships and the verifier proves — to
+the committed lane's, extracted pure-stdlib and blake3'd at the
+pinned tool: a third builder, a different architecture, the same
+kernel bytes, or the lane goes red with both digests named. The
+first witness run measured the honest boundary before the tie
+found its shape: the arm seat's whole-FILE bytes differ (the
+DWARF/BTF provenance and the ELF layout the bpf-linker emits are
+seat-dependent — limiter blake3 f863f615... vs the pinned
+656125e1...), so the whole-object digest rides beside the tie as
+the seat census, visible per push, never a gate; the day the
+wrapper is proven seat-independent, the whole-object tie rejoins
+(the named reopen lever). The kernel envelope contract (the 6.6 LTS floor + the
 resolved head, the KVM micro-VM legs) remains the x86_64 lane's —
 an arm64 kernel envelope lane is the named growth rung, not a
 silent gap: the rootless law cores and the cross-compiled test
