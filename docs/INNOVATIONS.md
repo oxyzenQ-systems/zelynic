@@ -3393,10 +3393,11 @@ required EQUAL per push; the whole-object digests ride beside as
 the seat census, visible, never a gate. The reopen lever is named:
 the day the wrapper is proven seat-independent (a reproducible-
 wrapper rung of its own), the whole-object tie rejoins. The
-honest boundary stays the dual-builder witness's own: hosted-arm-
-fleet silicon, and the supermassive kernel envelope pair (6.6 LTS
-+ head) remains the x86_64 VM lane's contract until an arm64
-kernel lane is commissioned — named, not hidden.
+honest boundary stays the dual-builder witness's own: hosted-
+arm-fleet silicon, and the supermassive kernel envelope pair
+(6.6 LTS plus the resolved head) remains the x86_64 VM lane's
+contract until an arm64 kernel lane is commissioned — named,
+not hidden.
 
 ## The Quota Saver — the Workload-Conditional Claim
 

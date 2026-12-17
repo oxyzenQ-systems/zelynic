@@ -490,7 +490,11 @@ jobs:
   musl-arm64:
     name: Musl Static ARM64 (native alias)
     runs-on: ubuntu-26.04-arm
-    timeout-minutes: 10
+    # night-frontier-Z30 (D32): the ISA witness's own release
+    # one-writer build (the tie below) rides this job beside the
+    # standing lanes — a cold eBPF build on the arm seat costs the
+    # minutes the debug lane never did.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
         with:
@@ -594,6 +598,17 @@ jobs:
           # ships and the verifier proves — must be identical across
           # seats. A red here is a real finding (the BPF codegen
           # itself differs by host ISA), never a wrapper difference.
+          # The tie builds its OWN objects first: the one-writer
+          # invocation at the RELEASE profile, the exact shape the
+          # dual-builder legs run (the debug build above drives the
+          # same nested pipeline but inherits the root's debug
+          # profile into it — codegen-units and opt level ride the
+          # build-script environment, so its objects are a different
+          # SHAPE, not a different ISA; the committed lane was
+          # written by the release one-writer, and that is the pair
+          # the tie must compare).
+          export PATH="${HOME}/.local/bin:${PATH}"
+          cargo build --release --locked --features ebpf
           for name in zyntralium-limiter zyntralium-observer; do
             built="ebpf/target/bpfel-unknown-none/release/${name}"
             committed="ebpf-prebuilt/${name}.o"
