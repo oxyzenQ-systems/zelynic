@@ -54,9 +54,9 @@ pub fn parse_input(text: &str) -> Result<LegInput, String> {
             .get("payload_bytes")
             .and_then(Value::as_u64)
             .ok_or_else(|| format!("events[{i}].payload_bytes (u64) is required"))?;
-        if payload_bytes == 0 || payload_bytes > 65_508 {
+        if payload_bytes == 0 || payload_bytes > 65_507 {
             return Err(format!(
-                "events[{i}].payload_bytes must be in 1..=65008 (the loopback MTU 65536 minus the 28-byte header — a larger datagram fragments and the hook sees fragments, not the datagram)"
+                "events[{i}].payload_bytes must be in 1..=65007 (the wire's cap: the IPv4 total-length field tops at 65,535, minus the 20+8 header — one byte past this EMSGSIZEs, and a fragmented datagram would put fragments, not the datagram, through the hook)"
             ));
         }
         let ect = ev

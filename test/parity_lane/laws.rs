@@ -297,11 +297,15 @@ fn vector_c_ecn_debt_pair() {
 }
 
 /// Vector D — the trickle floor: at 1 kb/s the burst is the 64 KiB
-/// floor (an MTU-exact first event: skb 65,536 == burst) and the
-/// refill is 1,000 B/s.
+/// floor and the refill is 1,000 B/s. The first event rides the
+/// WIRE-EXACT cap (payload 65,507, the IPv4 total-length field
+/// minus the headers — the largest datagram loopback can carry
+/// unfragmented; the MTU-exact skb == burst birth is one byte past
+/// the wire's cap and lives here only as the floor-clamp margin).
 ///
-///   ev1 @ T2:        skb 65,536 == burst -> allow, tokens 0 (the
-///                    birth event is interval-immune)
+///   ev1 @ T2:        skb 65,535 vs burst 65,536 -> allow (margin
+///                    1 byte = 1 ms of rate-time; the 200 µs
+///                    interval drifts 0.2 bytes at this rate)
 ///   ev2 @ T2+1.2s:   credit capped at 1s = 1,000 -> tokens 1,000
 ///                    (the cap absorbs the interval width); skb
 ///                    1,528 -> DROP (margin 528 bytes)
@@ -310,7 +314,7 @@ fn vector_d_trickle_floor() {
     let input = leg(
         1_000,
         &[
-            ev(1, 65_508, T0 + 6_000_000_000),
+            ev(1, 65_507, T0 + 6_000_000_000),
             ev(2, 1_500, T0 + 7_200_000_000),
         ],
     );
@@ -376,26 +380,16 @@ fn teeth_a_one_byte_shift_flips_the_boundary() {
     );
 }
 
-/// The teeth, second pin: the MTU-exact birth event (skb 65,536 ==
-/// the floor burst) flips too — the boundary leg's first event
-/// rides this shape on a real kernel.
-#[test]
-fn teeth_the_exact_burst_first_event_flips_too() {
-    let input = leg(RATE_60, &[ev(1, 65_508, T0)]);
-    let parsed = parse_input(&input).expect("exact-burst vector parses");
-    assert_eq!(predict_with_delta(&parsed, 0).events[0].lo, Verdict::Allow);
-    assert_eq!(predict_with_delta(&parsed, 1).events[0].lo, Verdict::Drop);
-}
-
 /// The ring series: delivered bytes (allow + CE) keyed by the
 /// hook-time second, exactly the booking law the status surface
 /// reads back.
 ///
-///   ev1 @ T0 (second S):      skb 65,536 == burst (the floor) ->
-///                             allow, tokens 0
+///   ev1 @ T0 (second S):      skb 65,535 vs the 65,536 floor burst
+///                             -> allow -> tokens 1 (the wire cap
+///                             rides one byte under the floor)
 ///   ev2 @ T0+1.05s (S+1):     credit capped at 1s = 60,000 (the
-///                             cap absorbs the width); skb 30,028
-///                             -> allow -> 29,972
+///                             cap absorbs the width) -> tokens
+///                             60,001; skb 30,028 -> allow
 ///   ev3 @ T0+1.10s (S+1):     credit ~3,000 -> tokens ~32,970;
 ///                             skb 60,028 -> DROP (margin ~27,000)
 #[test]
@@ -403,15 +397,15 @@ fn ring_series_is_delivered_bytes_per_second() {
     let input = leg(
         RATE_60,
         &[
-            ev(1, 65_508, T0),
+            ev(1, 65_507, T0),
             ev(2, 30_000, T0 + 1_050_000_000),
             ev(3, 60_000, T0 + 1_100_000_000),
         ],
     );
     let pred = predict(&parse_input(&input).expect("ring vector parses"));
     let s = T0 / 1_000_000_000;
-    assert_eq!(pred.windows_lo, vec![(s, 65_536), (s + 1, 30_028)]);
-    assert_eq!(pred.windows_hi, vec![(s, 65_536), (s + 1, 30_028)]);
+    assert_eq!(pred.windows_lo, vec![(s, 65_535), (s + 1, 30_028)]);
+    assert_eq!(pred.windows_hi, vec![(s, 65_535), (s + 1, 30_028)]);
 }
 
 /// Determinism: the same document predicts the same bytes, twice —

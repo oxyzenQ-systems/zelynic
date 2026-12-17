@@ -349,6 +349,9 @@ def sender_child(cgroup_procs: str, port: int, events, log_path: str, t0_pipe_r:
         sock.close()
         os._exit(0)
     except BaseException:
+        import traceback
+
+        traceback.print_exc()
         os._exit(3)
 
 
@@ -447,6 +450,9 @@ def drive_leg(leg: str, spec: dict, binary: str, workdir: Path):
                         )
                     os._exit(0)
                 except BaseException:
+                    import traceback
+
+                    traceback.print_exc()
                     os._exit(3)
             children.append(recv_pid)
             os.close(port_w)
