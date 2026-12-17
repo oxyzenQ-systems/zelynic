@@ -168,15 +168,33 @@ def schedule_boundary():
     refill, and wide-margin trickle verdicts (the drift at 1 kb/s is
     a fifth of a byte per 200 µs - margins of 100+ bytes are
     epochs)."""
+    # The token trail, hand-summed (burst 65,536, refill 1,000/s):
+    #   ev1  @0.0s: skb 60,028 -> allow -> 5,508
+    #   ev2  @0.2s: +200 -> 5,708; skb 5,028 -> allow -> 680
+    #   ev3  @1.3s: +1,100 -> 1,780; skb 2,028 -> DROP (margin 248)
+    #   ev4  @1.7s: +400 -> 2,180; skb 528 -> allow -> 1,652
+    #   ev5  @2.6s: +900 -> 2,552; skb 3,028 -> DROP (margin 476)
+    #   ev6  @2.9s: +300 -> 2,852; skb 528 -> allow -> 2,324
+    #   ev7  @3.8s: +900 -> 3,224; skb 528 -> allow -> 2,696
+    #   ev8  @4.8s: +1,000 -> 3,696; skb 1,028 -> allow -> 2,668
+    #   ev9  @5.8s: +1,000 -> 3,668; skb 528 -> allow -> 3,140
+    #   ev10 @6.8s: +1,000 -> 4,140; skb 528 -> allow -> 3,612
+    # Two drops and eight allows; every second of the span carries an
+    # allow (the ring law's alignment) and every margin is >= 248
+    # bytes (epochs at this rate).
     head = [
-        (0, 60_000, False),  # allow: skb 60,028 vs the 65,536 floor
-        (1_200, 1_500, False),  # drop: tokens 1,000 vs 1,528
-        (2_200, 900, False),  # allow: tokens ~2,000 vs 928
-        (3_200, 1_900, False),  # drop: tokens ~2,100 vs 1,928
-        (4_200, 900, False),  # allow: tokens ~3,100 vs 928
-        (5_200, 900, False),  # allow: tokens ~4,100 vs 928
+        (0, 60_000, False),
+        (200, 5_000, False),
+        (1_300, 2_000, False),
+        (1_700, 500, False),
+        (2_600, 3_000, False),
+        (2_900, 500, False),
+        (3_800, 500, False),
+        (4_800, 1_000, False),
+        (5_800, 500, False),
+        (6_800, 500, False),
     ]
-    return head + _tail_allow(1_000, 2, 500, 6_200)
+    return head
 
 
 LEG_SPECS = {
