@@ -445,7 +445,7 @@ def leg_saturated(binary: str, workdir: Path) -> None:
             "and bookkeeping both alive"
         )
     finally:
-        teardown_member(binary, cdir)
+        teardown_policy(binary, cdir)
 
 
 def leg_absent(binary: str, workdir: Path) -> None:
@@ -490,17 +490,36 @@ def leg_absent(binary: str, workdir: Path) -> None:
             "exhibit (enforcement never needed its bookkeeping)"
         )
     finally:
-        teardown_member(binary, cdir)
+        teardown_estate(binary, cdir)
 
 
-def teardown_member(binary: str, cdir: Path) -> None:
-    """The teardown never masks the verdict, and the leg's own
-    saturation makes the WHOLE estate the honest teardown unit:
-    `u --all` drops every pin (the junk rows die with the maps they
-    ride — a saturated map left pinned would leak its fullness into
-    every later row's applies), then the directory goes with a
-    short retry. An ephemeral-VM leftover is a loud warning, never
-    a silent pass."""
+def teardown_policy(binary: str, cdir: Path) -> None:
+    """The saturated leg's teardown: the member's POLICY goes, the
+    SATURATION STAYS — the absent leg's precondition is the full
+    map the saturated leg leaves behind (its row can never exist:
+    the whole point), so the pins and the junk rows survive between
+    the legs by design. The directory goes with a short retry; an
+    ephemeral-VM leftover is a loud warning, never a silent pass."""
+    run_zyn(binary, ["u", f"cg:{os.stat(cdir).st_ino}"])
+    for _attempt in range(3):
+        try:
+            cdir.rmdir()
+            return
+        except OSError:
+            time.sleep(0.1)
+    print(
+        f"Z30: WARNING - {cdir} could not be removed (a member still "
+        "lives); the VM is ephemeral, the verdict stands"
+    )
+
+
+def teardown_estate(binary: str, cdir: Path) -> None:
+    """The absent leg's teardown — the lane's LAST act: the whole
+    estate goes (`u --all`), the junk rows dying with the maps they
+    ride (a saturated map left pinned would leak its fullness into
+    every later row's applies), then the directory. The verdict
+    never depends on the teardown succeeding; the warning names any
+    leftover."""
     run_zyn(binary, ["u", "--all"])
     for _attempt in range(3):
         try:
