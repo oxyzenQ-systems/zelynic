@@ -507,9 +507,22 @@ def teardown_estate(binary: str, cdir: Path) -> None:
     """The absent leg's teardown — the lane's LAST act: the whole
     estate goes (`u --all`), the junk rows dying with the maps they
     ride (a saturated map left pinned would leak its fullness into
-    every later row's applies), then the directory. The verdict
-    never depends on the teardown succeeding; the warning names any
-    leftover."""
+    every later row's applies), then the directory. THE FD CACHE
+    DIES WITH THE ESTATE: a cached fd keeps the OLD map object alive
+    in kernel memory after the pins are gone (the file-descriptor
+    lifetime the teardown cannot unpin), and the next leg's fill
+    would write junk into a dead map while the fresh map at the pin
+    path stays empty - the exact fabrication the first two-leg run
+    measured (B's row booking everything on an unfilled map). The
+    cache is closed and cleared here, so every leg's OBJ_GET opens
+    the map the CURRENT pin path names. The verdict never depends
+    on the teardown succeeding; the warning names any leftover."""
+    for fd in _fd_cache.values():
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+    _fd_cache.clear()
     run_zyn(binary, ["u", "--all"])
     for _attempt in range(3):
         try:
