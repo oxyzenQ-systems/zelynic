@@ -161,12 +161,15 @@ def schedule_ecn():
 
 
 def schedule_boundary():
-    """The trickle arm at 1 kb/s (burst = the 64 KiB floor): the
-    MTU-exact birth event (skb == burst), the capped refill, and
-    wide-margin trickle verdicts (the drift at 1 kb/s is a fifth of
-    a byte per 200 µs — margins of 100+ bytes are epochs)."""
+    """The trickle arm at 1 kb/s (burst = the 64 KiB floor): a
+    comfortable-margin birth (the wire's payload cap is 65,507 - the
+    IPv4 total-length field minus the headers - so the MTU-exact
+    skb == burst birth lives in the LAW vectors only), the capped
+    refill, and wide-margin trickle verdicts (the drift at 1 kb/s is
+    a fifth of a byte per 200 µs - margins of 100+ bytes are
+    epochs)."""
     head = [
-        (0, 65_508, False),  # allow: skb 65,536 == the floor burst
+        (0, 60_000, False),  # allow: skb 60,028 vs the 65,536 floor
         (1_200, 1_500, False),  # drop: tokens 1,000 vs 1,528
         (2_200, 900, False),  # allow: tokens ~2,000 vs 928
         (3_200, 1_900, False),  # drop: tokens ~2,100 vs 1,928
@@ -341,7 +344,17 @@ def sender_child(cgroup_procs: str, port: int, events, log_path: str, t0_pipe_r:
             else:
                 sock.setsockopt(socket.IPPROTO_IP, socket.IP_TOS, 0)
             pre = mono_ns()
-            sock.sendto(make_datagram(seq, payload), dest)
+            try:
+                sock.sendto(make_datagram(seq, payload), dest)
+            except PermissionError:
+                # The kernel's own word for an egress-dropped local
+                # send: cgroup_skb/egress verdict 0 propagates to
+                # sendto as EPERM (ip_output's BPF_CGROUP_RUN_PROG
+                # return) - the sender FEELS the drop, the hook still
+                # booked it, and the twin predicted it. The send
+                # clocks stand: the hook ran inside this pair either
+                # way.
+                pass
             post = mono_ns()
             rows.append([seq, pre, post])
         with open(log_path, "w") as f:
@@ -1053,7 +1066,7 @@ def main() -> int:
         for leg in legs:
             try:
                 result = run_leg(leg, args.binary, args.twin, workdir)
-            except RuntimeError as e:
+            except (RuntimeError, OSError) as e:
                 fail(f"leg {leg}: {e}")
                 ok = False
                 continue
