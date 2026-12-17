@@ -61,6 +61,21 @@ v80.0.0
 
 ### Added
 
+- **night-art-1: the README demo captures refreshed — the owner-host
+  capture session landed, every evidence lane with it.** The two
+  demo screenshots (eagle-eyes.png, eagle-eyes-depth.png) are fresh
+  owner-host captures of the v80.7.0-rc.1 era (1100x736 RGBA,
+  superseding the 2026-11-02 pair). The three evidence sidecars
+  (signature.b3sum, signature.sha512sum, signature.shake256) were
+  regenerated with the extend commands verbatim — only the two
+  intended rows moved, the logo and both GPG anchors byte-identical
+  — and signature-assets.md's table and history paragraph state the
+  refresh. The README's Demo comment now names the capture session
+  it was waiting for. All three verification lanes re-run green
+  (5/5 OK each, both tool lanes exit 0) plus the section-24
+  wholesale gate (set contract, magic-byte sweep). The dated audit
+  doc rides docs/audits/ with its docs/README.md row.
+
 - **night-master-infra-1, follow-up: the sweep-cadence claim synced
   to the platform's observed reality.** The live API read
   (2026-12-17): pr-expiry.yml is armed hourly (cron minute 37) but

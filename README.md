@@ -43,9 +43,10 @@
 <!-- Screenshot assets: the rendered TUI is capture-dependent (terminal
      geometry, theme, live cgroup population). The text contract —
      USAGE.md's sample blocks and the pinned test family — is the
-     source of truth; the screenshots follow at the next owner-host
-     capture session. The standing disclaimer rule (docs/README.md)
-     owns the class. -->
+     source of truth; this pair is the 2026-12-17 owner-host capture
+     session (night-art-1, the v80.7.0-rc.1 era), superseded the same
+     way by the next capture session. The standing disclaimer rule
+     (docs/README.md) owns the class. -->
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zelynic/main/assets/eagle-eyes.png"

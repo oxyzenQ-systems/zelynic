@@ -40,7 +40,11 @@ identity moved to primary
 `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`), key material verified
 against keyserver.ubuntu.com and keys.openpgp.org and the owner's
 GitHub gpg_keys record before the re-anchor, same tool, same
-tracked-bytes rule. The
+tracked-bytes rule; and the two eagle-eyes demo rows refreshed on
+2026-12-17 for night-art-1 — the owner-host capture session replaced
+the README demo pair with fresh captures (the v80.7.0-rc.1 era,
+1100x736 RGBA, both under the same alacritty recipe tools.md holds),
+same tool, same tracked-bytes rule. The
 machine-readable sidecars are
 [signature.b3sum](signature.b3sum),
 [signature.sha512sum](signature.sha512sum), and
@@ -51,8 +55,8 @@ format so the checks below are the whole protocol.
 
 | file | bytes | blake3 digest (b3sum) |
 |------|------:|-----------------------|
-| assets/eagle-eyes-depth.png | 113,395 | `5f1f2a834ebfd65dbe8e8900180930ca8b23358c90cba8bbdaacdef01c708c81` |
-| assets/eagle-eyes.png | 106,092 | `4f0859d19ffbf5ca60f591a269f79c4038f9b2a59735ec4f91872ce89e038efa` |
+| assets/eagle-eyes-depth.png | 150,705 | `18b13850fd4c598300e2b394630d6171f4e72fcc5944b528e046f68a8f310bdb` |
+| assets/eagle-eyes.png | 122,567 | `72340b9f168c31b3be48afb144623da796432094c5e0871ef2ee1e40ffb9dc55` |
 | assets/gpg/maintainer-9877FF11433117A3.asc | 2,528 | `a7920f4822537ea11e83c034e52c48b7f176f34533df988911f4de7f26575e09` |
 | assets/gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
 | assets/zelynic-original-logo-2026.png | 1,311,465 | `98545ef7a973f4a7b01cb17b6bdb41fdad473dbe15d0ef177172a0dbdbedb63b` |
