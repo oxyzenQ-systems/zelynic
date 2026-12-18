@@ -136,6 +136,54 @@ owns whatever outlives even the sized wall) unchanged. The default
 1050 s stays in the shared script: it is zylaxium's correct wall,
 and the engine stays bit-to-bit.
 
+## 7. Round 4 — the drifted lane, seated and healed (2026-12-18)
+
+The same live test exposed a second, deeper defect riding the merged
+bytes: the shipped lane did not match what the pins produce.
+
+- The Dual-Builder Bit-Identity Witness failed on every push after
+  the merge: two independent distro builders (Ubuntu 26.04, Debian
+  trixie) produced byte-identical objects to each other, and their
+  blake3 digests equal the PRE-merge lane's (limiter
+  `656125e17e...`, observer `68224c77...`) - while the lane PR #39
+  shipped (limiter `805b30f5...`, observer `6f1a87c6...`) matches
+  neither.
+- A third seat reproduced it: this session's workspace-scoped build
+  through the exact pinned pair (nightly-2026-09-18 + rust-src, the
+  prebuilt static-musl bpf-linker 0.11.1, `cargo build --release
+  --locked --features ebpf` via the one-writer) produced the OLD
+  digests exactly. Three independent seats vs one: the maintenance
+  validate job's rebuild was the outlier - a non-hermetic rebuild
+  shipped to main.
+- The certification seats on the drifted bytes all PASS (static
+  census, twin parity, fail-open legs, verdict_bound - the +49 KB
+  and +14 KB size deltas are non-.text growth, the census is
+  unchanged), and the two reds seen on the deps head
+  (`proof pack` restore on both verifier-budget shards, one measured
+  E2E depth row) did NOT reproduce on the second sample on the same
+  bytes (Supermassive E2E + Supermassive Verify green on the next
+  push) - the estate's documented shared-runner contention flake
+  class.
+- The heal: the one-writer re-run through the canonical host path
+  restored the lane to the pins' output (this commit's
+  ebpf-prebuilt/ bytes; the tree pin `198271f3...` unchanged, the
+  `built_by` field records this session's identity). The estate's
+  own error text named this remedy: "refresh the lane through the
+  one writer".
+
+Open finding (CALL OWNER, not fixed here): WHY the validate job's
+rebuild diverged. The job uses the same dated nightly pin and the
+same install-bpf-linker.sh prebuilt path, and the one-writer builds
+`--locked` - the degrees of freedom left are the job's cargo caches
+(the registry cache includes ebpf/target, NIGHT-improve-11: a cache
+entry populated by a drifted environment would seed the rebuild) or
+an environment element not pinned by the four-lane installer. The
+systemic seam the port exposed: the deps merge gate is now the
+required check alone (the zylaxium law), so the bit-identity seat -
+a non-required lane - no longer blocks a drifted shipment. Whether
+bit-identity should join the required check is the owner's ruleset
+decision.
+
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
