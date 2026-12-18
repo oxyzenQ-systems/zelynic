@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # THE LANE WATCHDOG (night-master-infra-1, the zejtron port of
 # night-independent-7's post-ship witness): the merge itself rides
@@ -86,7 +87,7 @@ ENCODED_BRANCH="${PR_BRANCH//\//%2F}"
 
 green_polls=0
 merged_sha=""
-deadline=$(( $(date +%s) + WITNESS_WINDOW ))
+deadline=$(($(date +%s) + WITNESS_WINDOW))
 
 while [ "$(date +%s)" -lt "$deadline" ]; do
 	state="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json state --jq '.state')"
@@ -109,8 +110,8 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
 	verdict="$(curl -s \
 		-H "Authorization: Bearer ${GH_TOKEN}" \
 		-H "Accept: application/vnd.github+json" \
-		"${API}/commits/${head_sha}/check-runs?per_page=100" \
-		| jq -r --arg required "$REQUIRED_CHECK" '
+		"${API}/commits/${head_sha}/check-runs?per_page=100" |
+		jq -r --arg required "$REQUIRED_CHECK" '
 			[.check_runs[] | select(.name == $required)] as $runs
 			| if any($runs[]; .conclusion == "success") then "GREEN"
 			  elif any($runs[]; .conclusion == "failure"
@@ -118,7 +119,7 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
 			      or .conclusion == "timed_out"
 			      or .conclusion == "startup_failure") then "RED"
 			  else "PENDING" end' \
-		2>/dev/null || true)"
+			2>/dev/null || true)"
 	verdict="${verdict:-PENDING}"
 	case "$verdict" in
 	GREEN)
@@ -196,8 +197,8 @@ fi
 
 sleep 45
 checks="$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" \
-	"${API}/commits/${merged_sha}/check-runs" \
-	| python3 -c 'import json,sys; print(json.load(sys.stdin).get("total_count") or 0)')"
+	"${API}/commits/${merged_sha}/check-runs" |
+	python3 -c 'import json,sys; print(json.load(sys.stdin).get("total_count") or 0)')"
 if [ "${checks:-0}" -gt 0 ]; then
 	echo "watchdog: ${checks} check run(s) already ride the merge commit"
 	exit 0

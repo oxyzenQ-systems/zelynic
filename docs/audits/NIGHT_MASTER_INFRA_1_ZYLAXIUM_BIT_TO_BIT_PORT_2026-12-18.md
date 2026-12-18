@@ -34,7 +34,7 @@ itself kept two structural gaps the reference does not have:
    is the inverse: the platform owns the green ending, the watchdog
    owns both fallback seats.
 
-## 2. What was ported (bit-to-bit)
+## 2. What was ported (bit-to-bit, with the two estate deltas named)
 
 - `scripts/ci/lane-watchdog.sh` — copied byte-for-byte from the
   zylaxium reference (verified with `cmp`; the script is fully
@@ -46,7 +46,13 @@ itself kept two structural gaps the reference does not have:
   carries no check runs; on a red required check it closes the pull
   request and deletes the branch; on a window timeout it exits green
   only when auto-merge still stands armed; a lane neither armed nor
-  ended fails visibly (the zero-parked-PR law).
+  ended fails visibly (the zero-parked-PR law). TWO ESTATE DELTAS,
+  both non-semantic, both required by this repo's own gates: the
+  `# OS: Linux only` header line the estate's check-headers gate
+  mandates on every .sh script, and the pinned-v3.10.0 shfmt
+  canonical formatting (the reference copy was canonical under a
+  newer shfmt; zyntralium's gate pins v3.10.0 — `shfmt -w` under the
+  pin, whitespace only).
 - The dated lane branch: the commit job pushes
   `chore/deps-$(date -u +%F)` (a same-day supersede deletes and
   re-pushes), replacing the eternal `night-maintenance-weekly` slot.
@@ -102,3 +108,21 @@ tip-age guard now judge the same dated family. Every ending of the
 deps lane now has exactly one seat that names itself in the logs:
 the arming (GitHub), the witness (fallback merge, close-on-red,
 merged-branch delete), or the janitor (the residue).
+
+<!-- ZYNTRALIUM-DISCLAIMER -->
+<!--
+  Documentation Disclaimer — read before relying on any data point.
+
+  This document may contain stale data, hardcoded counts, or outdated
+  file paths and symbol names. Maintainers update source code but may
+  forget to sync every doc — perfect sync across every .md file is a
+  known maintenance burden with diminishing returns.
+
+  Source code (`src/**/*.rs`, `ebpf/src/**/*.rs`) is the single source of
+  truth. Always cross-check against the actual source files before
+  relying on any specific number (target count, LOC, rate bound),
+  file path, function name, or config key.
+
+  If you find a discrepancy, please open a PR — the doc is wrong, not
+  the source.
+-->

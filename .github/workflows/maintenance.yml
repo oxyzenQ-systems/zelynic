@@ -779,9 +779,10 @@ jobs:
           # live. A refused arming is loud, not fatal: the watchdog's
           # three-green-poll direct merge is the fallback.
           PR_NODE="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json id --jq .id)"
-          if gh api graphql \
-              -f query="mutation { enablePullRequestAutoMerge(input: {pullRequestId: \"$PR_NODE\", mergeMethod: REBASE}) { pullRequest { number autoMergeRequest { enabledAt } } } }" \
-              > /dev/null 2>&1; then
+          ARM_QUERY='mutation { enablePullRequestAutoMerge(input: {pullRequestId: "'
+          ARM_QUERY+="$PR_NODE"
+          ARM_QUERY+='", mergeMethod: REBASE}) { pullRequest { number autoMergeRequest { enabledAt } } } }'
+          if gh api graphql -f query="$ARM_QUERY" > /dev/null 2>&1; then
             echo "ship: auto-merge armed (REBASE) - GitHub merges when its evaluation passes"
           else
             echo "::warning::auto-merge arming was refused - the watchdog direct-merge fallback owns the merge"
