@@ -97,6 +97,22 @@ maps back. `recover` removes orphaned pins left by a kill mid-operation.
 That directory lives on bpffs — a pseudo-filesystem — so **reboot wipes
 it** (and re-assigns cgroup IDs anyway): limits are not reboot-persistent.
 
+**The pins are root-private by kernel construction.** bpffs creates every
+pinned object owner-only — `mode = S_IFREG | ((S_IRUSR | S_IWUSR) &
+~current_umask())` in the kernel's own pin path
+(`bpf_obj_pin_user`, kernel/bpf/inode.c, cited at the 6.6 line; the shape
+predates it by years) — so a pinned map reads as `root:root 0600`: the
+telemetry it accumulates (per-cgroup traffic, census rows, watchdog
+state) is readable by root alone, and `bpftool map dump pinned ...` from
+any other account fails with EACCES. The CLI matches at its own layer:
+every map-touching command requires root (only `list-apps`/`doctor`/
+`--help`/`-V`/`help` skip the gate). One honest boundary: the pin
+DIRECTORY is listable (created by the apply at the default 0755), so the
+pin NAMES are visible to local users — and the names are public knowledge
+anyway (this manual, the verifier ledgers, and the estate's own CI logs
+enumerate them all). The names carry no behavioral information; the
+telemetry inside the maps is what stays private.
+
 ---
 
 ## Command reference

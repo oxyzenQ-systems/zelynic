@@ -62,6 +62,33 @@ v80.0.0
 
 ### Added
 
+- **night-masterclass-elegance-1: the status surface audited against
+  the zylaxion reference, and the pin-privacy fact documented.** The
+  owner's zylaxion `status --verbose` output (and the analysis riding
+  it) judged against this estate seat by seat under the
+  masterclass-LTS-simple mandate: four of the six teachable
+  properties already covered (doctor plus the kernel matrix, the CI
+  census seat's verbatim 52-pin enumeration, the binary's self-named
+  verdict bound, the --print-json/eagle-eyes introspection), one
+  REFUTED by kernel construction — bpffs creates every pinned object
+  owner-only (`mode = S_IFREG | ((S_IRUSR | S_IWUSR) &
+  ~current_umask())` in `bpf_obj_pin_user`, kernel/bpf/inode.c): a
+  pinned map reads `root:root 0600`, the telemetry inside is
+  root-private, `bpftool map dump` from any other account fails with
+  EACCES, and the one live gap was that no doc stated it, so
+  docs/USAGE.md section 3 now carries the fact (plus the honest
+  boundary: the pin directory is listable at the apply's default
+  0755, the names are public knowledge, the contents are the private
+  part) — and one refused on cost (a since-when anchor on plain
+  status rows needs a schema bump v31 for a fact rule 9's lifetime
+  semantics already bound). The nanosecond precision's third harness
+  sample rides the same record: 5M reads on both clocks, 0
+  back-steps, minimum delta 21 ns, 99.99 percent of nonzero deltas
+  sub-microsecond, 0.0000 percent us-divisible, cross-clock
+  agreement 41 ns over a 50 ms sleep — three samples, three
+  sessions, one verdict: real, not a gimmick, no code change needed.
+  Docs-only: docs/USAGE.md, docs/README.md's audit index, and the
+  dated audit record.
 - **night-master-infra-1 (round 2): the dependency ship rides the
   zylaxium mechanism bit-to-bit — the dated lane branch, the armed
   server-side auto-merge, and the lane watchdog.** The owner's
