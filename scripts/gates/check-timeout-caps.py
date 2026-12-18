@@ -59,6 +59,13 @@ EXEMPT_WORKFLOWS = {
     # belongs to — so it keeps its hourly schedule by the law's own
     # exception (its 10-minute cap still rides the floor).
     "pr-expiry.yml",
+    # night-master-infra-1 (2026-12-18): the daily lane janitor is the
+    # same maintenance-critical class — verdict-less hygiene over the
+    # lane queue's age and the lane branches no open pull request
+    # claims, state no commit event carries — so it keeps its daily
+    # schedule by the law's own exception (its 10-minute cap still
+    # rides the floor).
+    "lane-janitor.yml",
 }
 
 JOBS_RE = re.compile(r"^jobs:\s*$")

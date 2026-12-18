@@ -482,6 +482,61 @@ jobs:
           path: ${{ runner.temp }}/axp1-address-note.txt
           if-no-files-found: error
 
+  # ===========================================================================
+  # night-master-infra-1 (the second seat, the janitor engine): the daily
+  # Lane Janitor workflow is the law's first seat, but a schedule GitHub
+  # has not yet registered cannot be the only one - the zylaxium reference
+  # missed its own first daily anchor after its janitor lane landed (the
+  # 2026-12-12 03:30 UTC anchor never fired). This job therefore runs the
+  # same two passes (scripts/ci/lane-expiry.sh, then
+  # scripts/ci/lane-janitor.sh - the default one-day TTL) over the open
+  # queue on EVERY run of this workflow - changed week or no-change week
+  # alike - so a lane pull request the owner never blessed closes here and
+  # the queue resets weekly even on a scheduler-silent day. It is never a
+  # ship precondition (the commit job needs validate alone and runs in
+  # parallel), the fresh pull request this run's ship opens is minutes old
+  # and inside the TTL by construction, and a sweep whose enumeration is
+  # refused fails this job red - the failure names itself, the ship is
+  # untouched.
+  queue-reset:
+    name: Weekly queue reset (the supersede law)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      # The close-and-comment, branch-delete and expiry-comment
+      # seats - the same scopes the daily lane rides.
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          ref: main
+          # GITHUB_TOKEN hardening (night-dragon-maintenance-6, the
+          # estate-wide rule): the token never persists into the
+          # workspace's .git/config. Both passes write only through
+          # their own REST calls.
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      # The expiry pass runs first, so a pull request it closes has
+      # its head branch swept by the branch pass in the same run -
+      # the branch is unclaimed the moment the pull request closes.
+      - name: Expire the lane pull requests the TTL leaves behind
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/lane-expiry.sh
+
+      - name: Sweep the lane branches no open pull request claims
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/lane-janitor.sh
+
   commit:
     name: Dependency sweep commit
     runs-on: ubuntu-26.04

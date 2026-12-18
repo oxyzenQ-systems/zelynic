@@ -127,14 +127,20 @@ one, their clock), because a release build, a dependency sweep, or
 a merge-wait is not a per-push test. The same exception carries
 (since night-independent-8) pr-expiry.yml, the task pull request
 expiry sweep — the review queue's own age is state no commit event
-carries, so the lane rides an hourly clock at the 10-minute floor.
+carries, so the lane rides an hourly clock at the 10-minute floor —
+and (since night-master-infra-1, 2026-12-18) lane-janitor.yml, the
+daily lane janitor: the deps lane's own decay law (the expired lane
+pull request close and the branch sweep over the lane branches no
+open pull request claims) watches the same no-commit-event state
+class, so it rides a daily clock at the 10-minute floor.
 
 No test lane rides a schedule (the same law): every test is
 trigger-by-commit on main. The NIGHT-improve-9 one-clock design
 (daily/weekly cron slots for scanners, fuzz, miri, the verify lane)
 is retired; only the exception workflows above may keep a
-`schedule:` trigger (pr-expiry.yml rides the exception the same way
-maintenance.yml does — the queue it watches decays without commits).
+`schedule:` trigger (pr-expiry.yml and lane-janitor.yml ride the
+exception the same way
+maintenance.yml does — the queue they watch decays without commits).
 The deep fuzz session rides the dispatch
 button's `deep` input instead of a clock.
 
