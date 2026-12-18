@@ -58,14 +58,7 @@ estate supports, and censused as a present rung in
 
 ## 3. The code link — the arithmetic preserves the granularity
 
-- **The conversion is exact.** `(tv_sec as u64).saturating_mul(1e9)
-  + (tv_nsec as u64)`: tv_nsec is always < 1,000,000,000 by the
-  syscall contract, and the u64 seconds-to-nanos product carries no
-  overflow until tv_sec 18,446,744,073 — roughly 584 years of
-  continuous uptime (the harness computed the bound) — and
-  CLOCK_MONOTONIC counts from boot, not from the epoch, so the
-  realistic margin is that whole span. `saturating_mul` is a guard
-  that can never fire here, not a rounding step.
+- **The conversion is exact.** The u64 product `(tv_sec as u64).saturating_mul(1_000_000_000) + (tv_nsec as u64)` is exact: tv_nsec is always < 1,000,000,000 by the syscall contract, and the u64 seconds-to-nanos product carries no overflow until tv_sec 18,446,744,073 — roughly 584 years of continuous uptime (the harness computed the bound) — and CLOCK_MONOTONIC counts from boot, not from the epoch, so the realistic margin is that whole span. `saturating_mul` is a guard that can never fire here, not a rounding step.
 - **The failure sentinel is the fail-open direction.** A failed
   `clock_gettime` returns 0; every consumer treats 0 conservatively
   — the stamp protocol's ring census reads all windows as stale,
