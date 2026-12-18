@@ -3264,15 +3264,22 @@ packet must never move a verdict) — lived as prose in the
 datapath's own comments and as examples in the rootless pins. Three
 tiers turn it into law over the same bytes the object builds. The
 for-all tier (`proofs/src/kani_failopen.rs`, three theorems on the
-one-harness matrix): the stats-blind enforce — for EVERY (policy,
-bucket, packet, clock) in the hostile domain the verdict and the
-post-verdict bucket are identical whether the stats row is bookable
-or absent, and the bookable row moves exactly its class's columns
-(the CE tail, the saved words, the srtt ratchet untouched); the
-debt lane's cap-refusal — a charge lands only inside the 64 KiB
-cap and lands exactly, a refusal leaves the word bit-identical,
-never a fourth verdict class; and the rescue booking's exact
-seven-column law over hostile pre-states. The rootless fault
+one-harness matrix): the book lemma — for EVERY stats row and
+packet, the plain booking moves exactly its class's two columns
+and leaves every other word bit-identical; the debt lane's
+cap-refusal — a charge lands only inside the 64 KiB cap and lands
+exactly, a refusal leaves the word bit-identical, never a fourth
+verdict class; and the rescue booking's exact seven-column law
+over hostile pre-states. THE FULL stats-blind equivalence (the
+Some-run's verdict and bucket identical to the None-run's, for
+all inputs) was censused the Z12 way: the doubled enforce circuit
+measured past the one-harness fifteen-minute ceiling on this
+solver generation (two consecutive cancelled seats, the sibling
+lemmas green around them), so the equivalence law rides the
+SAMPLED tier — the proofs crate's `enforce_is_stats_blind`
+property, 4096 shrinkable cases per push — with the reopen levers
+named in the kani file's header (a per-seam lemma decomposition
+or a wider seat). The rootless fault
 battery (`test/ebpf/limiter/failopen_tests.rs`): the composed
 verdict path (enforce, the debt pair, the ring wrap — the twin's
 group-lane shape) driven with the lanes forced to their failure

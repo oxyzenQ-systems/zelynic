@@ -11,13 +11,23 @@
 //! machine-checked theorems over the SAME #[path]-included bytes the
 //! kernel object builds:
 //!
-//!  * THE stats-blind theorem — for EVERY (policy, bucket, packet,
-//!    clock) in the hostile domain, `enforce` answers the same
-//!    verdict and leaves the same bucket whether the stats row is
-//!    bookable or absent, and a bookable row moves exactly the
-//!    columns the verdict class names (the fail-open contract the
-//!    `Option<&mut LimiterStats>` seam carries, proven for all
-//!    inputs rather than by the fault-injection examples);
+//!  * THE book-column lemma — for EVERY stats row and packet, the
+//!    plain booking moves exactly its class's two columns and
+//!    leaves every other word bit-identical (the CE pair, the
+//!    saved words, the srtt ratchet untouched). THE FULL
+//!    stats-blind equivalence (the Some-run's verdict and bucket
+//!    identical to the None-run's, for all inputs) was censused
+//!    like the Z12 shapes before it: the doubled enforce circuit
+//!    measured past the one-harness fifteen-minute ceiling on this
+//!    solver generation (two consecutive cancelled seats, the
+//!    sibling lemmas green around it), so the for-all tier states
+//!    the DECIDABLE lemmas and the equivalence law rides the
+//!    SAMPLED tier — proofs/src/property_tests.rs's
+//!    `enforce_is_stats_blind`, 4096 shrinkable cases per push —
+//!    beside the fault battery's streams and the kernel leg's
+//!    saturated maps. The reopen lever, the Z12 shape's own: a
+//!    lemma decomposition that splits the equivalence into
+//!    per-seam obligations the solver decides, or a wider seat.
 //!  * THE debt-refusal theorem — for EVERY (debt, packet length),
 //!    `debt_charge` succeeds only inside the 64 KiB cap and then
 //!    lands exactly, and a refusal leaves the word untouched (the
@@ -66,89 +76,68 @@ fn pol(rate: u64, burst: u64) -> Policy {
     }
 }
 
-/// A zeroed stats row (the get_stats_ptr initializer's own shape —
-/// the row every first policed packet books into).
-fn zero_stats() -> LimiterStats {
-    LimiterStats {
-        packets_allowed: 0,
-        packets_dropped: 0,
-        bytes_allowed: 0,
-        bytes_dropped: 0,
-        ce_marked_packets: 0,
-        ce_marked_bytes: 0,
-        bytes_saved_by_edt: 0,
-        bytes_saved_by_ecn: 0,
-        measured_srtt_us: 0,
-    }
 }
 
-/// THE stats-blind theorem (night-frontier-Z30, D30): for EVERY
-/// (rate, burst inside its representability contract, tokens, stamp,
-/// fraction, packet, clock) — hostile persistent-map state included,
-/// rate UNBOUNDED the way the standing enforce theorem quantifies —
-/// the verdict and the post-verdict bucket are IDENTICAL whether the
-/// stats row is bookable (`Some`) or absent (`None`: the lost insert
-/// race, the full map, the degraded pin — every fault posture the
-/// datapath's own comments name), and the bookable run's row moves
-/// exactly the columns its verdict class names. Two consequences in
-/// one check: no observability lane feeds the verdict, and no verdict
-/// class corrupts the ledger's shape.
-///
-/// The two calls share one harness on purpose (the Z12 census
-/// lesson, restated): a single symbolic domain feeding both runs is
-/// one merged circuit — the verdict equality is checked against the
-/// SAME inputs, never against two independent symbolic domains that
-/// could differ where the law claims they cannot.
+/// THE book-column lemma (night-frontier-Z30, D30, the censused
+/// family's third seat): for EVERY stats row (hostile pre-state
+/// included, the whole seventy-two bytes arbitrary) and EVERY
+/// packet length, the plain booking `math::book` moves exactly the
+/// two columns its verdict class names and leaves every other word
+/// bit-identical — the CE pair, both saved words, and the v33
+/// srtt ratchet untouched. Together with the rescue-column theorem
+/// and the debt cap-refusal this is the for-all half of the
+/// booking's honesty; the verdict's own independence from the row
+/// rides the sampled tier (the census record in the module header).
 #[kani::proof]
-fn enforce_is_stats_blind_for_all_inputs() {
-    let rate: u64 = kani::any();
-    let burst: u64 = kani::any();
-    kani::assume(burst <= MAX_ENFORCABLE_BURST);
-    let tokens: u64 = kani::any();
-    let frac: u64 = kani::any();
-    let last: u64 = kani::any();
-    let now: u64 = kani::any();
-    let pkt: u32 = kani::any();
-    let policy = pol(rate, burst);
-    let mut booked = Bucket {
-        tokens,
-        last_refill_ns: last,
-        frac_rem: frac,
+fn book_moves_exactly_its_class_columns_for_all_states() {
+    let before = LimiterStats {
+        packets_allowed: kani::any(),
+        packets_dropped: kani::any(),
+        bytes_allowed: kani::any(),
+        bytes_dropped: kani::any(),
+        ce_marked_packets: kani::any(),
+        ce_marked_bytes: kani::any(),
+        bytes_saved_by_edt: kani::any(),
+        bytes_saved_by_ecn: kani::any(),
+        measured_srtt_us: kani::any(),
     };
-    let mut unbooked = booked;
-    let mut stats = zero_stats();
-    let v_booked = math_core::enforce(&policy, &mut booked, pkt, now, Some(&mut stats));
-    let v_unbooked = math_core::enforce(&policy, &mut unbooked, pkt, now, None);
-    // The verdict is a function of (policy, bucket, packet, clock)
-    // alone — the stats row never enters it.
-    assert_eq!(v_booked, v_unbooked, "the verdict moved with the stats row");
-    // The bucket the verdict spends from is the same state either way:
-    // the booking lane neither lends nor borrows tokens.
-    assert_eq!(booked.tokens, unbooked.tokens, "tokens moved with the row");
-    assert_eq!(
-        booked.last_refill_ns, unbooked.last_refill_ns,
-        "the refill stamp moved with the row"
-    );
-    assert_eq!(booked.frac_rem, unbooked.frac_rem, "the fraction moved with the row");
-    // The bookable row carries exactly the class the verdict names —
-    // the booking law (math::book) pinned for all inputs, and the
-    // whole rest of the row (the CE tail, the saved words, the srtt
-    // ratchet) untouched by a plain verdict.
-    assert_eq!(stats.measured_srtt_us, 0, "a plain verdict touched the srtt tail");
-    assert_eq!(stats.ce_marked_packets, 0, "a plain verdict touched the CE pair");
-    assert_eq!(stats.bytes_saved_by_ecn, 0, "a plain verdict touched the saved word");
-    assert_eq!(stats.bytes_saved_by_edt, 0, "the retired word moved");
-    if v_booked == 1 {
-        assert_eq!(stats.packets_allowed, 1, "the allow count");
-        assert_eq!(stats.bytes_allowed, u64::from(pkt), "the allowed mass");
-        assert_eq!(stats.packets_dropped, 0, "an allow booked a drop");
-        assert_eq!(stats.bytes_dropped, 0, "an allow booked dropped mass");
+    let allowed: bool = kani::any();
+    let len: u32 = kani::any();
+    let mut row = before;
+    math_core::book(&mut row, allowed, len);
+    let mass = u64::from(len);
+    if allowed {
+        assert_eq!(
+            row.packets_allowed,
+            before.packets_allowed.wrapping_add(1),
+            "the allowed count"
+        );
+        assert_eq!(
+            row.bytes_allowed,
+            before.bytes_allowed.wrapping_add(mass),
+            "the allowed mass"
+        );
+        assert_eq!(row.packets_dropped, before.packets_dropped, "an allow touched the drop count");
+        assert_eq!(row.bytes_dropped, before.bytes_dropped, "an allow touched the dropped mass");
     } else {
-        assert_eq!(stats.packets_allowed, 0, "a drop booked an allow");
-        assert_eq!(stats.bytes_allowed, 0, "a drop booked allowed mass");
-        assert_eq!(stats.packets_dropped, 1, "the drop count");
-        assert_eq!(stats.bytes_dropped, u64::from(pkt), "the dropped mass");
+        assert_eq!(row.packets_allowed, before.packets_allowed, "a drop touched the allow count");
+        assert_eq!(row.bytes_allowed, before.bytes_allowed, "a drop touched the allowed mass");
+        assert_eq!(
+            row.packets_dropped,
+            before.packets_dropped.wrapping_add(1),
+            "the dropped count"
+        );
+        assert_eq!(
+            row.bytes_dropped,
+            before.bytes_dropped.wrapping_add(mass),
+            "the dropped mass"
+        );
     }
+    assert_eq!(row.ce_marked_packets, before.ce_marked_packets, "the CE pair");
+    assert_eq!(row.ce_marked_bytes, before.ce_marked_bytes, "the CE mass");
+    assert_eq!(row.bytes_saved_by_ecn, before.bytes_saved_by_ecn, "the ECN saved word");
+    assert_eq!(row.bytes_saved_by_edt, before.bytes_saved_by_edt, "the retired word");
+    assert_eq!(row.measured_srtt_us, before.measured_srtt_us, "the srtt ratchet");
 }
 
 /// THE debt-refusal theorem (night-frontier-Z30, D30): for EVERY

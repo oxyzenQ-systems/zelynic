@@ -405,7 +405,7 @@ jobs:
           # inside the 64 KiB cap, a refusal leaves the word
           # bit-identical), and the rescue booking's exact seven-column
           # law over hostile pre-states.
-          - enforce_is_stats_blind_for_all_inputs
+          - book_moves_exactly_its_class_columns_for_all_states
           - debt_charge_never_exceeds_the_cap_for_all_states
           - book_rescue_moves_exactly_its_columns_for_all_states
     steps:
