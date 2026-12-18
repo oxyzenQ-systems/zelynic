@@ -25,7 +25,7 @@
 # in the first Sunday pass, not a silent 403 hour.
 https://archive.ubuntu.com/ubuntu
 https://azure.archive.ubuntu.com/ubuntu
-https://mirrors.edge.kernel.org/ubuntu
+# down 2026-12-18 (unreachable ([Errno 101] Network is unreachable) after 2 attempt(s)) - https://mirrors.edge.kernel.org/ubuntu
 https://uk.archive.ubuntu.com/ubuntu
 https://mirrors.digitalocean.com/ubuntu
 https://ubuntu.osuosl.org/ubuntu
