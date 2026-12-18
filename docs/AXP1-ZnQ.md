@@ -204,13 +204,19 @@ dependency sweep moved Cargo.lock but no address moved shipped no
 note, so no artifact existed, and the commit job's download died
 the hard "Artifact not found" error that continue-on-error absorbed
 into a red annotation on a green run (the 2026-12-07 Sunday pass,
-run 50). Since night-cyber-blade-6 the commit lands on the
-`night-maintenance-weekly` slot branch (never direct on main): since
-night-independent-4 (2026-12-10) the commit job then DISPATCHES the
-Task Ship lane on that slot branch — a GITHUB_TOKEN push fires no
+run 50). Since night-master-infra-1 (2026-12-18, the zylaxium
+mechanism ported bit-to-bit) the commit lands on the dated
+`chore/deps-YYYY-MM-DD` branch (never direct on main; the eternal
+`night-maintenance-weekly` slot is retired — one branch per week, so
+a superseded run never force-pushes over a live review): the commit
+job then opens the pull request itself, DISPATCHES the
+`ci.yml` gate onto that branch head — a GITHUB_TOKEN push fires no
 push event (the platform's recursion rule), so the documented
-workflow_dispatch exception is the door that carries the unfiltered
-battery to the bot's own head; the ship lane runs on `GITHUB_TOKEN`
+workflow_dispatch exception is the door that carries the required
+`build.sh check-all -q` check to the bot's own head — and arms
+server-side auto-merge (REBASE) the moment the pull request exists:
+GitHub merges the green lane by its own ruleset evaluation. The ship
+runs on `GITHUB_TOKEN`
 alone (the MAINTENANCE_PAT seat is retired, both rulesets carry an
 EMPTY bypass list; the org-level Allow-Actions-to-create-PRs toggle
 is ON and proven — pull request #25 was minted by
@@ -218,20 +224,26 @@ is ON and proven — pull request #25 was minted by
 the `action_required` hold on runs of a bot-minted PR, is priced in
 docs/MAINTENANCE.md §1 and audit finding F5 with two owner
 runbooks) — the
-Dragon Guard - Task Ship lane (`pr-ship.yml`) opens the pull request
-for it, waits for every workflow run on the branch head to report
-green (a single first red earns exactly one bounded re-run round on
-the same tree — night-independent-2, the measured E2E stresstest
-legs flake under shared-runner contention — and a red that survives
-its re-run ships nothing), rebase-merges to main (night-independent-4b:
-the ruleset allows merge and rebase only, squash excluded), and deletes
-the merged head branch —
-the unfiltered battery proves the swept lane on the exact head the
+`post-ship-witness` job (`scripts/ci/lane-watchdog.sh`) watches both
+endings: on MERGED it deletes the lane branch by its own hand
+(GitHub's auto-delete setting never fires for a job-token merge —
+the merged-lane linger class the owner's live test caught) and
+dispatches the gate onto main when the merge commit carries no check
+runs; on a red required check it closes the pull request and deletes
+the branch (a red head can never merge); a lane neither armed nor
+ended fails visibly (the zero-parked-PR law). The ruleset allows
+merge and rebase only, squash excluded, so the rebase lands every
+branch commit byte-for-byte —
+the required check proves the swept lane on the exact head the
 merge lands, and the remote branch list stays the open review queue
 — and since night-independent-8 that queue decays too: the Task PR
 Expiry sweep (`pr-expiry.yml`, hourly) closes an unapproved task
 pull request past its expiry window (one day by default) and deletes
-the head branch, so an absent month cannot stack the queue the
+the head branch, and the daily Lane Janitor (`lane-janitor.yml`,
+`scripts/ci/lane-expiry.sh` + `scripts/ci/lane-janitor.sh`) closes
+the open `chore/deps-*` lane pull request past the same one-day TTL
+and sweeps every unclaimed lane branch, so an absent month cannot
+stack the queue the
 Sunday sentinel re-enters.
 The refresher never blocks the ship lane: it exits 0
 with warnings recorded; the red stays the verdict step's (AXP1-ZnQ —

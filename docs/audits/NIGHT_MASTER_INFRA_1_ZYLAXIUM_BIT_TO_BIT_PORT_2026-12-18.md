@@ -1,0 +1,104 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+-->
+
+# night-master-infra-1 — the zylaxium bit-to-bit ship port (2026-12-18)
+
+The owner's verdict on the same live test the 2026-12-18 janitor
+port answered: the deps-bot mechanism must be **identical bit-to-bit
+to the zylaxium reference** — the auto-merge, the self-delete, the
+24-hour decay — not an adaptation with "deliberate deltas". That
+prior audit's closing decision ("Deliberately NOT ported:
+server-side auto-merge arming and the lane watchdog — the in-run
+merge door and the queue-hygiene gate already own those shapes") is
+superseded here by the owner's explicit mandate. This record states
+what was ported, what was kept, and the live-API evidence read
+today.
+
+## 1. Why the adaptation could still linger a branch
+
+The janitor port gave the estate a daily sweep, but the ship path
+itself kept two structural gaps the reference does not have:
+
+1. **The single-run merge door.** The Task Ship lane merged inside
+   its own run after polling the branch head. A wait window that
+   expired (the estate's Sunday battery is the widest in the fleet),
+   a runner death, or a dispatch that never landed left the pull
+   request parked with no seat watching it — the merge could land
+   hours later, after every workflow on the tree had ended, and the
+   branch deletion (which lived inside the ended run) never fired.
+2. **No server-side arming.** Nothing asked GitHub to merge the lane
+   by its own ruleset evaluation, so every ending depended on some
+   live workflow surviving long enough to act. The reference's law
+   is the inverse: the platform owns the green ending, the watchdog
+   owns both fallback seats.
+
+## 2. What was ported (bit-to-bit)
+
+- `scripts/ci/lane-watchdog.sh` — copied byte-for-byte from the
+  zylaxium reference (verified with `cmp`; the script is fully
+  env-driven — `REPO`, `PR_NUMBER`, `PR_BRANCH` — and its default
+  required check, `build.sh check-all -q`, is already this estate's
+  required check name, so zero functional edits were needed). It
+  watches both endings: on MERGED it deletes the lane branch by its
+  own hand and dispatches `ci.yml` onto main when the merge commit
+  carries no check runs; on a red required check it closes the pull
+  request and deletes the branch; on a window timeout it exits green
+  only when auto-merge still stands armed; a lane neither armed nor
+  ended fails visibly (the zero-parked-PR law).
+- The dated lane branch: the commit job pushes
+  `chore/deps-$(date -u +%F)` (a same-day supersede deletes and
+  re-pushes), replacing the eternal `night-maintenance-weekly` slot.
+  One branch per week: a superseded run never force-pushes over a
+  live review, and the branch list mirrors the ship history.
+- The ship step: `gh pr create` (with the reference's
+  arming-refusal and create-refusal error paths), the `ci.yml`
+  dispatch onto the branch head, and the GraphQL
+  `enablePullRequestAutoMerge` arming (REBASE) — the reference's
+  exact call shape.
+- The `post-ship-witness` job: the reference's job shape (needs the
+  commit job's `pr_number`/`pr_branch` outputs, `always()`-gated on
+  a minted pull request, 20-minute wall), riding this estate's
+  harden-dns step.
+- The lane family: `lane-expiry.sh` and `lane-janitor.sh` judge
+  `chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}` — the reference's
+  own regex, held bit-to-bit. The optional `rust-` arm matches
+  nothing today (this estate ships one lane); it stays so the two
+  estates carry one definition and a future second lane ports for
+  free.
+
+## 3. What was kept (this estate's own bytes)
+
+- The sweep itself: the AXP1-ZnQ refresher, the supply-chain
+  verdict, the validated-dependency-lane artifact, the staging wall,
+  the diff ceiling (Cargo.lock, `ebpf-prebuilt/`, `repos-for-ci/`)
+  — zylaxium's deno.lock lane is a different tree; the ship
+  mechanism was ported, not the sweep.
+- The estate conventions: harden-dns on the witness, the
+  `NIGHT-hunt-20` action pins, `persist-credentials` law, the
+  10-minute timeout floor the estate's check-timeout gate enforces.
+- `pr-ship.yml` stays whole: it is the task lanes' ship
+  (every push to a `night-*` branch), which the reference keeps too.
+
+## 4. Repository settings read live (2026-12-18)
+
+- `allow_auto_merge: true`, `delete_branch_on_merge: true` on this
+  repo — the arming path is live, and the platform-side delete gap
+  is exactly why the watchdog deletes by its own hand.
+- The zylaxium reference's branch list today: zero `chore/deps-*`
+  residue after pull request #96 merged at 2026-12-18T08:49Z — the
+  mechanism's own evidence that the dated-branch + watchdog shape
+  leaves nothing behind.
+
+## 5. Residual honesty
+
+The watchdog's red seat deletes the branch and fails the job; the
+direct-merge fallback merges only after three consecutive green
+polls of the required check. The one shape no in-run seat can reach
+— a merge landing after the witness's own window — is owned by the
+daily janitor (the 2026-12-18 janitor port), whose one-day TTL and
+tip-age guard now judge the same dated family. Every ending of the
+deps lane now has exactly one seat that names itself in the logs:
+the arming (GitHub), the witness (fallback merge, close-on-red,
+merged-branch delete), or the janitor (the residue).

@@ -10,9 +10,9 @@ name: Dragon Guard - Lane Janitor
 # one never-linger law:
 #
 # - the expiry pass (scripts/ci/lane-expiry.sh) closes the open lane
-#   pull request of the maintenance ship's lane family — the
-#   night-maintenance-weekly slot branch, the one name the Sunday
-#   maintenance run force-pushes and the Task Ship lane opens —
+#   pull request of the maintenance ship's lane family — the dated
+#   chore/deps-YYYY-MM-DD branch, the exact shape the Sunday ship
+#   opens —
 #   older than the expiry TTL (default 86400 seconds, one day) with
 #   an explanatory comment. This owns what no other seat can reach:
 #   an approved-but-never-resumed parked lane (an APPROVED review is
@@ -27,10 +27,11 @@ name: Dragon Guard - Lane Janitor
 # - the branch sweep (scripts/ci/lane-janitor.sh) owns every lane
 #   branch no open pull request claims: merged (GitHub's
 #   auto-delete setting never fires for a merge the job token
-#   performs — the Task Ship deletes the branch with its own hand
-#   only when it observes the merge inside its own run), closed (a
+#   performs — the ship arms server-side auto-merge and the post-ship
+#   witness deletes the branch with its own hand only when it
+#   observes the merge inside its own run), closed (a
 #   red lane or a superseded pass whose delete was refused), and
-#   orphaned (a slot force-push whose pull request step died before
+#   orphaned (a branch push whose pull request step died before
 #   opening). The open-pull guard and the tip-age guard in the
 #   script keep the sweep from ever biting a live ship.
 #

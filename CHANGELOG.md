@@ -62,6 +62,39 @@ v80.0.0
 
 ### Added
 
+- **night-master-infra-1 (round 2): the dependency ship rides the
+  zylaxium mechanism bit-to-bit — the dated lane branch, the armed
+  server-side auto-merge, and the lane watchdog.** The owner's
+  bit-to-bit mandate, superseding the 2026-12-18 janitor-port
+  audit's deliberate non-port of the arming and the watchdog. The
+  commit job pushes the dated `chore/deps-YYYY-MM-DD` branch (a
+  same-day supersede deletes and re-pushes; the eternal
+  `night-maintenance-weekly` slot is retired — one branch per week,
+  so a superseded run never force-pushes over a live review, and
+  the branch list mirrors the ship history), opens the pull request
+  itself, dispatches `ci.yml` onto the branch head (the required
+  `build.sh check-all -q` check), and arms server-side auto-merge
+  (REBASE) the moment the pull request exists: GitHub merges the
+  green lane by its own ruleset evaluation. The new
+  `post-ship-witness` job runs the bit-to-bit ported
+  `scripts/ci/lane-watchdog.sh`: on MERGED it deletes the lane
+  branch by its own hand (GitHub's auto-delete setting never fires
+  for a job-token merge — the exact linger class the owner's live
+  test caught) and dispatches the gate onto main when the merge
+  commit carries no check runs; on a red required check it closes
+  the pull request and deletes the branch; on a window timeout it
+  exits green only when auto-merge still stands armed; a lane
+  neither armed nor ended fails visibly (the zero-parked-PR law).
+  `lane-expiry.sh` and `lane-janitor.sh` judge the same dated
+  family the reference judges (`chore/(rust-)?deps-YYYY-MM-DD`), so
+  the one-day TTL and the orphan sweep cover every lane shape.
+  Repository settings verified live (allow_auto_merge and
+  delete_branch_on_merge both true). Docs synced:
+  docs/MAINTENANCE.md, docs/AXP1-ZnQ.md, the pr-ship and janitor
+  workflow headers, docs/README.md's audit index, and the dated
+  audit record (docs/audits/NIGHT_MASTER_INFRA_1_ZYLAXIUM_BIT_TO_
+  BIT_PORT_2026-12-18.md).
+
 - **night-frontier-Z30: the certified nanosecond verdict — the
   fail-open observability-independence theorem (D30), the static
   instruction census and the WCET refusal (D31), the ISA third seat

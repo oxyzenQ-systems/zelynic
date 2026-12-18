@@ -23,18 +23,17 @@
 # branch sweep riding the same workflow run
 # (scripts/ci/lane-janitor.sh, right after this pass) deletes its
 # head branch. Three guards keep the rule from biting a live lane:
-#   - the lane-family guard: only the maintenance ship's lane is
-#     judged - the night-maintenance-weekly slot branch, the exact
-#     one name the ship force-pushes and the Task Ship lane opens
+#   - the lane-family guard: only the dated weekly namespace is
+#     judged - chore/deps-YYYY-MM-DD, the exact family the ship opens
 #     (a human pull request is never touched, whatever its age);
 #   - the draft guard: a draft is the owner's parking brake - the
 #     pass reports it and never closes it;
 #   - the TTL clock: the pull request's creation time is the lane's
 #     birth. A healthy lane resolves in minutes to hours, so a lane
 #     older than a day is always a dark state, never a slow one -
-#     expired is expired, and the next Sunday maintenance run
-#     force-pushes the slot branch fresh and re-mints the lane (the
-#     supersede pass owns that recreation, this pass owns the close).
+#     expired is expired, and the next Sunday sweep recreates the
+#     lane fresh (the supersede pass owns that recreation, this pass
+#     owns the close).
 #
 # Zero secrets, zero checkout content: the pass rides the job token
 # alone (pull-requests:write closes, issues:write leaves the
@@ -68,12 +67,14 @@ fi
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must be set}"
 
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-# The lane branch the ship opens (the night-maintenance-weekly slot
-# force-push, maintenance.yml) and the janitor sweeps: the same
-# spelling, the same family, one definition each side. The exact
-# full name, so a human branch can never collide with the family by
-# prefix luck.
-LANE_FAMILY_REGEX='night-maintenance-weekly'
+# The lane family the ship opens (chore/deps-, maintenance.yml) and
+# the janitor sweeps: the same spelling, the same family, one
+# definition each side. The exact dated shape, so a human branch can
+# never collide with the family by prefix luck. The regex is the
+# zylaxium reference's own (chore/(rust-)?deps-), held bit-to-bit -
+# zyntralium ships one lane today (the Cargo.lock sweep), and the
+# optional rust- arm matches nothing here until a second lane opens.
+LANE_FAMILY_REGEX='chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}'
 LANE_EXPIRY_SEC="${LANE_EXPIRY_SEC:-86400}"
 PAGE_LIMIT="${PAGE_LIMIT:-5}"
 [[ "$LANE_EXPIRY_SEC" =~ ^[0-9]+$ ]] || LANE_EXPIRY_SEC=86400
@@ -173,8 +174,7 @@ print(json.dumps({
         " The never-linger law closes expired lanes so nothing waits on"
         " an approval indefinitely. The head branch is swept by the lane"
         " janitor in the same pass. Nothing is lost: the next Sunday"
-        " maintenance run force-pushes the slot branch fresh and re-opens"
-        " a fresh pull request carrying the fresh drift."
+        " sweep opens a fresh dated lane carrying the fresh drift."
         " To ship this exact lane instead, reopen this pull request and"
         " re-dispatch the maintenance workflow."
     ).format(age=sys.argv[1], ttl=sys.argv[2]),

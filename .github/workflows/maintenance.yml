@@ -551,14 +551,20 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-      # night-independent-4 (2026-12-10): the commit job dispatches
-      # the Task Ship lane on the slot branch. A GITHUB_TOKEN push
+      pull-requests: write
+      # night-master-infra-1 (the zylaxium production line, ported):
+      # the commit job ships the lane itself now - it opens the dated
+      # lane pull request, dispatches the CI gate onto the branch
+      # head, and arms the server-side auto-merge. A GITHUB_TOKEN push
       # fires no push event (the platform's recursion rule), so the
       # dispatch — the documented workflow_dispatch exception, the
       # one event type a GITHUB_TOKEN call DOES create runs for — is
-      # the door that gets the unfiltered battery onto the bot's own
-      # head without any PAT.
+      # the door that gets the required check onto the bot's own head
+      # without any PAT.
       actions: write
+    outputs:
+      pr_number: ${{ steps.ship.outputs.pr_number }}
+      pr_branch: ${{ steps.ship.outputs.pr_branch }}
 
     steps:
       - name: Checkout repository
@@ -569,9 +575,11 @@ jobs:
           # with the job's ephemeral github.token — the MAINTENANCE_PAT
           # is retired (the owner cut the secret; both rulesets carry
           # an EMPTY bypass list, so no actor stands above the rules
-          # anymore). The lane never pushes main: it force-pushes the
-          # night-maintenance-weekly slot branch, and the Task Ship
-          # lane carries the review path from there. The lane's diff
+          # anymore). The lane never pushes main: it pushes the dated
+          # chore/deps-YYYY-MM-DD lane branch, and the server-side
+          # auto-merge plus the post-ship witness carry the review
+          # path from there (night-master-infra-1, the zylaxium
+          # bit-to-bit port). The lane's diff
           # gates below confine what the token can ever push to
           # Cargo.lock files, the prebuilt lane and the repos-for-ci
           # catalog — the same ceiling as before, minus the bypass
@@ -620,8 +628,12 @@ jobs:
           name: axp1-address-note
           path: ${{ runner.temp }}/axp1-note
 
-      - name: Commit and push
+      - name: Commit and open the lane pull request
+        id: ship
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           # night-zen-1: restore every workspace lockfile from the
@@ -693,55 +705,135 @@ jobs:
           # stages the same way (explicit path — never a glob); an
           # unchanged catalog adds as a no-op.
           git add repos-for-ci
-          message="chore(deps): maintenance deps weekly"
+          title="chore(deps): maintenance deps weekly"
+          message="${title}"
           # night-solid-defense-2: the note ships every pass, so the
-          # address verdict (the moved summaries, or the explicit
-          # quiet line) rides the commit body every week - the one
+          # address verdict (the moved summaries, or the explicit quiet
+          # line) rides the commit body every week - the one
           # weekly commit always speaks the address verdict.
           if test -f "${RUNNER_TEMP}/axp1-note/axp1-address-note.txt"; then
             message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/axp1-note/axp1-address-note.txt")"
           fi
           git commit -m "${message}"
-          # night-cyber-blade-6 (the zylaxium production line,
-          # ported): the weekly commit lands on the
-          # night-maintenance-weekly slot branch, never direct on
-          # main. The push creates-or-replaces the ref (force, the
-          # zylaxion shape), the Dragon Guard - Task Ship lane
-          # (pr-ship.yml) opens the pull request for it, and the
-          # rebase merge only happens after every workflow run on
-          # the branch head reports green — the unfiltered battery
-          # (CI with the required "build.sh check-all -q" status
-          # check, Gate-keepers, CodeQL, the whole estate) runs on
-          # the exact head the merge lands, and the merged head
-          # branch deletes right after (night-branch-hygiene-1: the
-          # remote branch list mirrors the open review queue, so no
-          # merged garbage lingers to reopen a ghost pull request).
-          # The slot branch is born again by this very force push on
-          # the next Sunday, so a deleted ref costs nothing.
-          git push --force origin "HEAD:refs/heads/night-maintenance-weekly"
+          # night-master-infra-1 (the zylaxium production line, the
+          # bit-to-bit port): the weekly commit lands on the DATED
+          # lane branch chore/deps-YYYY-MM-DD, never direct on main,
+          # and never on the old eternal slot - one branch per week,
+          # so a superseded run never force-pushes over a live
+          # review, and the branch list mirrors the ship history.
+          BRANCH="chore/deps-$(date -u +%Y-%m-%d)"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git push origin --delete "$BRANCH"
+            echo "ship: superseded an earlier same-day ${BRANCH}"
+          fi
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          echo "pr_branch=${BRANCH}" >> "$GITHUB_OUTPUT"
 
-      - name: Dispatch the Task Ship lane (the battery fan-out door)
+          body="The weekly dependency lane's zero-secret ship
+          (night-master-infra-1, the zylaxium law): the Cargo.lock
+          refresh, the healed ebpf-prebuilt lane and the repos-for-ci
+          address catalog the AXP1-ZnQ refresher re-tested. The lane's
+          diff wall proved the scope before this PR opened (Cargo.lock
+          files, ebpf-prebuilt/ and repos-for-ci/ and nothing else);
+          format, lint, tests and the build already ran on this exact
+          tree in the validate job, and the required check below
+          re-proves it through the estate's own gate. Auto-merge
+          (REBASE) is armed on this pull request the moment it opens:
+          GitHub merges it itself when that required check concludes
+          green. The post-ship watchdog is the fallback and the red
+          seat - a red check closes the PR and deletes its branch, and
+          the merged lane branch is deleted by the watchdog's own hand
+          (GitHub's auto-delete setting never fires for a job-token
+          merge)."
+          if ! pr_url="$(gh pr create --repo "$REPO" --base main \
+              --head "$BRANCH" --title "$title" --body "$body" 2>&1)"; then
+            echo "::error::the pull request could not be opened: ${pr_url}"
+            echo "::error::if the error reads 'GitHub Actions is not permitted to"
+            echo "::error::create or approve pull requests', the repository setting"
+            echo "::error::is off - Settings > Actions > General >"
+            echo "::error::'Allow GitHub Actions to create and approve pull requests'"
+            echo "::error::- flip it on, then re-dispatch this lane"
+            exit 1
+          fi
+          PR_NUMBER="${pr_url##*/}"
+          echo "pr_number=${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "ship: pull request #${PR_NUMBER} opened on ${BRANCH}"
+
+          # The GITHUB_TOKEN triggers no workflows (the documented
+          # recursion rule) - and workflow_dispatch is the one event
+          # it may fire. Dispatch the estate gate onto the branch so
+          # the required check "build.sh check-all -q" reports on the
+          # PR head: the armed auto-merge fires on it, and the
+          # watchdog watches it.
+          gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
+          echo "ship: the gate dispatched onto ${BRANCH}"
+
+          # night-master-infra-1 (the zylaxium law): the merge rides
+          # server-side auto-merge, not a witness race. GitHub merges
+          # the pull request itself the moment its own ruleset
+          # evaluation passes - a manual merge attempt racing a
+          # duplicated check-run report (the dispatch run and the
+          # pull_request run share the check name on one head)
+          # answers BLOCKED while GitHub's own evaluation is still
+          # pending, the exact failure the 2026-12-16 lane proved
+          # live. A refused arming is loud, not fatal: the watchdog's
+          # three-green-poll direct merge is the fallback.
+          PR_NODE="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json id --jq .id)"
+          if gh api graphql \
+              -f query="mutation { enablePullRequestAutoMerge(input: {pullRequestId: \"$PR_NODE\", mergeMethod: REBASE}) { pullRequest { number autoMergeRequest { enabledAt } } } }" \
+              > /dev/null 2>&1; then
+            echo "ship: auto-merge armed (REBASE) - GitHub merges when its evaluation passes"
+          else
+            echo "::warning::auto-merge arming was refused - the watchdog direct-merge fallback owns the merge"
+          fi
+          echo "ship: the watchdog watches both endings; red closes the PR and deletes the branch"
+
+  # night-master-infra-1, the post-ship witness (the zylaxium law,
+  # ported bit-to-bit): the merge itself rides the server-side
+  # auto-merge the ship armed - GitHub merges the green lane by its
+  # own ruleset evaluation. The watchdog (the shared
+  # scripts/ci/lane-watchdog.sh engine) is the fallback and the red
+  # seat, and it watches for BOTH endings of the pull request it
+  # opened (the zero-parked-PR law): on MERGED it deletes the lane
+  # branch by its own hand (GitHub's auto-delete setting never fires
+  # for a merge the job token performs - the merged-lane linger fix,
+  # the exact defect the owner's live test caught) and, if the merge
+  # commit carries no check runs, dispatches the gate onto main - the
+  # estate's witness on the post-merge tree; on a red required-check
+  # conclusion it closes the pull request and deletes its branch - a
+  # red head can never merge; on a window timeout it exits green only
+  # when auto-merge still stands armed server-side, and a lane
+  # neither armed nor ended fails visibly instead of parking a PR.
+  post-ship-witness:
+    name: Post-ship witness (fallback merge, close on red)
+    runs-on: ubuntu-26.04
+    # The CI job has its own timeout; the watchdog's wall bounds how
+    # long the fallback waits for its required check before the
+    # armed-and-standing verdict.
+    timeout-minutes: 20
+    needs: commit
+    if: always() && needs.commit.outputs.pr_number != ''
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          ref: main
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Watch both endings (fallback merge, close on red)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          # night-independent-4 (2026-12-10): a GITHUB_TOKEN push
-          # fires no push event (the platform's recursion rule), so
-          # the force-push above lands the slot branch with zero
-          # workflow runs and nothing for the ship lane to wait on.
-          # The workflow_dispatch event is the documented GITHUB_TOKEN
-          # exception that DOES create runs: mode=ship opens the pull
-          # request, dispatches every battery lane on this exact
-          # head, and holds the merge door until the full unfiltered
-          # battery (CI with the required "build.sh check-all -q"
-          # status check, Gate-keepers, CodeQL, the whole estate)
-          # reports green — the rebase merge only happens then
-          # (night-independent-4b: the ruleset allows merge and
-          # rebase only, squash excluded), and the merged head branch
-          # deletes right after (night-branch-hygiene-1). A red that
-          # survives its one bounded re-run ships nothing and closes
-          # itself: the pull request closes and the head branch
-          # deletes (night-independent-4b, the queue-hygiene law —
-          # the zejtron watchdog shape: green merges, red closes).
-          gh workflow run pr-ship.yml --ref night-maintenance-weekly -f mode=ship
-          echo "Task Ship dispatched on night-maintenance-weekly (mode=ship)"
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.commit.outputs.pr_number }}
+          PR_BRANCH: ${{ needs.commit.outputs.pr_branch }}
+        run: bash scripts/ci/lane-watchdog.sh

@@ -8,14 +8,13 @@
 # the merged-lane linger fix): GitHub's "Automatically delete head
 # branches" setting never fires for a merge the job token performs -
 # the GITHUB_TOKEN is an app installation token, and the setting
-# honors user and merge-queue merges only. The Task Ship lane
-# deletes the lane branch with its own hand when it observes the
-# merge inside its own run (night-branch-hygiene-1); a lane whose
-# verdict run outlives both windows - the owner's own merge click, a
-# merge that lands after the ship's wait expired, an orphaned slot
-# push whose pull request step died before opening - merges or
-# closes with no workflow left alive to clean up, so this janitor
-# owns every lane branch no open pull request claims.
+# honors user and merge-queue merges only. The ship and the witness
+# delete the lane branch with their own hands when they observe the
+# merge inside their own runs; a lane whose required check outlives
+# both windows - the owner's own merge click, a merge that lands
+# after the witness's window expired - merges or closes with no
+# workflow left alive to clean up, so this janitor owns every lane
+# branch no open pull request claims.
 #
 # The one rule: a lane branch no open pull request claims is debris.
 # One rule covers all three linger shapes - merged (the auto-delete
@@ -61,12 +60,14 @@ fi
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY must be set}"
 
 API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-# The lane branch the ship opens (the night-maintenance-weekly slot
-# force-push, maintenance.yml) and the expiry pass closes: the same
-# spelling, the same family, one definition each side. The exact
-# full name, so a human branch can never collide with the family by
-# prefix luck.
-LANE_FAMILY_REGEX='night-maintenance-weekly'
+# The lane family the ship opens (chore/deps-, maintenance.yml) and
+# the expiry pass closes: the same spelling, the same family, one
+# definition each side. The exact dated shape, so a human branch can
+# never collide with the family by prefix luck. The regex is the
+# zylaxium reference's own (chore/(rust-)?deps-), held bit-to-bit -
+# zyntralium ships one lane today (the Cargo.lock sweep), and the
+# optional rust- arm matches nothing here until a second lane opens.
+LANE_FAMILY_REGEX='chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}'
 MIN_TIP_AGE_SEC="${MIN_TIP_AGE_SEC:-5400}"
 PAGE_LIMIT="${PAGE_LIMIT:-5}"
 [[ "$MIN_TIP_AGE_SEC" =~ ^[0-9]+$ ]] || MIN_TIP_AGE_SEC=5400
@@ -184,7 +185,7 @@ except Exception:
 	# deletion path - a raw nested name and its URL-encoded form
 	# both answer 404 there - while DELETE /git/refs/heads/<name>
 	# resolves every nested shape. The branch name is URL-encoded
-	# so any slash shape inside the family survives the path.
+	# so the slash inside the dated family survives the path.
 	encoded="${branch//\//%2F}"
 	if api DELETE "/git/refs/heads/${encoded}" >/dev/null 2>&1; then
 		echo "deleted ${branch} (${age}s old, no open pull request claims it)"

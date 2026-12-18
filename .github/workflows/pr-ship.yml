@@ -5,12 +5,15 @@
 # line, ported): the task ship lane lands its own pull request, and
 # the merged head branch deletes itself after the rebase merge.
 #
-# The owner's Sunday-morning law, spoken for the dependency sweep
-# and held for every night-* slot branch the estate ships:
+# The owner's Sunday-morning law, held for every night-* task branch
+# the estate ships. Since night-master-infra-1's zylaxium bit-to-bit
+# port the dependency sweep no longer rides this lane: the
+# maintenance commit job opens the dated chore/deps-YYYY-MM-DD pull
+# request itself, arms server-side auto-merge, and the post-ship
+# witness (scripts/ci/lane-watchdog.sh) owns both endings.
 #
-#   Sunday 10:00 WIB -> the sentinel sweeps -> the commit job
-#   force-pushes the night-maintenance-weekly slot branch
-#   -> THIS lane opens the pull request (idempotent)
+#   a push to a night-* task branch -> THIS lane opens the pull
+#   request (idempotent)
 #   -> the full unfiltered battery runs on the branch head
 #   -> every workflow run reports green (a single first red earns
 #      exactly one bounded re-run round on the same head — the
