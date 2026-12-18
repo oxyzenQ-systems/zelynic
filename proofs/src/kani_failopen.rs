@@ -22,7 +22,7 @@
 //!    solver generation (two consecutive cancelled seats, the
 //!    sibling lemmas green around it), so the for-all tier states
 //!    the DECIDABLE lemmas and the equivalence law rides the
-//!    SAMPLED tier — proofs/src/property_tests.rs's
+//!    SAMPLED tier — proofs/src/failopen_laws.rs's
 //!    `enforce_is_stats_blind`, 4096 shrinkable cases per push —
 //!    beside the fault battery's streams and the kernel leg's
 //!    saturated maps. The reopen lever, the Z12 shape's own: a
@@ -61,22 +61,7 @@
 //! the precondition the SMP theorems compose on top of.
 
 use crate::ecn_core;
-use crate::math_core::{self, Bucket, LimiterStats, MAX_ENFORCABLE_BURST, Policy};
-
-/// The standing policy constructor (kani_cores.rs's shape, restated
-/// beside its source the SYSTEM_MAX_RATE note documents).
-fn pol(rate: u64, burst: u64) -> Policy {
-    Policy {
-        rate_bps: rate,
-        burst_bytes: burst,
-        floor_bps: 0,
-        ceil_bps: 0,
-        group_id: 0,
-        flags: 0,
-    }
-}
-
-}
+use crate::math_core::{self, LimiterStats};
 
 /// THE book-column lemma (night-frontier-Z30, D30, the censused
 /// family's third seat): for EVERY stats row (hostile pre-state

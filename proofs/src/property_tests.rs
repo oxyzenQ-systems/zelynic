@@ -17,9 +17,7 @@ use proptest::prelude::*;
 use crate::drr_core as drr;
 use crate::during_core as during;
 use crate::hist_core as hist;
-use crate::math_core::{
-    self, Bucket, LimiterStats, MAX_ENFORCABLE_BURST, NS_PER_SEC, Policy,
-};
+use crate::math_core::{self, Bucket, MAX_ENFORCABLE_BURST, NS_PER_SEC, Policy};
 use crate::mmspa_core as mmspa;
 use crate::quic_core as quic;
 use crate::rate_ring_core as rate_ring;
@@ -130,60 +128,6 @@ proptest! {
                 "an unowned window moved the stored fraction"
             );
         }
-    }
-
-    /// night-frontier-Z30 (D30): THE stats-blind law, sampled — the
-    /// for-all tier's censused sibling (the doubled enforce circuit
-    /// measured past the one-harness ceiling; the kani file's header
-    /// carries the record): for every sampled (policy, bucket,
-    /// packet, clock) the verdict and the post-verdict bucket are
-    /// IDENTICAL whether the stats row is bookable or absent, and
-    /// the bookable row moves exactly its class's columns — 4096
-    /// shrinkable cases per push beside the fault battery's streams
-    /// and the kernel leg's saturated maps.
-    #[test]
-    fn enforce_is_stats_blind(
-        rate in any::<u64>(),
-        burst in (0u64..=MAX_ENFORCABLE_BURST),
-        tokens in any::<u64>(),
-        frac in any::<u64>(),
-        last in any::<u64>(),
-        now in any::<u64>(),
-        pkt in any::<u32>(),
-    ) {
-        let policy = pol(rate, burst);
-        let mut booked = fresh_bucket(tokens, frac, last);
-        let mut unbooked = booked;
-        let mut stats = LimiterStats {
-            packets_allowed: 0,
-            packets_dropped: 0,
-            bytes_allowed: 0,
-            bytes_dropped: 0,
-            ce_marked_packets: 0,
-            ce_marked_bytes: 0,
-            bytes_saved_by_edt: 0,
-            bytes_saved_by_ecn: 0,
-            measured_srtt_us: 0,
-        };
-        let v_booked = math_core::enforce(&policy, &mut booked, pkt, now, Some(&mut stats));
-        let v_unbooked = math_core::enforce(&policy, &mut unbooked, pkt, now, None);
-        prop_assert_eq!(v_booked, v_unbooked, "the verdict moved with the stats row");
-        prop_assert_eq!(booked.tokens, unbooked.tokens, "tokens moved with the row");
-        prop_assert_eq!(booked.last_refill_ns, unbooked.last_refill_ns, "the stamp moved");
-        prop_assert_eq!(booked.frac_rem, unbooked.frac_rem, "the fraction moved");
-        let mass = u64::from(pkt);
-        if v_booked == 1 {
-            prop_assert_eq!(stats.packets_allowed, 1, "the allow count");
-            prop_assert_eq!(stats.bytes_allowed, mass, "the allowed mass");
-            prop_assert_eq!(stats.packets_dropped, 0, "an allow booked a drop");
-        } else {
-            prop_assert_eq!(stats.packets_dropped, 1, "the drop count");
-            prop_assert_eq!(stats.bytes_dropped, mass, "the dropped mass");
-            prop_assert_eq!(stats.packets_allowed, 0, "a drop booked an allow");
-        }
-        prop_assert_eq!(stats.ce_marked_packets, 0, "a plain verdict touched the CE pair");
-        prop_assert_eq!(stats.bytes_saved_by_ecn, 0, "a plain verdict touched the saved word");
-        prop_assert_eq!(stats.measured_srtt_us, 0, "a plain verdict touched the ratchet");
     }
 
     /// try_consume never over-allows and never resurrects: a verdict

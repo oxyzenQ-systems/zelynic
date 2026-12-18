@@ -233,6 +233,17 @@ mod clamp_laws;
 #[path = "kani_failopen.rs"]
 mod kani_failopen;
 
+// night-frontier-Z30 (D30, the fail-open theorem's sampled tier —
+// the 600-line LOC law's pure move, the kani_selfweight sibling
+// shape): the full stats-blind equivalence law's own file, the
+// for-all tier's censused sibling (the doubled enforce circuit
+// measured past the one-harness fifteen-minute ceiling; the record
+// and its reopen levers ride kani_failopen.rs's header). One
+// family, two files, one ledger.
+#[cfg(test)]
+#[path = "failopen_laws.rs"]
+mod failopen_laws;
+
 // ── The instruments (each cfg-gated; see the module docs).
 
 #[cfg(test)]
