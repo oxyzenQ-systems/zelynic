@@ -36,7 +36,7 @@
 
 [package]
 name = "zyntralium-fuzz"
-version = "80.8.0-rc.1"
+version = "80.8.0-rc.2"
 publish = false
 edition = "2024"
 

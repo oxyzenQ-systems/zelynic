@@ -238,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "zyntralium-proofs"
-version = "80.8.0-rc.1"
+version = "80.8.0-rc.2"
 dependencies = [
  "proptest",
 ]
