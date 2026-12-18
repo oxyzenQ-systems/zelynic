@@ -526,6 +526,34 @@ the project's lifetime:
   signed commit; see the trademark rules and the
   [signature-assets](../assets/signature-assets.md) protocol.
 
+### 4.4. The name's origin record (the provenance chain)
+
+The name itself carries the same evidence discipline: the origin
+declaration lives in [BRAND_ORIGIN.md](../BRAND_ORIGIN.md) (creator,
+first documented adoption 2026-12-17, the zelynic lineage), and its
+bytes are anchored, not just committed:
+
+- **The pinned digest** — `BRAND_ORIGIN.md.sha256sum` carries the
+  file's SHA-256 (`10e59f83...99abba`); one `sha256sum -c` run at
+  the repo root names any silent edit.
+- **The Bitcoin anchor** — `BRAND_ORIGIN.md.ots` is the upgraded
+  OpenTimestamps receipt: the attested calendar digest sits in the
+  coinbase commitment of Bitcoin block **980558** (block hash
+  `00000000000000000000b42a5caed9ba9a5755844c9ef88f133b387f09a49a88`),
+  so the declaration provably existed by that block. The receipt
+  keeps the calendar pending attestations beside the Bitcoin one;
+  a local node (or a block-explorer cross-check) upgrades them the
+  same way.
+- **The anchor makes the file immutable** — any edit to
+  BRAND_ORIGIN.md changes its digest and orphans the anchor; the
+  document is corrected by a new dated record beside it, never by
+  rewriting the anchored bytes.
+- **The signature chain** — the declaration rides the repository's
+  maintainer-verification system (the pinned GPG fingerprint in
+  `assets/gpg/pinned-maintainer-fpr.txt`, the DCO sign-off law);
+  the timestamp proves existence-in-time, the signature and DCO
+  prove authorship — the two answers are deliberately separate.
+
 ---
 
 ## 5. Tone of Voice
