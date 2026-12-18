@@ -52,7 +52,12 @@ asset `assets/zelynic-original-logo-2026.png` became
 migration, zelynic to zyntralium), the PNG bytes untouched: same
 three digests, same byte count, the detached `.asc` riding the
 rename beside it (an OpenPGP signature covers the PNG bytes, not
-the path). The
+the path); and the two eagle-eyes demo rows refreshed on
+2026-12-18 for night-art-2 — the owner's next capture session
+replaced the README demo pair again (the v80.8.0-rc.2 era the
+captures' own footers stamp, same 1100x736 RGBA geometry, the
+same alacritty recipe tools.md holds), same tool, same
+tracked-bytes rule. The
 machine-readable sidecars are
 [signature.b3sum](signature.b3sum),
 [signature.sha512sum](signature.sha512sum), and
@@ -63,8 +68,8 @@ format so the checks below are the whole protocol.
 
 | file | bytes | blake3 digest (b3sum) |
 |------|------:|-----------------------|
-| assets/eagle-eyes-depth.png | 150,705 | `18b13850fd4c598300e2b394630d6171f4e72fcc5944b528e046f68a8f310bdb` |
-| assets/eagle-eyes.png | 122,567 | `72340b9f168c31b3be48afb144623da796432094c5e0871ef2ee1e40ffb9dc55` |
+| assets/eagle-eyes-depth.png | 149,220 | `b395f3e88e398e3030be7394285c794d1dfe9f5ec0c76fd9c28ddc665edf3349` |
+| assets/eagle-eyes.png | 124,010 | `9c745065daec6166f0d7a12e2669c56e0f16aea7ef9abfeeaa21b272332b7150` |
 | assets/gpg/maintainer-9877FF11433117A3.asc | 2,528 | `a7920f4822537ea11e83c034e52c48b7f176f34533df988911f4de7f26575e09` |
 | assets/gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
 | assets/zyntralium-original-logo-2026.png | 1,311,465 | `98545ef7a973f4a7b01cb17b6bdb41fdad473dbe15d0ef177172a0dbdbedb63b` |

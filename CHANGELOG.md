@@ -63,6 +63,27 @@ v80.0.0
 
 ### Added
 
+- **night-art-2: the demo pair's second capture refresh, the whole
+  evidence estate riding along.** The owner's 2026-12-18 supplied
+  pair (eagle-eyes.png 124,010 bytes, eagle-eyes-depth.png 149,220
+  bytes — both live captures whose own footers stamp the
+  v80.8.0-rc.2 era) overridden onto the tracked assets: the b3sum
+  baseline verified green on the OLD bytes before the touch (5/5
+  OK, then exactly two rows moved), the three sidecars regenerated
+  over the identical five-path set in the canonical order (pinned
+  b3sum 1.8.7, GNU sha512sum, the fixed-output Python SHAKE256
+  lane), fifteen OKs re-proven on the true tip after a sandbox
+  recycle reset the clone mid-task (the re-apply carried zero
+  collision with the v80.8.0-rc.2 release commit), the logo row and
+  both GPG anchors recomputed to their SAME digests (no re-sign —
+  the .asc covers bytes that did not change), both uploads
+  validated PNG 1100x736 RGBA (the art-1 geometry and the
+  tools.md alacritty recipe unchanged), the signature-assets.md
+  table and history clause updated, the README Demo comment's
+  session sentence moved to the new capture session, and the
+  section-24 wholesale gate green over the refreshed tree. No
+  version bumped — the era is recorded, the release stays the
+  owner's act.
 - **night-masterclass-elegance-1: the status surface audited against
   the zylaxion reference, and the pin-privacy fact documented.** The
   owner's zylaxion `status --verbose` output (and the analysis riding
