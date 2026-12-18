@@ -89,7 +89,19 @@ v80.0.0
   family the reference judges (`chore/(rust-)?deps-YYYY-MM-DD`), so
   the one-day TTL and the orphan sweep cover every lane shape.
   Repository settings verified live (allow_auto_merge and
-  delete_branch_on_merge both true). Docs synced:
+  delete_branch_on_merge both true). Round 3, the owner's live test
+  (pull request #39): the mechanism held at every seat it owns
+  (dated branch, arming, armed merge), but the reference's default
+  1050 s witness wall expired ~8 minutes before the armed merge
+  landed (witness ended 15:02:02, merge 15:09:50) — the merged-lane
+  branch delete and the post-merge gate dispatch (zero workflow runs
+  on the merged tip) were seatless. The wall is a per-estate
+  parameter, not a law: the witness now rides WITNESS_WINDOW=2700
+  under a 55-minute cap (this estate's required check needs ~26
+  minutes); the reference's timeout law (the daily janitor owns
+  whatever outlives even the sized wall) is unchanged, and the
+  shared script stays bit-to-bit with its reference default.
+  Docs synced:
   docs/MAINTENANCE.md, docs/AXP1-ZnQ.md, the pr-ship and janitor
   workflow headers, docs/README.md's audit index, and the dated
   audit record (docs/audits/NIGHT_MASTER_INFRA_1_ZYLAXIUM_BIT_TO_

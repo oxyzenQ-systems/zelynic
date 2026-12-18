@@ -811,7 +811,22 @@ jobs:
     # The CI job has its own timeout; the watchdog's wall bounds how
     # long the fallback waits for its required check before the
     # armed-and-standing verdict.
-    timeout-minutes: 20
+    #
+    # night-master-infra-1 (round 3, the estate-sized wall): the
+    # reference rides the script's default 1050 s window because its
+    # own required check concludes inside it. This estate's required
+    # check needs ~26 minutes (the owner's live test, PR #39: the
+    # witness ended at 15:02:02 on the default wall and the armed
+    # merge landed 15:09:50 - the green ending was observed by no
+    # live seat, so the merged-lane branch delete AND the post-merge
+    # gate dispatch both died with the window). The wall is a
+    # per-estate parameter, not a law: 2700 s covers the measured
+    # check with headroom, the 55-minute cap covers the window plus
+    # the watchdog's own poll overhead. The residue law below the
+    # window still holds: a merge that outlives even this wall lands
+    # with auto-merge standing armed, and the daily lane janitor owns
+    # the branch (the reference's own timeout law, unchanged).
+    timeout-minutes: 55
     needs: commit
     if: always() && needs.commit.outputs.pr_number != ''
     permissions:
@@ -837,4 +852,6 @@ jobs:
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ needs.commit.outputs.pr_number }}
           PR_BRANCH: ${{ needs.commit.outputs.pr_branch }}
+          WITNESS_WINDOW: "2700"
+          POLL_INTERVAL: "30"
         run: bash scripts/ci/lane-watchdog.sh

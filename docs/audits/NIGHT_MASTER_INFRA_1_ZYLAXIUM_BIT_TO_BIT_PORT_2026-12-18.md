@@ -66,7 +66,7 @@ itself kept two structural gaps the reference does not have:
 - The `post-ship-witness` job: the reference's job shape (needs the
   commit job's `pr_number`/`pr_branch` outputs, `always()`-gated on
   a minted pull request, 20-minute wall), riding this estate's
-  harden-dns step.
+  harden-dns step. The wall is estate-sized in round 3 (below).
 - The lane family: `lane-expiry.sh` and `lane-janitor.sh` judge
   `chore/(rust-)?deps-[0-9]{4}-[0-9]{2}-[0-9]{2}` — the reference's
   own regex, held bit-to-bit. The optional `rust-` arm matches
@@ -108,6 +108,33 @@ tip-age guard now judge the same dated family. Every ending of the
 deps lane now has exactly one seat that names itself in the logs:
 the arming (GitHub), the witness (fallback merge, close-on-red,
 merged-branch delete), or the janitor (the residue).
+
+## 6. Round 3 — the owner's live test, the wall estate-sized (2026-12-18)
+
+The owner dispatched the sentinel the same day (pull request #39,
+`chore/deps-2026-12-18`). The mechanism worked at every seat the
+port owns: the dated branch, the PR body, the arming
+(`enabled auto-merge (rebase)`), the armed merge
+(`merged commit 322c75c`). One seat failed, and its job log names
+the shape:
+
+- The witness ran 14:44:00-15:02:02 - exactly the script's default
+  1050 s window - and exited green on the window timeout with
+  auto-merge standing armed (the reference's own timeout law).
+- The armed merge landed 15:09:50, ~8 minutes after the witness
+  ended. No live seat observed the green ending: the merged-lane
+  branch delete never fired (the residue the owner reported), and
+  the post-merge gate dispatch onto main never fired either (zero
+  workflow runs read live on 322c75c).
+
+The root difference is a parameter, not a mechanism: the reference's
+required check concludes inside the default 1050 s wall; this
+estate's required check needs ~26 minutes (14:44 open to 15:09
+merge). The fix sizes the wall to the estate - `WITNESS_WINDOW=2700`
+under a 55-minute job cap, the reference's timeout law (the janitor
+owns whatever outlives even the sized wall) unchanged. The default
+1050 s stays in the shared script: it is zylaxium's correct wall,
+and the engine stays bit-to-bit.
 
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
