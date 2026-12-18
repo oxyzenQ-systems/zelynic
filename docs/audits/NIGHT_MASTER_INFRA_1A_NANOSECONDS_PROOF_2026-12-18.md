@@ -118,6 +118,41 @@ The boundaries the claim honestly carries:
   here); the measured granularity, not the field width, is the
   claim — and that is what was measured.
 
+## Independent re-verification (2026-12-18, second session)
+
+The machine link was re-established from scratch — a fresh C
+harness written without reading this record's method first, 5,000,000
+successive `clock_gettime` reads per clock, plus a second independent
+observer (Python `time.monotonic_ns`, 200,000 deltas). Verdicts,
+reproduced on the same KVM guest:
+
+- `clock_getres(CLOCK_MONOTONIC)` = 1 ns; 0 backward steps in
+  5,000,000 reads; min nonzero delta 21 ns, mean 29.6 ns; nonzero
+  deltas divisible by 1000: 3 of 4,999,999 (0.0001%) — the
+  microsecond-quantized discriminator scores ~100% on a gimmick
+  clock, 0.0001% here.
+- `clock_getres(CLOCK_REALTIME)` = 1 ns; 0 backward steps; min
+  delta 21 ns; divisible-by-1000 share 0.0000%; 99.9926% of
+  nonzero deltas sub-microsecond.
+- Cross-clock agreement over a 50 ms sleep: 50,096,472 ns
+  (monotonic) vs 50,096,417 ns (realtime) — 55 ns apart, confirming
+  the two clocks measure the same elapsed time.
+- Python observer: min delta 236 ns (slower read loop, same
+  shape), divisible-by-1000 share 0.0000%, 99.02% sub-microsecond.
+- Code link re-read directly: `src/ebpf/limiter/format.rs`
+  `monotonic_ns()` is `clock_gettime(CLOCK_MONOTONIC)` with the
+  exact `tv_sec * 1_000_000_000 + tv_nsec` u64 conversion — no
+  quantization step exists to hide resolution;
+  `src/ebpf/limiter/during.rs` `wall_now_ns()` rides
+  `SystemTime::as_nanos()` (CLOCK_REALTIME, real ns fields on
+  Linux).
+
+The verdict stands unchanged and now double-seated: the nanosecond
+precision is real kernel-provided resolution, not a padded
+microsecond counter. The honest boundary is unchanged too — the
+privileged BPF-side legs stay CI-proven (a rootless seat cannot
+attach the probes).
+
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
