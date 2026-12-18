@@ -49,7 +49,7 @@ the remote (121 tags read live; none matches). Creating it requires
 the owner's signing subkey — a working session carries no secret
 key, and the provenance design is correct to demand it. The command
 sequence stays the documented one: `git tag -s
-zyntralium-origin-2026-12-17 -m "Zyntralium brand origin declaration"
+zyntralium-origin-2026-12-17 -m "zyntralium brand origin declaration"
 && git push origin zyntralium-origin-2026-12-17`. Until then, the
 origin record's time-binding rests on the Bitcoin anchor above,
 which is verified and does not depend on the tag.

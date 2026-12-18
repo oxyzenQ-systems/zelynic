@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
 # THE LANE JANITOR (night-master-infra-1, the zyntralium port; the
 # law's zylaxium ride was the zejtron port of night-independent-4,
