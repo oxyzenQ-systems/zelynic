@@ -1,3 +1,7 @@
+<!--
+  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+-->
 # night-masterclass-elegance-1 — the status-surface elegance audit, the pin-privacy fact, and the nanosecond precision's third sample (2026-12-18)
 
 Task: (a) verify, honestly, that the nanosecond precision is real and
