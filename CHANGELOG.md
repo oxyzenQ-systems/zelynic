@@ -29,6 +29,7 @@ NIGHT-hunt-18's git-history-only call.
 
 ## [Released]
 
+v80.8.1
 v80.8.0
 v80.8.0-rc.2
 v80.8.0-rc.1
