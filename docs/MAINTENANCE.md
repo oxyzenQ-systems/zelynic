@@ -147,8 +147,14 @@ night-independent-10 the red that closes is definitive only
 hold is a wait — the lane holds its window for the owner's click
 and the expiry sweep owns the absent-owner tail, so an attending
 owner is never raced out of their own approval door again.
-The floor set names all fourteen push-triggered lanes below, so one
-lucky lane never stands in for the battery; a failed run earns
+The floor set names fourteen of the fifteen push-triggered lanes
+below, so one lucky lane never stands in for the battery. The
+fifteenth, `dualbuilder.yml`, rides outside the merge floor —
+fail-closed on every push since night-frontier-Z28 landed it, yet
+never added to the ship wait loop's lane list (its home and record:
+[docs/research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md](research/NIGHT_Z28_DUAL_BUILDER_BIT_IDENTITY.md));
+whether the D28 witness should also gate ships is the owner's open
+call, named by night-depth-cleanup-Z-3. A failed run earns
 exactly one bounded re-run round on the same head (night-independent-2
 — the 2026-12-09 slot pass needed the human equivalent: a manual
 re-run plus a dispatch), and a red that survives it fails the merge
