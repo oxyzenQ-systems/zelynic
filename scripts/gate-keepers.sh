@@ -1044,10 +1044,10 @@ fi
 
 header "IP Evidence Manifests"
 if bash scripts/dev/generate-evidence-manifests.sh --check; then
-    info "IP evidence matches all three manifests"
-    PASS=$((PASS + 1))
+	info "IP evidence matches all three manifests"
+	PASS=$((PASS + 1))
 else
-    fail "IP evidence manifest drift"
+	fail "IP evidence manifest drift"
 fi
 
 # ── 25. Serde independence (night-independent-5) ──────────────────────────
