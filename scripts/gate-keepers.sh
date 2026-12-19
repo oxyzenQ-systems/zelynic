@@ -1042,6 +1042,14 @@ else
 	skip "check-signature-assets.sh not found — skipping"
 fi
 
+header "IP Evidence Manifests"
+if bash scripts/dev/generate-evidence-manifests.sh --check; then
+    info "IP evidence matches all three manifests"
+    PASS=$((PASS + 1))
+else
+    fail "IP evidence manifest drift"
+fi
+
 # ── 25. Serde independence (night-independent-5) ──────────────────────────
 # The S1/X1 ban holds beyond the root cargo deny invocation: zero
 # serde-family packages on root/fuzz/proofs, and the ebpf family
