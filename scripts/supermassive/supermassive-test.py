@@ -3785,7 +3785,9 @@ def stage_server_clamp_conservation():
     ok_bound = (
         record(
             "server: the conservation row held on a live clamped download (received <= W x (k + 1))",
-            "PASS" if received == volume and int(leg.get("rtt_us", 0)) > 0 and received <= bound else "FAIL",
+            "PASS"
+            if received == volume and int(leg.get("rtt_us", 0)) > 0 and received <= bound
+            else "FAIL",
             f"{received:,} B delivered over a {span_us / 1_000_000:.2f} s span "
             f"({rounds:,} rounds at the {rtt_us} us TCP_INFO RTT) inside the "
             f"{bound:,} B bound — one {live_window_bytes:,} B kernel allowance per round plus "
