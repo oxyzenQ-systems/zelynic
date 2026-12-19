@@ -41,13 +41,13 @@ done
 
 cd "$(git rev-parse --show-toplevel)"
 if [ "${1:-}" = "--check" ]; then
-  OUTPUT_DIR="$(mktemp -d)"
-  trap 'rm -rf "$OUTPUT_DIR"' EXIT
+	OUTPUT_DIR="$(mktemp -d)"
+	trap 'rm -rf "$OUTPUT_DIR"' EXIT
 elif [ "$#" -eq 0 ]; then
-  OUTPUT_DIR="IP-EVIDENCE/manifests"
+	OUTPUT_DIR="IP-EVIDENCE/manifests"
 else
-  echo "Usage: $0 [--check]" >&2
-  exit 2
+	echo "Usage: $0 [--check]" >&2
+	exit 2
 fi
 
 # The covered set: every evidence file, manifests excluded, byte-sorted.
@@ -81,11 +81,11 @@ for path in sys.argv[1:]:
 PYEOF
 
 if [ "${1:-}" = "--check" ]; then
-  for lane in BLAKE3SUMS SHA512SUMS SHAKE256-512SUMS; do
-    cmp "$OUTPUT_DIR/$lane" "IP-EVIDENCE/manifests/$lane" || exit 1
-  done
-  echo "All three evidence manifests match"
-  exit 0
+	for lane in BLAKE3SUMS SHA512SUMS SHAKE256-512SUMS; do
+		cmp "$OUTPUT_DIR/$lane" "IP-EVIDENCE/manifests/$lane" || exit 1
+	done
+	echo "All three evidence manifests match"
+	exit 0
 fi
 
 echo "OK: three lanes regenerated over $(printf '%s\n' "${FILES}" | wc -l) evidence files:"
