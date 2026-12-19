@@ -16,19 +16,19 @@
 # binaries embed.
 
 schema = 2
-generated = "2026-12-18T17:29:19Z"
+generated = "2026-12-19T06:24:07Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "360ce21a94922279835c91eb81a8995d39d20e188d377478e9ef5f38c64ef421"
+ebpf_tree_blake3 = "fbaf47c0cca761a4258e5df84fc7944d6287ab24e18db7e85fd2a2dce630f7e2"
 built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zyntralium-observer"
-blake3 = "5ba288d6a777f9f896324b5d032edae4ee28bb9cb040a141d92d1e87c9d5d709"
-size = 106248
+blake3 = "840d9abb132201934ac7b6a6b019bee480b2c02fa5683c084a46a9698289463a"
+size = 106272
 
 [[object]]
 name = "zyntralium-limiter"
-blake3 = "9b6ca4ae16449f66c3b5f24f493516b7ae1fa754c23d4701936459983b8c2a02"
+blake3 = "ff99ea285b4f23088f247e15e052e7a39ae9ba1bebcc6a5da1be057b06c7bab5"
 size = 934432
 
