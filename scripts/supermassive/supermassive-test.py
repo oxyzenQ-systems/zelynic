@@ -3536,14 +3536,17 @@ for _ in range(2):
 srv.close()
 """
 
-_PY_TCP_CLAMP_DOWNLOADER = r"""import json, socket, sys, time
+_PY_TCP_CLAMP_DOWNLOADER = r"""import json, socket, struct, sys, time
 port, result_path, volume = int(sys.argv[1]), sys.argv[2], int(sys.argv[3])
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-t0 = time.perf_counter()
-s.connect(("127.0.0.1", port))
-rtt_us = int((time.perf_counter() - t0) * 1_000_000)
-rcvbuf = s.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
+# Include connect and setup time: the sender may already be filling the
+# receive queue before the first recv. Linux tcp_info.tcpi_rtt is the
+# smoothed RTT in microseconds (offset 68 in the stable tcp_info prefix).
 t1 = time.perf_counter()
+s.connect(("127.0.0.1", port))
+info = s.getsockopt(socket.IPPROTO_TCP, socket.TCP_INFO, 104)
+rtt_us = struct.unpack_from("=I", info, 68)[0]
+rcvbuf = s.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
 received = 0
 s.settimeout(25)
 while received < volume:
@@ -3598,9 +3601,9 @@ def stage_server_clamp_conservation():
     3. THE CONSERVATION ROW: the clamped leg's delivered volume
        stays inside the window-integral bound — received <= W x
        (k + 1) with k the span divided by the leg's own measured
-       round trip (the connect round, one genuine RTT sample —
-       the theorem's own arithmetic on real numbers, the
-       premises measured, never assumed).
+       round trip (the kernel's TCP_INFO smoothed RTT). The live
+       witness allows the kernel-reported receive buffer, including
+       Linux's doubling, as a conservative window.
 
     The honest boundary, stated in the record: the loopback row
     witnesses the bound's SHAPE on real traffic (a loopback
@@ -3663,9 +3666,9 @@ def stage_server_clamp_conservation():
     except OSError:
         rmem_max = 212_992
     expected_rcvbuf = max(2 * min(window_bytes, rmem_max), 4608)
-    # The volume: one bounded download (200 KB at the policed
-    # 62.5 KB/s rides ~3.2 s of span).
-    volume = 200_000
+    # Exceed the kernel's doubled buffer so the initial allowance alone
+    # cannot satisfy the conservation row.
+    volume = 1_000_000
     tmp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     tmp.bind(("127.0.0.1", 0))
     port = tmp.getsockname()[1]
@@ -3770,21 +3773,22 @@ def stage_server_clamp_conservation():
         )
         == "PASS"
     )
-    # The conservation row: the theorem's own arithmetic on the
-    # leg's measured numbers (the connect round as the RTT floor
-    # sample, the span measured at the downloader itself).
-    rtt_us = max(int(leg.get("rtt_us", 0)), 10)
+    # Linux doubles SO_RCVBUF. Use that larger allowance for the live
+    # witness, since the sender can fill the receive queue before recv.
+    # The in-band theorem retains the requested window and its exact law.
+    rtt_us = max(int(leg.get("rtt_us", 0)), 1)
     span_us = max(int(leg.get("span_us", 0)), 1)
     received = int(leg.get("received", 0))
     rounds = span_us // rtt_us
-    bound = (rounds + 1) * window_bytes
+    live_window_bytes = max(window_bytes, int(leg.get("rcvbuf", 0)))
+    bound = (rounds + 1) * live_window_bytes
     ok_bound = (
         record(
             "server: the conservation row held on a live clamped download (received <= W x (k + 1))",
-            "PASS" if 0 <= received <= bound else "FAIL",
+            "PASS" if received == volume and int(leg.get("rtt_us", 0)) > 0 and received <= bound else "FAIL",
             f"{received:,} B delivered over a {span_us / 1_000_000:.2f} s span "
-            f"({rounds:,} measured rounds of the {rtt_us} us connect RTT) inside the "
-            f"{bound:,} B bound — one {window_bytes:,} B window per round-trip plus "
+            f"({rounds:,} rounds at the {rtt_us} us TCP_INFO RTT) inside the "
+            f"{bound:,} B bound — one {live_window_bytes:,} B kernel allowance per round plus "
             "the first pipe-full, the window-integral's own arithmetic on real "
             "numbers (the loopback row witnesses the shape; the tight conversion "
             "is the theorem's in-band tier)",
@@ -3795,6 +3799,7 @@ def stage_server_clamp_conservation():
                 "rtt_us": rtt_us,
                 "rounds": rounds,
                 "window_bytes": window_bytes,
+                "live_window_bytes": live_window_bytes,
             },
         )
         == "PASS"
